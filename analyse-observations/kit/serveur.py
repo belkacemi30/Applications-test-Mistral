@@ -48,9 +48,13 @@ def lire_config():
         return {"ia_externe": False, "hotes_externes": []}
 
 
+# Seul fichier public lu pour savoir si une nouvelle version existe (aucune donnée envoyée).
+URL_MISE_A_JOUR = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json"
+
+
 def politique():
     c = lire_config()
-    connect = ["'self'", "http://localhost:*", "http://127.0.0.1:*"] + (c["hotes_externes"] if c["ia_externe"] else [])
+    connect = ["'self'", "http://localhost:*", "http://127.0.0.1:*", URL_MISE_A_JOUR] + (c["hotes_externes"] if c["ia_externe"] else [])
     return "; ".join([
         "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
         "media-src 'self' blob:", "font-src 'self'", "connect-src " + " ".join(connect), "object-src 'none'",

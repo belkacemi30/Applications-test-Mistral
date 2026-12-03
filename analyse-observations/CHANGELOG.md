@@ -1,5 +1,19 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.2.0 — 03/12/2026 — Mise à jour intégrée et modèles selon la carte graphique
+
+**Toujours la dernière version**
+- Nouvel onglet « Mise à jour » : version installée, dernière version publiée, nouveautés ; vérification automatique une fois par jour (désactivable) et pastille « nouvelle version » sur l’onglet.
+- Nouveau `mettre-a-jour.bat` : télécharge uniquement les fichiers modifiés depuis le site officiel, contrôle chaque somme SHA-256, remplace l’application avec retour automatique à l’ancienne version en cas d’échec. Les dossiers `donnees` et `outils-integres` ne sont jamais modifiés.
+- `manifeste.json` publié avec le site (version, nouveautés, liste des fichiers et sommes SHA-256). Seule adresse Internet autorisée par défaut dans la politique de sécurité du kit ; aucune donnée n’est envoyée.
+
+**Modèle d’IA adapté à la carte graphique**
+- Paliers selon la mémoire vidéo NVIDIA : sans carte → `ministral-3:3b` ; 8 Go → `ministral-3:8b` ; 16 Go → `ministral-3:14b` ; 24 Go → `mistral-small3.2:24b` (diagnostic Windows, macOS et Linux mis à jour).
+- Onglet « Installation » › « Modèles d’IA de ce poste » : catalogue classé par carte graphique (modèle conseillé mis en évidence), téléchargement en un clic avec barre de progression et contrôle de l’espace disque, utilisation et suppression d’un modèle.
+
+**Guide d’usage**
+- La vidéo de sensibilisation affiche une image d’accueil (titre de l’atelier) au lieu d’un écran noir.
+
 ## 3.1.0 — 15/11/2026 — Kit complet sans installation (Campus IAlès)
 
 **Aucune installation pour le commissaire enquêteur**

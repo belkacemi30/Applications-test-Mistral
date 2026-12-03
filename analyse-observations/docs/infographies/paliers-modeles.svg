@@ -1,38 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, Helvetica, sans-serif">
-  <title id="t">Le modèle d’IA adapté à l’ordinateur</title>
-  <desc id="d">Le diagnostic choisit automatiquement : configuration minimale (8 Go de RAM sans carte graphique) ministral-3:3b ; intermédiaire (16 Go de RAM, carte graphique 6 à 8 Go) ministral-3:8b ; confortable (32 Go de RAM, carte graphique 12 Go ou plus) ministral-3:8b ou qwen3.5:9b.</desc>
-  <rect width="960" height="330" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 352" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title id="t">Le modèle d’IA adapté à la carte graphique</title>
+  <desc id="d">Le modèle conseillé dépend de la mémoire de la carte graphique : sans carte graphique, ministral-3:3b (inclus) ; NVIDIA 8 Go, ministral-3:8b (inclus) ; NVIDIA 16 Go, ministral-3:14b (à télécharger depuis l’onglet Installation) ; NVIDIA 24 Go, mistral-small3.2:24b (à télécharger).</desc>
+  <rect width="960" height="352" fill="#FFFFFF"/>
   <rect x="16" y="16" width="928" height="40" rx="10" fill="#DCE8F7"/>
-  <text x="480" y="42" font-size="16" fill="#1E3A5F" text-anchor="middle">Le diagnostic de <tspan font-weight="700">demarrer.bat</tspan> choisit le modèle automatiquement — modifiable dans « Paramètres IA »</text>
+  <text x="480" y="42" font-size="15.5" fill="#1E3A5F" text-anchor="middle">Le diagnostic détecte la mémoire de la carte graphique et <tspan font-weight="700">conseille le modèle</tspan> — téléchargement en un clic (onglet « Installation »)</text>
   <g>
-    <rect x="16" y="76" width="296" height="238" rx="16" fill="#F4F7FB" stroke="#CBD5E1"/>
-    <text x="164" y="110" font-size="19" font-weight="700" fill="#0E2747" text-anchor="middle">Minimal</text>
-    <text x="164" y="140" font-size="14" fill="#475569" text-anchor="middle">8 Go de mémoire vive</text>
-    <text x="164" y="160" font-size="14" fill="#475569" text-anchor="middle">pas de carte graphique dédiée</text>
-    <rect x="44" y="186" width="240" height="48" rx="10" fill="#FFFFFF" stroke="#0E2747"/>
-    <text x="164" y="216" font-size="17" font-weight="700" fill="#0E2747" text-anchor="middle">ministral-3:3b</text>
-    <text x="164" y="262" font-size="13.5" fill="#64748B" text-anchor="middle">3,0 Go · 30 s à 2 min / observation</text>
-    <text x="164" y="284" font-size="12.5" fill="#94A3B8" text-anchor="middle">(estimation)</text>
+    <rect x="16" y="76" width="220" height="260" rx="16" fill="#F4F7FB" stroke="#CBD5E1"/>
+    <text x="126.0" y="110" font-size="18.5" font-weight="700" fill="#0E2747" text-anchor="middle">Sans carte graphique</text>
+    <text x="126.0" y="138" font-size="13.5" fill="#475569" text-anchor="middle">processeur seul</text>
+    <text x="126.0" y="157" font-size="13.5" fill="#475569" text-anchor="middle">ou moins de 6 Go de vidéo</text>
+    <rect x="32" y="180" width="188" height="46" rx="10" fill="#FFFFFF" stroke="#0E2747"/>
+    <text x="126.0" y="209" font-size="16.5" font-weight="700" fill="#0E2747" text-anchor="middle">ministral-3:3b</text>
+    <text x="126.0" y="254" font-size="13" fill="#475569" text-anchor="middle">3,0 Go · inclus</text>
+    <text x="126.0" y="278" font-size="13" fill="#475569" text-anchor="middle">30 s à 2 min / obs.</text>
+    <text x="126.0" y="300" font-size="12" fill="#94A3B8" text-anchor="middle">(estimation)</text>
   </g>
   <g>
-    <rect x="332" y="76" width="296" height="238" rx="16" fill="#E7F3EE" stroke="#0B7A55" stroke-width="2"/>
-    <text x="480" y="110" font-size="19" font-weight="700" fill="#0B5E43" text-anchor="middle">Intermédiaire</text>
-    <text x="480" y="140" font-size="14" fill="#3F6F5E" text-anchor="middle">16 Go de mémoire vive</text>
-    <text x="480" y="160" font-size="14" fill="#3F6F5E" text-anchor="middle">carte graphique 6 à 8 Go</text>
-    <rect x="360" y="186" width="240" height="48" rx="10" fill="#FFFFFF" stroke="#0B7A55"/>
-    <text x="480" y="216" font-size="17" font-weight="700" fill="#0B5E43" text-anchor="middle">ministral-3:8b</text>
-    <text x="480" y="262" font-size="13.5" fill="#3F6F5E" text-anchor="middle">6,0 Go · 10 à 20 s / observation</text>
-    <text x="480" y="284" font-size="12.5" fill="#5E8C7A" text-anchor="middle">(mesuré, RTX 3070 8 Go)</text>
+    <rect x="252" y="76" width="220" height="260" rx="16" fill="#E7F3EE" stroke="#0B7A55" stroke-width="2"/>
+    <text x="362.0" y="110" font-size="18.5" font-weight="700" fill="#0B5E43" text-anchor="middle">NVIDIA 8 Go</text>
+    <text x="362.0" y="138" font-size="13.5" fill="#3F6F5E" text-anchor="middle">mémoire vidéo</text>
+    <text x="362.0" y="157" font-size="13.5" fill="#3F6F5E" text-anchor="middle">de 6 à 11 Go</text>
+    <rect x="268" y="180" width="188" height="46" rx="10" fill="#FFFFFF" stroke="#0B7A55"/>
+    <text x="362.0" y="209" font-size="16.5" font-weight="700" fill="#0B5E43" text-anchor="middle">ministral-3:8b</text>
+    <text x="362.0" y="254" font-size="13" fill="#3F6F5E" text-anchor="middle">6,0 Go · inclus</text>
+    <text x="362.0" y="278" font-size="13" fill="#3F6F5E" text-anchor="middle">10 à 20 s / obs.</text>
+    <text x="362.0" y="300" font-size="12" fill="#5E8C7A" text-anchor="middle">(mesuré, RTX 3070)</text>
   </g>
   <g>
-    <rect x="648" y="76" width="296" height="238" rx="16" fill="#F4F7FB" stroke="#CBD5E1"/>
-    <text x="796" y="110" font-size="19" font-weight="700" fill="#0E2747" text-anchor="middle">Confortable</text>
-    <text x="796" y="140" font-size="14" fill="#475569" text-anchor="middle">32 Go de mémoire vive</text>
-    <text x="796" y="160" font-size="14" fill="#475569" text-anchor="middle">carte graphique ≥ 12 Go</text>
-    <rect x="676" y="186" width="240" height="48" rx="10" fill="#FFFFFF" stroke="#0E2747"/>
-    <text x="796" y="208" font-size="15.5" font-weight="700" fill="#0E2747" text-anchor="middle">ministral-3:8b</text>
-    <text x="796" y="226" font-size="13" fill="#475569" text-anchor="middle">ou qwen3.5:9b (6,6 Go)</text>
-    <text x="796" y="262" font-size="13.5" fill="#64748B" text-anchor="middle">10 à 20 s / observation</text>
-    <text x="796" y="284" font-size="12.5" fill="#94A3B8" text-anchor="middle">(estimation)</text>
+    <rect x="488" y="76" width="220" height="260" rx="16" fill="#F4F7FB" stroke="#CBD5E1"/>
+    <text x="598.0" y="110" font-size="18.5" font-weight="700" fill="#0E2747" text-anchor="middle">NVIDIA 16 Go</text>
+    <text x="598.0" y="138" font-size="13.5" fill="#475569" text-anchor="middle">mémoire vidéo</text>
+    <text x="598.0" y="157" font-size="13.5" fill="#475569" text-anchor="middle">de 12 à 19 Go</text>
+    <rect x="504" y="180" width="188" height="46" rx="10" fill="#FFFFFF" stroke="#0E2747"/>
+    <text x="598.0" y="209" font-size="16.5" font-weight="700" fill="#0E2747" text-anchor="middle">ministral-3:14b</text>
+    <text x="598.0" y="254" font-size="13" fill="#475569" text-anchor="middle">9,1 Go · à télécharger</text>
+    <text x="598.0" y="278" font-size="13" fill="#475569" text-anchor="middle">10 à 25 s / obs.</text>
+    <text x="598.0" y="300" font-size="12" fill="#94A3B8" text-anchor="middle">(estimation)</text>
+  </g>
+  <g>
+    <rect x="724" y="76" width="220" height="260" rx="16" fill="#F4F7FB" stroke="#CBD5E1"/>
+    <text x="834.0" y="110" font-size="18.5" font-weight="700" fill="#0E2747" text-anchor="middle">NVIDIA 24 Go</text>
+    <text x="834.0" y="138" font-size="13.5" fill="#475569" text-anchor="middle">mémoire vidéo</text>
+    <text x="834.0" y="157" font-size="13.5" fill="#475569" text-anchor="middle">de 20 Go et plus</text>
+    <rect x="740" y="180" width="188" height="46" rx="10" fill="#FFFFFF" stroke="#0E2747"/>
+    <text x="834.0" y="209" font-size="15" font-weight="700" fill="#0E2747" text-anchor="middle">mistral-small3.2:24b</text>
+    <text x="834.0" y="254" font-size="13" fill="#475569" text-anchor="middle">15 Go · à télécharger</text>
+    <text x="834.0" y="278" font-size="13" fill="#475569" text-anchor="middle">15 à 30 s / obs.</text>
+    <text x="834.0" y="300" font-size="12" fill="#94A3B8" text-anchor="middle">(estimation)</text>
   </g>
 </svg>

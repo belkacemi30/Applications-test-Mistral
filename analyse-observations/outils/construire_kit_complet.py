@@ -8,7 +8,7 @@ Par défaut : destination « Documents/Kit Campus IAles », cache des téléchar
 
 Produit un DOSSIER prêt à copier (clé USB, disque externe) :
   kit-campus-iales-v<VERSION>/
-    demarrer.bat, arreter.bat, verifier-integrite.bat, LISEZMOI.txt, CHANGELOG.md, VERSION, SOMMES-SHA256.txt
+    demarrer.bat, arreter.bat, verifier-integrite.bat, mettre-a-jour.bat, LISEZMOI.txt, CHANGELOG.md, VERSION, SOMMES-SHA256.txt
     application/        le logiciel (identique au kit léger)
     outils-integres/    ollama/ (portable), modeles/ (format Ollama), node/, python/, LICENCES/
     donnees/            vos données (vide à la livraison)
@@ -166,7 +166,7 @@ def construire():
     base.verifier_version()
     base.generer_guides()
     fichiers = list(base.fichiers_application())
-    racine = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "verifier-integrite.bat", "LISEZMOI.txt")]
+    racine = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "verifier-integrite.bat", "mettre-a-jour.bat", "LISEZMOI.txt")]
     racine += [(RACINE / "CHANGELOG.md", "CHANGELOG.md"), (RACINE / "VERSION", "VERSION")]
     base.controler(racine + fichiers)
     if base.erreurs:

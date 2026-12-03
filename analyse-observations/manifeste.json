@@ -1,0 +1,315 @@
+{
+ "application": "Kit « Analyse des observations » — Campus IAlès",
+ "version": "3.2.0",
+ "date": "2026-12-03",
+ "nouveautes": "**Toujours la dernière version**\n- Nouvel onglet « Mise à jour » : version installée, dernière version publiée, nouveautés ; vérification automatique une fois par jour (désactivable) et pastille « nouvelle version » sur l’onglet.\n- Nouveau `mettre-a-jour.bat` : télécharge uniquement les fichiers modifiés depuis le site officiel, contrôle chaque somme SHA-256, remplace l’application avec retour automatique à l’ancienne version en cas d’échec. Les dossiers `donnees` et `outils-integres` ne sont jamais modifiés.\n- `manifeste.json` publié avec le site (version, nouveautés, liste des fichiers et sommes SHA-256). Seule adresse Internet autorisée par défaut dans la politique de sécurité du kit ; aucune donnée n’est envoyée.\n\n**Modèle d’IA adapté à la carte graphique**\n- Paliers selon la mémoire vidéo NVIDIA : sans carte → `ministral-3:3b` ; 8 Go → `ministral-3:8b` ; 16 Go → `ministral-3:14b` ; 24 Go → `mistral-small3.2:24b` (diagnostic Windows, macOS et Linux mis à jour).\n- Onglet « Installation » › « Modèles d’IA de ce poste » : catalogue classé par carte graphique (modèle conseillé mis en évidence), téléchargement en un clic avec barre de progression et contrôle de l’espace disque, utilisation et suppression d’un modèle.\n\n**Guide d’usage**\n- La vidéo de sensibilisation affiche une image d’accueil (titre de l’atelier) au lieu d’un écran noir.",
+ "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
+ "fichiers": [
+  {
+   "source": "kit/racine/demarrer.bat",
+   "cible": "demarrer.bat",
+   "sha256": "9e26df28eced33fb41e37ca66672a522950c6ba828d9934791949a77b1c80067",
+   "taille": 2203
+  },
+  {
+   "source": "kit/racine/arreter.bat",
+   "cible": "arreter.bat",
+   "sha256": "f17f8a32f7f204a29aa865ddc01ccaa4d9a9bf2570fad13ecc697ce9118ca5d7",
+   "taille": 956
+  },
+  {
+   "source": "kit/racine/verifier-integrite.bat",
+   "cible": "verifier-integrite.bat",
+   "sha256": "0094701904b7a9aab1e5c9f52f606d82b94cd17ec006f59edcab24447e4dc6ba",
+   "taille": 410
+  },
+  {
+   "source": "kit/racine/mettre-a-jour.bat",
+   "cible": "mettre-a-jour.bat",
+   "sha256": "e740ef97d6523b696be10111e3c01ecbb3e4b7b260be04e2d6744adbce48a61c",
+   "taille": 782
+  },
+  {
+   "source": "kit/racine/LISEZMOI.txt",
+   "cible": "LISEZMOI.txt",
+   "sha256": "0f1828742d3e80071727ce35db8d77608ebb8678cdae548d24c619f2a0975756",
+   "taille": 2292
+  },
+  {
+   "source": "CHANGELOG.md",
+   "cible": "CHANGELOG.md",
+   "sha256": "8425eee27e02e6260bc6286d4c56873061d7333504a42bd3ec77eb62a099083c",
+   "taille": 5739
+  },
+  {
+   "source": "VERSION",
+   "cible": "VERSION",
+   "sha256": "33bdaf9e2d6bcbde2e4e613e865e403f8fe21fc621078d34c30b0bdc7f68d903",
+   "taille": 6
+  },
+  {
+   "source": "index.html",
+   "cible": "application/index.html",
+   "sha256": "7261c6dceb9b6881903934c910adc5ed6f6acdf68fb91fd063bdf56b7e5db7ec",
+   "taille": 41080
+  },
+  {
+   "source": "styles.css",
+   "cible": "application/styles.css",
+   "sha256": "5379d5b54e7aad0dfac5ab4e881d0c0a3ab8408b1d74b97a87e9b3c9d3031a53",
+   "taille": 12575
+  },
+  {
+   "source": "styles-kit.css",
+   "cible": "application/styles-kit.css",
+   "sha256": "51ad7cb22b951bd4675ffb49c70f17e02637470684f021cbff8d9e2827d84d28",
+   "taille": 11484
+  },
+  {
+   "source": "app.js",
+   "cible": "application/app.js",
+   "sha256": "575e25a33be658c7c47631a9ccb9a06a531f403931d7a2415154e56560e6203d",
+   "taille": 95534
+  },
+  {
+   "source": "VERSION",
+   "cible": "application/VERSION",
+   "sha256": "33bdaf9e2d6bcbde2e4e613e865e403f8fe21fc621078d34c30b0bdc7f68d903",
+   "taille": 6
+  },
+  {
+   "source": "CHANGELOG.md",
+   "cible": "application/CHANGELOG.md",
+   "sha256": "8425eee27e02e6260bc6286d4c56873061d7333504a42bd3ec77eb62a099083c",
+   "taille": 5739
+  },
+  {
+   "source": "assets/ales-gardon.jpg",
+   "cible": "application/assets/ales-gardon.jpg",
+   "sha256": "780d930ddc19753d485bc259214f8d8558b4d678b08d1943e15b2a44d5be2410",
+   "taille": 265736
+  },
+  {
+   "source": "assets/logo-iales.png",
+   "cible": "application/assets/logo-iales.png",
+   "sha256": "411fec5a104304a92faeea1fea97e97e2cfcdc8a8279b6bf74d3692d6d3a96ae",
+   "taille": 89976
+  },
+  {
+   "source": "js/anonymisation.js",
+   "cible": "application/js/anonymisation.js",
+   "sha256": "e684fb5efdf0b6597364ccd8c4dd06395953981f5367897d0b90f8d557ce7250",
+   "taille": 27746
+  },
+  {
+   "source": "js/chiffrement.js",
+   "cible": "application/js/chiffrement.js",
+   "sha256": "f8c3488956195889746e9f5a79ff5e38785c66e45322668429e61baf0508d105",
+   "taille": 3338
+  },
+  {
+   "source": "js/formats.js",
+   "cible": "application/js/formats.js",
+   "sha256": "33b625d38db3aea7a16da98044c6561bf9857417b851a0d5c3428ab4a29af44e",
+   "taille": 16779
+  },
+  {
+   "source": "js/kit.js",
+   "cible": "application/js/kit.js",
+   "sha256": "90b1277b263b5884585638bdc606d862076365a887b1590f18cba1dbf3461f14",
+   "taille": 80957
+  },
+  {
+   "source": "js/markdown.js",
+   "cible": "application/js/markdown.js",
+   "sha256": "c19444b860a9c789ec5a53fcad54f42278a9cf1c76e53d0f55c180c291ebeafb",
+   "taille": 10757
+  },
+  {
+   "source": "js/version.js",
+   "cible": "application/js/version.js",
+   "sha256": "7f6f989f865a1e0460778dd1fd1ad190b7e26611d79d1c1925d68e72a32171e5",
+   "taille": 271
+  },
+  {
+   "source": "registre/observations.js",
+   "cible": "application/registre/observations.js",
+   "sha256": "afbbb427a5e09de63f694d2f7c9575d1b80164de380d62502261605982d725a9",
+   "taille": 240766
+  },
+  {
+   "source": "exemples/observations-fictives.csv",
+   "cible": "application/exemples/observations-fictives.csv",
+   "sha256": "3672f2fc3ccc71875d4f9865fc94d24b2837f2428d582c246dbe7b6f1308cf97",
+   "taille": 1618
+  },
+  {
+   "source": "kit/demarrer-unix.sh",
+   "cible": "application/kit/demarrer-unix.sh",
+   "sha256": "0fbd0deb10db3f7db24da77be60dfdd57188ab64ea09183094c9d6fae7072d83",
+   "taille": 2663
+  },
+  {
+   "source": "kit/demarrer.ps1",
+   "cible": "application/kit/demarrer.ps1",
+   "sha256": "a50945e8153f93475857a0ba1a582d34adfd6cd0c89c1ee13bd4a386c9ef58d5",
+   "taille": 6762
+  },
+  {
+   "source": "kit/diagnostic.ps1",
+   "cible": "application/kit/diagnostic.ps1",
+   "sha256": "586e5a990fb12dd959a6b6d048de6758f7cbb5e80f73a102c2f3c42abbedc389",
+   "taille": 6239
+  },
+  {
+   "source": "kit/diagnostic.sh",
+   "cible": "application/kit/diagnostic.sh",
+   "sha256": "4b1413e319e128c317376631e2e3a4a37f71e111b25940bf1cab1839756369c9",
+   "taille": 5336
+  },
+  {
+   "source": "kit/mettre-a-jour.ps1",
+   "cible": "application/kit/mettre-a-jour.ps1",
+   "sha256": "21d4d0aa7170e87274307addd0f1f5a11407a43fbc58936db31d909d6910a0e1",
+   "taille": 9810
+  },
+  {
+   "source": "kit/serveur.js",
+   "cible": "application/kit/serveur.js",
+   "sha256": "7871e1d98b631b1f4bad790aef2f9b2fc98b9c1c0d76fea4371d0c1cdc1d7caf",
+   "taille": 10962
+  },
+  {
+   "source": "kit/serveur.ps1",
+   "cible": "application/kit/serveur.ps1",
+   "sha256": "36f66ae8e61d18681b9478da4880200c590f191de6a729ed1c0c16ccb8a204ff",
+   "taille": 11998
+  },
+  {
+   "source": "kit/serveur.py",
+   "cible": "application/kit/serveur.py",
+   "sha256": "4b94bb7017375452fd69115aa0585389f075e77ceb71b85e7e376b667b9474e9",
+   "taille": 12246
+  },
+  {
+   "source": "kit/verifier.ps1",
+   "cible": "application/kit/verifier.ps1",
+   "sha256": "75efefd7a52ecd5fcc092ea84e20d5320564b74b26fe29fc803a66ee628b9222",
+   "taille": 1623
+  },
+  {
+   "source": "docs/GRILLE_MODELES.html",
+   "cible": "application/docs/GRILLE_MODELES.html",
+   "sha256": "6e4c17c20204aed79573f63af748bc195ebb45bb4c7491f1cee056aa73b3d737",
+   "taille": 488732
+  },
+  {
+   "source": "docs/GRILLE_MODELES.md",
+   "cible": "application/docs/GRILLE_MODELES.md",
+   "sha256": "c6a0dd260053974df4390d5cae9701ceed5c4c13c9edabea6b85ea5304ea02b2",
+   "taille": 4304
+  },
+  {
+   "source": "docs/GUIDE_INSTALLATION.html",
+   "cible": "application/docs/GUIDE_INSTALLATION.html",
+   "sha256": "244dd5c16e81db4f4df9df26314b6cfa6c7272eb4ce20bbb774dccb23992d5d4",
+   "taille": 516106
+  },
+  {
+   "source": "docs/GUIDE_INSTALLATION.md",
+   "cible": "application/docs/GUIDE_INSTALLATION.md",
+   "sha256": "12946d212a18f0baabe2f449df654fd821b882fffb461296c33716dd9011783c",
+   "taille": 13091
+  },
+  {
+   "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
+   "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
+   "sha256": "d0d6bb29171e954c2f1f0fa5b1c47d9c7e7c08acc5fce715d824949dcaf87f96",
+   "taille": 514149
+  },
+  {
+   "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
+   "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
+   "sha256": "c01b695409b16a917642efcd3c8cc4e53256fd39952e73b854757077fedfce50",
+   "taille": 14209
+  },
+  {
+   "source": "docs/imprimer.js",
+   "cible": "application/docs/imprimer.js",
+   "sha256": "bf69c7d507177e724624119dc13fe875dbcaa3d4388f6e01133bc4641c05fd47",
+   "taille": 552
+  },
+  {
+   "source": "docs/infographies/architecture-kit.svg",
+   "cible": "application/docs/infographies/architecture-kit.svg",
+   "sha256": "046154982892a1a057128683c2865149afe2391c0f66f5e25059709087e4481e",
+   "taille": 5751
+  },
+  {
+   "source": "docs/infographies/chaine-traitement.svg",
+   "cible": "application/docs/infographies/chaine-traitement.svg",
+   "sha256": "354f0db7509b81e277836697508d2b38844bef818fe073c4894d8901ed87a004",
+   "taille": 2504
+  },
+  {
+   "source": "docs/infographies/installation-etapes.svg",
+   "cible": "application/docs/infographies/installation-etapes.svg",
+   "sha256": "b267f6f2a9d6aacce27285a97ffad75a578b04cea1de94c039d67aca5bcb4705",
+   "taille": 4300
+  },
+  {
+   "source": "docs/infographies/paliers-modeles.svg",
+   "cible": "application/docs/infographies/paliers-modeles.svg",
+   "sha256": "8d014d650a801c8c96f41453002f2d7425ce9aa2e4c06d1c15a3001d184f5a34",
+   "taille": 4790
+  },
+  {
+   "source": "docs/infographies/pseudo-anonym.svg",
+   "cible": "application/docs/infographies/pseudo-anonym.svg",
+   "sha256": "395ff1546ec95f17bb54bce82daa0993bf8bb1080de0a9f56c8e6ac59bdc887e",
+   "taille": 3317
+  },
+  {
+   "source": "docs/infographies/recoupement.svg",
+   "cible": "application/docs/infographies/recoupement.svg",
+   "sha256": "5c88efa22dc8b9f438f0950c0c2d83f04406aaf93386cbe463aa67becac0198c",
+   "taille": 2791
+  },
+  {
+   "source": "docs/infographies/regle-ia-externe.svg",
+   "cible": "application/docs/infographies/regle-ia-externe.svg",
+   "sha256": "f2d2c58deef823c66dc0ae59a7b846987016100f92c9d2fd326dc8baf165af10",
+   "taille": 3214
+  },
+  {
+   "source": "docs/RAPPORT_ANONYMISATION.html",
+   "cible": "application/docs/RAPPORT_ANONYMISATION.html",
+   "sha256": "2faded0efd26e85262284ed301d6444fe42a92f9daa5d9a7d1d868680ef1abfe",
+   "taille": 490916
+  },
+  {
+   "source": "docs/RAPPORT_ANONYMISATION.md",
+   "cible": "application/docs/RAPPORT_ANONYMISATION.md",
+   "sha256": "2b8752ed880618b81bf95bd5be918c495c330efb3a23348890bfb99a94c95b78",
+   "taille": 6739
+  },
+  {
+   "source": "docs/video/transcription.md",
+   "cible": "application/docs/video/transcription.md",
+   "sha256": "afdeb9b72f1961cb70edec1e9da72f07ab1f623d5e2564096b1c70ce8297e1a9",
+   "taille": 3615
+  },
+  {
+   "source": "docs/video/video-sensibilisation-affiche.jpg",
+   "cible": "application/docs/video/video-sensibilisation-affiche.jpg",
+   "sha256": "ba7e159947ffb719b1e406b414de6bd1858dfab19152cc74dbaac1e32f7bf55b",
+   "taille": 176077
+  },
+  {
+   "source": "docs/video/video-sensibilisation.mp4",
+   "cible": "application/docs/video/video-sensibilisation.mp4",
+   "sha256": "087a2d27dca693654d4dd24d8c28a886055fbaff3b20b0679dfac989c0e031b6",
+   "taille": 75694255
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 > Campus IAlès — Université populaire de l’intelligence artificielle.
 > Pour qui ? Le commissaire enquêteur, sans compétence technique particulière.
-> Version du kit : 3.1.0 — informations techniques vérifiées le **15/11/2026**.
+> Version du kit : 3.2.0 — informations techniques vérifiées le **03/12/2026**.
 
 ## 1. Ce qu’il faut savoir
 
@@ -36,7 +36,7 @@ Il vous faut seulement :
 
 <!-- infographie: installation-etapes | Mettre le kit en place en quatre étapes -->
 
-1. Copiez le dossier `kit-campus-iales-v3.1.0` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
+1. Copiez le dossier `kit-campus-iales-v3.2.0` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
    - Évitez les dossiers synchronisés avec un service en ligne (OneDrive, Dropbox…) : le dossier `donnees/` contiendra des données personnelles.
 2. **Vérifiez la copie** (recommandé, 5 à 10 minutes) : double-cliquez sur `verifier-integrite.bat`. Le message « Kit intègre » doit s’afficher.
 3. **Démarrez** : double-cliquez sur `demarrer.bat`.
@@ -51,19 +51,23 @@ Il vous faut seulement :
 
 ## 4. Le modèle d’IA adapté à votre ordinateur
 
-Au démarrage, le diagnostic détecte la mémoire vive, la carte graphique et sa mémoire, puis l’application **choisit automatiquement** le modèle adapté parmi ceux inclus dans le kit (vous pouvez en changer dans *Paramètres IA*). Résultat visible dans l’onglet **Installation**.
+Au démarrage, le diagnostic détecte la mémoire vive, la carte graphique et **sa mémoire vidéo**, puis l’application **choisit automatiquement** le meilleur modèle disponible (vous pouvez en changer dans *Paramètres IA*). Le résultat s’affiche dans l’onglet **Installation**.
 
-<!-- infographie: paliers-modeles | Le modèle d’IA est choisi selon la puissance de l’ordinateur -->
+<!-- infographie: paliers-modeles | Le modèle d’IA est choisi selon la mémoire de la carte graphique -->
 
-| Palier | Configuration | Modèle choisi | Taille | Durée par observation |
+| Votre carte graphique | Modèle conseillé | Taille | Disponible | Durée par observation |
 |---|---|---|---|---|
-| Minimal | 8 Go de RAM, sans carte graphique dédiée | `ministral-3:3b` | 3,0 Go | estimation : 30 s à 2 min |
-| Intermédiaire | 16 Go de RAM, carte graphique grand public 6 à 8 Go | `ministral-3:8b` | 6,0 Go | **mesuré** : 10 à 20 s (RTX 3070 8 Go) |
-| Confortable | 32 Go de RAM ou plus, carte graphique 12 Go ou plus | `ministral-3:8b` ou `qwen3.5:9b` | 6,0 à 6,6 Go | estimation : 10 à 20 s |
+| Aucune carte dédiée, ou moins de 6 Go de mémoire vidéo | `ministral-3:3b` | 3,0 Go | inclus dans le kit | estimation : 30 s à 2 min |
+| NVIDIA **8 Go** (6 à 11 Go) | `ministral-3:8b` | 6,0 Go | inclus dans le kit | **mesuré** : 10 à 20 s (RTX 3070 8 Go) |
+| NVIDIA **16 Go** (12 à 19 Go) | `ministral-3:14b` | 9,1 Go | à télécharger (un clic) | estimation : 10 à 25 s |
+| NVIDIA **24 Go** et plus | `mistral-small3.2:24b` | 15 Go | à télécharger (un clic) | estimation : 15 à 30 s |
 
-Modèles inclus : `ministral-3:3b`, `ministral-3:8b` (éditeur Mistral AI, très bons en français), `qwen3.5:9b` et `qwen2.5:7b-instruct` (éditeur Alibaba Qwen, alternatives). Détails et sources : [GRILLE_MODELES.md](GRILLE_MODELES.md).
+**Télécharger le modèle adapté à votre carte graphique** : onglet **Installation** › **Modèles d’IA de ce poste**. Les modèles y sont classés par carte graphique ; celui qui correspond à votre poste porte l’étiquette « conseillé ». Cliquez sur **Télécharger** : une barre de progression s’affiche (compter 5 à 20 minutes selon la connexion), puis cliquez sur **Utiliser**. C’est la seule opération, avec la mise à jour, qui utilise Internet ; elle ne transmet aucune donnée. Le modèle est enregistré dans le kit (`outils-integres/modeles`) : il voyage avec la clé USB.
 
-- L’IA intégrée exploite automatiquement les cartes graphiques **NVIDIA**. Avec une autre carte graphique, elle fonctionne sur le processeur (plus lentement).
+Alternatives proposées dans le même catalogue : `qwen3.5:9b`, `qwen2.5:7b-instruct` (inclus), `gemma3:12b` (16 Go), `gemma3:27b` (24 Go). Un modèle inutile peut être supprimé pour libérer de la place. Détails et sources : [GRILLE_MODELES.md](GRILLE_MODELES.md).
+
+- L’IA intégrée exploite automatiquement les cartes graphiques **NVIDIA**. Avec une autre carte graphique, elle fonctionne sur le processeur (plus lentement) : restez alors sur `ministral-3:3b` ou `ministral-3:8b`.
+- Choisir un modèle plus gros que la mémoire vidéo ne bloque rien, mais le traitement devient beaucoup plus lent.
 - Le premier traitement après le démarrage est plus long : le modèle se charge en mémoire.
 
 ## 5. Vérifier que tout fonctionne
@@ -103,10 +107,18 @@ Le kit peut, si vous l’autorisez, utiliser une IA en ligne (API Mistral, API c
 
 ## 8. Mettre à jour le kit
 
-1. Arrêtez le kit (fermez la fenêtre noire, puis `arreter.bat`).
-2. Remplacez le dossier `application/` et les fichiers à la racine (`demarrer.bat`, `arreter.bat`, `LISEZMOI.txt`, `CHANGELOG.md`, `VERSION`) par ceux de la nouvelle version (paquet « application »).
-3. **Ne touchez pas au dossier `donnees/`** (vos données) ni à `outils-integres/` (sauf si la nouvelle version fournit de nouveaux outils).
-4. Relancez : la nouvelle version s’affiche dans l’en-tête et dans l’onglet Accueil.
+L’onglet **Mise à jour** indique la version installée et la dernière version publiée. Il vérifie automatiquement une fois par jour (si le poste a Internet ; vous pouvez désactiver cette vérification) et affiche une pastille « nouvelle version » sur l’onglet quand une mise à jour existe.
+
+**Installer une mise à jour (avec Internet)** :
+
+1. Fermez l’onglet du navigateur.
+2. Dans le dossier du kit, double-cliquez sur **`mettre-a-jour.bat`** et répondez **O**.
+3. Le programme arrête le kit, télécharge **uniquement les fichiers modifiés** depuis le site officiel du Campus IAlès, contrôle chacun par sa somme SHA-256, puis remplace le dossier `application/` et les fichiers de la racine. En cas de problème, l’ancienne version est remise en place automatiquement.
+4. Relancez `demarrer.bat` : la nouvelle version s’affiche dans l’en-tête.
+
+Vos données (`donnees/`) et l’IA intégrée (`outils-integres/`, y compris les modèles téléchargés) ne sont jamais modifiées.
+
+**Sans Internet** : demandez au référent le paquet « application » de la nouvelle version ; arrêtez le kit (`arreter.bat`), remplacez le dossier `application/` et les fichiers de la racine (`demarrer.bat`, `arreter.bat`, `mettre-a-jour.bat`, `verifier-integrite.bat`, `LISEZMOI.txt`, `CHANGELOG.md`, `VERSION`), sans toucher à `donnees/` ni à `outils-integres/`.
 
 ## 9. Désinstallation propre
 

@@ -553,3 +553,89 @@ dialog .etapes {
   font-style: italic;
   text-align: center;
 }
+
+/* Catalogue des modèles d’IA (onglet Installation) */
+.palier-modeles {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+}
+
+.palier-modeles.palier-poste {
+  border: 2px solid var(--accent);
+  background: var(--accent-fond);
+}
+
+.palier-modeles h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.grille-modeles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.carte-modele {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: var(--carte);
+}
+
+.carte-modele.conseillee {
+  border: 2px solid var(--accent);
+}
+
+.carte-modele .meta {
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.carte-modele .boutons {
+  margin-top: 6px;
+}
+
+.etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.etiquette {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dce8f7;
+  color: #1e3a5f;
+}
+
+.etiquette.ok {
+  background: #cdebdd;
+  color: #0b5e43;
+}
+
+.etiquette.conseil {
+  background: #0e2747;
+  color: #ffffff;
+}
+
+/* ---------- Mise à jour ---------- */
+.pastille-maj { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border-radius: 999px; background: #b45309; color: #fff; font-size: .72rem; font-weight: 600; vertical-align: middle; }
+.etat-maj { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.2rem; margin: .5rem 0 1rem; }
+.etat-maj dt { font-weight: 600; color: var(--texte-doux); }
+.etat-maj dd { margin: 0; }
+.etat-maj dd.a-jour { color: var(--succes-texte, #22a06b); font-weight: 600; }
+.etat-maj dd.en-retard { color: var(--alerte-texte); font-weight: 600; }
+#maj-procedure ol { margin: .4rem 0 .6rem 1.2rem; }

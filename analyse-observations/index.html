@@ -48,6 +48,7 @@
         <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1">Export des contributions</button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1">Installation</button>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1">Guide d’usage</button>
+        <button type="button" role="tab" id="onglet-maj" aria-controls="panneau-maj" aria-selected="false" tabindex="-1">Mise à jour <span id="pastille-maj" class="pastille-maj" hidden>nouvelle version</span></button>
       </div>
     </nav>
   </header>
@@ -569,6 +570,20 @@
         </div>
         <div id="diag-contenu" class="rapport"><p class="note-normale">Diagnostic non disponible.</p></div>
       </section>
+      <section class="carte" aria-labelledby="titre-modeles">
+        <div class="carte-entete">
+          <h2 id="titre-modeles">Modèles d’IA de ce poste</h2>
+          <button type="button" class="petit" id="btn-actualiser-modeles">Actualiser</button>
+        </div>
+        <p class="note-normale" id="modeles-intro"></p>
+        <div id="progression-modele" class="progression" hidden>
+          <div class="progression-barre"><div id="remplissage-modele" class="remplissage"></div></div>
+          <p id="texte-progression-modele" role="status"></p>
+          <button type="button" class="petit danger" id="btn-annuler-modele">Annuler le téléchargement</button>
+        </div>
+        <div id="catalogue-modeles" class="catalogue-modeles"></div>
+        <p class="aide">Le téléchargement d’un modèle nécessite Internet une seule fois ; il est enregistré dans le dossier « outils-integres » du kit, puis fonctionne hors ligne. Aucune observation n’est envoyée.</p>
+      </section>
       <section class="carte document" aria-labelledby="titre-guide-installation">
         <div class="carte-entete">
           <h2 id="titre-guide-installation">Guide d’installation</h2>
@@ -588,7 +603,7 @@
         <h2 id="titre-video">Vidéo de sensibilisation</h2>
         <div id="zone-video">
           <!-- Source affectée à l’ouverture de l’onglet (évite de charger 99 Mo au démarrage). -->
-          <video id="video-sensibilisation" controls preload="metadata" width="960" hidden></video>
+          <video id="video-sensibilisation" controls preload="none" width="960" poster="docs/video/video-sensibilisation-affiche.jpg" hidden></video>
           <p id="video-absente" class="encadre-alerte" hidden>
             La vidéo n’est pas incluse dans cette version du kit (fichier attendu : <code>docs/video/video-sensibilisation.mp4</code>).
             Sa transcription complète est disponible ci-dessous.
@@ -609,6 +624,35 @@
         </div>
         <nav class="sommaire" id="sommaire-usage" aria-label="Sommaire du guide d’usage"></nav>
         <article id="guide-usage" class="contenu-guide"><p class="note-normale">Chargement du guide…</p></article>
+      </section>
+    </section>
+
+    <!-- ============================ MISE À JOUR ============================ -->
+    <section id="panneau-maj" role="tabpanel" aria-labelledby="onglet-maj" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-maj">
+        <div class="carte-entete">
+          <h2 id="titre-maj">Mise à jour du kit</h2>
+          <button type="button" id="btn-verifier-maj">Vérifier maintenant</button>
+        </div>
+        <dl class="etat-maj">
+          <dt>Version installée</dt><dd id="maj-installee">—</dd>
+          <dt>Dernière version publiée</dt><dd id="maj-publiee">non vérifiée</dd>
+          <dt>Dernière vérification</dt><dd id="maj-date">jamais</dd>
+        </dl>
+        <p id="maj-message" class="encadre-conseil" role="status">Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).</p>
+        <div id="maj-nouveautes" class="contenu-guide" hidden></div>
+        <div id="maj-procedure" class="encadre-alerte" hidden>
+          <h3>Installer la mise à jour (2 minutes)</h3>
+          <ol>
+            <li>Enregistrez votre travail en cours (il est conservé : le dossier <code>donnees</code> n’est jamais modifié).</li>
+            <li>Fermez cet onglet du navigateur.</li>
+            <li>Dans le dossier du kit, double-cliquez sur <strong>mettre-a-jour.bat</strong> et répondez « O » à la question.</li>
+            <li>Une fois la mise à jour terminée, relancez <strong>demarrer.bat</strong>.</li>
+          </ol>
+          <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256 avant d’être installé. En cas d’échec, l’ancienne version est remise en place automatiquement.</p>
+        </div>
+        <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
+        <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>
       </section>
     </section>
   </main>

@@ -16,26 +16,44 @@
   const IA = () => window.AnalyseIA;
 
   /* =========================================================================
-   * Grille de recommandation des modèles (vérifiée le 15/11/2026 sur ollama.com/library)
+   * Catalogue des modèles et recommandation selon la carte graphique
+   * (noms, tailles et quantifications vérifiés le 03/12/2026 sur ollama.com/library).
    * Source unique pour l’application ; reprise dans docs/GRILLE_MODELES.md et les scripts de diagnostic.
    * ========================================================================= */
-  const GRILLE = [
-    { palier: "minimal", libelle: "Configuration minimale (8 Go de RAM, sans GPU dédié)", modele: "ministral-3:3b", taille: "3,0 Go", quantification: "Q4_K_M", disque: "6 Go libres", duree: "estimation : 30 s à 2 min par observation (processeur seul)" },
-    { palier: "intermediaire", libelle: "Configuration intermédiaire (16 Go de RAM, GPU grand public 6 à 8 Go)", modele: "ministral-3:8b", taille: "6,0 Go", quantification: "Q4_K_M", disque: "10 Go libres", duree: "mesuré : 10 à 20 s par observation (2 passes) sur GPU RTX 3070 8 Go" },
-    { palier: "confortable", libelle: "Configuration confortable (32 Go de RAM ou plus, GPU 12 Go de VRAM ou plus)", modele: "ministral-3:8b", taille: "6,0 Go", quantification: "Q4_K_M", disque: "10 Go libres", duree: "estimation : 10 à 20 s par observation (qwen3.5:9b possible en alternative)" }
+  const PALIERS = [
+    { id: "processeur", libelle: "Sans carte graphique dédiée (ou moins de 6 Go de mémoire vidéo)", conseille: "ministral-3:3b", duree: "30 s à 2 min par observation (estimation)" },
+    { id: "8", libelle: "Carte graphique NVIDIA de 8 Go (6 à 11 Go de mémoire vidéo)", conseille: "ministral-3:8b", duree: "10 à 20 s par observation (mesuré, RTX 3070 8 Go)" },
+    { id: "16", libelle: "Carte graphique NVIDIA de 16 Go (12 à 19 Go de mémoire vidéo)", conseille: "ministral-3:14b", duree: "10 à 25 s par observation (estimation)" },
+    { id: "24", libelle: "Carte graphique NVIDIA de 24 Go et plus", conseille: "mistral-small3.2:24b", duree: "15 à 30 s par observation (estimation)" }
   ];
-  function recommander(d) {
+  const CATALOGUE = [
+    { modele: "ministral-3:3b", editeur: "Mistral AI", taille: 3.0, quantification: "Q4_K_M", palier: "processeur", inclus: true, note: "Rapide, pour les petits ordinateurs." },
+    { modele: "ministral-3:8b", editeur: "Mistral AI", taille: 6.0, quantification: "Q4_K_M", palier: "8", inclus: true, note: "Très bon en français. Modèle par défaut." },
+    { modele: "qwen3.5:9b", editeur: "Alibaba (Qwen)", taille: 6.6, quantification: "Q4_K_M", palier: "8", inclus: true, note: "Alternative de même niveau." },
+    { modele: "qwen2.5:7b-instruct-q4_K_M", editeur: "Alibaba (Qwen)", taille: 4.7, quantification: "Q4_K_M", palier: "8", inclus: true, note: "Alternative plus légère." },
+    { modele: "ministral-3:14b", editeur: "Mistral AI", taille: 9.1, quantification: "Q4_K_M", palier: "16", inclus: false, note: "Plus précis : détecte mieux les détails rares." },
+    { modele: "gemma3:12b", editeur: "Google", taille: 8.2, quantification: "Q4_K_M", palier: "16", inclus: false, note: "Alternative." },
+    { modele: "mistral-small3.2:24b", editeur: "Mistral AI", taille: 15, quantification: "Q4_K_M", palier: "24", inclus: false, note: "Le plus précis de la gamme : analyses et synthèses plus fines." },
+    { modele: "gemma3:27b", editeur: "Google", taille: 17, quantification: "Q4_K_M", palier: "24", inclus: false, note: "Alternative." }
+  ];
+  const ORDRE_PALIERS = PALIERS.map((p) => p.id);
+  function palierDe(d) {
     if (!d) return null;
     const ram = Number(d.ram_go) || 0;
     const vram = Number(d.vram_go) || 0;
-    if (d.apple_silicon) {
-      // Mémoire unifiée : la mémoire vive sert aussi au GPU.
-      return ram >= 30 ? GRILLE[2] : ram >= 15 ? GRILLE[1] : GRILLE[0];
-    }
-    // Seuils tolérants : 32 Go physiques apparaissent souvent comme ~31,7 Go utilisables.
-    if (ram >= 30 && vram >= 12) return GRILLE[2];
-    if (ram >= 15 && vram >= 6) return GRILLE[1];
-    return GRILLE[0];
+    // Mac à puce Apple : la mémoire vive sert aussi de mémoire vidéo.
+    if (d.apple_silicon) return ram >= 30 ? "16" : ram >= 15 ? "8" : "processeur";
+    if (vram >= 20) return "24";
+    if (vram >= 12) return "16";
+    if (vram >= 6) return "8";
+    return "processeur";
+  }
+  function recommander(d) {
+    const id = palierDe(d);
+    if (!id) return null;
+    const p = PALIERS.find((x) => x.id === id);
+    const m = CATALOGUE.find((x) => x.modele === p.conseille);
+    return { palier: id, libelle: p.libelle, modele: m.modele, taille: m.taille.toLocaleString("fr-FR") + " Go", quantification: m.quantification, duree: p.duree, inclus: m.inclus };
   }
 
   /* =========================================================================
@@ -267,7 +285,7 @@
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "installation", "guide"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "installation", "guide", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -282,6 +300,7 @@
     if (location.hash !== "#" + nom) history.replaceState(null, "", "#" + nom);
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
+    if (nom === "maj") afficherMiseAJour();
     if (nom === "export") majResumeExport();
     if (nom === "anonymiser") majIndicateurLocal();
     if (nom === "accueil") majEtat();
@@ -1137,7 +1156,9 @@
 
   async function chargerInstallation() {
     await chargerGuide("docs/GUIDE_INSTALLATION.md", "guide-installation", "sommaire-installation");
+    await lireModelesInstalles();
     rendreDiagnostic();
+    rendreCatalogue();
   }
 
   function rendreDiagnostic() {
@@ -1176,20 +1197,210 @@
     for (const [k, v] of lignes) tb.appendChild(el("tr", {}, [el("th", { scope: "row", texte: k }), el("td", { texte: String(v == null ? "" : v) })]));
     zone.appendChild(el("div", { classe: "tableau-conteneur" }, [el("table", {}, [tb])]));
     if (rec) {
-      // « ministral-3:latest » désigne la variante 8b (vérifié sur ollama.com le 15/11/2026).
-      const modeles = d.modeles || [];
-      const installe = modeles.includes(rec.modele) || (rec.modele === "ministral-3:8b" && modeles.includes("ministral-3:latest"));
+      const installe = modelesInstalles.includes(rec.modele) || (d.modeles || []).includes(rec.modele);
       zone.appendChild(
         el("div", { classe: "encadre-conseil" }, [
-          el("p", {}, [el("strong", { texte: "Recommandation : " + rec.modele }), " — " + rec.libelle + ". Taille " + rec.taille + " (" + rec.quantification + "), " + rec.disque + ". " + rec.duree + "."]),
-          installe ? el("p", { texte: "✓ Ce modèle est déjà installé." }) : el("p", {}, ["Pour l’installer (connexion Internet nécessaire une seule fois) : ", el("code", { texte: "ollama pull " + rec.modele })])
+          el("p", {}, [el("strong", { texte: "Modèle conseillé pour cet ordinateur : " + rec.modele }), " — " + rec.libelle + ". Taille " + rec.taille + " (" + rec.quantification + "), " + rec.duree + "."]),
+          installe
+            ? el("p", { texte: "✓ Ce modèle est installé." })
+            : el("p", {}, [
+                "Ce modèle n’est pas encore sur ce poste. ",
+                el("button", { type: "button", classe: "petit principal", texte: "Le télécharger (" + rec.taille + ")", onclick: () => telechargerModele(rec.modele) })
+              ])
         ])
       );
     }
-    if (d.ram_go && d.disque_libre_go && d.disque_libre_go < 10) {
-      zone.appendChild(el("p", { classe: "avertissement", texte: "Espace disque faible : libérez de la place avant de télécharger un modèle." }));
+  }
+
+  /* ---------- Catalogue : télécharger, utiliser, supprimer un modèle ---------- */
+  let modelesInstalles = [];
+  let telechargementEnCours = null; // AbortController
+
+  function urlOllama() {
+    return IA() ? IA().etat.ollama.url.replace(/\/+$/, "") : "http://localhost:11434";
+  }
+
+  async function lireModelesInstalles() {
+    try {
+      const r = await fetch(urlOllama() + "/api/tags", { cache: "no-store" });
+      const data = await r.json();
+      const noms = (data.models || []).map((m) => m.name);
+      // « ministral-3:latest » est la même chose que « ministral-3:8b ».
+      if (noms.includes("ministral-3:latest") && !noms.includes("ministral-3:8b")) noms.push("ministral-3:8b");
+      modelesInstalles = noms;
+      return true;
+    } catch (e) {
+      modelesInstalles = [];
+      return false;
     }
   }
+
+  async function rendreCatalogue() {
+    const zone = $("catalogue-modeles");
+    if (!zone) return;
+    const joignable = await lireModelesInstalles();
+    const rec = recommander(diagnostic);
+    const palierPoste = palierDe(diagnostic);
+    const actuel = IA() ? IA().etat.ollama.modele : "";
+    const libre = diagnostic && Number(diagnostic.disque_libre_go);
+    $("modeles-intro").textContent = !joignable
+      ? "L’IA locale ne répond pas : démarrez le kit avec « demarrer.bat » pour gérer les modèles."
+      : (rec ? "Votre ordinateur : " + (diagnostic && diagnostic.gpu && Number(diagnostic.vram_go) > 0 ? diagnostic.gpu + " (" + String(diagnostic.vram_go).replace(".", ",") + " Go de mémoire vidéo)" : rec.libelle.charAt(0).toLowerCase() + rec.libelle.slice(1)) + ". Modèle conseillé : " + rec.modele + ". " : "Configuration de l’ordinateur inconnue (diagnostic absent) : choisissez selon la mémoire de votre carte graphique. ") +
+        "Un modèle plus grand est plus précis mais plus lent ; s’il dépasse la mémoire de la carte graphique, il fonctionne quand même, beaucoup plus lentement.";
+    zone.innerHTML = "";
+    for (const p of PALIERS) {
+      const bloc = el("div", { classe: "palier-modeles" + (p.id === palierPoste ? " palier-poste" : "") }, [
+        el("h3", {}, [p.libelle, p.id === palierPoste ? el("span", { classe: "badge badge-ia", texte: "votre ordinateur" }) : null])
+      ]);
+      const grille = el("div", { classe: "grille-modeles" });
+      for (const m of CATALOGUE.filter((x) => x.palier === p.id)) {
+        const installe = modelesInstalles.includes(m.modele);
+        const conseille = rec && rec.modele === m.modele;
+        const tropGrand = palierPoste && ORDRE_PALIERS.indexOf(m.palier) > ORDRE_PALIERS.indexOf(palierPoste);
+        const etiquettes = el("div", { classe: "etiquettes" }, [
+          installe ? el("span", { classe: "etiquette ok", texte: "✓ installé" }) : null,
+          m.inclus ? el("span", { classe: "etiquette", texte: "inclus dans le kit" }) : el("span", { classe: "etiquette", texte: "à télécharger" }),
+          conseille ? el("span", { classe: "etiquette conseil", texte: "conseillé" }) : null,
+          actuel === m.modele || (actuel === "ministral-3:latest" && m.modele === "ministral-3:8b") ? el("span", { classe: "etiquette ok", texte: "utilisé" }) : null
+        ]);
+        const actions = el("div", { classe: "boutons" });
+        if (joignable && installe) {
+          if (!(actuel === m.modele || (actuel === "ministral-3:latest" && m.modele === "ministral-3:8b"))) {
+            actions.appendChild(el("button", { type: "button", classe: "petit principal", texte: "Utiliser", onclick: () => utiliserModele(m.modele) }));
+          }
+          actions.appendChild(el("button", { type: "button", classe: "petit doux", texte: "Supprimer", onclick: () => supprimerModele(m) }));
+        } else if (joignable) {
+          const manque = libre && libre < m.taille + 2;
+          const b = el("button", {
+            type: "button",
+            classe: "petit" + (conseille ? " principal" : ""),
+            texte: "Télécharger (" + m.taille.toLocaleString("fr-FR") + " Go)",
+            onclick: () => telechargerModele(m.modele)
+          });
+          if (manque || telechargementEnCours) b.disabled = true;
+          actions.appendChild(b);
+          if (manque) actions.appendChild(el("span", { classe: "note-normale", texte: "Espace disque insuffisant (" + libre + " Go libres)." }));
+        }
+        grille.appendChild(
+          el("div", { classe: "carte-modele" + (conseille ? " conseillee" : "") }, [
+            el("strong", { texte: m.modele }),
+            el("span", { classe: "meta", texte: m.editeur + " · " + m.taille.toLocaleString("fr-FR") + " Go · " + m.quantification }),
+            el("span", { texte: m.note + (tropGrand ? " Trop grand pour votre carte graphique : fonctionnera lentement." : "") }),
+            etiquettes,
+            actions
+          ])
+        );
+      }
+      bloc.appendChild(grille);
+      zone.appendChild(bloc);
+    }
+  }
+
+  async function telechargerModele(nom) {
+    const m = CATALOGUE.find((x) => x.modele === nom) || { taille: 0 };
+    if (telechargementEnCours) {
+      toast("Un téléchargement est déjà en cours.");
+      return;
+    }
+    const ok = await confirmer({
+      titre: "Télécharger le modèle " + nom,
+      texte:
+        "Le modèle (" + m.taille.toLocaleString("fr-FR") + " Go) va être téléchargé depuis la bibliothèque officielle d’Ollama, puis enregistré dans le dossier du kit. " +
+        "Une connexion à Internet est nécessaire pendant le téléchargement (plusieurs minutes) ; aucune observation n’est envoyée. Ensuite, le modèle fonctionne hors ligne.",
+      bouton: "Télécharger"
+    });
+    if (!ok) return;
+    telechargementEnCours = new AbortController();
+    $("progression-modele").hidden = false;
+    $("remplissage-modele").style.width = "0%";
+    $("texte-progression-modele").textContent = "Connexion à la bibliothèque des modèles…";
+    rendreCatalogue();
+    journal("Téléchargement du modèle " + nom + " lancé");
+    try {
+      const r = await fetch(urlOllama() + "/api/pull", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: nom, stream: true }),
+        signal: telechargementEnCours.signal
+      });
+      if (!r.ok || !r.body) throw new Error("l’IA locale a refusé le téléchargement (HTTP " + r.status + ")");
+      const lecteur = r.body.getReader();
+      const decodeur = new TextDecoder();
+      let tampon = "";
+      let fini = false;
+      for (;;) {
+        const { done, value } = await lecteur.read();
+        if (done) break;
+        tampon += decodeur.decode(value, { stream: true });
+        const lignes = tampon.split("\n");
+        tampon = lignes.pop();
+        for (const l of lignes) {
+          if (!l.trim()) continue;
+          const e = JSON.parse(l);
+          if (e.error) throw new Error(/dial|lookup|connect|network|timeout/i.test(e.error) ? "pas de connexion à Internet (ou accès bloqué par le réseau)" : e.error);
+          if (e.total && e.completed) {
+            const pct = Math.min(100, Math.round((100 * e.completed) / e.total));
+            $("remplissage-modele").style.width = pct + "%";
+            $("texte-progression-modele").textContent =
+              "Téléchargement de " + nom + " : " + pct + " % (" + (e.completed / 1e9).toFixed(1) + " / " + (e.total / 1e9).toFixed(1) + " Go)";
+          } else if (e.status) {
+            $("texte-progression-modele").textContent = nom + " : " + ({ "pulling manifest": "préparation…", "verifying sha256 digest": "vérification de l’intégrité…", "writing manifest": "enregistrement…", success: "terminé" }[e.status] || e.status);
+          }
+          if (e.status === "success") fini = true;
+        }
+      }
+      if (!fini) throw new Error("téléchargement interrompu");
+      $("remplissage-modele").style.width = "100%";
+      $("texte-progression-modele").textContent = "✓ " + nom + " est installé et vérifié.";
+      journal("Modèle " + nom + " téléchargé");
+      if (IA()) await IA().chargerModelesOllama(true);
+      const utiliser = await confirmer({ titre: "Modèle installé", texte: "Le modèle " + nom + " est prêt. Voulez-vous l’utiliser dès maintenant pour l’anonymisation et l’analyse ?", bouton: "Utiliser ce modèle" });
+      if (utiliser) utiliserModele(nom);
+    } catch (e) {
+      $("texte-progression-modele").textContent = e.name === "AbortError" ? "Téléchargement annulé." : "✗ Échec : " + (e.message || e) + ".";
+      journal("Téléchargement du modèle " + nom + " : " + (e.name === "AbortError" ? "annulé" : "échec"));
+    } finally {
+      telechargementEnCours = null;
+      rendreCatalogue();
+    }
+  }
+
+  function utiliserModele(nom) {
+    const ia = IA();
+    if (!ia) return;
+    const select = $("ollama-modele");
+    const cible = [...select.options].some((o) => o.value === nom) ? nom : nom === "ministral-3:8b" ? "ministral-3:latest" : nom;
+    select.value = cible;
+    select.dispatchEvent(new Event("change"));
+    toast("Modèle utilisé : " + nom);
+    journal("Modèle choisi manuellement : " + nom);
+    majEtat();
+    majIndicateurLocal();
+    rendreCatalogue();
+  }
+
+  async function supprimerModele(m) {
+    const ok = await confirmer({
+      titre: "Supprimer le modèle " + m.modele,
+      texte:
+        "Le modèle sera supprimé de ce poste et libérera environ " + m.taille.toLocaleString("fr-FR") + " Go." +
+        (m.inclus ? " Ce modèle fait partie du kit livré : « verifier-integrite.bat » signalera ses fichiers comme manquants." : "") +
+        " Vous pourrez le télécharger à nouveau plus tard (Internet nécessaire).",
+      bouton: "Supprimer"
+    });
+    if (!ok) return;
+    const noms = m.modele === "ministral-3:8b" ? ["ministral-3:8b", "ministral-3:latest"] : [m.modele];
+    for (const n of noms) {
+      await fetch(urlOllama() + "/api/delete", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: n }) }).catch(() => null);
+    }
+    journal("Modèle supprimé : " + m.modele);
+    if (IA()) await IA().chargerModelesOllama(true);
+    toast("Modèle supprimé : " + m.modele);
+    rendreCatalogue();
+  }
+
+  $("btn-actualiser-modeles").addEventListener("click", rendreCatalogue);
+  $("btn-annuler-modele").addEventListener("click", () => telechargementEnCours && telechargementEnCours.abort());
 
   $("btn-tester-ollama").addEventListener("click", async () => {
     const ia = IA();
@@ -1316,6 +1527,111 @@
     rendreRapport();
     activerOnglet((location.hash || "#accueil").slice(1));
   })();
+
+
+  /* =========================================================================
+   * Mise à jour : comparaison avec la dernière version publiée
+   * ========================================================================= */
+  // Seule adresse Internet consultée par le kit lui-même (fichier public, aucune donnée envoyée).
+  const URL_MANIFESTE = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json";
+  const CLE_MAJ = "iales.maj";
+  const etatMaj = (() => {
+    try {
+      return Object.assign({ auto: true, date: null, publiee: null }, JSON.parse(localStorage.getItem(CLE_MAJ) || "{}"));
+    } catch (e) {
+      return { auto: true, date: null, publiee: null };
+    }
+  })();
+  const sauverEtatMaj = () => {
+    try {
+      localStorage.setItem(CLE_MAJ, JSON.stringify(etatMaj));
+    } catch (e) {
+      /* stockage indisponible */
+    }
+  };
+  function comparerVersions(a, b) {
+    const pa = String(a).split(".").map((x) => parseInt(x, 10) || 0);
+    const pb = String(b).split(".").map((x) => parseInt(x, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+  const versionInstallee = () => (window.VERSION_KIT || {}).numero || "0";
+
+  function afficherMiseAJour() {
+    const v = window.VERSION_KIT || { numero: "?", date: "" };
+    $("maj-installee").textContent = v.numero + (v.date ? " (" + new Date(v.date).toLocaleDateString("fr-FR") + ")" : "");
+    $("maj-auto").checked = etatMaj.auto;
+    $("maj-date").textContent = etatMaj.date ? new Date(etatMaj.date).toLocaleString("fr-FR") : "jamais";
+    const m = etatMaj.publiee;
+    const dd = $("maj-publiee");
+    const message = $("maj-message");
+    const retard = m && comparerVersions(m.version, versionInstallee()) > 0;
+    $("pastille-maj").hidden = !retard;
+    $("maj-procedure").hidden = !(retard && kit.actif);
+    dd.className = m ? (retard ? "en-retard" : "a-jour") : "";
+    dd.textContent = m ? m.version + (m.date ? " (" + new Date(m.date).toLocaleDateString("fr-FR") + ")" : "") : "non vérifiée";
+    if (!kit.actif) {
+      message.className = "encadre-conseil";
+      message.textContent = "Vous utilisez la version en ligne : elle est toujours la dernière publiée. La mise à jour ne concerne que le kit installé sur un poste (dossier copié depuis la clé USB).";
+    } else if (!m) {
+      message.className = "encadre-conseil";
+      message.textContent = "Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).";
+    } else if (retard) {
+      message.className = "encadre-alerte";
+      message.textContent = "Une nouvelle version (" + m.version + ") est disponible. Suivez la procédure ci-dessous pour l’installer.";
+    } else {
+      message.className = "encadre-conseil";
+      message.textContent = "✓ Votre kit est à jour : vous disposez de la dernière version publiée.";
+    }
+    const zone = $("maj-nouveautes");
+    zone.hidden = !(retard && m.nouveautes);
+    if (retard && m.nouveautes && window.Markdown) {
+      zone.innerHTML = "";
+      window.Markdown.rendre("### Nouveautés de la version " + m.version + "\n\n" + m.nouveautes, zone, {});
+    }
+  }
+
+  async function verifierMiseAJour(manuel) {
+    const bouton = $("btn-verifier-maj");
+    bouton.disabled = true;
+    try {
+      const r = await fetch(URL_MANIFESTE + "?t=" + Date.now(), { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!r.ok) throw new Error("réponse " + r.status);
+      const m = await r.json();
+      if (!m || typeof m.version !== "string" || !/^\d+(\.\d+){1,3}$/.test(m.version)) throw new Error("manifeste illisible");
+      etatMaj.publiee = { version: m.version, date: m.date || "", nouveautes: typeof m.nouveautes === "string" ? m.nouveautes.slice(0, 8000) : "" };
+      etatMaj.date = new Date().toISOString();
+      sauverEtatMaj();
+      const retard = comparerVersions(m.version, versionInstallee()) > 0;
+      if (retard) journal("Mise à jour disponible : version " + m.version);
+      if (manuel || retard) toast(retard ? "Nouvelle version " + m.version + " disponible — onglet « Mise à jour »." : "Votre kit est à jour.");
+    } catch (e) {
+      if (manuel) {
+        const message = $("maj-message");
+        message.className = "encadre-alerte";
+        message.textContent = "Vérification impossible (" + e.message + "). Le poste est peut-être sans Internet : réessayez plus tard ou demandez le paquet de mise à jour au référent.";
+        bouton.disabled = false;
+        return;
+      }
+    }
+    bouton.disabled = false;
+    afficherMiseAJour();
+  }
+  $("btn-verifier-maj").addEventListener("click", () => verifierMiseAJour(true));
+  $("maj-auto").addEventListener("change", (ev) => {
+    etatMaj.auto = ev.target.checked;
+    sauverEtatMaj();
+  });
+  // Vérification automatique : au plus une fois par jour, uniquement dans le kit.
+  setTimeout(() => {
+    afficherMiseAJour();
+    if (!kit.actif || !etatMaj.auto) return;
+    if (etatMaj.date && Date.now() - new Date(etatMaj.date).getTime() < 24 * 3600 * 1000) return;
+    verifierMiseAJour(false);
+  }, 4000);
 
   /* Surveillance : si le kit est arrêté (fenêtre fermée, arreter.bat) alors que la page reste ouverte,
      on le signale clairement au lieu de laisser apparaître des erreurs d’IA incompréhensibles. */

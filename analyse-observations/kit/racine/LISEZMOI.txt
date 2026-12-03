@@ -5,7 +5,8 @@ Version : voir le fichier VERSION ; historique : CHANGELOG.md
 RIEN À INSTALLER
   Le kit contient déjà l'IA locale (Ollama), ses modèles, Node.js et Python (dossier outils-integres).
   Aucun programme n'est installé sur l'ordinateur, aucun droit d'administrateur n'est nécessaire,
-  aucune connexion à Internet n'est utilisée.
+  aucune connexion à Internet n'est utilisée (sauf, si vous le souhaitez, pour vérifier les mises à jour
+  ou télécharger un modèle d'IA plus puissant adapté à votre carte graphique).
 
 DÉMARRER (Windows 10/11)
   1. Double-cliquez sur  demarrer.bat
@@ -17,6 +18,15 @@ ARRÊTER
 
 VÉRIFIER LA COPIE DU KIT
   Double-cliquez sur  verifier-integrite.bat  (compare chaque fichier à SOMMES-SHA256.txt).
+
+METTRE À JOUR
+  L'onglet « Mise à jour » indique si une nouvelle version existe. Pour l'installer : fermez le
+  navigateur, double-cliquez sur  mettre-a-jour.bat  et répondez O. Seuls les fichiers modifiés sont
+  téléchargés et contrôlés (SHA-256) ; vos données et l'IA intégrée ne sont pas touchées.
+
+MODÈLES D'IA SELON VOTRE ORDINATEUR
+  Onglet « Installation » > « Modèles d'IA de ce poste » : le kit détecte la mémoire de la carte
+  graphique (NVIDIA 8, 16 ou 24 Go) et propose le modèle adapté, téléchargeable en un clic.
 
 CONTENU
   application/      le logiciel (remplacé à chaque mise à jour)

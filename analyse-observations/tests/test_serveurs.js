@@ -92,8 +92,8 @@ async function tester(nom, port) {
       assert.strictEqual(r.statut, 200);
       assert.match(r.entetes["content-type"], /text\/html/);
       const csp = r.entetes["content-security-policy"];
-      assert.match(csp, /connect-src 'self' http:\/\/localhost:\* http:\/\/127\.0\.0\.1:\*(;|$)/);
-      assert.ok(!/https:/.test(csp), "aucun domaine externe par défaut");
+      assert.match(csp, /connect-src 'self' http:\/\/localhost:\* http:\/\/127\.0\.0\.1:\* https:\/\/belkacemi30\.github\.io\/Applications-test-Mistral\/analyse-observations\/manifeste\.json(;|$)/);
+      assert.strictEqual((csp.match(/https:/g) || []).length, 1, "seul le manifeste de mise à jour est autorisé par défaut");
       assert.strictEqual(r.entetes["x-content-type-options"], "nosniff");
     });
     await verifier("api/etat : kit, version " + VERSION + ", IA externe désactivée", async () => {
@@ -143,7 +143,7 @@ async function tester(nom, port) {
       const e = JSON.parse((await requete(port, "GET", "/api/etat")).corps);
       assert.strictEqual(e.ia_externe, true);
       await requete(port, "PUT", "/api/config", { corps: JSON.stringify({ ia_externe: false }), entetes: { "X-Kit": "1" } });
-      assert.ok(!/https:/.test((await requete(port, "GET", "/")).entetes["content-security-policy"]));
+      assert.strictEqual(((await requete(port, "GET", "/")).entetes["content-security-policy"].match(/https:/g) || []).length, 1);
     });
     await verifier("diagnostic absent → 404, présent → servi", async () => {
       assert.strictEqual((await requete(port, "GET", "/api/diagnostic")).statut, 404);

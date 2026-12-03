@@ -49,7 +49,8 @@ function Lire-Config {
 
 function Politique {
   $c = Lire-Config
-  $connect = @("'self'", "http://localhost:*", "http://127.0.0.1:*")
+  # Seul fichier public lu pour savoir si une nouvelle version existe (aucune donnée envoyée).
+  $connect = @("'self'", "http://localhost:*", "http://127.0.0.1:*", "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json")
   if ($c.ia_externe) { $connect += $c.hotes_externes }
   return (@(
     "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",

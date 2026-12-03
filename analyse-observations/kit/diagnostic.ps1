@@ -79,9 +79,11 @@ if (-not $version -and $installe) {
 
 # Seuils tolérants : 32 Go physiques apparaissent souvent comme ~31,7 Go utilisables.
 # Recommandation (même grille que l'application : js/kit.js et docs/GRILLE_MODELES.md)
-if ($ram -ge 30 -and $vram -ge 12) { $palier = "confortable"; $modele = "ministral-3:8b" }
-elseif ($ram -ge 15 -and $vram -ge 6) { $palier = "intermediaire"; $modele = "ministral-3:8b" }
-else { $palier = "minimal"; $modele = "ministral-3:3b" }
+# Paliers selon la mémoire de la carte graphique (même grille que l'application, vérifiée le 03/12/2026)
+if ($vram -ge 20) { $palier = "24"; $modele = "mistral-small3.2:24b" }
+elseif ($vram -ge 12) { $palier = "16"; $modele = "ministral-3:14b" }
+elseif ($vram -ge 6) { $palier = "8"; $modele = "ministral-3:8b" }
+else { $palier = "processeur"; $modele = "ministral-3:3b" }
 
 $diag = [ordered]@{
   date = (Get-Date).ToString("dd/MM/yyyy HH:mm")
@@ -113,6 +115,6 @@ Write-Host ("Ollama           : " + $(if ($actif -and $Integre) { "intégré au 
 Write-Host ("Modèles installés: " + $(if ($modeles.Count) { $modeles -join ", " } else { "aucun" }))
 Write-Host ("Recommandation   : $modele (configuration $palier)") -ForegroundColor Green
 if (-not ($modeles -contains $modele) -and -not ($modele -eq "ministral-3:8b" -and $modeles -contains "ministral-3:latest")) {
-  Write-Host "  Pour l'installer (Internet nécessaire une seule fois) : ollama pull $modele" -ForegroundColor Yellow
+  Write-Host "  Ce modèle peut être téléchargé depuis l'onglet « Installation » de l'application (Internet nécessaire une fois)." -ForegroundColor Yellow
 }
 Write-Host ("Résultat enregistré : " + $Sortie)

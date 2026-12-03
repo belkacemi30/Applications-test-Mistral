@@ -72,6 +72,10 @@ RE_COURRIEL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 RE_TEL = re.compile(r"(?<!\d)(?:(?:\+|00)33[\s.-]?[1-9]|0[1-9])(?:[\s.-]?\d{2}){4}(?!\d)")
 
 
+# Manifeste de mise à jour publié avec le site (seule URL externe lue par le kit lui-même).
+URL_MISE_A_JOUR = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json"
+
+
 def controler(fichiers):
     for source, cible in fichiers:
         if source.suffix not in (".html", ".css", ".js", ".csv", ".json", ".md", ".txt", ".vtt"):
@@ -85,7 +89,7 @@ def controler(fichiers):
         if source.suffix == ".js" and rel != "kit/serveur.js":
             for url in RE_URL.findall(texte):
                 hote = re.sub(r"^https?://([^/:]+).*$", r"\1", url)
-                if hote in ("localhost", "127.0.0.1") or hote in DOMAINES_IA_EXTERNE or hote.endswith(("openxmlformats.org", "w3.org")):
+                if hote in ("localhost", "127.0.0.1") or hote in DOMAINES_IA_EXTERNE or url.startswith(URL_MISE_A_JOUR) or hote.endswith(("openxmlformats.org", "w3.org")):
                     continue
                 if "/library/" in url or rel == "js/markdown.js":
                     continue
@@ -110,7 +114,7 @@ def construire():
     verifier_version()
     generer_guides()
     fichiers = list(fichiers_application())
-    racine_kit = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "demarrer.command", "demarrer.sh", "LISEZMOI.txt")]
+    racine_kit = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "mettre-a-jour.bat", "demarrer.command", "demarrer.sh", "LISEZMOI.txt")]
     racine_kit += [(RACINE / "CHANGELOG.md", "CHANGELOG.md"), (RACINE / "VERSION", "VERSION")]
     tout = racine_kit + fichiers
     controler(tout)

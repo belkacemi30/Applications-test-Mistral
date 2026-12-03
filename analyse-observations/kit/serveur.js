@@ -66,9 +66,12 @@ function lireConfig() {
   }
 }
 
+const URL_MISE_A_JOUR = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json";
+
 function politiqueSecurite() {
   const c = lireConfig();
-  const connect = ["'self'", "http://localhost:*", "http://127.0.0.1:*"].concat(c.ia_externe ? c.hotes_externes : []);
+  // URL_MISE_A_JOUR : seul fichier public lu pour savoir si une nouvelle version existe (aucune donnée envoyée).
+  const connect = ["'self'", "http://localhost:*", "http://127.0.0.1:*", URL_MISE_A_JOUR].concat(c.ia_externe ? c.hotes_externes : []);
   return [
     "default-src 'self'",
     "script-src 'self'",
