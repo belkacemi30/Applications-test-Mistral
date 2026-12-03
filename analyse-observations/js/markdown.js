@@ -28,6 +28,18 @@
         continue;
       }
       let m;
+      // Infographie : <!-- infographie: nom | légende -->  (fichier docs/infographies/nom.svg)
+      if ((m = l.match(/^\s*<!--\s*infographie:\s*([a-z0-9-]+)\s*(?:\|\s*(.*?))?\s*-->\s*$/))) {
+        blocs.push({ type: "infographie", nom: m[1], legende: m[2] || "" });
+        i++;
+        continue;
+      }
+      // Autres commentaires HTML : ignorés (jamais affichés).
+      if (/^\s*<!--/.test(l)) {
+        while (i < lignes.length && !/-->/.test(lignes[i])) i++;
+        i++;
+        continue;
+      }
       if ((m = l.match(/^```(\w*)/))) {
         const contenu = [];
         i++;
@@ -202,6 +214,21 @@
           case "hr":
             e = doc.createElement("hr");
             break;
+          case "infographie": {
+            e = doc.createElement("figure");
+            e.className = "infographie";
+            const img = doc.createElement("img");
+            img.src = ((options && options.dossierInfographies) || "docs/infographies/") + b.nom + ".svg";
+            img.alt = b.legende || b.nom;
+            img.loading = "lazy";
+            e.appendChild(img);
+            if (b.legende) {
+              const fc = doc.createElement("figcaption");
+              fc.textContent = b.legende;
+              e.appendChild(fc);
+            }
+            break;
+          }
           case "citation":
             e = doc.createElement("blockquote");
             construire(b.blocs, e);

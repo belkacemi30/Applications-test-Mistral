@@ -18,6 +18,8 @@ Il vous faut seulement :
 - Windows 10 ou 11 (64 bits) et un navigateur à jour (Edge, Chrome ou Firefox) ;
 - environ **25 Go d’espace libre** si vous copiez le kit sur l’ordinateur (ou une clé USB / un disque d’au moins **32 Go**).
 
+<!-- infographie: architecture-kit | Tout fonctionne sur votre ordinateur ; Internet est bloqué par défaut -->
+
 ## 2. Contenu du kit
 
 | Élément | Rôle |
@@ -31,6 +33,8 @@ Il vous faut seulement :
 | `LISEZMOI.txt`, `CHANGELOG.md`, `VERSION`, `SOMMES-SHA256.txt` | Informations et contrôle d’intégrité. |
 
 ## 3. Mettre le kit en place
+
+<!-- infographie: installation-etapes | Mettre le kit en place en quatre étapes -->
 
 1. Copiez le dossier `kit-campus-iales-v3.1.0` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
    - Évitez les dossiers synchronisés avec un service en ligne (OneDrive, Dropbox…) : le dossier `donnees/` contiendra des données personnelles.
@@ -48,6 +52,8 @@ Il vous faut seulement :
 ## 4. Le modèle d’IA adapté à votre ordinateur
 
 Au démarrage, le diagnostic détecte la mémoire vive, la carte graphique et sa mémoire, puis l’application **choisit automatiquement** le modèle adapté parmi ceux inclus dans le kit (vous pouvez en changer dans *Paramètres IA*). Résultat visible dans l’onglet **Installation**.
+
+<!-- infographie: paliers-modeles | Le modèle d’IA est choisi selon la puissance de l’ordinateur -->
 
 | Palier | Configuration | Modèle choisi | Taille | Durée par observation |
 |---|---|---|---|---|

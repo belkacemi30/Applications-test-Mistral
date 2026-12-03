@@ -28,6 +28,21 @@ function Lire-Url([string]$url) {
   } catch { return $null }
 }
 
+function Accepte-Site([int]$port) {
+  # Vérifie que l'IA locale accepte le site en ligne de l'association (réglage OLLAMA_ORIGINS).
+  try {
+    $r = [Net.WebRequest]::Create("http://127.0.0.1:$port/api/tags")
+    $r.Method = "OPTIONS"
+    $r.Proxy = $null
+    $r.Headers.Add("Origin", "https://belkacemi30.github.io")
+    $r.Headers.Add("Access-Control-Request-Method", "GET")
+    $rep = $r.GetResponse()
+    $ok = [int]$rep.StatusCode -lt 300
+    $rep.Close()
+    return $ok
+  } catch { return $false }
+}
+
 $Host.UI.RawUI.WindowTitle = "Campus IAlès — Analyse des observations $Version"
 Write-Host "Campus IAlès — kit « Analyse des observations », version $Version" -ForegroundColor Cyan
 
@@ -48,6 +63,12 @@ $Integre = $false
 if (Test-Path -LiteralPath $OllamaKit) {
   $Integre = $true
   $OllamaUrl = "http://localhost:$PortOllamaKit"
+  # Une IA du kit déjà démarrée avec d'anciens réglages (refusant le site de l'association) est relancée.
+  if ((Lire-Url "http://127.0.0.1:$PortOllamaKit/api/version") -and -not (Accepte-Site $PortOllamaKit)) {
+    Write-Host "Relance de l'IA locale du kit avec les réglages à jour…"
+    Get-CimInstance Win32_Process -Filter "Name='ollama.exe'" | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($Outils, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    for ($i = 0; $i -lt 20 -and (Lire-Url "http://127.0.0.1:$PortOllamaKit/api/version"); $i++) { Start-Sleep -Milliseconds 250 }
+  }
   if (Lire-Url "http://127.0.0.1:$PortOllamaKit/api/version") {
     Write-Host "L'IA locale du kit (Ollama intégré) est déjà démarrée." -ForegroundColor Green
   } else {
@@ -58,6 +79,9 @@ if (Test-Path -LiteralPath $OllamaKit) {
     $env:OLLAMA_NOPRUNE = "1"
     $env:OLLAMA_KEEP_ALIVE = "15m"
     $env:OLLAMA_NOHISTORY = "1"
+    # Le site en ligne de l'association peut utiliser l'IA locale du kit (en plus des pages servies par ce PC).
+    # Les pages ouvertes depuis un fichier (origine « null ») restent refusées.
+    $env:OLLAMA_ORIGINS = "https://belkacemi30.github.io"
     Start-Process -FilePath $OllamaKit -ArgumentList "serve" -WindowStyle Hidden -WorkingDirectory (Split-Path $OllamaKit)
     for ($i = 0; $i -lt 40 -and -not (Lire-Url "http://127.0.0.1:$PortOllamaKit/api/version"); $i++) { Start-Sleep -Milliseconds 500 }
     if (Lire-Url "http://127.0.0.1:$PortOllamaKit/api/version") {

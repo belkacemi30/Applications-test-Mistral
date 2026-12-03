@@ -20,6 +20,8 @@ Deux principes guident le kit :
 | **Pseudonymisation** | On remplace les identifiants par des pseudonymes stables (`[PSEUDO-01]`) ; une table permet, si elle est conservée, de retrouver les personnes. | **Oui** (avec la table, ou par recoupement) | **Oui** |
 | **Anonymisation irréversible** | On supprime les identifiants directs **et** on généralise les quasi-identifiants, de sorte qu’aucune ré-identification ne soit raisonnablement possible. | **Non** | **Non** (si elle est réussie) |
 
+<!-- infographie: pseudo-anonym | Pseudonymiser pour travailler, anonymiser pour diffuser -->
+
 **Textes de référence**
 - **Donnée à caractère personnel** — RGPD, article 4, point 1 : toute information se rapportant à une personne physique identifiée ou identifiable, directement ou indirectement (nom, numéro d’identification, données de localisation, identifiant en ligne, éléments propres à son identité physique, économique, culturelle ou sociale…).
 - **Pseudonymisation** — RGPD, article 4, point 5 : un traitement tel que les données ne peuvent plus être attribuées à une personne précise **sans informations supplémentaires**, à condition que ces informations soient **conservées séparément** et protégées.
@@ -52,6 +54,8 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 
 ## 4. Mode d’emploi dans le kit
 
+<!-- infographie: chaine-traitement | La chaîne de traitement d’une observation -->
+
 1. Onglet **Anonymiser / Pseudonymiser** : choisissez le mode. Lisez l’avertissement affiché.
 2. **Pseudonymisation** : cochez « Conserver un tableau de correspondance chiffré » **seulement** si vous aurez besoin de réidentifier ; choisissez alors une phrase de passe d’au moins 12 caractères, que vous conservez à part (elle n’est enregistrée nulle part).
 3. **Anonymisation** : une confirmation en deux étapes vous demande d’attester que l’original est sauvegardé dans un espace sécurisé.
@@ -70,6 +74,8 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 
 ### Piège 1 — La ré-identification par recoupement
 Une **combinaison** d’informations anodines suffit souvent à reconnaître quelqu’un : « *l’adjoint au maire, éleveur au lieu-dit des Crozes* », « *agricultrice de 72 ans, parcelle ZB 117* ». Dans une petite commune, profession + lieu + date désignent une seule personne. **Anonymiser, ce n’est pas seulement retirer les noms** : il faut aussi généraliser les quasi-identifiants (fonction, lieu précis, parcelle, date exacte, âge, nom d’exploitation, situation familiale rare).
+
+<!-- infographie: recoupement | Le piège du recoupement -->
 
 ### Piège 2 — La fausse sécurité du simple remplacement des noms
 Remplacer « Jeanne Martinet » par `[PERSONNE]` ne suffit pas si le texte dit encore « *j’habite en face de la parcelle ZB 117, mon mari est malade* ». Un texte pseudonymisé **reste une donnée personnelle** ; ne le traitez jamais comme anonyme.
@@ -108,6 +114,8 @@ Les données pseudonymisées **restent personnelles** : les envoyer à un servic
 ## 7. Utiliser une IA externe (API ou abonnement)
 
 Règle de l’association Campus IAlès : **une IA externe ne reçoit que des contributions anonymisées de façon irréversible et validées** (ou le registre de démonstration, déjà anonymisé). Les textes originaux, pseudonymisés ou saisis à la main sont **toujours refusés**, même sans identifiant apparent. L’IA locale intégrée au kit, elle, accepte tous les textes : elle ne quitte pas votre ordinateur.
+
+<!-- infographie: regle-ia-externe | Quand une IA externe peut-elle être utilisée ? -->
 
 Désactivée par défaut. Pour l’utiliser :
 1. Anonymisez irréversiblement vos contributions (onglet *Anonymiser / Pseudonymiser*, mode « anonymisation irréversible »), relisez-les et **validez-les**.

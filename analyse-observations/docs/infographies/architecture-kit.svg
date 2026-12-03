@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title id="t">Architecture du kit</title>
+  <desc id="d">Tout fonctionne sur l’ordinateur : le navigateur dialogue avec le serveur du kit, qui s’appuie sur l’IA locale et ses modèles ; vos données restent dans le dossier donnees. Internet est bloqué par défaut ; une IA externe n’est possible que pour des contributions anonymisées et validées.</desc>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+    <marker id="fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A6D00"/></marker>
+  </defs>
+  <rect width="960" height="430" fill="#FFFFFF"/>
+  <!-- Ordinateur -->
+  <rect x="16" y="16" width="664" height="398" rx="18" fill="#F4F7FB" stroke="#0E2747" stroke-width="2"/>
+  <rect x="16" y="16" width="664" height="44" rx="18" fill="#0E2747"/>
+  <rect x="16" y="40" width="664" height="20" fill="#0E2747"/>
+  <text x="40" y="45" font-size="18" font-weight="700" fill="#FFFFFF">Votre ordinateur — aucune installation, aucun réglage modifié</text>
+  <!-- Navigateur -->
+  <rect x="40" y="88" width="180" height="108" rx="12" fill="#FFFFFF" stroke="#94A3B8"/>
+  <rect x="40" y="88" width="180" height="24" rx="12" fill="#DCE8F7"/>
+  <rect x="40" y="100" width="180" height="12" fill="#DCE8F7"/>
+  <circle cx="56" cy="100" r="4" fill="#94A3B8"/><circle cx="70" cy="100" r="4" fill="#94A3B8"/><circle cx="84" cy="100" r="4" fill="#94A3B8"/>
+  <text x="130" y="146" font-size="18" font-weight="700" fill="#0E2747" text-anchor="middle">Navigateur</text>
+  <text x="130" y="172" font-size="14" fill="#475569" text-anchor="middle">l’application</text>
+  <!-- Serveur -->
+  <rect x="262" y="88" width="180" height="108" rx="12" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="352" y="132" font-size="18" font-weight="700" fill="#0E2747" text-anchor="middle">Serveur du kit</text>
+  <text x="352" y="158" font-size="14" fill="#475569" text-anchor="middle">localhost:3030</text>
+  <text x="352" y="178" font-size="13" fill="#64748B" text-anchor="middle">Node.js inclus</text>
+  <!-- IA -->
+  <rect x="484" y="88" width="172" height="108" rx="12" fill="#E7F3EE" stroke="#0B7A55" stroke-width="1.5"/>
+  <text x="570" y="132" font-size="18" font-weight="700" fill="#0B5E43" text-anchor="middle">IA locale</text>
+  <text x="570" y="158" font-size="14" fill="#0B5E43" text-anchor="middle">Ollama intégré</text>
+  <text x="570" y="178" font-size="13" fill="#3F6F5E" text-anchor="middle">port 11435</text>
+  <line x1="222" y1="142" x2="258" y2="142" stroke="#334155" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="444" y1="142" x2="480" y2="142" stroke="#334155" stroke-width="2.5" marker-end="url(#f)"/>
+  <!-- Modèles -->
+  <rect x="484" y="250" width="172" height="96" rx="12" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="570" y="288" font-size="17" font-weight="700" fill="#0E2747" text-anchor="middle">Modèles d’IA</text>
+  <text x="570" y="312" font-size="13" fill="#475569" text-anchor="middle">ministral-3, qwen</text>
+  <text x="570" y="331" font-size="13" fill="#64748B" text-anchor="middle">outils-integres/</text>
+  <line x1="570" y1="198" x2="570" y2="246" stroke="#334155" stroke-width="2.5" marker-end="url(#f)"/>
+  <!-- Données -->
+  <rect x="262" y="250" width="180" height="96" rx="12" fill="#FFFFFF" stroke="#94A3B8"/>
+  <path d="M280 280h18l5 6h21v26h-44z" fill="#DCE8F7" stroke="#5B7DB1"/>
+  <text x="384" y="292" font-size="17" font-weight="700" fill="#0E2747" text-anchor="middle">Vos données</text>
+  <text x="384" y="316" font-size="13" fill="#475569" text-anchor="middle">dossier donnees/</text>
+  <line x1="352" y1="198" x2="352" y2="246" stroke="#334155" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="40" y="384" font-size="15" fill="#334155">✓ Les observations ne quittent jamais l’ordinateur pendant l’anonymisation.</text>
+  <!-- Internet -->
+  <path d="M766 150c-30 0-46-34-18-48 2-30 44-38 60-14 22-20 64-6 60 22 30 4 30 40 2 40z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="816" y="138" font-size="17" font-weight="700" fill="#334155" text-anchor="middle">Internet</text>
+  <rect x="800" y="168" width="32" height="26" rx="4" fill="#0E2747"/>
+  <path d="M806 168v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#0E2747" stroke-width="3"/>
+  <text x="816" y="218" font-size="14" font-weight="700" fill="#0E2747" text-anchor="middle">bloqué par défaut</text>
+  <line x1="682" y1="120" x2="736" y2="120" stroke="#B42318" stroke-width="3"/>
+  <line x1="700" y1="108" x2="718" y2="132" stroke="#B42318" stroke-width="3"/>
+  <line x1="718" y1="108" x2="700" y2="132" stroke="#B42318" stroke-width="3"/>
+  <!-- IA externe optionnelle -->
+  <path d="M130 198 C130 230 700 240 790 240" fill="none" stroke="#8A6D00" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#fv)"/>
+  <rect x="700" y="262" width="236" height="128" rx="12" fill="#FFF8E1" stroke="#D4A72C"/>
+  <text x="818" y="290" font-size="15" font-weight="700" fill="#6B5200" text-anchor="middle">IA externe (option)</text>
+  <text x="818" y="314" font-size="13" fill="#6B5200" text-anchor="middle">API ou abonnement</text>
+  <text x="818" y="338" font-size="13" fill="#6B5200" text-anchor="middle">contributions anonymisées</text>
+  <text x="818" y="356" font-size="13" fill="#6B5200" text-anchor="middle">et validées uniquement,</text>
+  <text x="818" y="374" font-size="13" fill="#6B5200" text-anchor="middle">après autorisation</text>
+</svg>

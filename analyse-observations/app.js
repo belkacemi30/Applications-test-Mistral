@@ -661,11 +661,13 @@ if (typeof document !== "undefined") {
       texte = "✓ Le serveur local de l’application dispose d’une clé Mistral : il est utilisé pour les analyses (modèle " + (etat.serveurModele || MODELE_DEFAUT) + ").";
     } else if (f === "ollama") {
       texte = etat.ollamaDetecte
-        ? "✓ Ollama est détecté sur ce PC. Les observations sont analysées localement : rien ne quitte votre ordinateur, sans coût ni clé."
-        : "Ollama n’est pas joignable à " + etat.ollama.url + ". Lancez Ollama, puis cliquez sur « Enregistrer et tester ».";
-      if (!pageServieEnLocal()) {
+        ? "✓ IA locale détectée (" + etat.ollama.url + "). Les observations sont analysées sur ce PC : rien ne quitte votre ordinateur, sans coût ni clé."
+        : "IA locale non joignable. Démarrez le kit Campus IAlès (double-clic sur « demarrer.bat »), puis cliquez sur « Enregistrer et tester ».";
+      if (!etat.ollamaDetecte && /^file:/.test(location.protocol)) {
+        texte += " Cette page a été ouverte directement depuis un fichier : ouvrez plutôt l’application avec « demarrer.bat » (adresse http://localhost:3030).";
+      } else if (!etat.ollamaDetecte && !pageServieEnLocal()) {
         texte +=
-          " Important : cette page n’est pas servie depuis votre PC (GitHub Pages ou fichier ouvert par double-clic) ; Ollama refuse alors les appels. Lancez plutôt l’application avec « lancer-local.bat », ou autorisez cette adresse dans Ollama (variable OLLAMA_ORIGINS, voir le README).";
+          " Sur ce site en ligne, l’IA locale fonctionne lorsque le kit est démarré sur votre PC (son IA intégrée accepte ce site). Sinon, choisissez une IA externe (uniquement pour des contributions anonymisées).";
       }
     } else if (f === "openwebui") {
       texte =
@@ -1081,26 +1083,39 @@ if (typeof document !== "undefined") {
     return noms.find((n) => /^ministral-3:(8b|latest)$/i.test(n)) || noms.find((n) => /^ministral|^mistral/i.test(n)) || noms.find((n) => /qwen|llama|gemma/i.test(n)) || noms[0] || "";
   }
 
+  /** Adresses essayées : celle réglée, puis (si non fixée à la main) l’IA intégrée au kit et l’Ollama installé. */
+  function adressesOllamaCandidates() {
+    const actuelle = sansBarreFinale(etat.ollama.url);
+    if (etat.ollama.urlManuelle || (etat.kit && etat.kit.ollama_url)) return [actuelle];
+    return [actuelle, "http://localhost:11435", OLLAMA_URL_DEFAUT].filter((u, i, t) => t.indexOf(u) === i);
+  }
+
   async function chargerModelesOllama(silencieux) {
-    const url = sansBarreFinale(etat.ollama.url);
-    const controleur = new AbortController();
-    const minuterie = setTimeout(() => controleur.abort(), silencieux ? 2500 : 8000);
-    try {
-      const r = await fetch(url + "/api/tags", { signal: controleur.signal });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const data = await r.json();
-      const noms = (data.models || []).filter(estModeleTexte).map((m) => m.name).sort();
-      etat.ollamaDetecte = true;
-      etat.ollama.modele = remplirSelectModeles($("ollama-modele"), noms, choisirModeleParDefaut(noms, etat.ollama.modele));
-      stock.ecrire(CLE_OLLAMA, etat.ollama);
-      return noms;
-    } catch (e) {
-      etat.ollamaDetecte = false;
-      if (!silencieux) throw new Error(messageOllamaInjoignable());
-      return null;
-    } finally {
-      clearTimeout(minuterie);
+    for (const url of adressesOllamaCandidates()) {
+      const controleur = new AbortController();
+      const minuterie = setTimeout(() => controleur.abort(), silencieux ? 2500 : 8000);
+      try {
+        const r = await fetch(url + "/api/tags", { signal: controleur.signal });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json();
+        const noms = (data.models || []).filter(estModeleTexte).map((m) => m.name).sort();
+        etat.ollamaDetecte = true;
+        if (url !== sansBarreFinale(etat.ollama.url)) {
+          etat.ollama.url = url; // IA trouvée à l’autre adresse (kit démarré, ou Ollama installé)
+          $("ollama-url").value = url;
+        }
+        etat.ollama.modele = remplirSelectModeles($("ollama-modele"), noms, choisirModeleParDefaut(noms, etat.ollama.modele));
+        stock.ecrire(CLE_OLLAMA, etat.ollama);
+        return noms;
+      } catch (e) {
+        /* adresse suivante */
+      } finally {
+        clearTimeout(minuterie);
+      }
     }
+    etat.ollamaDetecte = false;
+    if (!silencieux) throw new Error(messageOllamaInjoignable());
+    return null;
   }
 
   async function chargerModelesOpenWebUI() {

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title id="t">Quand peut-on utiliser une IA externe ?</title>
+  <desc id="d">Une contribution ne peut être envoyée à une IA externe, par API ou abonnement, que si elle a été anonymisée de façon irréversible et validée, et que l’IA externe est autorisée sur le poste. Sinon, seule l’IA locale est utilisée et rien ne sort du PC. Un texte saisi à la main est toujours refusé en externe.</desc>
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker></defs>
+  <rect width="960" height="330" fill="#FFFFFF"/>
+  <rect x="16" y="104" width="196" height="76" rx="14" fill="#F4F7FB" stroke="#CBD5E1"/>
+  <text x="114" y="136" font-size="16" font-weight="700" fill="#0E2747" text-anchor="middle">Contribution</text>
+  <text x="114" y="158" font-size="14" fill="#475569" text-anchor="middle">à analyser</text>
+  <line x1="214" y1="142" x2="268" y2="142" stroke="#64748B" stroke-width="2.5" marker-end="url(#f)"/>
+  <path d="M410 46 L552 142 L410 238 L268 142 Z" fill="#DCE8F7" stroke="#5B7DB1"/>
+  <text x="410" y="126" font-size="15" font-weight="700" fill="#1E3A5F" text-anchor="middle">Anonymisée</text>
+  <text x="410" y="146" font-size="15" font-weight="700" fill="#1E3A5F" text-anchor="middle">irréversiblement</text>
+  <text x="410" y="166" font-size="15" font-weight="700" fill="#1E3A5F" text-anchor="middle">et validée ?</text>
+  <line x1="552" y1="142" x2="600" y2="72" stroke="#0B7A55" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="562" y="88" font-size="14" font-weight="700" fill="#0B5E43" text-anchor="end">OUI</text>
+  <line x1="552" y1="142" x2="600" y2="214" stroke="#B42318" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="562" y="208" font-size="14" font-weight="700" fill="#B42318" text-anchor="end">NON</text>
+  <rect x="604" y="24" width="340" height="96" rx="14" fill="#E7F3EE" stroke="#0B7A55"/>
+  <text x="774" y="54" font-size="16" font-weight="700" fill="#0B5E43" text-anchor="middle">IA externe possible</text>
+  <text x="774" y="78" font-size="13.5" fill="#3F6F5E" text-anchor="middle">API (Mistral, OpenAI, Anthropic) ou abonnement,</text>
+  <text x="774" y="98" font-size="13.5" fill="#3F6F5E" text-anchor="middle">si autorisée sur le poste (2 étapes)</text>
+  <rect x="604" y="164" width="340" height="96" rx="14" fill="#F4F7FB" stroke="#0E2747"/>
+  <text x="774" y="194" font-size="16" font-weight="700" fill="#0E2747" text-anchor="middle">IA locale uniquement</text>
+  <text x="774" y="218" font-size="13.5" fill="#475569" text-anchor="middle">originaux, textes pseudonymisés :</text>
+  <text x="774" y="238" font-size="13.5" fill="#475569" text-anchor="middle">rien ne sort de l’ordinateur</text>
+  <rect x="16" y="282" width="928" height="36" rx="18" fill="#FDECEC"/>
+  <text x="480" y="306" font-size="14.5" fill="#7A1C14" text-anchor="middle">Un texte saisi ou collé à la main n’est <tspan font-weight="700">jamais</tspan> envoyé à une IA externe, même sans nom apparent.</text>
+</svg>

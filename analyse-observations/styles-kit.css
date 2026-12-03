@@ -530,3 +530,26 @@ dialog .etapes {
     color: #000000;
   }
 }
+
+/* Infographies des guides intégrés (docs/infographies/*.svg) */
+.contenu-guide figure.infographie {
+  margin: 18px 0 24px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+}
+
+.contenu-guide figure.infographie img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contenu-guide figure.infographie figcaption {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #64748b;
+  font-style: italic;
+  text-align: center;
+}

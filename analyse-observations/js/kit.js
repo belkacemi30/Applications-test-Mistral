@@ -414,7 +414,7 @@
     const pret = ia && ia.ollamaPret();
     $("moteur-anon").value = ia ? (ia.etat.ollama.modele ? "Ollama · " + ia.etat.ollama.modele + " (" + ia.etat.ollama.url + ")" : "Ollama : aucun modèle") : "—";
     if (!kit.actif) {
-      ind.textContent = "Vitrine : traitement réservé au kit local";
+      ind.textContent = pret ? "Vitrine : jeu fictif uniquement · IA locale ✓" : "Vitrine : jeu fictif uniquement · IA locale à démarrer";
       ind.className = "badge badge-attention";
     } else if (pret && !kit.info.ia_externe) {
       ind.textContent = "✓ 100 % local / hors ligne";
@@ -534,8 +534,9 @@
   $("btn-traiter").addEventListener("click", async () => {
     if (traitementEnCours || !dossier) return;
     const ia = IA();
-    if (!kit.actif) {
-      toast("Le traitement de données personnelles est réservé au kit local.");
+    if (!kit.actif && dossier.source !== "observations-fictives.csv") {
+      // Vitrine en ligne : seul le jeu d’exemple FICTIF peut être traité (aucune donnée personnelle).
+      toast("Sur le site en ligne, seul le jeu d’exemple fictif peut être traité. Vos fichiers se traitent dans le kit installé sur votre PC.");
       return;
     }
     if (!ia || !ia.ollamaPret()) {
@@ -1238,8 +1239,14 @@
     }
   }
 
+  /* Impression : on ouvre la version mise en page du guide (couverture, sommaire, infographies,
+     pagination A4) et on lance l’impression depuis celle-ci (docs/imprimer.js). */
+  const GUIDES_IMPRIMABLES = { "guide-installation": "GUIDE_INSTALLATION", "guide-usage": "GUIDE_USAGE_ANONYMISATION" };
   document.querySelectorAll("[data-imprimer]").forEach((b) =>
     b.addEventListener("click", () => {
+      const nom = GUIDES_IMPRIMABLES[b.dataset.imprimer];
+      if (nom && window.open("docs/" + nom + ".html?imprimer=1", "_blank")) return;
+      // Fenêtre bloquée : impression de la page de l’application, en repli.
       const cible = $(b.dataset.imprimer).closest("section");
       document.body.classList.add("impression-selective");
       cible.classList.add("a-imprimer");

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title id="t">La chaîne de traitement d’une observation</title>
+  <desc id="d">Cinq étapes : 1 détection par des règles et par l’IA locale ; 2 remplacement par des balises ou des généralisations ; 3 contrôle qualité par une relecture de l’IA ; 4 relecture humaine des cas douteux et sondage ; 5 validation, l’observation est prête.</desc>
+  <rect width="960" height="250" fill="#FFFFFF"/>
+  <g font-size="13.5" text-anchor="middle">
+    <path d="M16 30h158l28 66-28 66H16z" fill="#DCE8F7"/>
+    <text x="102" y="78" font-size="17" font-weight="700" fill="#1E3A5F">1. Détecter</text>
+    <text x="102" y="102" fill="#334155">règles + IA locale</text>
+    <text x="102" y="122" fill="#334155">noms, lieux, dates…</text>
+    <path d="M192 30h158l28 66-28 66H192l28-66z" fill="#DCE8F7"/>
+    <text x="288" y="78" font-size="17" font-weight="700" fill="#1E3A5F">2. Remplacer</text>
+    <text x="288" y="102" fill="#334155">balises neutres,</text>
+    <text x="288" y="122" fill="#334155">généralisations</text>
+    <path d="M368 30h158l28 66-28 66H368l28-66z" fill="#DCE8F7"/>
+    <text x="464" y="78" font-size="17" font-weight="700" fill="#1E3A5F">3. Contrôler</text>
+    <text x="464" y="102" fill="#334155">l’IA relit et signale</text>
+    <text x="464" y="122" fill="#334155">les oublis</text>
+    <path d="M544 30h178l28 66-28 66H544l28-66z" fill="#FFF8E1" stroke="#D4A72C"/>
+    <text x="650" y="78" font-size="17" font-weight="700" fill="#6B5200">4. Relire</text>
+    <text x="650" y="102" fill="#6B5200">vous : cas douteux</text>
+    <text x="650" y="122" fill="#6B5200">+ sondage de 5</text>
+    <path d="M740 30h204v132H740l28-66z" fill="#0B7A55"/>
+    <text x="852" y="78" font-size="17" font-weight="700" fill="#FFFFFF">5. Valider</text>
+    <text x="852" y="102" fill="#E7F3EE">observation prête</text>
+    <text x="852" y="122" fill="#E7F3EE">à exporter</text>
+  </g>
+  <rect x="16" y="186" width="928" height="48" rx="12" fill="#F4F7FB" stroke="#CBD5E1"/>
+  <text x="480" y="208" font-size="14.5" fill="#334155" text-anchor="middle">Étapes 1 à 3 : automatiques, 100 % sur l’ordinateur (Ollama). Étapes 4 et 5 : décision humaine obligatoire.</text>
+  <text x="480" y="226" font-size="13" fill="#64748B" text-anchor="middle">Le journal et le rapport ne contiennent jamais de donnée personnelle.</text>
+</svg>

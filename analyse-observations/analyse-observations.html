@@ -1267,6 +1267,29 @@ dialog .etapes {
   }
 }
 
+/* Infographies des guides intégrés (docs/infographies/*.svg) */
+.contenu-guide figure.infographie {
+  margin: 18px 0 24px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+}
+
+.contenu-guide figure.infographie img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contenu-guide figure.infographie figcaption {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #64748b;
+  font-style: italic;
+  text-align: center;
+}
+
 </style>
 </head>
 <body>
@@ -1833,7 +1856,7 @@ dialog .etapes {
         <div class="carte-entete">
           <h2 id="titre-guide-installation">Guide d’installation</h2>
           <div class="boutons-inline">
-            <button type="button" class="petit" data-imprimer="guide-installation">Imprimer / PDF</button>
+            <button type="button" class="petit" data-imprimer="guide-installation">Imprimer / PDF (mise en page)</button>
             <a class="bouton-lien petit" href="docs/GUIDE_INSTALLATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
           </div>
         </div>
@@ -1863,7 +1886,7 @@ dialog .etapes {
         <div class="carte-entete">
           <h2 id="titre-guide-usage">Guide d’usage : pseudonymisation et anonymisation</h2>
           <div class="boutons-inline">
-            <button type="button" class="petit" data-imprimer="guide-usage">Imprimer / PDF</button>
+            <button type="button" class="petit" data-imprimer="guide-usage">Imprimer / PDF (mise en page)</button>
             <a class="bouton-lien petit" href="docs/GUIDE_USAGE_ANONYMISATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
           </div>
         </div>
@@ -1925,6 +1948,18 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
         continue;
       }
       let m;
+      // Infographie : <!-- infographie: nom | légende -->  (fichier docs/infographies/nom.svg)
+      if ((m = l.match(/^\s*<!--\s*infographie:\s*([a-z0-9-]+)\s*(?:\|\s*(.*?))?\s*-->\s*$/))) {
+        blocs.push({ type: "infographie", nom: m[1], legende: m[2] || "" });
+        i++;
+        continue;
+      }
+      // Autres commentaires HTML : ignorés (jamais affichés).
+      if (/^\s*<!--/.test(l)) {
+        while (i < lignes.length && !/-->/.test(lignes[i])) i++;
+        i++;
+        continue;
+      }
       if ((m = l.match(/^```(\w*)/))) {
         const contenu = [];
         i++;
@@ -2099,6 +2134,21 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
           case "hr":
             e = doc.createElement("hr");
             break;
+          case "infographie": {
+            e = doc.createElement("figure");
+            e.className = "infographie";
+            const img = doc.createElement("img");
+            img.src = ((options && options.dossierInfographies) || "docs/infographies/") + b.nom + ".svg";
+            img.alt = b.legende || b.nom;
+            img.loading = "lazy";
+            e.appendChild(img);
+            if (b.legende) {
+              const fc = doc.createElement("figcaption");
+              fc.textContent = b.legende;
+              e.appendChild(fc);
+            }
+            break;
+          }
           case "citation":
             e = doc.createElement("blockquote");
             construire(b.blocs, e);
@@ -5811,11 +5861,13 @@ if (typeof document !== "undefined") {
       texte = "✓ Le serveur local de l’application dispose d’une clé Mistral : il est utilisé pour les analyses (modèle " + (etat.serveurModele || MODELE_DEFAUT) + ").";
     } else if (f === "ollama") {
       texte = etat.ollamaDetecte
-        ? "✓ Ollama est détecté sur ce PC. Les observations sont analysées localement : rien ne quitte votre ordinateur, sans coût ni clé."
-        : "Ollama n’est pas joignable à " + etat.ollama.url + ". Lancez Ollama, puis cliquez sur « Enregistrer et tester ».";
-      if (!pageServieEnLocal()) {
+        ? "✓ IA locale détectée (" + etat.ollama.url + "). Les observations sont analysées sur ce PC : rien ne quitte votre ordinateur, sans coût ni clé."
+        : "IA locale non joignable. Démarrez le kit Campus IAlès (double-clic sur « demarrer.bat »), puis cliquez sur « Enregistrer et tester ».";
+      if (!etat.ollamaDetecte && /^file:/.test(location.protocol)) {
+        texte += " Cette page a été ouverte directement depuis un fichier : ouvrez plutôt l’application avec « demarrer.bat » (adresse http://localhost:3030).";
+      } else if (!etat.ollamaDetecte && !pageServieEnLocal()) {
         texte +=
-          " Important : cette page n’est pas servie depuis votre PC (GitHub Pages ou fichier ouvert par double-clic) ; Ollama refuse alors les appels. Lancez plutôt l’application avec « lancer-local.bat », ou autorisez cette adresse dans Ollama (variable OLLAMA_ORIGINS, voir le README).";
+          " Sur ce site en ligne, l’IA locale fonctionne lorsque le kit est démarré sur votre PC (son IA intégrée accepte ce site). Sinon, choisissez une IA externe (uniquement pour des contributions anonymisées).";
       }
     } else if (f === "openwebui") {
       texte =
@@ -5922,12 +5974,22 @@ if (typeof document !== "undefined") {
   }
 
   function messageOllamaInjoignable() {
+    if (!pageServieEnLocal()) {
+      return (
+        "l’IA locale (Ollama) est injoignable à " + etat.ollama.url +
+        " : cette page n’est pas servie depuis votre PC. Lancez le kit avec « demarrer.bat » (double-clic)"
+      );
+    }
+    if (etat.kit && etat.kit.ollama_url && sansBarreFinale(etat.kit.ollama_url) === sansBarreFinale(etat.ollama.url)) {
+      // IA intégrée au kit : elle s’arrête avec le kit (fenêtre fermée ou « arreter.bat »).
+      return (
+        "l’IA locale intégrée au kit ne répond pas (" + etat.ollama.url + ") : le kit a probablement été arrêté. " +
+        "Fermez cet onglet, double-cliquez sur « arreter.bat » puis sur « demarrer.bat »"
+      );
+    }
     return (
-      "Ollama injoignable à " +
-      etat.ollama.url +
-      (pageServieEnLocal()
-        ? " : vérifiez qu’Ollama est lancé (icône dans la barre des tâches)"
-        : " : cette page n’est pas servie depuis votre PC, Ollama refuse l’appel. Lancez l’application avec « lancer-local.bat » (ou définissez OLLAMA_ORIGINS, voir le README)")
+      "l’IA locale (Ollama) est injoignable à " + etat.ollama.url +
+      " : vérifiez qu’Ollama est lancé (icône dans la barre des tâches), ou relancez le kit avec « demarrer.bat »"
     );
   }
 
@@ -6221,26 +6283,39 @@ if (typeof document !== "undefined") {
     return noms.find((n) => /^ministral-3:(8b|latest)$/i.test(n)) || noms.find((n) => /^ministral|^mistral/i.test(n)) || noms.find((n) => /qwen|llama|gemma/i.test(n)) || noms[0] || "";
   }
 
+  /** Adresses essayées : celle réglée, puis (si non fixée à la main) l’IA intégrée au kit et l’Ollama installé. */
+  function adressesOllamaCandidates() {
+    const actuelle = sansBarreFinale(etat.ollama.url);
+    if (etat.ollama.urlManuelle || (etat.kit && etat.kit.ollama_url)) return [actuelle];
+    return [actuelle, "http://localhost:11435", OLLAMA_URL_DEFAUT].filter((u, i, t) => t.indexOf(u) === i);
+  }
+
   async function chargerModelesOllama(silencieux) {
-    const url = sansBarreFinale(etat.ollama.url);
-    const controleur = new AbortController();
-    const minuterie = setTimeout(() => controleur.abort(), silencieux ? 2500 : 8000);
-    try {
-      const r = await fetch(url + "/api/tags", { signal: controleur.signal });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const data = await r.json();
-      const noms = (data.models || []).filter(estModeleTexte).map((m) => m.name).sort();
-      etat.ollamaDetecte = true;
-      etat.ollama.modele = remplirSelectModeles($("ollama-modele"), noms, choisirModeleParDefaut(noms, etat.ollama.modele));
-      stock.ecrire(CLE_OLLAMA, etat.ollama);
-      return noms;
-    } catch (e) {
-      etat.ollamaDetecte = false;
-      if (!silencieux) throw new Error(messageOllamaInjoignable());
-      return null;
-    } finally {
-      clearTimeout(minuterie);
+    for (const url of adressesOllamaCandidates()) {
+      const controleur = new AbortController();
+      const minuterie = setTimeout(() => controleur.abort(), silencieux ? 2500 : 8000);
+      try {
+        const r = await fetch(url + "/api/tags", { signal: controleur.signal });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json();
+        const noms = (data.models || []).filter(estModeleTexte).map((m) => m.name).sort();
+        etat.ollamaDetecte = true;
+        if (url !== sansBarreFinale(etat.ollama.url)) {
+          etat.ollama.url = url; // IA trouvée à l’autre adresse (kit démarré, ou Ollama installé)
+          $("ollama-url").value = url;
+        }
+        etat.ollama.modele = remplirSelectModeles($("ollama-modele"), noms, choisirModeleParDefaut(noms, etat.ollama.modele));
+        stock.ecrire(CLE_OLLAMA, etat.ollama);
+        return noms;
+      } catch (e) {
+        /* adresse suivante */
+      } finally {
+        clearTimeout(minuterie);
+      }
     }
+    etat.ollamaDetecte = false;
+    if (!silencieux) throw new Error(messageOllamaInjoignable());
+    return null;
   }
 
   async function chargerModelesOpenWebUI() {
@@ -7771,7 +7846,7 @@ if (typeof document !== "undefined") {
     const pret = ia && ia.ollamaPret();
     $("moteur-anon").value = ia ? (ia.etat.ollama.modele ? "Ollama · " + ia.etat.ollama.modele + " (" + ia.etat.ollama.url + ")" : "Ollama : aucun modèle") : "—";
     if (!kit.actif) {
-      ind.textContent = "Vitrine : traitement réservé au kit local";
+      ind.textContent = pret ? "Vitrine : jeu fictif uniquement · IA locale ✓" : "Vitrine : jeu fictif uniquement · IA locale à démarrer";
       ind.className = "badge badge-attention";
     } else if (pret && !kit.info.ia_externe) {
       ind.textContent = "✓ 100 % local / hors ligne";
@@ -7891,8 +7966,9 @@ if (typeof document !== "undefined") {
   $("btn-traiter").addEventListener("click", async () => {
     if (traitementEnCours || !dossier) return;
     const ia = IA();
-    if (!kit.actif) {
-      toast("Le traitement de données personnelles est réservé au kit local.");
+    if (!kit.actif && dossier.source !== "observations-fictives.csv") {
+      // Vitrine en ligne : seul le jeu d’exemple FICTIF peut être traité (aucune donnée personnelle).
+      toast("Sur le site en ligne, seul le jeu d’exemple fictif peut être traité. Vos fichiers se traitent dans le kit installé sur votre PC.");
       return;
     }
     if (!ia || !ia.ollamaPret()) {
@@ -8595,8 +8671,14 @@ if (typeof document !== "undefined") {
     }
   }
 
+  /* Impression : on ouvre la version mise en page du guide (couverture, sommaire, infographies,
+     pagination A4) et on lance l’impression depuis celle-ci (docs/imprimer.js). */
+  const GUIDES_IMPRIMABLES = { "guide-installation": "GUIDE_INSTALLATION", "guide-usage": "GUIDE_USAGE_ANONYMISATION" };
   document.querySelectorAll("[data-imprimer]").forEach((b) =>
     b.addEventListener("click", () => {
+      const nom = GUIDES_IMPRIMABLES[b.dataset.imprimer];
+      if (nom && window.open("docs/" + nom + ".html?imprimer=1", "_blank")) return;
+      // Fenêtre bloquée : impression de la page de l’application, en repli.
       const cible = $(b.dataset.imprimer).closest("section");
       document.body.classList.add("impression-selective");
       cible.classList.add("a-imprimer");
@@ -8666,6 +8748,29 @@ if (typeof document !== "undefined") {
     rendreRapport();
     activerOnglet((location.hash || "#accueil").slice(1));
   })();
+
+  /* Surveillance : si le kit est arrêté (fenêtre fermée, arreter.bat) alors que la page reste ouverte,
+     on le signale clairement au lieu de laisser apparaître des erreurs d’IA incompréhensibles. */
+  let kitArreteSignale = false;
+  setInterval(async () => {
+    if (!kit.actif) return;
+    let vivant = false;
+    try {
+      vivant = (await fetch("api/etat", { cache: "no-store" })).ok;
+    } catch (e) {
+      vivant = false;
+    }
+    const b = $("badge-local");
+    if (!vivant && !kitArreteSignale) {
+      kitArreteSignale = true;
+      b.textContent = "✗ Kit arrêté — relancez demarrer.bat";
+      b.className = "badge badge-erreur";
+      toast("Le kit a été arrêté. Fermez cet onglet et double-cliquez sur « demarrer.bat » pour le relancer.");
+    } else if (vivant && kitArreteSignale) {
+      kitArreteSignale = false;
+      majBadgeLocal();
+    }
+  }, 20000);
 
   document.addEventListener("analyse:etat", () => {
     // Premier lancement : modèle adapté à l’ordinateur (diagnostic), sauf choix manuel du CE.

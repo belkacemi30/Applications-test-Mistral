@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" role="img" aria-labelledby="t d" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title id="t">Pseudonymisation ou anonymisation irréversible</title>
+  <desc id="d">La pseudonymisation remplace les noms par des pseudonymes stables : elle est réversible avec la table de correspondance et les données restent personnelles ; usage interne. L’anonymisation irréversible supprime les identifiants et généralise les détails : elle est définitive, les données sortent du champ du RGPD ; diffusion, archivage, IA externe.</desc>
+  <rect width="960" height="410" fill="#FFFFFF"/>
+  <!-- Pseudo -->
+  <rect x="16" y="16" width="452" height="318" rx="16" fill="#F4F7FB" stroke="#5B7DB1" stroke-width="1.5"/>
+  <rect x="16" y="16" width="452" height="54" rx="16" fill="#DCE8F7"/><rect x="16" y="54" width="452" height="16" fill="#DCE8F7"/>
+  <text x="242" y="50" font-size="21" font-weight="700" fill="#1E3A5F" text-anchor="middle">Pseudonymisation</text>
+  <rect x="40" y="88" width="404" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="58" y="116" font-size="15" fill="#64748B">Jeanne Martinet, 14 chemin des Aulnes</text>
+  <text x="58" y="144" font-size="15" fill="#1E3A5F" font-weight="700">↓ [PSEUDO-01], [PSEUDO-02]</text>
+  <text x="44" y="196" font-size="16" fill="#334155">↺  Réversible avec la table (chiffrée)</text>
+  <text x="44" y="226" font-size="16" fill="#334155">⚠  Reste une donnée personnelle (RGPD)</text>
+  <text x="44" y="256" font-size="16" fill="#334155">◎  Même personne = même pseudonyme</text>
+  <rect x="40" y="280" width="404" height="36" rx="18" fill="#DCE8F7"/>
+  <text x="242" y="304" font-size="15" font-weight="700" fill="#1E3A5F" text-anchor="middle">Pour : analyse interne, rédaction du rapport</text>
+  <!-- Anonymisation -->
+  <rect x="492" y="16" width="452" height="318" rx="16" fill="#E7F3EE" stroke="#0B7A55" stroke-width="1.5"/>
+  <rect x="492" y="16" width="452" height="54" rx="16" fill="#CDEBDD"/><rect x="492" y="54" width="452" height="16" fill="#CDEBDD"/>
+  <text x="718" y="50" font-size="21" font-weight="700" fill="#0B5E43" text-anchor="middle">Anonymisation irréversible</text>
+  <rect x="516" y="88" width="404" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="534" y="116" font-size="15" fill="#64748B">Adjoint au maire, 72 ans, parcelle ZB 117</text>
+  <text x="534" y="144" font-size="15" fill="#0B5E43" font-weight="700">↓ [FONCTION], [70-79 ANS], [PARCELLE]</text>
+  <text x="520" y="196" font-size="16" fill="#334155">✕  Définitive : aucun retour possible</text>
+  <text x="520" y="226" font-size="16" fill="#334155">✓  Hors du champ du RGPD si réussie</text>
+  <text x="520" y="256" font-size="16" fill="#334155">◎  Détails rares généralisés</text>
+  <rect x="516" y="280" width="404" height="36" rx="18" fill="#CDEBDD"/>
+  <text x="718" y="304" font-size="15" font-weight="700" fill="#0B5E43" text-anchor="middle">Pour : diffusion, archivage, IA externe</text>
+  <!-- Devise -->
+  <rect x="16" y="352" width="928" height="44" rx="12" fill="#0E2747"/>
+  <text x="480" y="380" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">« Pseudonymiser pour travailler, anonymiser pour diffuser. »</text>
+</svg>
