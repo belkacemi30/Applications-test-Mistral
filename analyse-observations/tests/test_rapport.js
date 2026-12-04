@@ -33,7 +33,8 @@ function rapport(options) {
 test("toutes les contributions figurent en annexe A et en annexe B", () => {
   const html = rapport();
   for (const e of entrees) {
-    assert.ok(html.includes(`<td><strong>${e.id}</strong></td>`), "annexe A : " + e.id);
+    assert.ok(html.includes(`#c_${e.id.replace(/\W/g, "_")}">${e.id}</a></strong></td>`), "annexe A : " + e.id);
+    assert.ok(html.includes(`<article class="fiche-contribution" id="c_${e.id.replace(/\W/g, "_")}">`), "ancre : " + e.id);
     assert.ok(html.includes(`<span class="ref">${e.id}</span>`), "annexe B : " + e.id);
   }
 });
@@ -161,4 +162,57 @@ test("export Word : paquet .docx complet, titres, tableaux à en-tête répété
   assert.ok(!/<w:t[^>]*>[^<]*&lt;(table|td|span|div)/.test(texte), "aucune balise HTML résiduelle");
   // Chaque contribution est présente.
   for (const e of entrees.slice(0, 20)) assert.ok(texte.includes(">" + e.id + "<"), e.id);
+});
+
+test("rapport et annexes séparés : contributions en annexe, liens croisés, thèmes dans le rapport", async () => {
+  const analyses = { O1: exemple("O1", "favorable"), O2: exemple("O2", "défavorable", { questions: ["Quel calendrier ?", "Quel coût pour la commune ?"] }) };
+  const r = rapport({ analyses, partie: "rapport", lienAnnexes: "synthese-annexes.html" });
+  const a = rapport({ analyses, partie: "annexes", lienRapport: "synthese.html" });
+  assert.ok(r.includes("5. Analyse thématique") && r.includes("6. Questions au maître d’ouvrage"));
+  assert.ok(!r.includes('class="fiche-contribution"') && !r.includes("Tableau récapitulatif de l’ensemble"), "aucune contribution dans le rapport");
+  assert.ok(r.includes('href="synthese-annexes.html"') && r.includes('href="synthese-annexes.html#c_O1"'), "liens vers les annexes");
+  assert.ok(r.includes("Annexe A — Grille thématique") && r.includes("Annexe B — Traçabilité"));
+  for (const e of entrees) assert.ok(a.includes(`id="c_${e.id.replace(/\W/g, "_")}"`), "fiche " + e.id);
+  assert.ok(a.includes("<h1>Annexes — Contributions du public</h1>") && a.includes('href="synthese.html"'));
+  assert.ok(a.includes("Annexe 1 —") && a.includes("Annexe 2 —") && a.includes("Annexe 3 —") && !a.includes("5. Analyse thématique"));
+  // PDF : pas de lien de fichier à fichier, mais la mention du document annexe demeure.
+  const sansLien = rapport({ analyses, partie: "rapport" });
+  assert.ok(!sansLien.includes("#c_O1") && sansLien.includes("Annexes — Contributions du public"));
+  // Word : liens externes et signets.
+  const D = require("../js/docx.js");
+  const docx = Buffer.from(await D.versDOCX(r, {})).toString("utf8");
+  assert.ok(docx.includes('Target="synthese-annexes.html" TargetMode="External"'));
+  const docxA = Buffer.from(await D.versDOCX(rapport({ analyses, partie: "annexes" }), {})).toString("utf8");
+  assert.ok(docxA.includes('<w:bookmarkStart w:id="1" w:name="c_O1"/>') || /w:bookmarkStart w:id="\d+" w:name="c_O1"/.test(docxA));
+  assert.ok(/<w:hyperlink w:anchor="c_O1"/.test(docxA), "liens internes vers les fiches");
+});
+
+test("questions au maître d’ouvrage : choix du commissaire enquêteur et questions ajoutées", () => {
+  const analyses = { O1: exemple("O1", "favorable", { questions: ["Quel calendrier ?"] }), O2: exemple("O2", "défavorable", { questions: ["Quel coût pour la commune ?"] }) };
+  const tout = rapport({ analyses });
+  assert.ok(tout.includes("Quel calendrier ?") && tout.includes("Quel coût pour la commune ?"));
+  const choix = rapport({ analyses, selectionQuestions: { exclues: [R.cleQuestion("quel  calendrier")], ajoutees: [{ texte: "Comment l’accès des secours est-il garanti ?" }] } });
+  const pv = choix.slice(choix.indexOf('id="s-questions"'), choix.indexOf('id="s-vigilance"'));
+  assert.ok(!pv.includes("Quel calendrier ?") && pv.includes("Quel coût pour la commune ?") && pv.includes("Comment l’accès des secours est-il garanti ?"));
+  assert.ok(pv.includes("1 question(s) relevée(s) dans les contributions n’ont pas été reprises"));
+  assert.ok(choix.includes("Quel calendrier ?"), "la question reste dans la fiche de la contribution");
+  assert.strictEqual(R.cleQuestion("Quel calendrier ?"), R.cleQuestion("quel calendrier"));
+  assert.notStrictEqual(R.cleQuestion("Quel calendrier ?"), R.cleQuestion("Quel calendrier ?", true));
+});
+
+test("classeur Excel d’analyse : feuilles, graphiques, tableaux, tableaux croisés dynamiques", () => {
+  const C = require("../js/classeur.js");
+  const analyses = { O1: exemple("O1", "favorable"), O2: exemple("O2", "défavorable"), E1: exemple("E1", "réservé") };
+  const d = { source: "registre", entrees, analyses, themes: app.THEMES };
+  const s = R.calculer(d);
+  const questions = R.regrouperQuestions(s).map((q) => ({ texte: q.texte, theme: q.theme, refs: q.refs, retenue: true }));
+  const z = Buffer.from(C.construire(s, d, { objet: "Projet <test> & co", questions, version: "test" })).toString("utf8");
+  for (const p of ["xl/workbook.xml", "xl/sharedStrings.xml", "xl/styles.xml", "xl/charts/chart5.xml", "xl/drawings/drawing2.xml", "xl/tables/table3.xml", "xl/pivotTables/pivotTable2.xml", "xl/pivotCache/pivotCacheDefinition1.xml", "xl/pivotCache/pivotCacheRecords1.xml"])
+    assert.ok(z.includes(p), p);
+  for (const nom of ["Tableau de bord", "Thèmes × positions", "Contributions", "Thèmes (détail)", "Tableaux croisés", "Questions MO", "Méthode"]) assert.ok(z.includes(`<sheet name="${nom}"`), nom);
+  assert.ok(z.includes('refreshOnLoad="1"') && z.includes("<c:doughnutChart>") && z.includes('<c:grouping val="stacked"/>'));
+  assert.ok(z.includes("Projet &lt;test&gt; &amp; co") && !z.includes("Projet <test>"), "texte échappé");
+  assert.ok(z.includes(`recordCount="${s.lignes.reduce((n, l) => n + Math.max(1, l.themes.length), 0)}"`), "une ligne par contribution et par thème");
+  assert.strictEqual(C.serieExcel("12/11/2024"), 45608);
+  assert.strictEqual(C.serieExcel("2024-11-12"), 45608);
 });

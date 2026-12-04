@@ -218,7 +218,7 @@
         <div class="grille-usages">
           <button type="button" class="carte-usage" data-aller="anonymiser"><strong>Anonymiser ou pseudonymiser</strong><span>Importer les observations et retirer les données personnelles, en local.</span></button>
           <button type="button" class="carte-usage" data-aller="analyse"><strong>Dépouillement par l’IA</strong><span>Position, thèmes, synthèse neutre, questions au maître d’ouvrage, rapport.</span></button>
-          <button type="button" class="carte-usage" data-aller="export"><strong>Exporter les contributions</strong><span>CSV (préconisé), XLSX, JSON, TXT.</span></button>
+          <button type="button" class="carte-usage" data-aller="export"><strong>Exporter les contributions</strong><span>Rapport de synthèse et annexes, classeur Excel d’analyse, CSV, JSON, TXT.</span></button>
           <button type="button" class="carte-usage" data-aller="installation"><strong>Installer ou vérifier le kit</strong><span>Ollama, modèle adapté à votre ordinateur, dépannage.</span></button>
           <button type="button" class="carte-usage" data-aller="guide"><strong>Se former</strong><span>Pseudonymisation, anonymisation, pièges à éviter, vidéo.</span></button>
         </div>
@@ -630,7 +630,8 @@
         <p id="export-resume" class="note-normale" role="status"></p>
         <div class="grille-formats">
           <button type="button" class="carte-format preconise" data-format="csv"><strong>CSV — préconisé</strong><span>UTF-8 avec BOM, séparateur « ; ». Archivage, tableurs, traitements ultérieurs.</span></button>
-          <button type="button" class="carte-format" data-format="xlsx"><strong>XLSX</strong><span>Classeur Excel mis en forme (filtres, colonnes larges). Partage avec des services qui travaillent sous Excel.</span></button>
+          <button type="button" class="carte-format" data-format="classeur"><strong>Classeur Excel d’analyse</strong><span>Tableau de bord avec graphiques, croisement thèmes × positions, contributions et fiches d’analyse, tableaux croisés dynamiques, questions au maître d’ouvrage.</span></button>
+          <button type="button" class="carte-format" data-format="xlsx"><strong>XLSX simple</strong><span>Une feuille, les colonnes choisies ci-dessus (filtres, colonnes larges).</span></button>
           <button type="button" class="carte-format" data-format="json"><strong>JSON</strong><span>Échange entre logiciels, ré-import dans le kit, traitements automatisés.</span></button>
           <button type="button" class="carte-format" data-format="txt"><strong>TXT — fichier unique</strong><span>Lecture ou impression : contributions numérotées selon leur référence.</span></button>
           <button type="button" class="carte-format" data-format="txt-zip"><strong>TXT — un fichier par contribution</strong><span>Archive ZIP, un fichier texte par référence (pièces jointes, classement).</span></button>
@@ -651,9 +652,25 @@
           </div>
           <div class="champ">
             <span class="libelle">Contenu</span>
-            <label class="case"><input type="checkbox" id="rapport-textes" checked> Reproduire le texte intégral de chaque contribution (annexe B)</label>
+            <label class="case"><input type="checkbox" id="rapport-annexes-separees" checked> <span><strong>Contributions dans un document annexe séparé</strong>
+              <span class="precision">Le rapport ne garde que la synthèse (participation, positions, thèmes, questions) ; les fiches et textes des contributions forment un second document, relié au rapport.</span></span></label>
+            <label class="case"><input type="checkbox" id="rapport-textes" checked> Reproduire le texte intégral de chaque contribution dans les fiches</label>
           </div>
         </div>
+        <details class="rapport-infos" id="bloc-questions-mo">
+          <summary id="titre-questions-mo">Questions au maître d’ouvrage — votre sélection</summary>
+          <p class="aide">Les questions relevées par l’IA dans les contributions sont regroupées par thème. Cochez celles que vous adressez au maître d’ouvrage dans le procès-verbal de synthèse ; vous pouvez aussi ajouter vos propres questions. Les questions écartées restent visibles dans les fiches des contributions. Votre choix est mémorisé dans ce navigateur.</p>
+          <div class="boutons">
+            <button type="button" class="petit doux" id="btn-questions-tout">Tout retenir</button>
+            <button type="button" class="petit doux" id="btn-questions-rien">Tout écarter</button>
+          </div>
+          <div id="liste-questions-mo" class="liste-questions-mo"></div>
+          <div class="champ champ-large">
+            <label for="question-ajout">Ajouter une question du commissaire enquêteur</label>
+            <textarea id="question-ajout" rows="2" placeholder="Ex. : Comment l’accès des secours au hameau sera-t-il assuré pendant les travaux ?"></textarea>
+          </div>
+          <div class="boutons"><button type="button" class="petit" id="btn-question-ajout">Ajouter la question</button></div>
+        </details>
         <details class="rapport-infos" open>
           <summary>Fiche de l’enquête (page de garde, chapitre 1, signature)</summary>
           <div id="rapport-champs"></div>
@@ -666,6 +683,7 @@
           <button type="button" class="doux" id="btn-rapport-word">Télécharger en Word (.docx)</button>
           <button type="button" class="doux" id="btn-rapport-telecharger">Télécharger en HTML</button>
           <button type="button" class="doux" id="btn-rapport-ouvrir">Aperçu / impression</button>
+          <button type="button" class="doux" id="btn-classeur">Classeur Excel d’analyse (.xlsx)</button>
         </div>
         <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
       </section>
@@ -808,6 +826,7 @@
   <script src="app.js"></script>
   <script src="js/rapport.js"></script>
   <script src="js/docx.js"></script>
+  <script src="js/classeur.js"></script>
   <script src="js/kit.js"></script>
 </body>
 </html>

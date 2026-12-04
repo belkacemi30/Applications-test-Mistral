@@ -35,6 +35,17 @@
   const apos = (t) => String(t || "").replace(/[’ʼ`]/g, "'");
   const echapperRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const normaliserQuestion = (q) => apos(q).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  /** Clé stable d'une question (empreinte FNV-1a du texte normalisé) : sert à mémoriser le choix du
+      commissaire enquêteur sans conserver le texte. Préfixe « P » pour les questions prioritaires. */
+  function cleQuestion(texte, prioritaire) {
+    let h = 0x811c9dc5;
+    const s = normaliserQuestion(texte);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return (prioritaire ? "P" : "Q") + h.toString(36);
+  }
   const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
   function dateISO(texte) {
@@ -454,13 +465,21 @@
   const legendeTableau = (texte) => `<p class="legende-tableau"><strong>Tableau ${++compteurTableau}.</strong> ${esc(texte)}</p>`;
   const liste = (items) => (items && items.length ? "<ul>" + items.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : "<p class=\"vide\">—</p>");
   let rangsCourants = null;
+  /** Cible des liens vers les fiches : "" (même document), nom du document annexe, ou null (pas de lien). */
+  let lienCourant = null;
+  const ancre = (id) => "c_" + String(id).replace(/\W/g, "_").slice(0, 36);
+  const lierPlage = (x) => {
+    if (lienCourant == null) return esc(x);
+    const premier = x.split(" à ")[0];
+    return `<a class="lien-fiche" href="${esc(lienCourant)}#${ancre(premier)}">${esc(x)}</a>`;
+  };
   /** Références en plages compactes (« O1 à O13 »), limitées à `max` éléments affichés. */
   const refs = (r, max) => {
     const p = plages(r, rangsCourants);
-    if (!max || p.length <= max) return esc(p.join(", "));
+    if (!max || p.length <= max) return p.map(lierPlage).join(", ");
     const montres = p.slice(0, max);
     const nMontres = r.filter((id) => montres.some((x) => x === id || (x.includes(" à ") && enPlage(id, x)))).length;
-    return esc(montres.join(", ")) + ` <em>… et ${fr(r.length - nMontres)} autre${r.length - nMontres > 1 ? "s" : ""}</em>`;
+    return montres.map(lierPlage).join(", ") + ` <em>… et ${fr(r.length - nMontres)} autre${r.length - nMontres > 1 ? "s" : ""}</em>`;
   };
   function enPlage(id, plage) {
     const [a, b] = plage.split(" à ");
@@ -478,9 +497,22 @@
   }
 
   /* ------------------------------------------------------------------ document */
+  /**
+   * d.partie : "complet" (défaut, un seul document), "rapport" (synthèse thématique, sans les contributions)
+   * ou "annexes" (tableau récapitulatif, fiches et textes intégraux, index). d.lienAnnexes / d.lienRapport :
+   * nom du fichier de l'autre document, pour les liens croisés (null : références sans lien, ex. PDF).
+   * d.selectionQuestions : { exclues: [clés], ajoutees: [{ texte, theme }] } — choix du commissaire enquêteur.
+   */
   function construire(d) {
     compteurFigure = 0;
     compteurTableau = 0;
+    const partie = d.partie === "rapport" || d.partie === "annexes" ? d.partie : "complet";
+    const separe = partie !== "complet";
+    lienCourant = partie === "rapport" ? (d.lienAnnexes ? d.lienAnnexes : null) : "";
+    const nomAnnexes = d.lienAnnexes || d.nomAnnexes || "document annexe";
+    const ANX = separe
+      ? { recap: "annexe 1", fiches: "annexe 2", index: "annexe 3", grille: "annexe A", trace: "annexe B", doc: " du document « Annexes — Contributions du public »" }
+      : { recap: "annexe A", fiches: "annexe B", index: "annexe D", grille: "annexe C", trace: "annexe E", doc: "" };
     const infos = Object.assign({ cadreJuridique: CADRE_DEFAUT }, d.infos || {});
     if (vide(infos.cadreJuridique)) infos.cadreJuridique = CADRE_DEFAUT;
     const tx = textesInfos(infos);
@@ -497,7 +529,13 @@
     const ecrites = s.lignes.filter((l) => l.e.type !== "orale").length;
     const orales = s.total - ecrites;
     const synthese = d.synthese && (d.synthese.bilan || (d.synthese.themes || []).length) ? d.synthese : null;
-    const questions = regrouperQuestions(s);
+    // Questions : celles que le commissaire enquêteur a retenues, plus celles qu'il a ajoutées.
+    const sel = d.selectionQuestions || {};
+    const exclues = new Set(sel.exclues || []);
+    const questionsRelevees = regrouperQuestions(s);
+    const ajoutees = (sel.ajoutees || []).filter((q) => q && String(q.texte || "").trim()).map((q) => ({ texte: String(q.texte).trim(), refs: [], theme: q.theme || "Questions du commissaire enquêteur", ajoutee: true }));
+    const questions = questionsRelevees.filter((q) => !exclues.has(cleQuestion(q.texte))).concat(ajoutees);
+    const nbEcartees = questionsRelevees.length - (questions.length - ajoutees.length);
     const demandes = regrouperListe(s, "demandes");
     const points = regrouperListe(s, "points");
     const nonVide = (v) => (v && String(v).trim() ? esc(v) : '<span class="a-completer">à compléter</span>');
@@ -506,7 +544,9 @@
 
     const sections = [];
     const sommaire = [];
-    const section = (id, titre, corps) => {
+    // doc : "r" (rapport) ou "a" (annexes) ; le document complet reprend tout.
+    const section = (id, titre, corps, doc) => {
+      if (separe && (doc || "r") !== partie[0]) return;
       sommaire.push([id, titre]);
       sections.push(`<section class="section" id="${id}"><h2>${esc(titre)}</h2>${corps}</section>`);
     };
@@ -519,9 +559,9 @@
         <p>Le présent document rassemble, de manière exhaustive et ordonnée, les ${fr(s.total)} contributions du public recueillies pendant l’enquête, ainsi que leur dépouillement statistique et thématique. Il constitue un <strong>outil d’appui à l’examen des observations</strong> par le commissaire enquêteur ; il ne contient <strong>aucun avis ni aucune conclusion</strong> sur le projet, lesquels relèvent exclusivement des conclusions motivées du commissaire enquêteur.</p>
         <p><strong>Protection des données personnelles.</strong> Les textes reproduits sont ceux de la version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée) du dossier" : "anonymisée de façon irréversible du registre"} : les noms, adresses, coordonnées et autres éléments identifiants ont été remplacés par des balises (par exemple [PERSONNE], [ADRESSE]). Aucune donnée nominative ne figure dans ce document.</p>
         <p><strong>Recours à l’intelligence artificielle.</strong> Chaque contribution a fait l’objet d’une analyse individuelle (position exprimée, thèmes, résumé neutre, demandes, questions, points à vérifier) produite par un modèle de langage${s.modeles.length ? " (" + esc(s.modeles.join(", ")) + ")" : ""} exécuté localement sur le poste du commissaire enquêteur, sans transmission des textes à un service extérieur${d.externe ? " — à l’exception des contributions irréversiblement anonymisées le cas échéant" : ""}. Ces analyses sont des <strong>aides à la lecture</strong> : elles ont vocation à être vérifiées par le commissaire enquêteur, qui demeure seul responsable de leur contenu et de son appréciation.</p>
-        <p><strong>Classement thématique reproductible.</strong> Les statistiques par thème reposent sur une grille de mots-clés fixe (annexe C), appliquée de manière identique à chaque contribution : elles sont vérifiables et reproductibles. Une contribution peut relever de plusieurs thèmes.</p>
+        <p><strong>Classement thématique reproductible.</strong> Les statistiques par thème reposent sur une grille de mots-clés fixe (${ANX.grille}), appliquée de manière identique à chaque contribution : elles sont vérifiables et reproductibles. Une contribution peut relever de plusieurs thèmes.</p>
         <p><strong>Portée des données chiffrées.</strong> L’enquête publique n’est pas un référendum : la répartition des positions est fournie à titre informatif. L’appréciation porte sur la teneur des arguments présentés, et non sur leur nombre.</p>
-        ${partiel ? `<p class="alerte"><strong>Dépouillement partiel :</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) disposent d’une analyse individuelle. Les ${fr(s.total - s.analysees)} autres figurent néanmoins intégralement en annexe et dans les statistiques de participation et de thèmes ; leur position apparaît comme « non encore analysée ».</p>` : ""}
+        ${partiel ? `<p class="alerte"><strong>Dépouillement partiel :</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) disposent d’une analyse individuelle. Les ${fr(s.total - s.analysees)} autres figurent néanmoins intégralement en annexe${ANX.doc} et dans les statistiques de participation et de thèmes ; leur position apparaît comme « non encore analysée ».</p>` : ""}
       </div>`
     );
 
@@ -583,9 +623,9 @@
         <li><strong>Recueil et numérotation.</strong> Chaque contribution reçoit une référence unique (dépositions orales : « O », contributions écrites : « E ») reprise dans l’ensemble du document.</li>
         <li><strong>Protection des données.</strong> Les éléments identifiants sont retirés ou remplacés avant tout traitement automatisé ; seule cette version traitée est exploitée.</li>
         <li><strong>Analyse individuelle.</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) ont fait l’objet d’une fiche d’analyse : position exprimée, thèmes, résumé neutre, demandes explicites, questions au maître d’ouvrage et points à vérifier dans le dossier${s.datesAnalyse.length ? " (analyses réalisées entre le " + dateCourte(s.datesAnalyse[0]) + " et le " + dateCourte(s.datesAnalyse[s.datesAnalyse.length - 1]) + ")" : ""}.</li>
-        <li><strong>Classement thématique.</strong> Application de la grille de ${fr(s.themes.length)} thèmes (annexe C) à l’objet et au texte de chaque contribution.</li>
+        <li><strong>Classement thématique.</strong> Application de la grille de ${fr(s.themes.length)} thèmes (${ANX.grille}) à l’objet et au texte de chaque contribution.</li>
         <li><strong>Consolidation.</strong> Regroupement et dédoublonnage des questions, demandes et points à vérifier ; ${synthese ? "synthèse générale établie à partir des fiches d’analyse" : "aucune synthèse générale automatisée n’a été établie"}.</li>
-        <li><strong>Contrôle.</strong> Vérification des fiches par le commissaire enquêteur, par comparaison avec le texte intégral reproduit en annexe B.</li>
+        <li><strong>Contrôle.</strong> Vérification des fiches par le commissaire enquêteur, par comparaison avec le texte intégral reproduit en ${ANX.fiches}${ANX.doc}.</li>
       </ol>`
     );
 
@@ -619,7 +659,7 @@
         return `<div class="theme"><h3>5.${i + 1} ${esc(t.nom)}</h3>
           <p><strong>${fr(t.n)} contributions</strong> (${pct(t.n, s.total)} du total). Positions — ${esc(repartition)}.</p>
           ${dem.length ? `<p class="sous-titre-liste">Demandes formulées dans ces contributions${t.lignes.filter((l) => l.a).length < t.n ? " (contributions analysées)" : ""} :</p><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}
-          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${plages(t.lignes.map((l) => l.e.id), rangsCourants).length <= 18 ? refs(t.lignes.map((l) => l.e.id)) : refs(t.lignes.map((l) => l.e.id), 10) + " — liste complète en annexe D"}</p></div>`;
+          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${plages(t.lignes.map((l) => l.e.id), rangsCourants).length <= 18 ? refs(t.lignes.map((l) => l.e.id)) : refs(t.lignes.map((l) => l.e.id), 10) + " — liste complète en " + ANX.index + ANX.doc}</p></div>`;
       })
       .join("");
     const syntheseIA = synthese
@@ -631,7 +671,7 @@
       "s-themes",
       "5. Analyse thématique des observations",
       `<p>Les ${fr(s.total)} contributions ont été rattachées à un ou plusieurs des ${fr(s.themes.length)} thèmes de la grille d’analyse ; ${fr(s.sansTheme.length)} n’en relèvent d’aucun (contributions brèves ou générales).</p>
-      ${figure(svgBarres(s.themes.map((t) => ({ libelle: t.nom, valeur: t.n })), { titre: "Contributions par thème", total: s.total }), "Nombre de contributions abordant chaque thème (une contribution peut relever de plusieurs thèmes ; pourcentages rapportés au total des contributions)", "grille thématique, annexe C")}
+      ${figure(svgBarres(s.themes.map((t) => ({ libelle: t.nom, valeur: t.n })), { titre: "Contributions par thème", total: s.total }), "Nombre de contributions abordant chaque thème (une contribution peut relever de plusieurs thèmes ; pourcentages rapportés au total des contributions)", "grille thématique, " + ANX.grille)}
       ${legendeTableau("Croisement des thèmes et des positions exprimées (nombre de contributions)")}
       <table class="tableau croise"><thead><tr><th>Thème</th>${POSITIONS.map((p) => `<th>${esc(p.libelle)}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${s.themes.map((t) => `<tr><td>${esc(t.nom)}</td>${POSITIONS.map((p) => (p.cle === "non analysée" ? `<td class="num gris">${t.positions[p.cle]}</td>` : cellulesIntensite(t.positions[p.cle], maxCroise))).join("")}<td class="num"><strong>${fr(t.n)}</strong></td></tr>`).join("")}
@@ -641,7 +681,12 @@
     );
 
     /* 6. Procès-verbal de synthèse */
-    const prioritaires = synthese ? synthese.questions_prioritaires || [] : [];
+    const prioritairesRelevees = synthese ? synthese.questions_prioritaires || [] : [];
+    const prioritaires = prioritairesRelevees.filter((q) => !exclues.has(cleQuestion(q, true)));
+    const mentionChoix =
+      nbEcartees + (prioritairesRelevees.length - prioritaires.length) + ajoutees.length
+        ? `<p class="note">Questions retenues par le commissaire enquêteur : ${fr(questions.length + prioritaires.length)}${nbEcartees + prioritairesRelevees.length - prioritaires.length ? ` (${fr(nbEcartees + prioritairesRelevees.length - prioritaires.length)} question(s) relevée(s) dans les contributions n’ont pas été reprises)` : ""}${ajoutees.length ? ` ; dont ${fr(ajoutees.length)} formulée(s) par le commissaire enquêteur` : ""}. Toutes les questions du public restent consultables dans les fiches des contributions (${ANX.fiches}${ANX.doc}).</p>`
+        : "";
     let numero = 0;
     const lignesQuestions = [];
     let themeCourant = null;
@@ -650,12 +695,13 @@
         themeCourant = q.theme;
         lignesQuestions.push(`<tr class="groupe"><td colspan="5">${esc(q.theme)}</td></tr>`);
       }
-      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${refs(q.refs, 6)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
+      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
     }
     section(
       "s-questions",
       "6. Questions au maître d’ouvrage (projet de procès-verbal de synthèse)",
       `<p>Les questions ci-dessous sont issues des contributions du public. Elles sont présentées en vue de leur communication au responsable du projet dans le procès-verbal de synthèse (code de l’environnement, art. R.123-18) ; les colonnes « Réponse » et « Appréciation » sont destinées à être complétées.</p>
+      ${mentionChoix}
       ${
         prioritaires.length
           ? `<h3>6.1 Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
@@ -663,11 +709,11 @@
         ${prioritaires.map((q, i) => `<tr><td class="num">P${i + 1}</td><td>${esc(q)}</td><td class="reponse"></td><td class="reponse"></td></tr>`).join("")}</tbody></table>`
           : ""
       }
-      <h3>${prioritaires.length ? "6.2 " : ""}Questions issues des contributions, par thème (${fr(questions.length)} questions distinctes)</h3>
+      <h3>${prioritaires.length ? "6.2 " : ""}Questions ${ajoutees.length ? "retenues" : "issues des contributions"}, par thème (${fr(questions.length)} questions distinctes)</h3>
       ${
         questions.length
           ? `${legendeTableau("Questions du public, dédoublonnées et classées par thème")}<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th><th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th></tr></thead><tbody>${lignesQuestions.join("")}</tbody></table>`
-          : '<p class="vide">Aucune question n’a été relevée dans les fiches d’analyse.</p>'
+          : `<p class="vide">${questionsRelevees.length ? "Aucune question n’a été retenue." : "Aucune question n’a été relevée dans les fiches d’analyse."}</p>`
       }`
     );
 
@@ -692,17 +738,18 @@
     /* Annexe A */
     section(
       "s-annexe-a",
-      "Annexe A — Tableau récapitulatif de l’ensemble des contributions",
+      (separe ? "Annexe 1" : "Annexe A") + " — Tableau récapitulatif de l’ensemble des contributions",
       `${legendeTableau("Liste exhaustive des " + fr(s.total) + " contributions")}
       <table class="tableau annexe"><thead><tr><th>Réf.</th><th>Date</th><th>Canal</th><th>Position</th><th>Thèmes</th><th>Résumé neutre</th></tr></thead><tbody>
-      ${s.lignes.map((l) => `<tr><td><strong>${esc(l.e.id)}</strong></td><td>${dateCourte(l.date)}</td><td>${esc(l.canal.replace(" (déposition orale)", ""))}</td><td>${pastille(l.position)}</td><td>${esc(l.themes.join(" ; ") || "—")}</td><td>${l.a && l.a.synthese ? esc(l.a.synthese) : esc(String(l.e.objet || l.e.texte || "").slice(0, 220)) + (l.a ? "" : ' <em class="non-analyse">(extrait, non analysée)</em>')}</td></tr>`).join("")}
-      </tbody></table>`
+      ${s.lignes.map((l) => `<tr><td><strong>${lierPlage(l.e.id)}</strong></td><td>${dateCourte(l.date)}</td><td>${esc(l.canal.replace(" (déposition orale)", ""))}</td><td>${pastille(l.position)}</td><td>${esc(l.themes.join(" ; ") || "—")}</td><td>${l.a && l.a.synthese ? esc(l.a.synthese) : esc(String(l.e.objet || l.e.texte || "").slice(0, 220)) + (l.a ? "" : ' <em class="non-analyse">(extrait, non analysée)</em>')}</td></tr>`).join("")}
+      </tbody></table>`,
+      "a"
     );
 
     /* Annexe B */
     const fiches = s.lignes
       .map(
-        (l) => `<article class="fiche-contribution">
+        (l) => `<article class="fiche-contribution" id="${ancre(l.e.id)}">
         <header><span class="ref">${esc(l.e.id)}</span><span>${esc(l.canal)}</span><span>${l.date ? dateCourte(l.date) : esc(l.e.date || "")}</span>${pastille(l.position)}</header>
         ${l.e.objet ? `<p><strong>Objet :</strong> ${esc(l.e.objet)}</p>` : ""}
         ${l.a ? `<p><strong>Résumé neutre :</strong> ${esc(l.a.synthese || "—")}</p>
@@ -717,12 +764,12 @@
       </article>`
       )
       .join("");
-    section("s-annexe-b", "Annexe B — Fiches détaillées des contributions" + (options.textesIntegraux ? " et textes intégraux" : ""), fiches);
+    section("s-annexe-b", (separe ? "Annexe 2" : "Annexe B") + " — Fiches détaillées des contributions" + (options.textesIntegraux ? " et textes intégraux" : ""), fiches, "a");
 
     /* Annexe C */
     section(
       "s-annexe-c",
-      "Annexe C — Grille thématique (mots-clés)",
+      (separe ? "Annexe A" : "Annexe C") + " — Grille thématique (mots-clés)",
       `<p>Un thème est attribué à une contribution dès que l’un de ses mots-clés apparaît en début de mot dans l’objet ou le texte (sans tenir compte des majuscules). Cette règle, appliquée mécaniquement, rend le classement vérifiable.</p>
       ${legendeTableau("Thèmes et mots-clés")}
       <table class="tableau"><thead><tr><th>Thème</th><th>Mots-clés</th><th>Contributions</th></tr></thead><tbody>
@@ -734,7 +781,7 @@
     const ligneIndex = (libelle, ids) => `<tr><td><strong>${esc(libelle)}</strong></td><td class="num">${fr(ids.length)}</td><td class="refs-index">${ids.length ? esc(plages(ids, rangsCourants).join(", ")) : "—"}</td></tr>`;
     section(
       "s-annexe-d",
-      "Annexe D — Index des contributions",
+      (separe ? "Annexe 3" : "Annexe D") + " — Index des contributions",
       `<p>Cet index donne, pour chaque thème et pour chaque position, la liste complète des contributions concernées. Les références consécutives sont regroupées (« O1 à O13 » désigne les contributions O1, O2, … O13).</p>
       ${legendeTableau("Index des contributions par thème")}
       <table class="tableau index"><thead><tr><th>Thème</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
@@ -748,13 +795,14 @@
       ${legendeTableau("Index des contributions par canal de dépôt")}
       <table class="tableau index"><thead><tr><th>Canal</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
       ${s.parCanal.map(([c]) => ligneIndex(c, s.lignes.filter((l) => l.canal === c).map((l) => l.e.id))).join("")}
-      </tbody></table>`
+      </tbody></table>`,
+      "a"
     );
 
     /* Annexe E — traçabilité */
     section(
       "s-annexe-trace",
-      "Annexe E — Traçabilité du document",
+      (separe ? "Annexe B" : "Annexe E") + " — Traçabilité du document",
       `${legendeTableau("Éléments de traçabilité")}
       <table class="tableau fiche"><tbody>
         <tr><th>Document généré le</th><td>${esc(genere.toLocaleString("fr-FR"))}</td></tr>
@@ -766,6 +814,8 @@
           const n = (niv) => controles.filter((c) => c.niveau === niv).length;
           return n("erreur") ? `<span class="a-completer">${n("erreur")} élément(s) obligatoire(s) manquant(s) ou incohérent(s) — document provisoire</span>` : "complet" + (n("alerte") ? ` (${n("alerte")} point(s) d’attention)` : "");
         })()}</td></tr>
+        ${separe ? `<tr><th>Document annexe</th><td>« Annexes — Contributions du public » (${esc(nomAnnexes)}) : tableau récapitulatif, fiches détaillées${options.textesIntegraux ? " et textes intégraux" : ""}, index ; même empreinte SHA-256</td></tr>` : ""}
+        <tr><th>Questions au maître d’ouvrage</th><td>${fr(questions.length + prioritaires.length)} retenue(s) par le commissaire enquêteur sur ${fr(questionsRelevees.length + prioritairesRelevees.length)} relevée(s)${ajoutees.length ? ", dont " + fr(ajoutees.length) + " ajoutée(s)" : ""}</td></tr>
         <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
         <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
         <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
@@ -773,7 +823,17 @@
       <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
     );
 
-    const titreCourt = "Synthèse des observations du public" + (infos.objet ? " — " + infos.objet : "");
+    if (separe) {
+      // Le rapport annonce son document annexe ; les annexes renvoient au rapport.
+      const lien = (cible, texte) => (cible ? `<a href="${esc(cible)}">${esc(texte)}</a>` : `« ${esc(texte)} »`);
+      const encart =
+        partie === "rapport"
+          ? `<div class="encadre doc-lie"><p><strong>Document annexe.</strong> Les ${fr(s.total)} contributions — tableau récapitulatif, fiches détaillées${options.textesIntegraux ? ", textes intégraux" : ""} et index — figurent dans un document séparé : ${lien(d.lienAnnexes, "Annexes — Contributions du public" + (d.lienAnnexes || d.nomAnnexes ? " (" + (d.lienAnnexes || d.nomAnnexes) + ")" : ""))}. Les références des contributions citées dans ce rapport (« O12 », « E4 »…) renvoient à leur fiche dans ce document. Les deux documents doivent être communiqués ensemble.</p></div>`
+          : `<div class="encadre doc-lie"><p><strong>Document principal.</strong> Ces annexes accompagnent le ${lien(d.lienRapport, "rapport de synthèse des observations du public" + (d.lienRapport || d.nomRapport ? " (" + (d.lienRapport || d.nomRapport) + ")" : ""))}, qui présente la participation, les positions, l’analyse thématique et les questions au maître d’ouvrage. Les contributions y sont reproduites dans leur version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée)" : "anonymisée"} ; aucune donnée nominative n’y figure.</p></div>`;
+      sections.unshift(encart);
+    }
+    const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : "Synthèse des observations du public";
+    const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
     const css = CSS.replace("__PIED__", titreCourt.replace(/["\\]/g, "").slice(0, 110));
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -789,7 +849,7 @@
 <section class="couverture">
   ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : ""}
   <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
-  <h1>Synthèse des observations du public</h1>
+  <h1>${esc(titreDoc)}</h1>
   <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
   ${vide(infos.communes) ? "" : `<p class="communes">${esc(infos.communes)}</p>`}
   <div class="filet"></div>
@@ -801,9 +861,9 @@
   </tbody></table>
   <div class="chiffres-couverture">
     <div><span>${fr(s.total)}</span>contributions</div>
-    <div><span>${fr(s.permanences.length)}</span>permanences</div>
+    ${partie === "annexes" ? `<div><span>${fr(s.analysees)}</span>fiches d’analyse</div>` : `<div><span>${fr(s.permanences.length)}</span>permanences</div>
     <div><span>${fr(s.themes.filter((t) => t.n).length)}</span>thèmes</div>
-    <div><span>${fr(questions.length)}</span>questions</div>
+    <div><span>${fr(questions.length + prioritaires.length)}</span>questions</div>`}
   </div>
   <div class="auteur-couverture">
     <div>
@@ -821,7 +881,7 @@
   </div>
 </section>
 <nav class="sommaire"><h2>Sommaire</h2><ul>${sommaire.map(([id, t]) => `<li${/^Annexe/.test(t) ? ' class="annexe"' : ""}><a href="#${id}">${esc(t)}</a></li>`).join("")}</ul>
-<p class="liste-figures">${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux · ${fr(s.total)} fiches de contribution</p></nav>
+<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p></nav>
 ${sections.join("\n")}
 </main>
 </body>
@@ -898,6 +958,8 @@ figcaption .source{display:block;color:#6B7280;font-style:italic}
 .a-completer{color:#B5413B;font-style:italic;font-weight:400}
 .vide,.non-analyse{color:#6B7280;font-style:italic}
 .citation{border-left:3px solid #C58A1C;padding-left:4mm;font-style:italic}
+a.lien-fiche{color:#1F4E9A;text-decoration:none;border-bottom:1px dotted #1F4E9A}
+.doc-lie{border-left:4px solid ${BLEU};margin-bottom:6mm}.doc-lie a{color:#1F4E9A}
 .sous-titre-liste{font-weight:700;margin:2mm 0 1mm;font-size:9.5pt}
 ul,ol{margin:0 0 3mm;padding-left:6mm}li{margin-bottom:1mm}
 .etapes li{margin-bottom:2mm}
@@ -930,5 +992,5 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, POSITIONS, CHAMPS, CADRE_DEFAUT };
+  return { construire, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
 });

@@ -1,5 +1,17 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.6.0 — 04/12/2026 — Rapport et annexes séparés, choix des questions au maître d’ouvrage, classeur Excel d’analyse, guide des onglets
+
+**Rapport de synthèse**
+- Les contributions passent dans un **document annexe séparé** (« Annexes — Contributions du public » : tableau récapitulatif, fiches détaillées, index) ; le rapport ne garde que l’analyse par thèmes. Chaque référence (« O12 ») est un **lien** vers sa fiche dans le document annexe, et un encart relie les deux documents (HTML et Word : liens cliquables si les deux fichiers sont dans le même dossier ; PDF : nom du document cité). Option pour revenir au document unique.
+- **Questions au maître d’ouvrage au choix** : liste par thème des questions relevées par l’IA, à retenir ou écarter une à une (« Tout retenir », « Tout écarter »), et ajout de questions du commissaire enquêteur. Seules les questions retenues figurent dans le projet de procès-verbal de synthèse ; le choix est mémorisé.
+
+**Classeur Excel d’analyse** (nouveau, onglet Export et sous le rapport)
+- Tableau de bord (chiffres clés, graphiques des positions, thèmes, canaux et chronologie), croisement thèmes × positions avec code couleur et graphique, tableaux filtrables des contributions et des thèmes, **deux tableaux croisés dynamiques**, feuille des questions au maître d’ouvrage (retenue Oui/Non, réponse, appréciation), méthode et traçabilité. L’ancien export devient « XLSX simple ».
+
+**Guide d’usage**
+- Nouvelle section « Se repérer : à quoi sert chaque onglet » (tableau et parcours type en cinq étapes) ; rapport et annexes, choix des questions et classeur Excel documentés.
+
 ## 3.5.1 — 04/12/2026 — Avis des mairies conservés tels quels ; options d’anonymisation lisibles
 
 - **Avis institutionnels** (mairies, collectivités, services de l’État, chambres consulaires…) : reconnus à l’import d’après l’organisme, la typologie ou l’auteur, et **conservés tels quels** — nom du maire et coordonnées compris — sur décision du commissaire enquêteur (option cochée par défaut). La liste s’affiche sous l’aperçu de l’import : décochez un avis pour le traiter comme une contribution ordinaire, ou ajoutez-en un par sa référence. Ces avis ne passent pas par l’IA (traitement plus rapide) ; le rapport de traitement indique leur nombre.

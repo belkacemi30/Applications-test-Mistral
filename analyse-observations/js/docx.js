@@ -141,6 +141,7 @@
     if (f.maj) s += "<w:caps/>";
     if (f.couleur) s += `<w:color w:val="${f.couleur}"/>`;
     if (f.taille) s += `<w:sz w:val="${Math.round(f.taille * 2)}"/><w:szCs w:val="${Math.round(f.taille * 2)}"/>`;
+    if (f.souligne) s += '<w:u w:val="single"/>';
     if (f.fond) s += `<w:shd w:val="clear" w:color="auto" w:fill="${f.fond}"/>`;
     return s ? `<w:rPr>${s}</w:rPr>` : "";
   }
@@ -156,7 +157,21 @@
     let numeros = 2; // 1 = puces ; listes numérotées : instances suivantes
     const instancesNum = [];
     let idDessin = 0;
-    const self = {};
+    let idSignet = 0;
+    const self = { liens: [] };
+    /** Lien hypertexte : signet du document (#nom) ou autre fichier (relation externe, chemin relatif). */
+    function ouvrirLien(href) {
+      const h = String(href || "");
+      if (/^#[A-Za-z]\w{0,39}$/.test(h)) return `<w:hyperlink w:anchor="${h.slice(1)}" w:history="1">`;
+      const cible = h.split("#")[0];
+      if (!cible || /^(javascript|data):/i.test(cible)) return "";
+      let lien = self.liens.find((l) => l.cible === cible);
+      if (!lien) {
+        lien = { cible, rid: "rIdLien" + (self.liens.length + 1) };
+        self.liens.push(lien);
+      }
+      return `<w:hyperlink r:id="${lien.rid}" w:history="1">`;
+    }
 
     /** Formatage de caractère induit par un élément en ligne. */
     function formatEnLigne(n, f) {
@@ -186,6 +201,16 @@
           morceaux.push({ br: true });
           return;
         }
+        if (n.tag === "a" && n.a.href) {
+          const ouverture = ouvrirLien(n.a.href);
+          if (ouverture) {
+            morceaux.push({ lien: ouverture });
+            const h = Object.assign(formatEnLigne(n, g), { couleur: "1F4E9A", souligne: true });
+            for (const e of n.enfants) parcourir(e, h);
+            morceaux.push({ lien: "</w:hyperlink>" });
+            return;
+          }
+        }
         const h = formatEnLigne(n, g);
         if (a(n, "source") || a(n, "detail")) morceaux.push({ br: true });
         if (a(n, "pastille")) morceaux.push({ t: " ", f: h });
@@ -196,6 +221,7 @@
       // Espaces de début / fin de paragraphe et autour des sauts de ligne.
       let debut = true;
       for (const m of morceaux) {
+        if (m.lien) continue;
         if (m.br) {
           debut = true;
           continue;
@@ -204,11 +230,11 @@
         if (m.t) debut = / $/.test(m.t);
       }
       for (let i = morceaux.length - 1; i >= 0; i--) {
-        if (morceaux[i].br) continue;
+        if (morceaux[i].br || morceaux[i].lien) continue;
         morceaux[i].t = morceaux[i].t.replace(/ +$/, "");
         if (morceaux[i].t) break;
       }
-      return morceaux.map((m) => (m.br ? "<w:r><w:br/></w:r>" : m.t ? run(m.t, m.f) : "")).join("");
+      return morceaux.map((m) => (m.lien ? m.lien : m.br ? "<w:r><w:br/></w:r>" : m.t ? run(m.t, m.f) : "")).join("");
     }
     const paragraphe = (p, contenu) => `<w:p>${pPr(p || {})}${contenu || ""}</w:p>`;
 
@@ -237,12 +263,20 @@
       const f = (extra) => Object.assign({}, ctx.f, extra);
       if (a(n, "ecran-seulement")) return [];
       switch (n.tag) {
+        case "article": {
+          // Fiche de contribution : signet (cible des références cliquables).
+          const res = conteneur(n, ctx);
+          if (n.a.id && /^[A-Za-z]\w{0,39}$/.test(n.a.id) && res.length && res[0].startsWith("<w:p>")) {
+            const k = ++idSignet;
+            res[0] = res[0].replace(/^<w:p>((?:<w:pPr>[\s\S]*?<\/w:pPr>)?)/, `<w:p>$1<w:bookmarkStart w:id="${k}" w:name="${n.a.id}"/><w:bookmarkEnd w:id="${k}"/>`);
+          }
+          return res;
+        }
         case "#racine":
         case "html":
         case "body":
         case "main":
         case "header":
-        case "article":
         case "details":
         case "div":
         case "nav":
@@ -623,7 +657,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       },
       {
         nom: "word/_rels/document.xml.rels",
-        contenu: `${ENTETE_XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdEntete" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdPied" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${medias.map((m) => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.nom.split("/").pop()}"/>`).join("")}</Relationships>`
+        contenu: `${ENTETE_XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdEntete" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdPied" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${medias.map((m) => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.nom.split("/").pop()}"/>`).join("")}${conv.liens.map((l) => `<Relationship Id="${l.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${x(l.cible)}" TargetMode="External"/>`).join("")}</Relationships>`
       },
       { nom: "word/document.xml", contenu: document },
       { nom: "word/styles.xml", contenu: styles() },

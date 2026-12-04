@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.5.1",
+ "version": "3.6.0",
  "date": "2026-12-04",
- "nouveautes": "- **Avis institutionnels** (mairies, collectivités, services de l’État, chambres consulaires…) : reconnus à l’import d’après l’organisme, la typologie ou l’auteur, et **conservés tels quels** — nom du maire et coordonnées compris — sur décision du commissaire enquêteur (option cochée par défaut). La liste s’affiche sous l’aperçu de l’import : décochez un avis pour le traiter comme une contribution ordinaire, ou ajoutez-en un par sa référence. Ces avis ne passent pas par l’IA (traitement plus rapide) ; le rapport de traitement indique leur nombre.\n- Les cases à cocher de l’onglet Anonymiser s’affichaient en colonnes, avec des phrases coupées : texte remis d’un seul tenant.\n- Libellés simplifiés : « Garder le nom des organismes », « Garder le nom de la rue, sans le numéro », « Conserver un tableau de correspondance chiffré », chacun avec une explication courte.",
+ "nouveautes": "**Rapport de synthèse**\n- Les contributions passent dans un **document annexe séparé** (« Annexes — Contributions du public » : tableau récapitulatif, fiches détaillées, index) ; le rapport ne garde que l’analyse par thèmes. Chaque référence (« O12 ») est un **lien** vers sa fiche dans le document annexe, et un encart relie les deux documents (HTML et Word : liens cliquables si les deux fichiers sont dans le même dossier ; PDF : nom du document cité). Option pour revenir au document unique.\n- **Questions au maître d’ouvrage au choix** : liste par thème des questions relevées par l’IA, à retenir ou écarter une à une (« Tout retenir », « Tout écarter »), et ajout de questions du commissaire enquêteur. Seules les questions retenues figurent dans le projet de procès-verbal de synthèse ; le choix est mémorisé.\n\n**Classeur Excel d’analyse** (nouveau, onglet Export et sous le rapport)\n- Tableau de bord (chiffres clés, graphiques des positions, thèmes, canaux et chronologie), croisement thèmes × positions avec code couleur et graphique, tableaux filtrables des contributions et des thèmes, **deux tableaux croisés dynamiques**, feuille des questions au maître d’ouvrage (retenue Oui/Non, réponse, appréciation), méthode et traçabilité. L’ancien export devient « XLSX simple ».\n\n**Guide d’usage**\n- Nouvelle section « Se repérer : à quoi sert chaque onglet » (tableau et parcours type en cinq étapes) ; rapport et annexes, choix des questions et classeur Excel documentés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,26 +38,26 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "5a9cd7e0b3ba3d3e398205bd576b18a667dcebe8da3ad0aaaaed20ffb7eb29c7",
-   "taille": 14515
+   "sha256": "7c269ac52f9defdc924c7c42d490da6149e0562124d3ed4996b75cb93b681fb8",
+   "taille": 16212
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "eb41f86c3d67299b46490cde10158a521148fdc03641aa14a93fa2797becd78c",
+   "sha256": "138203e3f604a08fad0c4d0a297efe2c486219820dcdd053e72b7d843504c7a1",
    "taille": 6
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "1426803144c4345af966ad85da5d42d44abaa3304148e00e96e14d522832ab99",
-   "taille": 52047
+   "sha256": "4ad0630d2505818c57b9668e8a0c1521842cc4c140f43bc90fcfb4aa41defafb",
+   "taille": 54252
   },
   {
    "source": "styles.css",
    "cible": "application/styles.css",
-   "sha256": "c3791b7a3840591c37615d50bab2352be94b17a99796e440004b7925e7c5ddda",
-   "taille": 14959
+   "sha256": "4cab945e99bf2892e5a7b2e187f2456dc56f4819473d298688b9582bb13cd0d5",
+   "taille": 15372
   },
   {
    "source": "styles-kit.css",
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "eb41f86c3d67299b46490cde10158a521148fdc03641aa14a93fa2797becd78c",
+   "sha256": "138203e3f604a08fad0c4d0a297efe2c486219820dcdd053e72b7d843504c7a1",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "5a9cd7e0b3ba3d3e398205bd576b18a667dcebe8da3ad0aaaaed20ffb7eb29c7",
-   "taille": 14515
+   "sha256": "7c269ac52f9defdc924c7c42d490da6149e0562124d3ed4996b75cb93b681fb8",
+   "taille": 16212
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -108,10 +108,16 @@
    "taille": 3338
   },
   {
+   "source": "js/classeur.js",
+   "cible": "application/js/classeur.js",
+   "sha256": "127d2d7ed63e9d6b3cf61d2625248180ec2d416ffe0a349cf48113aaca5986e7",
+   "taille": 51148
+  },
+  {
    "source": "js/docx.js",
    "cible": "application/js/docx.js",
-   "sha256": "37b602655baa53563e1494e7410667c5ac247ba4cf007cb3eaced8aeab297d48",
-   "taille": 41697
+   "sha256": "cbf1773232f33542a864210eadcb7285dc3fcaa617c8d815c1399866e91ef1db",
+   "taille": 43572
   },
   {
    "source": "js/formats.js",
@@ -122,8 +128,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "c0146077aff8a357a99250b7808ca383d3b1c96bc722f1200b67b24dc652647c",
-   "taille": 115768
+   "sha256": "179750ae91a8db9b15a1a2c05ca7a8b45d2bbe428fe378cc6a4feb9e6b8a4fa4",
+   "taille": 125023
   },
   {
    "source": "js/markdown.js",
@@ -134,8 +140,8 @@
   {
    "source": "js/rapport.js",
    "cible": "application/js/rapport.js",
-   "sha256": "45a7d5be3382d93efbbe321b1b25484234936e52ad183d02c9b57125e53a6898",
-   "taille": 68288
+   "sha256": "0105887628d9c1f7176d6ebc78e647e0bd001960298cc28847dfbef431c7fa01",
+   "taille": 74858
   },
   {
    "source": "js/theme.js",
@@ -146,7 +152,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "3bdcea43f2f0a3b225a1aa08cc3f0dc97ca2484fa6434d8a9ba962f83ed48837",
+   "sha256": "947fc022db4ed5586ca38af5e61c63458aef3ef1389927a3a582c9daff12028f",
    "taille": 271
   },
   {
@@ -260,7 +266,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "ff75bc01ec412ce027246c865c087e569d99f3d124f20e2f37cc10c4b072602d",
+   "sha256": "3b16acc35776f0a5ab51cdbb708a3eb19b1ad8d4ae15f11327782e1a9c984246",
    "taille": 488732
   },
   {
@@ -272,7 +278,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "9d5faf775a129176c24a96a465cfc3f248badad02a49f39142c13010571e8abb",
+   "sha256": "bb6d321cf8f6f024655047b05d28d9aa2360f6c25e1744638403413df3ccd540",
    "taille": 517340
   },
   {
@@ -284,14 +290,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "b7b8e3d0215c2241689120cff980941438eda46821a3b198c4ac916eab06cd5a",
-   "taille": 521273
+   "sha256": "0000993b41fca8d7e443fb7d0ec0898c829bf393c0ffbc0b75989bec20e4ab60",
+   "taille": 529648
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "be6c59e04a98039477a56fe165c732b2257dbcf4f83af59c0bfb170e4ad6a05f",
-   "taille": 20672
+   "sha256": "c2f6cd0757dc7408e70aee178f0306c612a6001a8700173c2c839dd374d502ab",
+   "taille": 27380
   },
   {
    "source": "docs/imprimer.js",
@@ -344,7 +350,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "b88c98ac5b67fd8376049373788779f001529d137766a3059adf2f534dba84e8",
+   "sha256": "efbfc6254057af97466f684944382c413a6774a26dd6e5a9ed969954f6e4f7b2",
    "taille": 490916
   },
   {

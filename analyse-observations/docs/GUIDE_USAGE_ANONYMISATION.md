@@ -1,7 +1,32 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.3.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.6.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
+
+## Se repérer : à quoi sert chaque onglet
+
+Le kit s’ouvre dans votre navigateur. Les onglets, en haut de la page, suivent l’ordre du travail : **on traite d’abord les données personnelles, puis on dépouille, puis on exporte**. Tout se passe sur votre ordinateur.
+
+| Onglet | À quoi il sert | Quand l’utiliser |
+|---|---|---|
+| **Accueil** | Point de départ : état de l’IA locale (prête ou non), modèle utilisé, raccourcis vers les autres onglets, bouton « Arrêter le kit ». | À chaque ouverture, pour vérifier que l’IA est prête. |
+| **Anonymiser / Pseudonymiser** | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
+| **Dépouillement par l’IA** | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
+| **Export des contributions** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **rapport de synthèse** (PDF, Word, HTML) avec ses annexes. | À la fin, ou à tout moment pour un état d’avancement. |
+| **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
+| **Guide d’usage** | Ce guide et la vidéo de sensibilisation. | Pour se former ou retrouver une règle. |
+| **Mise à jour** | Vérifier s’il existe une nouvelle version et l’installer (la nouvelle version s’installe dans un nouveau dossier, l’ancienne est conservée). | De temps en temps (connexion Internet nécessaire pour la vérification). |
+
+**Le parcours type, en cinq étapes :**
+
+1. **Accueil** : vérifiez que « Votre IA locale » est prête.
+2. **Anonymiser / Pseudonymiser** : choisissez le traitement (1), importez le fichier (2), lancez le traitement par lots (3), relisez les observations « À vérifier » et validez (4), regroupez les contributions d’une même personne (5).
+3. **Dépouillement par l’IA** : choisissez « Mon dossier », cliquez « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale**.
+4. **Export des contributions › Rapport de synthèse** : remplissez la fiche de l’enquête, choisissez les **questions à retenir** pour le maître d’ouvrage, puis téléchargez le **rapport** et son **document annexe**.
+5. **Export des contributions** : téléchargez le **classeur Excel d’analyse** pour votre travail personnel et le **CSV** pour l’archivage.
+
+> Le bouton **⚙ Paramètres IA** (en haut de la page) ouvre les **paramètres de l’IA** : moteur local utilisé et, seulement pour des contributions déjà anonymisées et validées, une IA externe.
+> Vos travaux sont enregistrés au fur et à mesure : vous pouvez fermer le kit et reprendre plus tard là où vous en étiez.
 
 ## 1. Pourquoi c’est important
 
@@ -72,7 +97,7 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 8. **Contrôle par sondage** : tirez 5 observations au hasard et relisez-les entièrement, même si aucun doute n’a été signalé.
 9. **Rapport de traitement** : téléchargeable en JSON ou en TXT. Il ne contient aucune donnée personnelle (comptes par type, mode, modèle, durées).
 10. **Regrouper par contributeur** (pseudonymisation) : une même personne garde le même pseudonyme dans toutes ses contributions, quel que soit le canal (site, courriel, registre papier). Le tableau montre qui a déposé plusieurs contributions — pour ne pas compter plusieurs fois la même opinion. Si deux pseudonymes désignent la même personne (« J. Dupont » et « Jean Dupont » non rapprochés), choisissez « Même personne que… » puis **Fusionner** : les observations, les analyses déjà faites et le tableau de correspondance sont mis à jour.
-11. **Export** (onglet *Export des contributions*) : préférez le **CSV**. La colonne « auteur » est exclue par défaut.
+11. **Export** (onglet *Export des contributions*) : préférez le **CSV** pour l’archivage. La colonne « auteur » est exclue par défaut. Le **classeur Excel d’analyse** (voir § 10) sert au travail d’analyse.
 
 ## 5. Pièges à éviter
 
@@ -142,8 +167,29 @@ Onglet **Export des contributions** › **Rapport de synthèse des observations 
 2. Choisissez la source : votre dossier (version traitée) ou le registre de démonstration.
 3. Remplissez la **fiche de l’enquête** : l’enquête (objet, nature, évaluation environnementale, communes, siège, dates d’ouverture et de clôture, permanences, modalités), l’autorité organisatrice (arrêté : n° et date), le maître d’ouvrage, la désignation (tribunal administratif, n° et date de la décision), le commissaire enquêteur (civilité, nom, qualité, adresse, téléphone, courriel — coordonnées reprises sur la page de garde si vous cochez l’option), le lieu et la date du rapport. Les champs marqués * sont obligatoires. La fiche est mémorisée dans le navigateur, jamais transmise.
 4. Vérifiez le cadre **Contrôles** : ✗ élément à corriger (le rapport porterait la mention « document provisoire »), ⚠ point d’attention (délais et durées du code de l’environnement : L.123-9, L.123-10, R.123-11, R.123-18, L.123-15 ; formats ; contributions hors période), ✓ conforme. Un clic sur une ligne amène au champ concerné.
-5. Choisissez le format : **PDF** (produit sur le poste par Edge ou Chrome, prêt à transmettre ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF »), **Word (.docx)** (modifiable, pour compléter vos conclusions : titres structurés, tableaux, graphiques en images, pages numérotées) ou **HTML** (fichier autonome lisible sans le kit). **Aperçu / impression** ouvre le document dans un nouvel onglet.
+5. **Questions au maître d’ouvrage** : le bloc « Questions au maître d’ouvrage » liste, par thème, toutes les questions relevées par l’IA, avec les contributions d’où elles viennent. **Toutes ne sont pas à poser** : décochez celles que vous n’adressez pas (redondantes, hors sujet, déjà traitées dans le dossier), ou utilisez « Tout écarter » puis cochez celles que vous retenez. Vous pouvez **ajouter vos propres questions**. Seules les questions retenues figurent dans le projet de procès-verbal de synthèse ; votre choix est mémorisé dans le navigateur.
+6. **Rapport et document annexe** : l’option « Contributions dans un document annexe séparé » (cochée par défaut) produit **deux fichiers** :
+   - le **rapport de synthèse**, qui ne garde que l’analyse par **thèmes** (participation, positions, analyse thématique, procès-verbal de synthèse) ;
+   - le **document annexe** « Annexes — Contributions du public » : tableau récapitulatif, fiches détaillées de chaque contribution, index.
+   Dans le rapport, chaque référence de contribution (« O12 ») est un **lien** qui ouvre sa fiche dans le document annexe ; un encart en tête de chaque document renvoie à l’autre. **Gardez les deux fichiers dans le même dossier** (et transmettez-les ensemble) pour que les liens fonctionnent. En PDF, les liens entre les deux fichiers ne sont pas cliquables : le nom du document annexe est indiqué. Décochez l’option pour un document unique, comme auparavant.
+7. Choisissez le format : **PDF** (produit sur le poste par Edge ou Chrome, prêt à transmettre ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF »), **Word (.docx)** (modifiable, pour compléter vos conclusions : titres structurés, tableaux, graphiques en images, pages numérotées) ou **HTML** (fichier autonome lisible sans le kit). **Aperçu / impression** ouvre le document dans un nouvel onglet.
 
 Contenu du rapport : page de garde et sommaire ; avertissement et note méthodologique (protection des données, rôle de l’IA, l’enquête n’est pas un référendum) ; cadre de l’enquête ; participation (chiffres clés, canaux, chronologie jour par jour, permanences) ; méthode de dépouillement ; positions exprimées (graphiques et tableaux) ; analyse thématique (fréquence, croisement thèmes × positions, demandes et références par thème) ; **projet de procès-verbal de synthèse** (art. R.123-18 du code de l’environnement : questions dédoublonnées, classées par thème, avec colonnes « Réponse du maître d’ouvrage » et « Appréciation du commissaire enquêteur ») ; points du dossier à vérifier et demandes du public ; bloc de signature ; annexes : tableau de toutes les contributions, fiches détaillées avec texte intégral, grille thématique (mots-clés), index des contributions par thème, par position et par canal, traçabilité (modèle d’IA, dates, empreinte SHA-256 des données). Dans le corps du rapport, les références sont regroupées en plages (« O1 à O13 ») et les listes très longues renvoient à l’index (annexe D), pour un document lisible et communicable.
 
 Seule la version **traitée** des contributions est utilisée : aucune donnée nominative n’apparaît dans le rapport. Relisez les fiches d’analyse avant toute diffusion : elles sont produites par l’IA et restent sous votre responsabilité.
+
+## 10. Le classeur Excel d’analyse
+
+Onglet **Export des contributions** › carte **Classeur Excel d’analyse** (ou bouton du même nom sous le rapport de synthèse). Il reprend la version **traitée** des contributions et les fiches de l’IA, dans un classeur prêt à présenter :
+
+| Feuille | Contenu |
+|---|---|
+| **Tableau de bord** | Chiffres clés (contributions, analysées, questions retenues, positions) et quatre graphiques : répartition des positions, thèmes les plus cités, canaux de dépôt, chronologie des dépôts. |
+| **Thèmes × positions** | Croisement de chaque thème avec les positions, avec code couleur et graphique empilé : on voit d’un coup d’œil les thèmes qui suscitent l’opposition ou l’adhésion. |
+| **Contributions** | Une ligne par contribution : référence, date, canal, position, thèmes, synthèse, demandes. Tableau filtrable (flèches des en-têtes). |
+| **Thèmes (détail)** | Une ligne par couple contribution × thème : la source des tableaux croisés dynamiques. |
+| **Tableaux croisés** | Deux **tableaux croisés dynamiques** (thèmes × positions, canaux × positions). Cliquez dedans : le volet « Champs de tableau croisé dynamique » permet de réorganiser, filtrer ou changer de calcul. |
+| **Questions MO** | Les questions au maître d’ouvrage, avec la colonne « Retenue » (Oui / Non, reprise de votre choix dans le kit) et des colonnes pour noter la réponse et votre appréciation. |
+| **Méthode** | Source, date, version du kit, empreinte des données, rappel de la protection des données. |
+
+Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donnée nominative ; comme le rapport, il reste un **document de travail** sous la responsabilité du commissaire enquêteur.

@@ -1387,6 +1387,7 @@
       themeDeclare: r.themeDeclare || "",
       canal: r.canal || "",
       organisme: r.organisme || "",
+      typologie: r.typologie || "",
       texte: r.texte,
       modeTraitement: r.mode,
       statutTraitement: r.statut
@@ -1481,6 +1482,15 @@
 
   document.querySelectorAll("[data-format]").forEach((b) =>
     b.addEventListener("click", async () => {
+      if (b.dataset.format === "classeur") {
+        const src = /registre/.test($("export-source").value) ? "registre" : "dossier";
+        try {
+          await telechargerClasseur(src);
+        } catch (e) {
+          toast("Classeur impossible : " + e.message);
+        }
+        return;
+      }
       const d = donneesExport();
       if (!d.lignes.length) {
         toast("Rien à exporter");
@@ -2023,6 +2033,7 @@
     const a = Object.keys(d.analyses).length;
     const zone = $("rapport-resume");
     rendreControleRapport();
+    rendreQuestionsMO();
     if (!n) {
       zone.textContent = "Aucune contribution dans cette source : importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
       return;
@@ -2032,6 +2043,7 @@
       (a < n ? " — le rapport sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
   }
   $("rapport-source").addEventListener("change", majResumeRapport);
+  $("bloc-questions-mo").addEventListener("toggle", rendreQuestionsMO);
 
   async function empreinteDonnees(d) {
     try {
@@ -2042,22 +2054,171 @@
       return "";
     }
   }
-  async function produireRapport(format) {
+  /* ---------- Questions au maître d’ouvrage : sélection du commissaire enquêteur ---------- */
+  const CLE_QUESTIONS = "iales.rapport.questions";
+  const selectionsQuestions = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(CLE_QUESTIONS) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  })();
+  function selectionQuestions(src) {
+    const s = selectionsQuestions[src] || (selectionsQuestions[src] = { exclues: [], ajoutees: [] });
+    s.exclues = s.exclues || [];
+    s.ajoutees = s.ajoutees || [];
+    return s;
+  }
+  function enregistrerSelectionQuestions() {
+    try {
+      localStorage.setItem(CLE_QUESTIONS, JSON.stringify(selectionsQuestions));
+    } catch (e) {
+      /* stockage indisponible */
+    }
+  }
+  /** Questions relevées (dédoublonnées, par thème) et prioritaires de la synthèse, pour la source choisie. */
+  function questionsRelevees() {
+    const st = statsRapport();
+    if (!st) return { src: "", liste: [] };
+    const liste = RS().regrouperQuestions(st.s).map((q) => ({ cle: RS().cleQuestion(q.texte), texte: q.texte, theme: q.theme, refs: q.refs }));
+    const prio = (st.d.synthese && st.d.synthese.questions_prioritaires) || [];
+    return { src: st.d.source, liste: prio.map((q) => ({ cle: RS().cleQuestion(q, true), texte: q, theme: "Questions prioritaires (synthèse générale)", refs: [] })).concat(liste) };
+  }
+  function rendreQuestionsMO() {
+    const zone = $("liste-questions-mo");
+    if (!zone || !RS() || !RS().cleQuestion) return;
+    const { src, liste } = questionsRelevees();
+    if (!src) return;
+    const sel = selectionQuestions(src);
+    const exclues = new Set(sel.exclues);
+    const retenues = liste.filter((q) => !exclues.has(q.cle)).length;
+    $("titre-questions-mo").textContent =
+      "Questions au maître d’ouvrage — " + retenues + " retenue" + (retenues > 1 ? "s" : "") + " sur " + liste.length + (sel.ajoutees.length ? " + " + sel.ajoutees.length + " ajoutée" + (sel.ajoutees.length > 1 ? "s" : "") : "");
+    zone.innerHTML = "";
+    if (!liste.length && !sel.ajoutees.length) {
+      zone.appendChild(el("p", { classe: "aide", texte: "Aucune question relevée pour l’instant : lancez l’analyse des contributions (onglet « Dépouillement par l’IA »)." }));
+    }
+    let theme = null;
+    for (const q of liste) {
+      if (q.theme !== theme) {
+        theme = q.theme;
+        zone.appendChild(el("p", { classe: "theme-questions", texte: theme }));
+      }
+      const caseEl = el("input", { type: "checkbox" });
+      caseEl.checked = !exclues.has(q.cle);
+      caseEl.addEventListener("change", () => {
+        sel.exclues = sel.exclues.filter((k) => k !== q.cle);
+        if (!caseEl.checked) sel.exclues.push(q.cle);
+        enregistrerSelectionQuestions();
+        rendreQuestionsMO();
+      });
+      zone.appendChild(
+        el("label", { classe: "case" }, [
+          caseEl,
+          el("span", {}, [q.texte, q.refs.length ? el("span", { classe: "precision", texte: "Contribution" + (q.refs.length > 1 ? "s" : "") + " : " + RS().plages(q.refs).join(", ") }) : null])
+        ])
+      );
+    }
+    if (sel.ajoutees.length) {
+      zone.appendChild(el("p", { classe: "theme-questions", texte: "Vos questions" }));
+      sel.ajoutees.forEach((q, i) => {
+        zone.appendChild(
+          el("div", { classe: "question-ajoutee" }, [
+            el("span", { texte: q.texte }),
+            boutonPetit("Retirer", () => {
+              sel.ajoutees.splice(i, 1);
+              enregistrerSelectionQuestions();
+              rendreQuestionsMO();
+            }, "doux")
+          ])
+        );
+      });
+    }
+  }
+  function toutesQuestions(retenir) {
+    const { src, liste } = questionsRelevees();
+    if (!src) return;
+    selectionQuestions(src).exclues = retenir ? [] : liste.map((q) => q.cle);
+    enregistrerSelectionQuestions();
+    rendreQuestionsMO();
+  }
+  $("btn-questions-tout").addEventListener("click", () => toutesQuestions(true));
+  $("btn-questions-rien").addEventListener("click", () => toutesQuestions(false));
+  $("btn-question-ajout").addEventListener("click", () => {
+    const texte = $("question-ajout").value.trim();
+    const src = $("rapport-source").value === "dossier" ? "dossier" : "registre";
+    if (!texte) return;
+    selectionQuestions(src).ajoutees.push({ texte });
+    $("question-ajout").value = "";
+    enregistrerSelectionQuestions();
+    rendreQuestionsMO();
+  });
+
+  /**
+   * Rapport HTML. partie : "complet", "rapport" ou "annexes" ; noms : { rapport, annexes } (fichiers liés,
+   * ou null pour des références sans lien entre fichiers, cas du PDF).
+   */
+  async function produireRapport(format, partie, noms) {
     if (!RS() || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
     const src = $("rapport-source").value;
     const d = IA().donneesRapport(src);
     if (!d.entrees.length) throw new Error("aucune contribution dans la source choisie");
+    const n = noms || {};
     const html = RS().construire(
       Object.assign({}, d, {
         libelleSource: src === "dossier" ? "Dossier du commissaire enquêteur — version traitée (pseudonymisée ou anonymisée)" : "Registre d’enquête anonymisé (démonstration)",
         infos: Object.assign({}, infosRapport),
         options: { textesIntegraux: $("rapport-textes").checked },
         outil: { version: (window.VERSION_KIT || {}).numero, genereLe: new Date().toISOString() },
-        empreinte: await empreinteDonnees(d)
+        empreinte: await empreinteDonnees(d),
+        partie: partie || "complet",
+        lienAnnexes: n.lien === false ? null : n.annexes,
+        lienRapport: n.lien === false ? null : n.rapport,
+        nomAnnexes: n.annexes,
+        nomRapport: n.rapport,
+        selectionQuestions: selectionQuestions(d.source)
       })
     );
-    journal("Rapport de synthèse établi — " + (format || "HTML") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+    if (partie !== "annexes")
+      journal("Rapport de synthèse établi — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
     return html;
+  }
+  /** Classeur Excel d'analyse : tableau de bord, graphiques, tableaux croisés dynamiques, questions retenues. */
+  async function telechargerClasseur(source) {
+    if (!window.Classeur || !RS() || !IA() || !IA().donneesRapport) throw new Error("module indisponible");
+    const src = source === "dossier" ? "dossier" : "registre";
+    const d = IA().donneesRapport(src);
+    if (!d.entrees.length) throw new Error("aucune contribution dans cette source");
+    const s = RS().calculer(Object.assign({}, d, { infos: infosRapport }));
+    const sel = selectionQuestions(src);
+    const exclues = new Set(sel.exclues);
+    const prio = (d.synthese && d.synthese.questions_prioritaires) || [];
+    const questions = prio
+      .map((q) => ({ texte: q, theme: "Questions prioritaires (synthèse générale)", refs: [], retenue: !exclues.has(RS().cleQuestion(q, true)) }))
+      .concat(RS().regrouperQuestions(s).map((q) => ({ texte: q.texte, theme: q.theme, refs: RS().plages(q.refs), retenue: !exclues.has(RS().cleQuestion(q.texte)) })))
+      .concat(sel.ajoutees.map((q) => ({ texte: q.texte, theme: "Questions du commissaire enquêteur", refs: [], retenue: true, ajoutee: true })));
+    const octets = window.Classeur.construire(s, d, {
+      objet: infosRapport.objet || "",
+      questions,
+      version: (window.VERSION_KIT || {}).numero,
+      genereLe: new Date().toISOString(),
+      empreinte: await empreinteDonnees(d),
+      libelleSource: src === "dossier" ? "Dossier du commissaire enquêteur — version traitée" : "Registre d’enquête anonymisé (démonstration)"
+    });
+    telecharger("analyse-observations-" + src + "-" + dateFichier() + ".xlsx", new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    journal("Classeur Excel d’analyse établi (" + src + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+    toast("Classeur Excel enregistré dans vos téléchargements.");
+  }
+  $("btn-classeur").addEventListener("click", (ev) => avecBouton(ev.currentTarget, () => telechargerClasseur($("rapport-source").value)));
+
+  /** Les deux documents (rapport + annexes) ou le document unique, selon l'option. */
+  async function produireDocuments(format, ext, lien) {
+    if (!$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext), html: await produireRapport(format, "complet") }];
+    const noms = { rapport: nomRapport(ext), annexes: nomRapport(ext).replace(/\.\w+$/, "-annexes." + ext), lien };
+    return [
+      { nom: noms.rapport, html: await produireRapport(format, "rapport", noms) },
+      { nom: noms.annexes, html: await produireRapport(format, "annexes", noms) }
+    ];
   }
   /** Avertit si la fiche comporte des erreurs : le document serait « provisoire ». */
   async function accordExport() {
@@ -2091,50 +2252,60 @@
     }
   }
   $("btn-rapport-ouvrir").addEventListener("click", async () => {
-    // Fenêtre ouverte immédiatement (sinon bloquée comme fenêtre surgissante), puis remplie.
-    const fenetre = window.open("", "_blank");
+    // Fenêtres ouvertes immédiatement (sinon bloquées comme fenêtres surgissantes), puis remplies.
+    const separe = $("rapport-annexes-separees").checked;
+    const fenetres = [window.open("", "_blank")].concat(separe ? [window.open("", "_blank")] : []);
     try {
-      ouvrirApercu(await produireRapport("aperçu"), fenetre);
+      const docs = await produireDocuments("aperçu", "html", false);
+      docs.forEach((doc, i) => ouvrirApercu(doc.html, fenetres[i]));
     } catch (e) {
-      if (fenetre) fenetre.close();
+      fenetres.forEach((f) => f && f.close());
       toast("Rapport impossible : " + e.message);
     }
   });
   $("btn-rapport-telecharger").addEventListener("click", (ev) =>
     avecBouton(ev.currentTarget, async () => {
       if (!(await accordExport())) return;
-      telecharger(nomRapport("html"), await produireRapport("HTML"), "text/html;charset=utf-8");
+      const docs = await produireDocuments("HTML", "html");
+      for (const doc of docs) telecharger(doc.nom, doc.html, "text/html;charset=utf-8");
+      if (docs.length > 1) toast("Rapport et annexes enregistrés dans vos téléchargements : gardez les deux fichiers dans le même dossier (liens entre eux).");
     })
   );
   $("btn-rapport-word").addEventListener("click", (ev) =>
     avecBouton(ev.currentTarget, async () => {
       if (!window.ExportDOCX) throw new Error("module Word indisponible");
       if (!(await accordExport())) return;
-      const html = await produireRapport("Word");
-      const octets = await window.ExportDOCX.versDOCX(html, { rasteriser: window.ExportDOCX.rasteriserNavigateur });
-      telecharger(nomRapport("docx"), new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
-      toast("Document Word enregistré dans vos téléchargements.");
+      const docs = await produireDocuments("Word", "docx");
+      for (const doc of docs) {
+        const octets = await window.ExportDOCX.versDOCX(doc.html, { rasteriser: window.ExportDOCX.rasteriserNavigateur });
+        telecharger(doc.nom, new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+      }
+      toast(docs.length > 1 ? "Rapport et annexes Word enregistrés : gardez les deux fichiers dans le même dossier (liens entre eux)." : "Document Word enregistré dans vos téléchargements.");
     })
   );
   $("btn-rapport-pdf").addEventListener("click", (ev) =>
     avecBouton(ev.currentTarget, async () => {
       if (!(await accordExport())) return;
-      const html = await produireRapport("PDF");
+      // PDF : les liens d'un fichier à l'autre ne sont pas fiables ; le rapport cite le nom du document annexe.
+      const docs = await produireDocuments("PDF", "pdf", false);
       if (kit.actif) {
         try {
-          const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: html });
-          if (r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf")) {
-            telecharger(nomRapport("pdf"), await r.blob());
-            toast("PDF enregistré dans vos téléchargements.");
-            return;
+          const pdfs = [];
+          for (const doc of docs) {
+            const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: doc.html });
+            if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
+            pdfs.push({ nom: doc.nom, blob: await r.blob() });
           }
+          for (const p of pdfs) telecharger(p.nom, p.blob);
+          toast(pdfs.length > 1 ? "Rapport et annexes PDF enregistrés dans vos téléchargements." : "PDF enregistré dans vos téléchargements.");
+          return;
         } catch (e) {
           /* repli ci-dessous */
         }
       }
       // Repli (version en ligne, ou ni Edge ni Chrome sur le poste) : impression par le navigateur.
-      ouvrirApercu(html, null);
-      toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF ».");
+      for (const doc of docs) ouvrirApercu(doc.html, null);
+      toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF »" + (docs.length > 1 ? " (pour le rapport puis pour les annexes)." : "."));
     })
   );
 

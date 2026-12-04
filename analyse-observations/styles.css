@@ -385,6 +385,28 @@ main {
   cursor: pointer;
 }
 
+.liste-questions-mo {
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 8px 0 12px;
+}
+.liste-questions-mo .theme-questions {
+  margin: 12px 0 6px;
+  font-weight: 700;
+  color: var(--primaire-fonce);
+}
+.liste-questions-mo .case {
+  margin-bottom: 6px;
+  color: var(--texte);
+}
+.question-ajoutee {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
 .bloc-institutionnels {
   margin-top: 16px;
   padding: 10px 14px;
