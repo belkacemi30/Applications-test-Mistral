@@ -284,6 +284,36 @@ test("Anonymisation : personnes morales conservées et localisation ramenée à 
   assert.strictEqual(A.localisationSansNumero("12"), null);
 });
 
+test("Avis institutionnel (mairie) : reconnu à l’import et conservé tel quel, sans appel au modèle", async () => {
+  assert.ok(A.estAvisInstitutionnel({ organisme: "Mairie de Saint-Christol-lez-Alès" }));
+  assert.ok(A.estAvisInstitutionnel({ typologie: "Collectivité territoriale" }));
+  assert.ok(A.estAvisInstitutionnel({ organisme: "DDTM du Gard" }));
+  assert.ok(A.estAvisInstitutionnel({ auteur: "Communauté d’agglomération Alès Agglomération" }));
+  assert.ok(!A.estAvisInstitutionnel({ organisme: "Association Gardon Vivant", auteur: "Paul Durand", typologie: "Association" }));
+  assert.ok(!A.estAvisInstitutionnel({ auteur: "Marie Martin", typologie: "Particulier" }));
+  let appels = 0;
+  const faux = async () => {
+    appels += 1;
+    return { entites: [], residus: [] };
+  };
+  const obs = {
+    reference: "M1", auteur: "Jean Dupont", organisme: "Mairie de Saint-Christol-lez-Alès", institutionnel: true, date: "12/11/2024",
+    texte: "Le conseil municipal émet un avis favorable. Le maire, Jean Dupont — mairie@exemple.fr — 04 66 00 00 00."
+  };
+  const r = await A.traiterObservation(obs, { mode: "anonymisation", appelModele: faux, table: new A.Correspondance(), conserverAvisInstitutionnels: true });
+  assert.strictEqual(appels, 0);
+  assert.strictEqual(r.texte, obs.texte);
+  assert.strictEqual(r.auteur, "Jean Dupont");
+  assert.strictEqual(r.date, "12/11/2024");
+  assert.ok(r.institutionnel && r.statut === "traitee");
+  assert.strictEqual(A.rapport([r], { mode: "anonymisation", nbImportees: 1 }).avisInstitutionnelsConserves, 1);
+  // Option décochée, ou contribution décochée dans la liste : traitement ordinaire.
+  const r2 = await A.traiterObservation(obs, { mode: "anonymisation", appelModele: faux, table: new A.Correspondance() });
+  assert.ok(!r2.institutionnel && r2.auteur === "[PERSONNE]" && !r2.texte.includes("mairie@exemple.fr"), r2.texte);
+  const r3 = await A.traiterObservation(Object.assign({}, obs, { institutionnel: false }), { mode: "pseudonymisation", appelModele: faux, table: new A.Correspondance(), conserverAvisInstitutionnels: true });
+  assert.ok(!r3.institutionnel && !r3.texte.includes("04 66 00 00 00"));
+});
+
 test("Regroupement par contributeur et fusion manuelle de deux pseudonymes", () => {
   const table = new A.Correspondance();
   const p1 = table.obtenir("PERSONNE", "Jean Dupont");

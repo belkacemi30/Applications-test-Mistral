@@ -418,12 +418,55 @@
   }
 
   /**
-   * Traite une observation. ctx = { mode, appelModele, table (Correspondance), generaliserDateDepot, controle (défaut : true) }.
+   * Avis institutionnel : contribution d’une mairie, d’une collectivité ou d’un service public, déposée dans
+   * l’exercice de sa mission. Signataire (maire, élu) et coordonnées de l’organisme relèvent de cette fonction
+   * publique : sur décision du commissaire enquêteur, la contribution est conservée telle quelle.
+   */
+  const MOTIF_INSTITUTION = new RegExp(
+    "(?<![a-z0-9à-ÿ])(mairie|commune|ville d[eu’']|municipal|maire|conseil (d[ée]partemental|r[ée]gional|g[ée]n[ée]ral)|d[ée]partement d|r[ée]gion |pr[ée]fe(t|cture)|sous-pr[ée]fecture|" +
+      "communaut[ée] (de communes|d[’']agglom[ée]ration|urbaine)|agglom[ée]ration|m[ée]tropole|intercommunal|syndicat (mixte|intercommunal|d[ée]partemental)|" +
+      "collectivit[ée]|personne publique|[ée]tablissement public|services? de l[’']?[ée]tat|DDTM?|DREAL|ARS|SDIS|ONF|OFB|INAO|VNF|EPTB|" +
+      "chambre d[’']agriculture|chambre de commerce|CCI|chambre des m[ée]tiers|parc (naturel|national))(?![a-z0-9à-ÿ])",
+    "i"
+  );
+  function estAvisInstitutionnel(obs) {
+    return [obs.organisme, obs.typologie, obs.auteur].some((v) => v && MOTIF_INSTITUTION.test(String(v)));
+  }
+  function avisConserve(obs, mode, debut) {
+    return {
+      reference: obs.reference,
+      mode,
+      date: obs.date || "",
+      auteur: String(obs.auteur || "").trim(),
+      objet: obs.objet || "",
+      lieu: obs.lieu || "",
+      texte: obs.texte || "",
+      ...(obs.emplacement ? { emplacement: obs.emplacement } : {}),
+      ...(obs.parcelle ? { parcelle: obs.parcelle } : {}),
+      ...(obs.organisme ? { organisme: obs.organisme } : {}),
+      ...(obs.themeDeclare ? { themeDeclare: obs.themeDeclare } : {}),
+      ...(obs.pieces ? { pieces: obs.pieces } : {}),
+      ...(obs.canal ? { canal: obs.canal } : {}),
+      ...(obs.typologie ? { typologie: obs.typologie } : {}),
+      institutionnel: true,
+      options: {},
+      entites: [],
+      compteurs: {},
+      nbQuasiConserves: 0,
+      residus: [],
+      statut: "traitee",
+      dureeMs: Date.now() - debut
+    };
+  }
+
+  /**
+   * Traite une observation. ctx ={ mode, appelModele, table (Correspondance), generaliserDateDepot, controle (défaut : true) }.
    * Renvoie un résultat sans perte de l’original (conservé à part par l’appelant).
    */
   async function traiterObservation(obs, ctx) {
     const debut = Date.now();
     const mode = ctx.mode === MODES.ANON ? MODES.ANON : ctx.mode === MODES.PARC ? MODES.PARC : MODES.PSEUDO;
+    if (obs.institutionnel && ctx.conserverAvisInstitutionnels && mode !== MODES.PARC) return avisConserve(obs, mode, debut);
     const table = ctx.table || new Correspondance();
     const options = { conserverPersonnesMorales: Boolean(ctx.conserverPersonnesMorales), localisationRue: Boolean(ctx.localisationRue) };
     // Champs libres traités (l’emplacement et la parcelle déclarés suivent les mêmes règles que le texte).
@@ -608,6 +651,7 @@
       aVerifier: compter("a_verifier"),
       validees: compter("validee"),
       traiteesSansResidu: compter("traitee"),
+      avisInstitutionnelsConserves: resultats.filter((r) => r.institutionnel).length,
       entitesRemplacees: total,
       parType: Object.entries(parType)
         .sort((a, b) => b[1] - a[1])
@@ -637,6 +681,7 @@
     generaliserAge,
     appliquer,
     traiterObservation,
+    estAvisInstitutionnel,
     masquerTerme,
     rapport,
     regrouperParContributeur,

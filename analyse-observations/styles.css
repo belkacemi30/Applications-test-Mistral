@@ -385,6 +385,25 @@ main {
   cursor: pointer;
 }
 
+.bloc-institutionnels {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+}
+.bloc-institutionnels summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.liste-institutionnels {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 8px 0;
+}
+.liste-institutionnels .case {
+  margin-bottom: 8px;
+}
+
 .case .precision {
   display: block;
   margin-top: 2px;

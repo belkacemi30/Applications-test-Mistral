@@ -448,11 +448,68 @@
     $("generaliser-date-depot").disabled = verrou;
     $("conserver-personnes-morales").disabled = verrou;
     $("localisation-rue").disabled = verrou;
+    $("conserver-avis-institutionnels").disabled = verrou;
     if (verrou) {
       $("conserver-personnes-morales").checked = Boolean(dossier.options.conserverPersonnesMorales);
       $("localisation-rue").checked = Boolean(dossier.options.localisationRue);
+      $("conserver-avis-institutionnels").checked = Boolean(dossier.options.conserverAvisInstitutionnels);
+    }
+    rendreInstitutionnels();
+  }
+  $("conserver-avis-institutionnels").addEventListener("change", majAvertissementMode);
+
+  /* ---------- Avis institutionnels (mairies, collectivités, services publics) : conservés tels quels ---------- */
+  function rendreInstitutionnels() {
+    const bloc = $("bloc-institutionnels");
+    const actif = Boolean(dossier) && dossier.mode !== "parcellaire" && modeChoisi() !== "parcellaire" && $("conserver-avis-institutionnels").checked;
+    const liste = actif ? dossier.observations.filter((o) => o.institutionnel !== undefined) : [];
+    bloc.hidden = !actif;
+    if (!actif) return;
+    const n = liste.filter((o) => o.institutionnel).length;
+    $("titre-institutionnels").textContent = "Avis institutionnels conservés tels quels : " + n + (liste.length > n ? " (sur " + liste.length + " reconnus)" : "");
+    const zone = $("liste-institutionnels");
+    zone.innerHTML = "";
+    if (!liste.length) zone.appendChild(el("p", { classe: "aide", texte: "Aucun avis institutionnel reconnu dans ce fichier." }));
+    for (const o of liste) {
+      const traitee = Boolean(dossier.resultats[o.reference]);
+      const caseEl = el("input", { type: "checkbox" });
+      caseEl.checked = Boolean(o.institutionnel);
+      caseEl.disabled = traitee;
+      caseEl.addEventListener("change", async () => {
+        o.institutionnel = caseEl.checked;
+        journal("Avis institutionnel " + (caseEl.checked ? "conservé tel quel" : "traité comme une contribution ordinaire") + " : " + o.reference);
+        await sauverDossier();
+        rendreInstitutionnels();
+      });
+      const qui = o.organisme || o.auteur || o.typologie || "";
+      zone.appendChild(
+        el("label", { classe: "case" }, [
+          caseEl,
+          el("span", {}, [
+            el("strong", { texte: o.reference + (qui ? " — " + qui : "") }),
+            el("span", { classe: "precision", texte: (o.objet ? o.objet + " · " : "") + o.texte.slice(0, 110) + (o.texte.length > 110 ? "…" : "") + (traitee ? " (déjà traitée)" : "") })
+          ])
+        ])
+      );
     }
   }
+  $("btn-ajout-institutionnel").addEventListener("click", async () => {
+    const ref = $("ajout-institutionnel").value.trim();
+    const o = dossier && dossier.observations.find((x) => String(x.reference) === ref);
+    if (!o) {
+      toast("Aucune contribution avec la référence « " + ref + " »");
+      return;
+    }
+    if (dossier.resultats[o.reference]) {
+      toast("La contribution " + ref + " est déjà traitée");
+      return;
+    }
+    o.institutionnel = true;
+    $("ajout-institutionnel").value = "";
+    journal("Avis institutionnel ajouté à la main : " + o.reference);
+    await sauverDossier();
+    rendreInstitutionnels();
+  });
   document.querySelectorAll("input[name=mode-traitement]").forEach((r) => r.addEventListener("change", majAvertissementMode));
   $("conserver-table").addEventListener("change", majAvertissementMode);
 
@@ -562,6 +619,7 @@
     }
     $("btn-traiter").textContent = traitees && traitees < n ? "Reprendre le traitement (" + (n - traitees) + " restantes)" : traitees >= n && n ? "✓ Toutes les observations sont traitées" : "Lancer le traitement";
     $("btn-traiter").disabled = !n || traitees >= n;
+    rendreInstitutionnels();
   }
 
   /* ---------- Correspondance des colonnes (fenêtre de choix, à la manière de CADEPOTE) ---------- */
@@ -707,9 +765,14 @@
       });
       if (!ok) return;
     }
+    // Avis des mairies et organismes publics : reconnus d'après l'organisme, la typologie ou l'auteur.
+    for (const o of obs) {
+      if (A.estAvisInstitutionnel(o)) o.institutionnel = true;
+    }
     dossier = { version: 1, cree: new Date().toISOString(), source: nom, mode: modeChoisi(), options: {}, observations: obs, resultats: {}, sondage: [], compteur: 0 };
     table = new A.Correspondance();
     phrasePasse = null;
+    $("conserver-avis-institutionnels").checked = true; // réglage par défaut pour un nouveau dossier
     await sauverDossier();
     journal("Import : " + obs.length + " observations (fichier " + nom.replace(/[^\w.-]/g, "_") + ")");
     majAvertissementMode();
@@ -828,6 +891,7 @@
     if (dossier.mode !== "parcellaire") {
       dossier.options.conserverPersonnesMorales = premiereFois ? $("conserver-personnes-morales").checked : Boolean(dossier.options.conserverPersonnesMorales);
       dossier.options.localisationRue = premiereFois ? $("localisation-rue").checked : Boolean(dossier.options.localisationRue);
+      dossier.options.conserverAvisInstitutionnels = premiereFois ? $("conserver-avis-institutionnels").checked : Boolean(dossier.options.conserverAvisInstitutionnels);
     }
     if (!(await preparerTable())) return;
 
@@ -860,7 +924,8 @@
               table,
               generaliserDateDepot: dossier.options.generaliserDateDepot !== false,
               conserverPersonnesMorales: dossier.options.conserverPersonnesMorales,
-              localisationRue: dossier.options.localisationRue
+              localisationRue: dossier.options.localisationRue,
+              conserverAvisInstitutionnels: dossier.options.conserverAvisInstitutionnels
             });
             r.modele = modele;
             dossier.resultats[o.reference] = r;
@@ -930,6 +995,9 @@
       const tb = el("tbody");
       for (const t of r.parType) tb.appendChild(el("tr", {}, [el("th", { scope: "row", texte: t.libelle }), el("td", { texte: String(t.nombre) })]));
       zone.appendChild(el("div", { classe: "tableau-conteneur" }, [el("table", {}, [el("thead", {}, [el("tr", {}, [el("th", { scope: "col", texte: "Type d’élément" }), el("th", { scope: "col", texte: "Remplacements" })])]), tb])]));
+    }
+    if (r.avisInstitutionnelsConserves) {
+      zone.appendChild(el("p", { classe: "note-normale", texte: r.avisInstitutionnelsConserves + " avis institutionnel(s) (mairies, organismes publics) conservé(s) tel(s) quel(s), sur décision du commissaire enquêteur : nom des signataires et coordonnées de l’organisme non masqués." }));
     }
     if (r.quasiIdentifiantsConserves) {
       zone.appendChild(el("p", { classe: "note-normale", texte: "Pseudonymisation : " + r.quasiIdentifiantsConserves + " quasi-identifiant(s) (fonction, date, parcelle, lieu, santé…) ont été volontairement conservés. Les données restent personnelles." }));
@@ -1011,6 +1079,7 @@
       "",
       "Détail par type :"
     ].concat(r.parType.map((t) => "  - " + t.libelle + " : " + t.nombre));
+    if (r.avisInstitutionnelsConserves) l.push("", "Avis institutionnels (mairies, organismes publics) conservés tels quels : " + r.avisInstitutionnelsConserves);
     if (r.quasiIdentifiantsConserves) l.push("", "Quasi-identifiants conservés (pseudonymisation) : " + r.quasiIdentifiantsConserves);
     l.push("", "Ce rapport ne contient aucune donnée personnelle.");
     telecharger("rapport-traitement-" + dateFichier() + ".txt", "﻿" + l.join("\r\n"), "text/plain;charset=utf-8");
@@ -1071,6 +1140,7 @@
         el("span", { classe: "badge " + (r.statut === "validee" ? "badge-ia" : r.statut === "a_verifier" ? "badge-demo" : "badge-neutre-clair"), texte: LIBELLES_STATUT[r.statut] })
       ])
     );
+    if (r.institutionnel) carte.appendChild(el("p", { classe: "note-normale", texte: "Avis institutionnel conservé tel quel (aucun masquage). « Masquer un autre terme… » reste possible." }));
     if (r.objet) carte.appendChild(el("p", { classe: "objet-observation" }, [document.createTextNode("Objet : "), texteSurligne(r.objet, r.residus)]));
     // Champs complémentaires traités (import Publilégal…) : à relire comme le texte.
     for (const [cle, libelle] of [["organisme", "Organisme"], ["lieu", "Localisation du déposant"], ["emplacement", "Emplacement concerné"], ["parcelle", "Référence parcellaire"]]) {

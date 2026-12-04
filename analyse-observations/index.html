@@ -307,6 +307,11 @@
             <span><strong>Garder le nom de la rue, sans le numéro</strong> (« 3 chemin des Vignes » devient « chemin des Vignes »).
               <span class="precision">Pour situer les problèmes (inondation, bruit…) sans désigner une maison.</span></span>
           </label>
+          <label class="case">
+            <input type="checkbox" id="conserver-avis-institutionnels" checked>
+            <span><strong>Laisser intacts les avis des mairies et organismes publics</strong> (nom du maire, coordonnées compris).
+              <span class="precision">Ils sont reconnus à l’import (liste en 2) ; décochez ceux à traiter comme des contributions de particuliers. Ces avis ne passent pas par l’IA : le traitement est plus rapide.</span></span>
+          </label>
         </div>
         <div id="options-anon" hidden>
           <label class="case">
@@ -336,6 +341,15 @@
             <tbody id="corps-apercu"></tbody>
           </table>
         </div>
+        <details id="bloc-institutionnels" class="bloc-institutionnels" hidden open>
+          <summary id="titre-institutionnels">Avis institutionnels</summary>
+          <p class="aide">Contributions reconnues comme venant d’une mairie, d’une collectivité ou d’un service public (colonnes organisme, typologie ou auteur). Cochées : conservées telles quelles. Vous pouvez en ajouter une par sa référence.</p>
+          <div id="liste-institutionnels" class="liste-institutionnels"></div>
+          <div class="boutons">
+            <input type="text" id="ajout-institutionnel" placeholder="Référence à ajouter" aria-label="Référence d’une contribution à marquer comme avis institutionnel">
+            <button type="button" id="btn-ajout-institutionnel" class="doux">Ajouter</button>
+          </div>
+        </details>
       </section>
 
       <section class="carte" aria-labelledby="titre-traitement">

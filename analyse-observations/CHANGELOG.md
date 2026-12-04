@@ -1,7 +1,8 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
-## 3.5.1 — 04/12/2026 — Options d’anonymisation lisibles
+## 3.5.1 — 04/12/2026 — Avis des mairies conservés tels quels ; options d’anonymisation lisibles
 
+- **Avis institutionnels** (mairies, collectivités, services de l’État, chambres consulaires…) : reconnus à l’import d’après l’organisme, la typologie ou l’auteur, et **conservés tels quels** — nom du maire et coordonnées compris — sur décision du commissaire enquêteur (option cochée par défaut). La liste s’affiche sous l’aperçu de l’import : décochez un avis pour le traiter comme une contribution ordinaire, ou ajoutez-en un par sa référence. Ces avis ne passent pas par l’IA (traitement plus rapide) ; le rapport de traitement indique leur nombre.
 - Les cases à cocher de l’onglet Anonymiser s’affichaient en colonnes, avec des phrases coupées : texte remis d’un seul tenant.
 - Libellés simplifiés : « Garder le nom des organismes », « Garder le nom de la rue, sans le numéro », « Conserver un tableau de correspondance chiffré », chacun avec une explication courte.
 

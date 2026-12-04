@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.5.1",
  "date": "2026-12-04",
- "nouveautes": "- Les cases à cocher de l’onglet Anonymiser s’affichaient en colonnes, avec des phrases coupées : texte remis d’un seul tenant.\n- Libellés simplifiés : « Garder le nom des organismes », « Garder le nom de la rue, sans le numéro », « Conserver un tableau de correspondance chiffré », chacun avec une explication courte.",
+ "nouveautes": "- **Avis institutionnels** (mairies, collectivités, services de l’État, chambres consulaires…) : reconnus à l’import d’après l’organisme, la typologie ou l’auteur, et **conservés tels quels** — nom du maire et coordonnées compris — sur décision du commissaire enquêteur (option cochée par défaut). La liste s’affiche sous l’aperçu de l’import : décochez un avis pour le traiter comme une contribution ordinaire, ou ajoutez-en un par sa référence. Ces avis ne passent pas par l’IA (traitement plus rapide) ; le rapport de traitement indique leur nombre.\n- Les cases à cocher de l’onglet Anonymiser s’affichaient en colonnes, avec des phrases coupées : texte remis d’un seul tenant.\n- Libellés simplifiés : « Garder le nom des organismes », « Garder le nom de la rue, sans le numéro », « Conserver un tableau de correspondance chiffré », chacun avec une explication courte.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "a5499b2d16ea64b77cf62273648a18e57de33ffa5b4bd2023c933cd4047ae64b",
-   "taille": 13883
+   "sha256": "5a9cd7e0b3ba3d3e398205bd576b18a667dcebe8da3ad0aaaaed20ffb7eb29c7",
+   "taille": 14515
   },
   {
    "source": "VERSION",
@@ -50,14 +50,14 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "dc7907e1b2b0d618d8e67c0b7eec69cb5bfcfb62b5461904619c7d541ee38135",
-   "taille": 50711
+   "sha256": "1426803144c4345af966ad85da5d42d44abaa3304148e00e96e14d522832ab99",
+   "taille": 52047
   },
   {
    "source": "styles.css",
    "cible": "application/styles.css",
-   "sha256": "89804fb5d8d9bb3163083b7afa07a0975970f7f696b4e754bf2c8c9c6e65824a",
-   "taille": 14622
+   "sha256": "c3791b7a3840591c37615d50bab2352be94b17a99796e440004b7925e7c5ddda",
+   "taille": 14959
   },
   {
    "source": "styles-kit.css",
@@ -80,8 +80,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "a5499b2d16ea64b77cf62273648a18e57de33ffa5b4bd2023c933cd4047ae64b",
-   "taille": 13883
+   "sha256": "5a9cd7e0b3ba3d3e398205bd576b18a667dcebe8da3ad0aaaaed20ffb7eb29c7",
+   "taille": 14515
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -98,8 +98,8 @@
   {
    "source": "js/anonymisation.js",
    "cible": "application/js/anonymisation.js",
-   "sha256": "bc46e92ff6ccfc2a173d798daa05474928b0985ad25993eab7c50edca3989bb3",
-   "taille": 35146
+   "sha256": "8655b7fb9fcacec07bbcc3fcded8ffcb8fe75e044f4e41d867857df725330840",
+   "taille": 37472
   },
   {
    "source": "js/chiffrement.js",
@@ -122,8 +122,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "58056d2247820d1965d5738a3bbf4c060df0a177050ddcd57cb854f2bb7afa37",
-   "taille": 111564
+   "sha256": "c0146077aff8a357a99250b7808ca383d3b1c96bc722f1200b67b24dc652647c",
+   "taille": 115768
   },
   {
    "source": "js/markdown.js",
@@ -284,14 +284,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "de2c827a27fa396bc2b9ccccc4eaf4cba4c78083c9595e6694fadb8fd48ee649",
-   "taille": 520743
+   "sha256": "b7b8e3d0215c2241689120cff980941438eda46821a3b198c4ac916eab06cd5a",
+   "taille": 521273
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "e292144dd74925d73290e982e97db81a8e4c97cdaf04900048189e194de3e296",
-   "taille": 20171
+   "sha256": "be6c59e04a98039477a56fe165c732b2257dbcf4f83af59c0bfb170e4ad6a05f",
+   "taille": 20672
   },
   {
    "source": "docs/imprimer.js",
