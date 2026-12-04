@@ -2,7 +2,7 @@
 
 > Campus IAlès — Université populaire de l’intelligence artificielle.
 > Pour qui ? Le commissaire enquêteur, sans compétence technique particulière.
-> Version du kit : 3.2.0 — informations techniques vérifiées le **03/12/2026**.
+> Version du kit : 3.3.0 — informations techniques vérifiées le **03/12/2026**.
 
 ## 1. Ce qu’il faut savoir
 
@@ -36,7 +36,7 @@ Il vous faut seulement :
 
 <!-- infographie: installation-etapes | Mettre le kit en place en quatre étapes -->
 
-1. Copiez le dossier `kit-campus-iales-v3.2.0` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
+1. Copiez le dossier `kit-campus-iales-v3.3.0` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
    - Évitez les dossiers synchronisés avec un service en ligne (OneDrive, Dropbox…) : le dossier `donnees/` contiendra des données personnelles.
 2. **Vérifiez la copie** (recommandé, 5 à 10 minutes) : double-cliquez sur `verifier-integrite.bat`. Le message « Kit intègre » doit s’afficher.
 3. **Démarrez** : double-cliquez sur `demarrer.bat`.

@@ -1621,6 +1621,9 @@ if (typeof document !== "undefined") {
   let entrees = ENTREES_REGISTRE;
   let registreParId = new Map(entrees.map((e) => [e.id, e]));
   const analysesParSource = { registre: etat.analyses, dossier: stock.lire(CLE_ANALYSES_DOSSIER, {}) || {} };
+  // Synthèse globale conservée par source (navigateur + dossier « donnees » du kit) : elle alimente le rapport.
+  const synthesesParSource = { registre: stock.lire("ao.synthese.registre", null), dossier: stock.lire("ao.synthese.dossier", null) };
+  let derniereSynthese = synthesesParSource[sourceCourante];
   function cleStockageAnalyses() {
     return sourceCourante === "dossier" ? CLE_ANALYSES_DOSSIER : CLE_ANALYSES;
   }
@@ -1754,6 +1757,8 @@ if (typeof document !== "undefined") {
         ? "Observations importées dans l’onglet « Anonymiser / Pseudonymiser » : seule la version traitée est analysée, jamais l’original. Avec une IA externe, seules les observations anonymisées et validées sont acceptées."
         : "Export anonymisé de façon irréversible (voir docs/RAPPORT_ANONYMISATION.md) : 204 observations du registre, servies localement.";
     $("synthese-globale").hidden = true;
+    derniereSynthese = synthesesParSource[sourceCourante];
+    if (derniereSynthese) rendreSynthese(derniereSynthese);
     rendreThemes();
     appliquerFiltre();
     rafraichirApresAnalyse();
@@ -2042,6 +2047,8 @@ if (typeof document !== "undefined") {
     for (const k of Object.keys(etat.analyses)) delete etat.analyses[k];
     stock.supprimer(cleStockageAnalyses());
     if (window.Kit && window.Kit.miroir) window.Kit.miroir("analyses-" + sourceCourante + ".json", {});
+    enregistrerSynthese(sourceCourante, null);
+    derniereSynthese = null;
     $("synthese-globale").hidden = true;
     rafraichirApresAnalyse();
     appliquerFiltre();
@@ -2049,7 +2056,11 @@ if (typeof document !== "undefined") {
   });
 
   /* ---------- Synthèse globale ---------- */
-  let derniereSynthese = null;
+  function enregistrerSynthese(src, s) {
+    synthesesParSource[src] = s;
+    stock.ecrire("ao.synthese." + src, s);
+    if (window.Kit && window.Kit.miroir) window.Kit.miroir("synthese-" + src + ".json", s || {});
+  }
 
   function rendreSynthese(s) {
     const zone = $("synthese-contenu");
@@ -2130,6 +2141,9 @@ if (typeof document !== "undefined") {
         brut = await appelIA(construireMessagesSynthese(liste), { maxTokens: 3000 });
       }
       derniereSynthese = normaliserSynthese(brut);
+      derniereSynthese.date = horodatage();
+      derniereSynthese.modele = (estLocal() || estExterne() ? NOMS_FOURNISSEURS[fournisseurActif()] + " · " : "") + modeleActif();
+      enregistrerSynthese(sourceCourante, derniereSynthese);
       rendreSynthese(derniereSynthese);
       $("synthese-globale").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
@@ -2147,6 +2161,7 @@ if (typeof document !== "undefined") {
 
   /* ---------- Démarrage ---------- */
   mettreAJourCompteur();
+  if (derniereSynthese) rendreSynthese(derniereSynthese);
   mettreAJourBadgeIA();
   rafraichirApresAnalyse();
 
@@ -2195,6 +2210,30 @@ if (typeof document !== "undefined") {
     sourceCourante: () => sourceCourante,
     entreesRegistre: () => ENTREES_REGISTRE,
     analysesDe: (source) => analysesParSource[source] || {},
+    chargerSynthese(source, objet) {
+      if (!objet || typeof objet !== "object" || !(objet.bilan || (objet.themes || []).length)) return;
+      const n = normaliserSynthese(objet);
+      n.date = objet.date || "";
+      n.modele = objet.modele || "";
+      synthesesParSource[source === "dossier" ? "dossier" : "registre"] = n;
+      if (source === sourceCourante) {
+        derniereSynthese = n;
+        rendreSynthese(n);
+      }
+    },
+    /** Données du rapport de synthèse : textes traités, analyses valides (texte inchangé), synthèse, grille thématique. */
+    donneesRapport(source) {
+      const src = source === "dossier" ? "dossier" : "registre";
+      const liste = src === "dossier" ? (window.Kit && window.Kit.entreesDossierPourAnalyse ? window.Kit.entreesDossierPourAnalyse() : []) : ENTREES_REGISTRE;
+      const brutes = analysesParSource[src] || {};
+      const analyses = {};
+      for (const e of liste) {
+        const a = brutes[e.id];
+        if (a && (!a.empreinte || a.empreinte === empreinte(e.texte))) analyses[e.id] = a;
+      }
+      const externe = Object.values(analyses).some((a) => /\(API|compatible OpenAI|Abonnement/.test(a.modele || ""));
+      return { source: src, entrees: liste, analyses, synthese: synthesesParSource[src] || null, themes: THEMES, externe };
+    },
     chargerAnalyses(source, objet) {
       if (!objet || typeof objet !== "object") return;
       const cible = analysesParSource[source];

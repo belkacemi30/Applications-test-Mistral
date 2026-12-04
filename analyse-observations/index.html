@@ -559,6 +559,48 @@
           <button type="button" class="carte-format" data-format="txt-zip"><strong>TXT — un fichier par contribution</strong><span>Archive ZIP, un fichier texte par référence (pièces jointes, classement).</span></button>
         </div>
       </section>
+      <section class="carte" aria-labelledby="titre-rapport-synthese">
+        <div class="carte-entete">
+          <h2 id="titre-rapport-synthese">Rapport de synthèse des observations du public</h2>
+        </div>
+        <p>Document A4 mis en page pour l’autorité organisatrice et le tribunal administratif : page de garde, note méthodologique, chiffres clés et graphiques de participation, positions exprimées, analyse thématique, <strong>projet de procès-verbal de synthèse</strong> (questions au maître d’ouvrage avec colonnes de réponse), points à vérifier, fiches détaillées et textes intégraux, traçabilité (empreinte SHA-256). Seule la version traitée des contributions est utilisée ; aucun avis n’est formulé sur le projet.</p>
+        <div class="grille-2">
+          <div class="champ">
+            <label for="rapport-source">Contributions</label>
+            <select id="rapport-source">
+              <option value="registre">Registre de démonstration (anonymisé)</option>
+              <option value="dossier">Mon dossier — version traitée</option>
+            </select>
+          </div>
+          <div class="champ">
+            <span class="libelle">Contenu</span>
+            <label class="case"><input type="checkbox" id="rapport-textes" checked> Reproduire le texte intégral de chaque contribution (annexe B)</label>
+          </div>
+        </div>
+        <details class="rapport-infos" open>
+          <summary>Références de l’enquête (page de garde et chapitre 1)</summary>
+          <div class="grille-2">
+            <div class="champ"><label for="rapport-objet">Objet de l’enquête</label><input type="text" id="rapport-objet" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-periode">Durée de l’enquête</label><input type="text" id="rapport-periode" placeholder="du 12/11/2024 au 11/12/2024" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-autorite">Autorité organisatrice</label><input type="text" id="rapport-autorite" placeholder="Ex. : Préfecture de l’Aude" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-arrete">Acte d’ouverture</label><input type="text" id="rapport-arrete" placeholder="Ex. : arrêté préfectoral du 15/10/2024" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-designation">Désignation du commissaire enquêteur</label><input type="text" id="rapport-designation" placeholder="Ex. : décision du président du tribunal administratif de … n° E24000… du …" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-commissaire">Commissaire enquêteur</label><input type="text" id="rapport-commissaire" placeholder="Prénom Nom" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-maitre-ouvrage">Maître d’ouvrage / responsable du projet</label><input type="text" id="rapport-maitre-ouvrage" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-lieux">Lieux de consultation et de permanence</label><input type="text" id="rapport-lieux" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-cadre">Cadre juridique</label><input type="text" id="rapport-cadre" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-lieu-signature">Fait à</label><input type="text" id="rapport-lieu-signature" autocomplete="off"></div>
+            <div class="champ"><label for="rapport-date">Date du rapport</label><input type="text" id="rapport-date" placeholder="Ex. : 9 janvier 2025" autocomplete="off"></div>
+          </div>
+          <p class="aide">Ces références sont mémorisées dans ce navigateur. Les champs laissés vides apparaissent en rouge « à compléter » dans le rapport.</p>
+        </details>
+        <p id="rapport-resume" class="note-normale" role="status"></p>
+        <div class="boutons">
+          <button type="button" id="btn-rapport-ouvrir">Ouvrir le rapport (impression / PDF)</button>
+          <button type="button" class="doux" id="btn-rapport-telecharger">Télécharger le rapport (HTML autonome)</button>
+        </div>
+        <p class="aide">Pour le PDF : dans l’onglet du rapport, <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, option « Graphiques d’arrière-plan » cochée). Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+      </section>
     </section>
 
     <!-- ============================ INSTALLATION ============================ -->
@@ -678,6 +720,7 @@
   <script src="js/anonymisation.js"></script>
   <script src="registre/observations.js"></script>
   <script src="app.js"></script>
+  <script src="js/rapport.js"></script>
   <script src="js/kit.js"></script>
 </body>
 </html>

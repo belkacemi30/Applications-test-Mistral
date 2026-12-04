@@ -1,0 +1,723 @@
+"use strict";
+/* =========================================================================
+ * Rapport de synthèse des observations du public
+ *
+ * Produit un document HTML autonome (aucune ressource externe, aucun script),
+ * mis en page pour l'impression A4 et l'enregistrement en PDF : page de garde,
+ * note méthodologique, statistiques de participation, graphiques (SVG),
+ * analyse thématique, projet de procès-verbal de synthèse, annexes exhaustives
+ * et traçabilité. Fonction pure : testable sous Node.js.
+ *
+ * Les textes utilisés sont exclusivement la version traitée (anonymisée ou
+ * pseudonymisée) des contributions ; jamais l'original nominatif.
+ * ========================================================================= */
+(function (racine, fabrique) {
+  const m = fabrique();
+  if (typeof module !== "undefined" && module.exports) module.exports = m;
+  else racine.RapportSynthese = m;
+})(typeof self !== "undefined" ? self : this, function () {
+  const POSITIONS = [
+    { cle: "favorable", libelle: "Favorable", couleur: "#2F7D5A" },
+    { cle: "défavorable", libelle: "Défavorable", couleur: "#B5413B" },
+    { cle: "réservé", libelle: "Réservé / avec réserves", couleur: "#C58A1C" },
+    { cle: "non exprimée", libelle: "Non exprimée", couleur: "#8792A2" },
+    { cle: "non analysée", libelle: "Non encore analysée", couleur: "#D5DAE1" }
+  ];
+  const COULEUR_POSITION = Object.fromEntries(POSITIONS.map((p) => [p.cle, p.couleur]));
+  const BLEU = "#1F3A5F";
+  const BLEUS = ["#1F3A5F", "#3B6A9E", "#7FA3C9", "#B9CCE2", "#5B7C99", "#A3B5C7"];
+
+  /* ------------------------------------------------------------------ utilitaires */
+  const esc = (v) =>
+    String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fr = (n) => Number(n).toLocaleString("fr-FR");
+  const pct = (n, total) => (total ? (Math.round((1000 * n) / total) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 }) + " %" : "—");
+  const apos = (t) => String(t || "").replace(/[’ʼ`]/g, "'");
+  const echapperRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const normaliserQuestion = (q) => apos(q).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+  function dateISO(texte) {
+    const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(texte || ""));
+    if (!m) return "";
+    return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+  }
+  function dateLongue(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+    return m ? Number(m[3]) + (m[3] === "01" ? "er" : "") + " " + MOIS[Number(m[2]) - 1] + " " + m[1] : "";
+  }
+  const dateCourte = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "—");
+  function joursEntre(debut, fin) {
+    const jours = [];
+    const d = new Date(debut + "T12:00:00Z");
+    const f = new Date(fin + "T12:00:00Z");
+    for (let i = 0; d <= f && i < 400; i++) {
+      jours.push(d.toISOString().slice(0, 10));
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    return jours;
+  }
+
+  /** Canal de dépôt d'une contribution (libellé normalisé). */
+  function canalDe(e) {
+    if (e.type === "orale") return "Permanence (déposition orale)";
+    const l = apos(e.lieu || "").toLowerCase();
+    if (/mail|courriel/.test(l)) return "Courrier électronique";
+    if (/électronique|electronique|dématérialis|dematerialis|en ligne|internet/.test(l)) return "Registre électronique";
+    if (/papier|registre/.test(l)) return "Registre papier";
+    if (/courrier|postal|lettre/.test(l)) return "Courrier postal";
+    return "Contribution écrite (autre)";
+  }
+
+  /** Thèmes (grille de mots-clés reproductible) présents dans une contribution. */
+  function preparerThemes(themes) {
+    return (themes || []).map(([nom, mots]) => ({
+      nom,
+      mots,
+      motifs: mots.map((m) => new RegExp("(?<![\\p{L}\\p{N}])" + echapperRegex(apos(m).toLowerCase()), "u"))
+    }));
+  }
+  function themesDe(e, grille) {
+    const t = apos((e.objet || "") + "\n" + (e.contexte || "") + "\n" + (e.texte || "")).toLowerCase();
+    return grille.filter((g) => g.motifs.some((m) => m.test(t))).map((g) => g.nom);
+  }
+
+  /* ------------------------------------------------------------------ statistiques */
+  function calculer(d) {
+    const grille = preparerThemes(d.themes);
+    const analyses = d.analyses || {};
+    const lignes = (d.entrees || []).map((e, i) => {
+      const a = analyses[e.id] || null;
+      return {
+        rang: i + 1,
+        e,
+        a,
+        date: dateISO(e.date),
+        canal: canalDe(e),
+        position: a ? a.position || "non exprimée" : "non analysée",
+        themes: themesDe(e, grille)
+      };
+    });
+    const total = lignes.length;
+    const analysees = lignes.filter((l) => l.a).length;
+    const compter = (cle) => {
+      const m = new Map();
+      for (const l of lignes) m.set(cle(l), (m.get(cle(l)) || 0) + 1);
+      return m;
+    };
+    const parCanal = [...compter((l) => l.canal).entries()].sort((a, b) => b[1] - a[1]);
+    const parPosition = POSITIONS.map((p) => ({ ...p, n: lignes.filter((l) => l.position === p.cle).length })).filter(
+      (p) => p.n > 0 || p.cle !== "non analysée"
+    );
+    const dates = lignes.map((l) => l.date).filter(Boolean).sort();
+    const periode = String((d.infos && d.infos.periode) || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
+    const debut = (periode[0] && dateISO(periode[0])) || dates[0] || "";
+    const fin = (periode[1] && dateISO(periode[1])) || dates[dates.length - 1] || "";
+    const parJour = compter((l) => l.date);
+    // Permanences : dépositions orales regroupées par date.
+    const permanences = new Map();
+    for (const l of lignes.filter((x) => x.e.type === "orale")) {
+      const cle = l.date || "date inconnue";
+      const p = permanences.get(cle) || { date: l.date, libelle: String(l.e.permanence || "").replace(/^\s*\d+\)\s*/, "").replace(/\s*:\s*$/, ""), n: 0, refs: [] };
+      p.n += 1;
+      p.refs.push(l.e.id);
+      permanences.set(cle, p);
+    }
+    const themes = grille
+      .map((g) => {
+        const concernees = lignes.filter((l) => l.themes.includes(g.nom));
+        const positions = Object.fromEntries(POSITIONS.map((p) => [p.cle, concernees.filter((l) => l.position === p.cle).length]));
+        return { nom: g.nom, mots: g.mots, n: concernees.length, lignes: concernees, positions };
+      })
+      .sort((a, b) => b.n - a.n);
+    const sansTheme = lignes.filter((l) => !l.themes.length);
+    const modeles = [...new Set(lignes.map((l) => l.a && l.a.modele).filter(Boolean))];
+    const datesAnalyse = lignes
+      .map((l) => (l.a ? dateISO(l.a.date) || (/^\d{4}-\d{2}-\d{2}/.test(String(l.a.date || "")) ? String(l.a.date).slice(0, 10) : "") : ""))
+      .filter(Boolean)
+      .sort();
+    return { lignes, total, analysees, parCanal, parPosition, debut, fin, parJour, permanences: [...permanences.values()].sort((a, b) => (a.date > b.date ? 1 : -1)), themes, sansTheme, modeles, datesAnalyse };
+  }
+
+  /** Questions issues des analyses : dédoublonnées, regroupées par thème principal. */
+  function regrouperQuestions(s) {
+    const vues = new Map();
+    for (const l of s.lignes) {
+      if (!l.a) continue;
+      for (const q of l.a.questions || []) {
+        const cle = normaliserQuestion(q);
+        if (!cle) continue;
+        const v = vues.get(cle) || { texte: String(q).trim(), refs: [], theme: l.themes[0] || "Autres sujets" };
+        if (!v.refs.includes(l.e.id)) v.refs.push(l.e.id);
+        vues.set(cle, v);
+      }
+    }
+    const ordre = s.themes.map((t) => t.nom).concat(["Autres sujets"]);
+    return [...vues.values()].sort((a, b) => ordre.indexOf(a.theme) - ordre.indexOf(b.theme) || b.refs.length - a.refs.length);
+  }
+  function regrouperListe(s, champ) {
+    const vues = new Map();
+    for (const l of s.lignes) {
+      if (!l.a) continue;
+      for (const x of l.a[champ] || []) {
+        const cle = normaliserQuestion(x);
+        if (!cle) continue;
+        const v = vues.get(cle) || { texte: String(x).trim(), refs: [] };
+        if (!v.refs.includes(l.e.id)) v.refs.push(l.e.id);
+        vues.set(cle, v);
+      }
+    }
+    return [...vues.values()].sort((a, b) => b.refs.length - a.refs.length);
+  }
+
+  /* ------------------------------------------------------------------ graphiques SVG */
+  const POLICE = 'font-family="Arial, Helvetica, sans-serif"';
+
+  function svgBarres(items, opts) {
+    const o = Object.assign({ largeur: 680, hauteurBarre: 22, ecart: 9, gauche: 250, total: null, couleur: BLEU }, opts);
+    const total = o.total || items.reduce((t, i) => t + i.valeur, 0);
+    const max = Math.max(1, ...items.map((i) => i.valeur));
+    const zone = o.largeur - o.gauche - 110;
+    const h = items.length * (o.hauteurBarre + o.ecart) + 10;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.largeur} ${h}" width="100%" role="img" aria-label="${esc(o.titre || "")}" ${POLICE}>`;
+    items.forEach((it, i) => {
+      const y = 5 + i * (o.hauteurBarre + o.ecart);
+      const w = Math.max(it.valeur ? 2 : 0, (zone * it.valeur) / max);
+      const libelle = it.libelle.length > 40 ? it.libelle.slice(0, 39) + "…" : it.libelle;
+      s += `<text x="${o.gauche - 10}" y="${y + o.hauteurBarre / 2 + 4}" font-size="12" fill="#1F2937" text-anchor="end">${esc(libelle)}</text>`;
+      s += `<rect x="${o.gauche}" y="${y}" width="${zone}" height="${o.hauteurBarre}" fill="#F1F4F8"/>`;
+      s += `<rect x="${o.gauche}" y="${y}" width="${w.toFixed(1)}" height="${o.hauteurBarre}" fill="${it.couleur || o.couleur}"/>`;
+      s += `<text x="${o.gauche + zone + 8}" y="${y + o.hauteurBarre / 2 + 4}" font-size="12" fill="#1F2937"><tspan font-weight="700">${fr(it.valeur)}</tspan>  (${pct(it.valeur, total)})</text>`;
+    });
+    return s + "</svg>";
+  }
+
+  function svgAnneau(items, centre, sousCentre) {
+    const total = items.reduce((t, i) => t + i.valeur, 0) || 1;
+    const cx = 120, cy = 120, r = 95, ep = 38;
+    let angle = -Math.PI / 2;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 240" width="100%" role="img" aria-label="Répartition" ${POLICE}>`;
+    for (const it of items) {
+      if (!it.valeur) continue;
+      const a = (2 * Math.PI * it.valeur) / total;
+      if (it.valeur === total) {
+        s += `<circle cx="${cx}" cy="${cy}" r="${r - ep / 2}" fill="none" stroke="${it.couleur}" stroke-width="${ep}"/>`;
+      } else {
+        const p = (t, rr) => [cx + rr * Math.cos(t), cy + rr * Math.sin(t)].map((v) => v.toFixed(2)).join(" ");
+        const grand = a > Math.PI ? 1 : 0;
+        s += `<path d="M ${p(angle, r)} A ${r} ${r} 0 ${grand} 1 ${p(angle + a, r)} L ${p(angle + a, r - ep)} A ${r - ep} ${r - ep} 0 ${grand} 0 ${p(angle, r - ep)} Z" fill="${it.couleur}" stroke="#fff" stroke-width="1.5"/>`;
+      }
+      angle += a;
+    }
+    s += `<text x="${cx}" y="${cy + 2}" font-size="28" font-weight="700" fill="${BLEU}" text-anchor="middle">${esc(centre)}</text>`;
+    s += `<text x="${cx}" y="${cy + 22}" font-size="11" fill="#4B5563" text-anchor="middle">${esc(sousCentre)}</text>`;
+    items.forEach((it, i) => {
+      const y = 40 + i * 34;
+      s += `<rect x="270" y="${y}" width="16" height="16" fill="${it.couleur}"/>`;
+      s += `<text x="294" y="${y + 13}" font-size="13" fill="#1F2937">${esc(it.libelle)}</text>`;
+      s += `<text x="550" y="${y + 13}" font-size="13" fill="#1F2937" text-anchor="end"><tspan font-weight="700">${fr(it.valeur)}</tspan>  ${pct(it.valeur, total)}</text>`;
+    });
+    return s + "</svg>";
+  }
+
+  function svgChronologie(s) {
+    if (!s.debut || !s.fin) return "";
+    const jours = joursEntre(s.debut, s.fin);
+    if (!jours.length) return "";
+    const datesPerm = new Set(s.permanences.map((p) => p.date));
+    const L = 680, H = 230, g = 40, b = 46, haut = 20;
+    const max = Math.max(1, ...jours.map((j) => s.parJour.get(j) || 0));
+    const pas = (L - g - 10) / jours.length;
+    const echelle = (H - b - haut) / max;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L} ${H}" width="100%" role="img" aria-label="Contributions par jour" ${POLICE}>`;
+    const graduation = max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : 10;
+    for (let v = 0; v <= max; v += graduation) {
+      const y = H - b - v * echelle;
+      svg += `<line x1="${g}" x2="${L - 10}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E5E9F0"/>`;
+      svg += `<text x="${g - 6}" y="${(y + 4).toFixed(1)}" font-size="10" fill="#6B7280" text-anchor="end">${v}</text>`;
+    }
+    jours.forEach((j, i) => {
+      const n = s.parJour.get(j) || 0;
+      const x = g + i * pas;
+      const perm = datesPerm.has(j);
+      if (n) svg += `<rect x="${(x + pas * 0.12).toFixed(1)}" y="${(H - b - n * echelle).toFixed(1)}" width="${(pas * 0.76).toFixed(1)}" height="${(n * echelle).toFixed(1)}" fill="${perm ? "#C58A1C" : "#3B6A9E"}"/>`;
+      if (n && (perm || n === max)) svg += `<text x="${(x + pas / 2).toFixed(1)}" y="${(H - b - n * echelle - 4).toFixed(1)}" font-size="10" fill="#1F2937" text-anchor="middle">${n}</text>`;
+      const jourSemaine = new Date(j + "T12:00:00Z").getUTCDay();
+      if (i === 0 || i === jours.length - 1 || jourSemaine === 1) {
+        svg += `<line x1="${(x + pas / 2).toFixed(1)}" x2="${(x + pas / 2).toFixed(1)}" y1="${H - b}" y2="${H - b + 4}" stroke="#6B7280"/>`;
+        svg += `<text x="${(x + pas / 2).toFixed(1)}" y="${H - b + 16}" font-size="10" fill="#374151" text-anchor="middle">${j.slice(8, 10)}/${j.slice(5, 7)}</text>`;
+      }
+    });
+    svg += `<line x1="${g}" x2="${L - 10}" y1="${H - b}" y2="${H - b}" stroke="#374151"/>`;
+    svg += `<rect x="${g}" y="${H - 14}" width="12" height="10" fill="#3B6A9E"/><text x="${g + 18}" y="${H - 5}" font-size="11" fill="#374151">Contributions écrites</text>`;
+    svg += `<rect x="${g + 170}" y="${H - 14}" width="12" height="10" fill="#C58A1C"/><text x="${g + 188}" y="${H - 5}" font-size="11" fill="#374151">Jour de permanence (dépositions orales et écrites)</text>`;
+    return svg + "</svg>";
+  }
+
+  function svgEmpile(categories) {
+    const L = 680, hb = 24, ec = 12, gauche = 250;
+    const zone = L - gauche - 60;
+    const H = categories.length * (hb + ec) + 44;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L} ${H}" width="100%" role="img" aria-label="Positions par catégorie" ${POLICE}>`;
+    categories.forEach((c, i) => {
+      const y = 6 + i * (hb + ec);
+      const tot = POSITIONS.reduce((t, p) => t + (c.parts[p.cle] || 0), 0) || 1;
+      const libelle = c.libelle.length > 40 ? c.libelle.slice(0, 39) + "…" : c.libelle;
+      s += `<text x="${gauche - 10}" y="${y + hb / 2 + 4}" font-size="12" fill="#1F2937" text-anchor="end">${esc(libelle)}</text>`;
+      let x = gauche;
+      for (const p of POSITIONS) {
+        const n = c.parts[p.cle] || 0;
+        if (!n) continue;
+        const w = (zone * n) / tot;
+        s += `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${hb}" fill="${p.couleur}" stroke="#fff" stroke-width="1"/>`;
+        if (w > 26) s += `<text x="${(x + w / 2).toFixed(1)}" y="${y + hb / 2 + 4}" font-size="11" fill="${p.cle === "non analysée" ? "#374151" : "#fff"}" text-anchor="middle" font-weight="700">${n}</text>`;
+        x += w;
+      }
+      s += `<text x="${gauche + zone + 8}" y="${y + hb / 2 + 4}" font-size="12" fill="#1F2937">${fr(tot)}</text>`;
+    });
+    let lx = gauche;
+    const ly = H - 18;
+    for (const p of POSITIONS) {
+      s += `<rect x="${lx}" y="${ly}" width="11" height="11" fill="${p.couleur}"/><text x="${lx + 15}" y="${ly + 10}" font-size="10.5" fill="#374151">${esc(p.libelle)}</text>`;
+      lx += 15 + p.libelle.length * 5.6 + 14;
+    }
+    return s + "</svg>";
+  }
+
+  /* ------------------------------------------------------------------ fragments HTML */
+  let compteurFigure = 0;
+  let compteurTableau = 0;
+  const figure = (svg, legende, source) =>
+    svg
+      ? `<figure class="figure">${svg}<figcaption><strong>Figure ${++compteurFigure}.</strong> ${esc(legende)}${source ? `<span class="source">Source : ${esc(source)}</span>` : ""}</figcaption></figure>`
+      : "";
+  const legendeTableau = (texte) => `<p class="legende-tableau"><strong>Tableau ${++compteurTableau}.</strong> ${esc(texte)}</p>`;
+  const liste = (items) => (items && items.length ? "<ul>" + items.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : "<p class=\"vide\">—</p>");
+  const refs = (r, max) => {
+    const l = r.slice(0, max || r.length).map(esc).join(", ");
+    return r.length > (max || r.length) ? l + ` … (+${r.length - max})` : l;
+  };
+  function pastille(position) {
+    const p = POSITIONS.find((x) => x.cle === position) || POSITIONS[3];
+    return `<span class="pastille" style="background:${p.couleur};${p.cle === "non analysée" ? "color:#374151" : ""}">${esc(p.libelle)}</span>`;
+  }
+  function cellulesIntensite(n, max) {
+    if (!n) return '<td class="num zero">0</td>';
+    const a = 0.12 + 0.78 * (n / Math.max(1, max));
+    return `<td class="num" style="background:rgba(31,58,95,${a.toFixed(2)});color:${a > 0.5 ? "#fff" : "#111"}">${n}</td>`;
+  }
+
+  /* ------------------------------------------------------------------ document */
+  function construire(d) {
+    compteurFigure = 0;
+    compteurTableau = 0;
+    const infos = Object.assign(
+      {
+        objet: "",
+        autorite: "",
+        arrete: "",
+        designation: "",
+        commissaire: "",
+        maitreOuvrage: "",
+        periode: "",
+        lieux: "",
+        cadreJuridique: "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants",
+        lieuRapport: "",
+        dateRapport: ""
+      },
+      d.infos || {}
+    );
+    const options = Object.assign({ textesIntegraux: true }, d.options || {});
+    const s = calculer(d);
+    const outil = d.outil || {};
+    const genere = outil.genereLe ? new Date(outil.genereLe) : new Date();
+    const dateGeneration = genere.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const couverture = s.total ? Math.round((100 * s.analysees) / s.total) : 0;
+    const partiel = s.analysees < s.total;
+    const ecrites = s.lignes.filter((l) => l.e.type !== "orale").length;
+    const orales = s.total - ecrites;
+    const synthese = d.synthese && (d.synthese.bilan || (d.synthese.themes || []).length) ? d.synthese : null;
+    const questions = regrouperQuestions(s);
+    const demandes = regrouperListe(s, "demandes");
+    const points = regrouperListe(s, "points");
+    const nonVide = (v) => (v && String(v).trim() ? esc(v) : '<span class="a-completer">à compléter</span>');
+    const positionsAnalysees = s.parPosition.filter((p) => p.cle !== "non analysée");
+    const totalAnalyse = positionsAnalysees.reduce((t, p) => t + p.n, 0);
+
+    const sections = [];
+    const sommaire = [];
+    const section = (id, titre, corps) => {
+      sommaire.push([id, titre]);
+      sections.push(`<section class="section" id="${id}"><h2>${esc(titre)}</h2>${corps}</section>`);
+    };
+
+    /* Note méthodologique */
+    section(
+      "s-avertissement",
+      "Avertissement et note méthodologique",
+      `<div class="encadre">
+        <p>Le présent document rassemble, de manière exhaustive et ordonnée, les ${fr(s.total)} contributions du public recueillies pendant l’enquête, ainsi que leur dépouillement statistique et thématique. Il constitue un <strong>outil d’appui à l’examen des observations</strong> par le commissaire enquêteur ; il ne contient <strong>aucun avis ni aucune conclusion</strong> sur le projet, lesquels relèvent exclusivement des conclusions motivées du commissaire enquêteur.</p>
+        <p><strong>Protection des données personnelles.</strong> Les textes reproduits sont ceux de la version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée) du dossier" : "anonymisée de façon irréversible du registre"} : les noms, adresses, coordonnées et autres éléments identifiants ont été remplacés par des balises (par exemple [PERSONNE], [ADRESSE]). Aucune donnée nominative ne figure dans ce document.</p>
+        <p><strong>Recours à l’intelligence artificielle.</strong> Chaque contribution a fait l’objet d’une analyse individuelle (position exprimée, thèmes, résumé neutre, demandes, questions, points à vérifier) produite par un modèle de langage${s.modeles.length ? " (" + esc(s.modeles.join(", ")) + ")" : ""} exécuté localement sur le poste du commissaire enquêteur, sans transmission des textes à un service extérieur${d.externe ? " — à l’exception des contributions irréversiblement anonymisées le cas échéant" : ""}. Ces analyses sont des <strong>aides à la lecture</strong> : elles ont vocation à être vérifiées par le commissaire enquêteur, qui demeure seul responsable de leur contenu et de son appréciation.</p>
+        <p><strong>Classement thématique reproductible.</strong> Les statistiques par thème reposent sur une grille de mots-clés fixe (annexe C), appliquée de manière identique à chaque contribution : elles sont vérifiables et reproductibles. Une contribution peut relever de plusieurs thèmes.</p>
+        <p><strong>Portée des données chiffrées.</strong> L’enquête publique n’est pas un référendum : la répartition des positions est fournie à titre informatif. L’appréciation porte sur la teneur des arguments présentés, et non sur leur nombre.</p>
+        ${partiel ? `<p class="alerte"><strong>Dépouillement partiel :</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) disposent d’une analyse individuelle. Les ${fr(s.total - s.analysees)} autres figurent néanmoins intégralement en annexe et dans les statistiques de participation et de thèmes ; leur position apparaît comme « non encore analysée ».</p>` : ""}
+      </div>`
+    );
+
+    /* 1. Cadre */
+    section(
+      "s-cadre",
+      "1. Cadre de l’enquête",
+      `${legendeTableau("Références de l’enquête publique")}
+      <table class="tableau fiche">
+        <tbody>
+          <tr><th>Objet de l’enquête</th><td>${nonVide(infos.objet)}</td></tr>
+          <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}</td></tr>
+          <tr><th>Acte d’ouverture</th><td>${nonVide(infos.arrete)}</td></tr>
+          <tr><th>Désignation du commissaire enquêteur</th><td>${nonVide(infos.designation)}</td></tr>
+          <tr><th>Commissaire enquêteur</th><td>${nonVide(infos.commissaire)}</td></tr>
+          <tr><th>Maître d’ouvrage / responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+          <tr><th>Durée de l’enquête</th><td>${nonVide(infos.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
+          <tr><th>Lieux de consultation et de permanence</th><td>${nonVide(infos.lieux)}</td></tr>
+          <tr><th>Cadre juridique</th><td>${nonVide(infos.cadreJuridique)}</td></tr>
+        </tbody>
+      </table>`
+    );
+
+    /* 2. Participation */
+    const tuiles = [
+      [fr(s.total), "contributions recueillies"],
+      [fr(orales), "dépositions orales en permanence"],
+      [fr(ecrites), "contributions écrites"],
+      [fr(s.permanences.length), "permanences tenues"]
+    ];
+    const lignesPerm = s.permanences
+      .map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(dateLongue(p.date) || p.libelle)}</td><td class="num">${fr(p.n)}</td><td class="num">${fr(s.parJour.get(p.date) || p.n)}</td><td class="refs">${refs(p.refs, 40)}</td></tr>`)
+      .join("");
+    section(
+      "s-participation",
+      "2. Participation du public",
+      `<div class="tuiles">${tuiles.map(([v, l]) => `<div class="tuile"><span class="valeur">${v}</span><span class="libelle">${esc(l)}</span></div>`).join("")}</div>
+      <p>Pendant ${s.debut && s.fin ? fr(joursEntre(s.debut, s.fin).length) + " jours, du " + esc(dateLongue(s.debut)) + " au " + esc(dateLongue(s.fin)) : "la durée de l’enquête"}, le public a déposé ${fr(s.total)} contributions : ${fr(orales)} dépositions orales recueillies lors des permanences et ${fr(ecrites)} contributions écrites.</p>
+      ${figure(svgBarres(s.parCanal.map(([l, n], i) => ({ libelle: l, valeur: n, couleur: BLEUS[i % BLEUS.length] })), { titre: "Contributions par canal" }), "Répartition des contributions selon le canal de dépôt", "registre d’enquête, " + fr(s.total) + " contributions")}
+      ${figure(svgChronologie(s), "Nombre de contributions déposées chaque jour de l’enquête", "dates de dépôt figurant au registre")}
+      ${
+        s.permanences.length
+          ? `${legendeTableau("Permanences du commissaire enquêteur")}
+      <table class="tableau"><thead><tr><th>N°</th><th>Date</th><th>Dépositions orales</th><th>Total des contributions du jour</th><th>Références</th></tr></thead><tbody>${lignesPerm}</tbody></table>`
+          : ""
+      }`
+    );
+
+    /* 3. Méthode */
+    section(
+      "s-methode",
+      "3. Méthode de dépouillement",
+      `<ol class="etapes">
+        <li><strong>Recueil et numérotation.</strong> Chaque contribution reçoit une référence unique (dépositions orales : « O », contributions écrites : « E ») reprise dans l’ensemble du document.</li>
+        <li><strong>Protection des données.</strong> Les éléments identifiants sont retirés ou remplacés avant tout traitement automatisé ; seule cette version traitée est exploitée.</li>
+        <li><strong>Analyse individuelle.</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) ont fait l’objet d’une fiche d’analyse : position exprimée, thèmes, résumé neutre, demandes explicites, questions au maître d’ouvrage et points à vérifier dans le dossier${s.datesAnalyse.length ? " (analyses réalisées entre le " + dateCourte(s.datesAnalyse[0]) + " et le " + dateCourte(s.datesAnalyse[s.datesAnalyse.length - 1]) + ")" : ""}.</li>
+        <li><strong>Classement thématique.</strong> Application de la grille de ${fr(s.themes.length)} thèmes (annexe C) à l’objet et au texte de chaque contribution.</li>
+        <li><strong>Consolidation.</strong> Regroupement et dédoublonnage des questions, demandes et points à vérifier ; ${synthese ? "synthèse générale établie à partir des fiches d’analyse" : "aucune synthèse générale automatisée n’a été établie"}.</li>
+        <li><strong>Contrôle.</strong> Vérification des fiches par le commissaire enquêteur, par comparaison avec le texte intégral reproduit en annexe B.</li>
+      </ol>`
+    );
+
+    /* 4. Positions */
+    const parCanalPositions = s.parCanal.map(([canal]) => ({
+      libelle: canal,
+      parts: Object.fromEntries(POSITIONS.map((p) => [p.cle, s.lignes.filter((l) => l.canal === canal && l.position === p.cle).length]))
+    }));
+    section(
+      "s-positions",
+      "4. Positions exprimées sur le projet",
+      `<p>La position de chaque auteur (favorable, défavorable, réservée ou non exprimée) est celle qui ressort du texte de sa contribution${partiel ? " ; elle n’est connue que pour les contributions analysées" : ""}.</p>
+      ${figure(svgAnneau(s.parPosition.map((p) => ({ libelle: p.libelle, valeur: p.n, couleur: p.couleur })), fr(s.total), "contributions"), "Répartition des contributions selon la position exprimée", "fiches d’analyse individuelles")}
+      ${legendeTableau("Positions exprimées")}
+      <table class="tableau"><thead><tr><th>Position</th><th>Nombre</th><th>Part du total</th>${partiel ? "<th>Part des contributions analysées</th>" : ""}</tr></thead><tbody>
+        ${s.parPosition.map((p) => `<tr><td>${pastille(p.cle)}</td><td class="num">${fr(p.n)}</td><td class="num">${pct(p.n, s.total)}</td>${partiel ? `<td class="num">${p.cle === "non analysée" ? "—" : pct(p.n, totalAnalyse)}</td>` : ""}</tr>`).join("")}
+        <tr class="total"><td>Total</td><td class="num">${fr(s.total)}</td><td class="num">100 %</td>${partiel ? `<td class="num">${fr(totalAnalyse)} analysées</td>` : ""}</tr>
+      </tbody></table>
+      ${figure(svgEmpile(parCanalPositions), "Positions exprimées selon le canal de dépôt", "fiches d’analyse individuelles")}
+      <p class="rappel">Rappel : l’enquête publique n’est pas une consultation référendaire ; ces données éclairent la diversité des expressions, sans préjuger de l’appréciation des arguments.</p>`
+    );
+
+    /* 5. Thèmes */
+    const POSITIONS_EXPRIMEES = POSITIONS.filter((p) => p.cle !== "non analysée");
+    const maxCroise = Math.max(1, ...s.themes.flatMap((t) => POSITIONS_EXPRIMEES.map((p) => t.positions[p.cle])));
+    const blocsThemes = s.themes
+      .filter((t) => t.n)
+      .map((t, i) => {
+        const dem = regrouperListe({ lignes: t.lignes }, "demandes").slice(0, 8);
+        const repartition = POSITIONS.filter((p) => t.positions[p.cle]).map((p) => `${p.libelle.toLowerCase()} : ${t.positions[p.cle]}`).join(" ; ");
+        return `<div class="theme"><h3>5.${i + 1} ${esc(t.nom)}</h3>
+          <p><strong>${fr(t.n)} contributions</strong> (${pct(t.n, s.total)} du total). Positions — ${esc(repartition)}.</p>
+          ${dem.length ? `<p class="sous-titre-liste">Demandes formulées dans ces contributions${t.lignes.filter((l) => l.a).length < t.n ? " (contributions analysées)" : ""} :</p><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 6)}]</span></li>`).join("")}</ul>` : ""}
+          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${refs(t.lignes.map((l) => l.e.id))}</p></div>`;
+      })
+      .join("");
+    const syntheseIA = synthese
+      ? `<h3>5.${s.themes.filter((t) => t.n).length + 1} Synthèse thématique générale (établie par l’IA à partir des fiches, à valider)</h3>
+        ${synthese.bilan ? `<p class="citation">${esc(synthese.bilan)}</p>` : ""}
+        ${(synthese.themes || []).length ? `${legendeTableau("Thèmes dégagés par la synthèse générale")}<table class="tableau"><thead><tr><th>Thème</th><th>Nombre estimé</th><th>Résumé</th><th>Exemples</th></tr></thead><tbody>${synthese.themes.map((t) => `<tr><td><strong>${esc(t.theme)}</strong></td><td class="num">${t.nombre != null ? "≈ " + fr(t.nombre) : "—"}</td><td>${esc(t.resume)}</td><td class="refs">${refs(t.references || [], 8)}</td></tr>`).join("")}</tbody></table>` : ""}`
+      : "";
+    section(
+      "s-themes",
+      "5. Analyse thématique des observations",
+      `<p>Les ${fr(s.total)} contributions ont été rattachées à un ou plusieurs des ${fr(s.themes.length)} thèmes de la grille d’analyse ; ${fr(s.sansTheme.length)} n’en relèvent d’aucun (contributions brèves ou générales).</p>
+      ${figure(svgBarres(s.themes.map((t) => ({ libelle: t.nom, valeur: t.n })), { titre: "Contributions par thème", total: s.total }), "Nombre de contributions abordant chaque thème (une contribution peut relever de plusieurs thèmes ; pourcentages rapportés au total des contributions)", "grille thématique, annexe C")}
+      ${legendeTableau("Croisement des thèmes et des positions exprimées (nombre de contributions)")}
+      <table class="tableau croise"><thead><tr><th>Thème</th>${POSITIONS.map((p) => `<th>${esc(p.libelle)}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+        ${s.themes.map((t) => `<tr><td>${esc(t.nom)}</td>${POSITIONS.map((p) => (p.cle === "non analysée" ? `<td class="num gris">${t.positions[p.cle]}</td>` : cellulesIntensite(t.positions[p.cle], maxCroise))).join("")}<td class="num"><strong>${fr(t.n)}</strong></td></tr>`).join("")}
+      </tbody></table>
+      ${blocsThemes}
+      ${syntheseIA}`
+    );
+
+    /* 6. Procès-verbal de synthèse */
+    const prioritaires = synthese ? synthese.questions_prioritaires || [] : [];
+    let numero = 0;
+    const lignesQuestions = [];
+    let themeCourant = null;
+    for (const q of questions) {
+      if (q.theme !== themeCourant) {
+        themeCourant = q.theme;
+        lignesQuestions.push(`<tr class="groupe"><td colspan="5">${esc(q.theme)}</td></tr>`);
+      }
+      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${refs(q.refs, 10)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
+    }
+    section(
+      "s-questions",
+      "6. Questions au maître d’ouvrage (projet de procès-verbal de synthèse)",
+      `<p>Les questions ci-dessous sont issues des contributions du public. Elles sont présentées en vue de leur communication au responsable du projet dans le procès-verbal de synthèse (code de l’environnement, art. R.123-18) ; les colonnes « Réponse » et « Appréciation » sont destinées à être complétées.</p>
+      ${
+        prioritaires.length
+          ? `<h3>6.1 Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
+        <table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th></tr></thead><tbody>
+        ${prioritaires.map((q, i) => `<tr><td class="num">P${i + 1}</td><td>${esc(q)}</td><td class="reponse"></td><td class="reponse"></td></tr>`).join("")}</tbody></table>`
+          : ""
+      }
+      <h3>${prioritaires.length ? "6.2 " : ""}Questions issues des contributions, par thème (${fr(questions.length)} questions distinctes)</h3>
+      ${
+        questions.length
+          ? `${legendeTableau("Questions du public, dédoublonnées et classées par thème")}<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th><th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th></tr></thead><tbody>${lignesQuestions.join("")}</tbody></table>`
+          : '<p class="vide">Aucune question n’a été relevée dans les fiches d’analyse.</p>'
+      }`
+    );
+
+    /* 7. Points de vigilance */
+    const vigilance = synthese ? synthese.points_vigilance || [] : [];
+    section(
+      "s-vigilance",
+      "7. Points du dossier à vérifier",
+      `${vigilance.length ? `<h3>7.1 Points de vigilance (synthèse générale)</h3><ol>${vigilance.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+      <h3>${vigilance.length ? "7.2 " : ""}Points à vérifier relevés dans les contributions (${fr(points.length)})</h3>
+      ${points.length ? `${legendeTableau("Points du dossier à vérifier, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Point à vérifier</th><th>Contributions</th></tr></thead><tbody>${points.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 10)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      <h3>${vigilance.length ? "7.3 " : ""}Demandes explicites du public (${fr(demandes.length)})</h3>
+      ${demandes.length ? `${legendeTableau("Demandes explicites, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Demande</th><th>Contributions</th></tr></thead><tbody>${demandes.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 10)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      <div class="signature">
+        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${infos.dateRapport ? esc(infos.dateRapport) : "…………………………"}</p>
+        <p class="qualite">Le commissaire enquêteur</p>
+        <p class="nom">${infos.commissaire ? esc(infos.commissaire) : ""}</p>
+        <div class="cadre-signature">Signature</div>
+      </div>`
+    );
+
+    /* Annexe A */
+    section(
+      "s-annexe-a",
+      "Annexe A — Tableau récapitulatif de l’ensemble des contributions",
+      `${legendeTableau("Liste exhaustive des " + fr(s.total) + " contributions")}
+      <table class="tableau annexe"><thead><tr><th>Réf.</th><th>Date</th><th>Canal</th><th>Position</th><th>Thèmes</th><th>Résumé neutre</th></tr></thead><tbody>
+      ${s.lignes.map((l) => `<tr><td><strong>${esc(l.e.id)}</strong></td><td>${dateCourte(l.date)}</td><td>${esc(l.canal.replace(" (déposition orale)", ""))}</td><td>${pastille(l.position)}</td><td>${esc(l.themes.join(" ; ") || "—")}</td><td>${l.a && l.a.synthese ? esc(l.a.synthese) : esc(String(l.e.objet || l.e.texte || "").slice(0, 220)) + (l.a ? "" : ' <em class="non-analyse">(extrait, non analysée)</em>')}</td></tr>`).join("")}
+      </tbody></table>`
+    );
+
+    /* Annexe B */
+    const fiches = s.lignes
+      .map(
+        (l) => `<article class="fiche-contribution">
+        <header><span class="ref">${esc(l.e.id)}</span><span>${esc(l.canal)}</span><span>${l.date ? dateCourte(l.date) : esc(l.e.date || "")}</span>${pastille(l.position)}</header>
+        ${l.e.objet ? `<p><strong>Objet :</strong> ${esc(l.e.objet)}</p>` : ""}
+        ${l.a ? `<p><strong>Résumé neutre :</strong> ${esc(l.a.synthese || "—")}</p>
+          <div class="colonnes">
+            <div><p class="sous-titre-liste">Demandes</p>${liste(l.a.demandes)}</div>
+            <div><p class="sous-titre-liste">Questions au maître d’ouvrage</p>${liste(l.a.questions)}</div>
+          </div>
+          <p class="sous-titre-liste">Points à vérifier</p>${liste(l.a.points)}` : '<p class="non-analyse">Contribution non encore analysée.</p>'}
+        <p><strong>Thèmes (grille) :</strong> ${esc(l.themes.join(" ; ") || "—")}${l.a && (l.a.themes || []).length ? ` — <strong>thèmes relevés par l’analyse :</strong> ${esc(l.a.themes.join(" ; "))}` : ""}</p>
+        ${options.textesIntegraux ? `<details open><summary>Texte intégral (version ${d.source === "dossier" ? "traitée" : "anonymisée"})</summary><div class="texte-integral">${esc(l.e.texte || "").replace(/\n/g, "<br>")}</div></details>` : ""}
+        ${l.e.pieces && !/pas de pi[eè]ce/i.test(l.e.pieces) ? `<p class="pieces"><strong>Pièces jointes :</strong> ${esc(l.e.pieces)}</p>` : ""}
+      </article>`
+      )
+      .join("");
+    section("s-annexe-b", "Annexe B — Fiches détaillées des contributions" + (options.textesIntegraux ? " et textes intégraux" : ""), fiches);
+
+    /* Annexe C */
+    section(
+      "s-annexe-c",
+      "Annexe C — Grille thématique (mots-clés)",
+      `<p>Un thème est attribué à une contribution dès que l’un de ses mots-clés apparaît en début de mot dans l’objet ou le texte (sans tenir compte des majuscules). Cette règle, appliquée mécaniquement, rend le classement vérifiable.</p>
+      ${legendeTableau("Thèmes et mots-clés")}
+      <table class="tableau"><thead><tr><th>Thème</th><th>Mots-clés</th><th>Contributions</th></tr></thead><tbody>
+      ${s.themes.map((t) => `<tr><td><strong>${esc(t.nom)}</strong></td><td>${esc(t.mots.join(", "))}</td><td class="num">${fr(t.n)}</td></tr>`).join("")}
+      </tbody></table>`
+    );
+
+    /* Annexe D */
+    section(
+      "s-annexe-d",
+      "Annexe D — Traçabilité du document",
+      `${legendeTableau("Éléments de traçabilité")}
+      <table class="tableau fiche"><tbody>
+        <tr><th>Document généré le</th><td>${esc(genere.toLocaleString("fr-FR"))}</td></tr>
+        <tr><th>Source des contributions</th><td>${esc(d.libelleSource || d.source || "")}</td></tr>
+        <tr><th>Contributions / analysées</th><td>${fr(s.total)} / ${fr(s.analysees)} (${couverture} %)</td></tr>
+        <tr><th>Modèle(s) d’IA utilisé(s)</th><td>${esc(s.modeles.join(", ") || "non renseigné")}</td></tr>
+        <tr><th>Exécution de l’IA</th><td>${d.externe ? "locale ; service externe autorisé pour les seules contributions anonymisées irréversiblement" : "locale, sur le poste du commissaire enquêteur (aucune transmission à un service extérieur)"}</td></tr>
+        <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
+        <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
+        <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
+      </tbody></table>
+      <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
+    );
+
+    const titreCourt = "Synthèse des observations du public" + (infos.objet ? " — " + infos.objet : "");
+    const css = CSS.replace("__PIED__", titreCourt.replace(/["\\]/g, "").slice(0, 110));
+    return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titreCourt)}</title>
+<style>${css}</style>
+</head>
+<body>
+<div class="ecran-seulement barre">Pour obtenir le PDF : <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, marges par défaut, graphiques d’arrière-plan activés).</div>
+<main class="document">
+<section class="couverture">
+  <p class="surtitre">Enquête publique</p>
+  <h1>Synthèse des observations du public</h1>
+  <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
+  <div class="filet"></div>
+  <table class="couverture-infos"><tbody>
+    <tr><th>Durée de l’enquête</th><td>${nonVide(infos.periode)}</td></tr>
+    <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}</td></tr>
+    <tr><th>Désignation</th><td>${nonVide(infos.designation)}</td></tr>
+    <tr><th>Maître d’ouvrage</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+  </tbody></table>
+  <div class="chiffres-couverture">
+    <div><span>${fr(s.total)}</span>contributions</div>
+    <div><span>${fr(s.permanences.length)}</span>permanences</div>
+    <div><span>${fr(s.themes.filter((t) => t.n).length)}</span>thèmes</div>
+    <div><span>${fr(questions.length)}</span>questions</div>
+  </div>
+  <div class="auteur-couverture">
+    <p>Document établi par le commissaire enquêteur</p>
+    <p class="nom">${infos.commissaire ? esc(infos.commissaire) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
+    <p>${esc(infos.dateRapport || dateGeneration)}</p>
+  </div>
+</section>
+<nav class="sommaire"><h2>Sommaire</h2><ul>${sommaire.map(([id, t]) => `<li${/^Annexe/.test(t) ? ' class="annexe"' : ""}><a href="#${id}">${esc(t)}</a></li>`).join("")}</ul>
+<p class="liste-figures">${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux · ${fr(s.total)} fiches de contribution</p></nav>
+${sections.join("\n")}
+</main>
+</body>
+</html>`;
+  }
+
+  const CSS = `
+@page{size:A4;margin:18mm 16mm 20mm 16mm;
+  @top-right{content:"Synthèse des observations du public";font:8pt Arial,sans-serif;color:#6B7280}
+  @bottom-left{content:"__PIED__";font:8pt Arial,sans-serif;color:#6B7280}
+  @bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#6B7280}}
+@page couverture{margin:0;@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box}
+html{background:#E9EDF2}
+body{margin:0;font:10.5pt/1.5 Arial,Helvetica,sans-serif;color:#1F2937}
+.barre{position:sticky;top:0;z-index:2;background:${BLEU};color:#fff;padding:10px 18px;font-size:13px;text-align:center}
+.document{max-width:210mm;margin:18px auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:0 0 18mm}
+.couverture{min-height:297mm;padding:30mm 22mm 20mm;display:flex;flex-direction:column;border-top:14mm solid ${BLEU}}
+.surtitre{text-transform:uppercase;letter-spacing:.2em;font-size:11pt;color:#3B6A9E;font-weight:700;margin:0 0 8mm}
+.couverture h1{font-size:28pt;line-height:1.15;color:${BLEU};margin:0 0 6mm}
+.couverture .objet{font-size:15pt;line-height:1.35;color:#111827;margin:0}
+.filet{width:40mm;height:3px;background:#C58A1C;margin:10mm 0}
+.couverture-infos{border-collapse:collapse;font-size:10.5pt;width:100%}
+.couverture-infos th{text-align:left;color:#4B5563;font-weight:400;padding:2.2mm 6mm 2.2mm 0;width:52mm;vertical-align:top}
+.couverture-infos td{padding:2.2mm 0;font-weight:700;color:#111827}
+.chiffres-couverture{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:14mm 0 0}
+.chiffres-couverture div{border:1px solid #CBD5E1;border-radius:2mm;padding:4mm;text-align:center;color:#4B5563;font-size:9pt}
+.chiffres-couverture span{display:block;font-size:20pt;font-weight:700;color:${BLEU}}
+.auteur-couverture{margin-top:auto;border-top:1px solid #CBD5E1;padding-top:6mm;font-size:10.5pt;color:#374151}
+.auteur-couverture p{margin:1mm 0}.auteur-couverture .nom{font-size:13pt;font-weight:700;color:#111827}
+.sommaire,.section{padding:0 20mm}
+.sommaire h2,.section h2{font-size:15pt;color:${BLEU};border-bottom:2px solid ${BLEU};padding-bottom:2mm;margin:12mm 0 5mm}
+.sommaire ul{list-style:none;padding-left:0;line-height:2.1;font-size:11pt}.sommaire li{border-bottom:1px dotted #CBD5E1}.sommaire li.annexe{font-size:10pt;color:#374151}.sommaire a{color:#1F2937;text-decoration:none}
+.liste-figures{color:#6B7280;font-size:9.5pt}
+.section h3{font-size:12pt;color:#1F3A5F;margin:7mm 0 2.5mm}
+p{margin:0 0 3mm;text-align:justify}
+.encadre{border-left:4px solid ${BLEU};background:#F4F7FB;padding:4mm 5mm}
+.encadre p:last-child{margin-bottom:0}
+.alerte{background:#FFF7E6;border:1px solid #E8C377;padding:3mm 4mm}
+.rappel,.note{font-size:9.5pt;color:#4B5563;font-style:italic}
+.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:2mm 0 5mm}
+.tuile{border:1px solid #CBD5E1;border-top:4px solid ${BLEU};padding:3mm;text-align:center}
+.tuile .valeur{display:block;font-size:20pt;font-weight:700;color:${BLEU}}
+.tuile .libelle{font-size:9pt;color:#4B5563}
+.figure{margin:5mm 0 6mm;padding:4mm;border:1px solid #E2E8F0}
+.figure svg{display:block;max-width:100%;height:auto}
+figcaption{font-size:9pt;color:#374151;margin-top:2mm}
+figcaption .source{display:block;color:#6B7280;font-style:italic}
+.legende-tableau{font-size:9pt;color:#374151;margin:5mm 0 1.5mm}
+.tableau{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:4mm}
+.tableau th{background:${BLEU};color:#fff;text-align:left;padding:1.8mm 2mm;font-weight:700;vertical-align:bottom}
+.tableau td{border-bottom:1px solid #E2E8F0;padding:1.6mm 2mm;vertical-align:top}
+.tableau tbody tr:nth-child(even) td{background:#F8FAFC}
+.tableau.fiche th{background:#F1F4F8;color:#1F2937;width:62mm;border-bottom:1px solid #E2E8F0}
+.tableau .num{text-align:right;white-space:nowrap}
+.tableau .total td{font-weight:700;border-top:2px solid ${BLEU}}
+.tableau.croise td.num{text-align:center}.tableau.croise td.gris{color:#6B7280;background:#F1F4F8 !important}.tableau.croise td.zero{color:#A0AEC0}
+.tableau .groupe td{background:#E7EDF5 !important;font-weight:700;color:${BLEU}}
+.tableau.questions td.reponse{width:30mm;background:#fff !important;border-left:1px dotted #CBD5E1}
+.tableau.annexe{font-size:8pt}
+.refs{font-size:8pt;color:#4B5563}
+.refs-bloc{font-size:9pt;color:#374151}
+.pastille{display:inline-block;padding:.3mm 1.6mm;border-radius:1mm;color:#fff;font-size:7.5pt;font-weight:700;white-space:nowrap}
+.a-completer{color:#B5413B;font-style:italic;font-weight:400}
+.vide,.non-analyse{color:#6B7280;font-style:italic}
+.citation{border-left:3px solid #C58A1C;padding-left:4mm;font-style:italic}
+.sous-titre-liste{font-weight:700;margin:2mm 0 1mm;font-size:9.5pt}
+ul,ol{margin:0 0 3mm;padding-left:6mm}li{margin-bottom:1mm}
+.etapes li{margin-bottom:2mm}
+.theme{border-top:1px solid #E2E8F0;padding-top:1mm}
+.signature{margin:14mm 0 0 auto;width:80mm;text-align:center}
+.signature .qualite{font-weight:700;margin-top:6mm}.signature .nom{font-weight:700}
+.cadre-signature{height:26mm;border:1px dashed #CBD5E1;color:#A0AEC0;font-size:8pt;padding-top:2mm}
+.fiche-contribution{border:1px solid #CBD5E1;border-radius:1.5mm;padding:3mm 4mm;margin-bottom:4mm;font-size:9.5pt}
+.fiche-contribution header{display:flex;gap:4mm;align-items:center;flex-wrap:wrap;border-bottom:1px solid #E2E8F0;padding-bottom:1.5mm;margin-bottom:2mm;color:#4B5563}
+.fiche-contribution .ref{font-weight:700;color:${BLEU};font-size:11pt}
+.colonnes{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+details summary{font-weight:700;cursor:pointer;margin:1mm 0}
+.texte-integral{background:#F8FAFC;border-left:3px solid #CBD5E1;padding:2mm 3mm;font-size:9pt;text-align:justify}
+.pieces{font-size:8.5pt;color:#4B5563}
+.empreinte{font-family:Consolas,monospace;font-size:8pt;word-break:break-all}
+@media print{
+  html,body{background:#fff}
+  .ecran-seulement{display:none}
+  .document{max-width:none;margin:0;box-shadow:none;padding:0}
+  .couverture{page:couverture;height:297mm;min-height:297mm;padding:34mm 24mm 22mm;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sommaire{break-after:page;padding:0}
+  .section{padding:0}
+  .section{break-before:page}
+  #s-cadre,#s-methode,#s-positions,#s-vigilance{break-before:auto}
+  .section h2{margin-top:0}
+  h2,h3,.legende-tableau{break-after:avoid}
+  .figure,.tuiles,.signature,.fiche-contribution header,.encadre,tr{break-inside:avoid}
+  thead{display:table-header-group}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}`;
+
+  return { construire, calculer, canalDe, dateISO, regrouperQuestions, POSITIONS };
+});

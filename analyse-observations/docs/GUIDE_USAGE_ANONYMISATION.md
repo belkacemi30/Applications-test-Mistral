@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.2.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.3.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## 1. Pourquoi c’est important
@@ -129,3 +129,16 @@ Avant usage, vérifiez les **conditions du fournisseur** : durée de conservatio
 ## 8. Vidéo de sensibilisation
 
 La vidéo de l’atelier pratique CCE-LR « Anonymiser & pseudonymiser avec l’IA locale (Ollama) » (3 min 50) est affichée dans l’onglet *Guide d’usage*. Le plan détaillé de ses séquences est disponible sous le lecteur et dans `docs/video/transcription.md` ; les sous-titres du commentaire sont en préparation.
+
+## 9. Établir le rapport de synthèse des observations
+
+Onglet **Export des contributions** › **Rapport de synthèse des observations du public**. Le rapport est destiné à l’autorité organisatrice et au tribunal administratif : il présente, sans avis sur le projet, l’ensemble des contributions et leur dépouillement.
+
+1. Dans l’onglet **Analyse des observations**, analysez toutes les contributions (« Analyser tout le registre »), puis lancez la **synthèse globale**. Le rapport peut être établi avant, mais il signale alors un « dépouillement partiel ».
+2. Choisissez la source : votre dossier (version traitée) ou le registre de démonstration.
+3. Renseignez les **références de l’enquête** : autorité organisatrice, acte d’ouverture, décision de désignation, maître d’ouvrage, lieux, « Fait à » et date. Elles sont mémorisées ; un champ vide apparaît en rouge « à compléter ».
+4. **Ouvrir le rapport (impression / PDF)**, puis **Ctrl + P** › « Enregistrer au format PDF » (A4, graphiques d’arrière-plan cochés). Le bouton **Télécharger** produit un fichier HTML autonome, lisible sans le kit.
+
+Contenu du rapport : page de garde et sommaire ; avertissement et note méthodologique (protection des données, rôle de l’IA, l’enquête n’est pas un référendum) ; cadre de l’enquête ; participation (chiffres clés, canaux, chronologie jour par jour, permanences) ; méthode de dépouillement ; positions exprimées (graphiques et tableaux) ; analyse thématique (fréquence, croisement thèmes × positions, demandes et références par thème) ; **projet de procès-verbal de synthèse** (art. R.123-18 du code de l’environnement : questions dédoublonnées, classées par thème, avec colonnes « Réponse du maître d’ouvrage » et « Appréciation du commissaire enquêteur ») ; points du dossier à vérifier et demandes du public ; bloc de signature ; annexes : tableau de toutes les contributions, fiches détaillées avec texte intégral, grille thématique (mots-clés), traçabilité (modèle d’IA, dates, empreinte SHA-256 des données).
+
+Seule la version **traitée** des contributions est utilisée : aucune donnée nominative n’apparaît dans le rapport. Relisez les fiches d’analyse avant toute diffusion : elles sont produites par l’IA et restent sous votre responsabilité.

@@ -1,5 +1,17 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.3.0 — 04/12/2026 — Rapport de synthèse des observations
+
+**Rapport destiné à l’autorité organisatrice et au tribunal administratif**
+- Onglet « Export des contributions » : rapport A4 imprimable et enregistrable en PDF (ou fichier HTML autonome), établi à partir de la seule version traitée des contributions, sans avis sur le projet.
+- Contenu : page de garde, sommaire, note méthodologique (données personnelles, rôle de l’IA, l’enquête n’est pas un référendum), cadre de l’enquête, participation (chiffres clés, canaux, chronologie jour par jour, permanences), méthode de dépouillement, positions exprimées, analyse thématique avec croisement thèmes × positions, projet de procès-verbal de synthèse (questions dédoublonnées par thème avec colonnes de réponse et d’appréciation), points à vérifier, demandes du public, bloc de signature.
+- Annexes exhaustives : tableau de toutes les contributions, fiches détaillées avec texte intégral, grille thématique (mots-clés), traçabilité (modèle d’IA, dates d’analyse, empreinte SHA-256 des données).
+- 5 graphiques vectoriels (nets à l’impression), en-têtes et pieds de page numérotés, tableaux répétant leur en-tête d’une page à l’autre.
+- Références de l’enquête saisies une fois et mémorisées ; champs manquants signalés « à compléter ».
+
+**Synthèse globale conservée**
+- La synthèse globale de l’IA est désormais enregistrée (navigateur et dossier `donnees` du kit) et reprise dans le rapport.
+
 ## 3.2.0 — 03/12/2026 — Mise à jour intégrée et modèles selon la carte graphique
 
 **Toujours la dernière version**

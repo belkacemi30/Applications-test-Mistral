@@ -301,7 +301,10 @@
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
-    if (nom === "export") majResumeExport();
+    if (nom === "export") {
+      majResumeExport();
+      majResumeRapport();
+    }
     if (nom === "anonymiser") majIndicateurLocal();
     if (nom === "accueil") majEtat();
   }
@@ -1486,6 +1489,115 @@
   /* =========================================================================
    * Démarrage
    * ========================================================================= */
+  /* =========================================================================
+   * Rapport de synthèse des observations (autorité organisatrice, tribunal administratif)
+   * ========================================================================= */
+  const CLE_RAPPORT = "iales.rapport.infos";
+  const CHAMPS_RAPPORT = {
+    objet: "rapport-objet",
+    periode: "rapport-periode",
+    autorite: "rapport-autorite",
+    arrete: "rapport-arrete",
+    designation: "rapport-designation",
+    commissaire: "rapport-commissaire",
+    maitreOuvrage: "rapport-maitre-ouvrage",
+    lieux: "rapport-lieux",
+    cadreJuridique: "rapport-cadre",
+    lieuRapport: "rapport-lieu-signature",
+    dateRapport: "rapport-date"
+  };
+  function infosRapportParDefaut() {
+    const meta = (typeof OBSERVATIONS_REGISTRE !== "undefined" && OBSERVATIONS_REGISTRE.meta) || {};
+    const dates = String(meta.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
+    return {
+      objet: typeof TITRE_ENQUETE !== "undefined" ? TITRE_ENQUETE : "",
+      periode: dates.length === 2 ? "du " + dates[0] + " au " + dates[1] : "",
+      cadreJuridique: "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants"
+    };
+  }
+  const infosRapport = (() => {
+    try {
+      return Object.assign(infosRapportParDefaut(), JSON.parse(localStorage.getItem(CLE_RAPPORT) || "{}"));
+    } catch (e) {
+      return infosRapportParDefaut();
+    }
+  })();
+  for (const [cle, id] of Object.entries(CHAMPS_RAPPORT)) {
+    $(id).value = infosRapport[cle] || "";
+    $(id).addEventListener("input", () => {
+      infosRapport[cle] = $(id).value.trim();
+      try {
+        localStorage.setItem(CLE_RAPPORT, JSON.stringify(infosRapport));
+      } catch (e) {
+        /* stockage indisponible */
+      }
+    });
+  }
+  function majResumeRapport() {
+    if (!IA() || !IA().donneesRapport) return;
+    const d = IA().donneesRapport($("rapport-source").value);
+    const n = d.entrees.length;
+    const a = Object.keys(d.analyses).length;
+    const zone = $("rapport-resume");
+    if (!n) {
+      zone.textContent = "Aucune contribution dans cette source : importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
+      return;
+    }
+    zone.textContent =
+      n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
+      (a < n ? " — le rapport sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
+  }
+  $("rapport-source").addEventListener("change", majResumeRapport);
+
+  async function empreinteDonnees(d) {
+    try {
+      const contenu = JSON.stringify([d.entrees.map((e) => [e.id, e.texte]), d.analyses, d.synthese]);
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(contenu));
+      return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) {
+      return "";
+    }
+  }
+  async function produireRapport() {
+    if (!window.RapportSynthese || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
+    const src = $("rapport-source").value;
+    const d = IA().donneesRapport(src);
+    if (!d.entrees.length) throw new Error("aucune contribution dans la source choisie");
+    const html = window.RapportSynthese.construire(
+      Object.assign({}, d, {
+        libelleSource: src === "dossier" ? "Dossier du commissaire enquêteur — version traitée (pseudonymisée ou anonymisée)" : "Registre d’enquête anonymisé (démonstration)",
+        infos: Object.assign({}, infosRapport),
+        options: { textesIntegraux: $("rapport-textes").checked },
+        outil: { version: (window.VERSION_KIT || {}).numero, genereLe: new Date().toISOString() },
+        empreinte: await empreinteDonnees(d)
+      })
+    );
+    journal("Rapport de synthèse établi (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+    return html;
+  }
+  $("btn-rapport-ouvrir").addEventListener("click", async () => {
+    // Fenêtre ouverte immédiatement (sinon bloquée comme fenêtre surgissante), puis remplie.
+    const fenetre = window.open("", "_blank");
+    try {
+      const html = await produireRapport();
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      if (fenetre) fenetre.location.href = url;
+      else window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+    } catch (e) {
+      if (fenetre) fenetre.close();
+      toast("Rapport impossible : " + e.message);
+    }
+  });
+  $("btn-rapport-telecharger").addEventListener("click", async () => {
+    try {
+      const html = await produireRapport();
+      telecharger("synthese-observations-" + dateFichier() + ".html", html, "text/html;charset=utf-8");
+    } catch (e) {
+      toast("Rapport impossible : " + e.message);
+    }
+  });
+
   window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage };
 
   (async () => {
@@ -1517,6 +1629,8 @@
         try {
           const a = await Stockage.lire("analyses-" + src + ".json");
           if (a && IA()) IA().chargerAnalyses(src, a);
+          const sy = await Stockage.lire("synthese-" + src + ".json").catch(() => null);
+          if (sy && IA() && IA().chargerSynthese) IA().chargerSynthese(src, sy);
         } catch (e) {
           /* rien */
         }
