@@ -2467,7 +2467,7 @@ dialog .etapes {
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.6.0", date: "2026-12-04" };
+var VERSION_KIT = { numero: "3.6.1", date: "2026-12-04" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -6455,7 +6455,86 @@ function texteAbonnement(messages) {
   return "CONSIGNES\n" + systeme + "\n\nDONNÉES (déjà anonymisées)\n" + donnees + "\n\nRappel : réponds uniquement avec le JSON demandé, sans aucun texte autour.";
 }
 
-/** Extrait l’objet JSON d’une réponse de chat (tolère les blocs ```json). */
+/**
+ * Répare les défauts de JSON fréquents chez les modèles locaux ou dans un copier-coller :
+ * virgule manquante entre deux éléments, virgule en trop avant } ou ], guillemet non échappé
+ * dans un texte, retour à la ligne brut dans un texte, réponse tronquée (chaînes, tableaux et objets refermés).
+ */
+function reparerJSON(source) {
+  const s = String(source || "");
+  let o = "";
+  const pile = [];
+  let dansChaine = false;
+  let attendVirgule = false; // une valeur vient de se terminer
+  const prochainSignificatif = (i) => {
+    let j = i;
+    while (j < s.length && /\s/.test(s[j])) j++;
+    return { c: s[j], saut: /[\r\n]/.test(s.slice(i, j)) };
+  };
+  const retirerVirguleFinale = () => {
+    o = o.replace(/,\s*$/, (m) => m.slice(1));
+  };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (dansChaine) {
+      if (c === "\\") {
+        o += c + (s[i + 1] || "");
+        i++;
+      } else if (c === '"') {
+        const p = prochainSignificatif(i + 1);
+        if (p.c === undefined || /[,:}\]]/.test(p.c) || p.saut) {
+          o += c;
+          dansChaine = false;
+          attendVirgule = true;
+        } else {
+          o += '\\"'; // guillemet à l’intérieur du texte
+        }
+      } else if (c === "\n") o += "\\n";
+      else if (c === "\r") o += "";
+      else if (c === "\t") o += "\\t";
+      else o += c;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      o += c;
+      continue;
+    }
+    const debutValeur = c === '"' || c === "{" || c === "[" || /[-0-9tfn]/.test(c);
+    if (attendVirgule && debutValeur) o += ",";
+    if (c === '"') {
+      o += '"';
+      dansChaine = true;
+      attendVirgule = false;
+    } else if (c === "{" || c === "[") {
+      pile.push(c === "{" ? "}" : "]");
+      o += c;
+      attendVirgule = false;
+    } else if (c === "}" || c === "]") {
+      retirerVirguleFinale();
+      if (pile.length) o += pile.pop();
+      attendVirgule = true;
+    } else if (c === "," || c === ":") {
+      o += c;
+      attendVirgule = false;
+    } else {
+      // nombre, true, false, null
+      let j = i;
+      while (j < s.length && /[^\s,:{}[\]"]/.test(s[j])) j++;
+      o += s.slice(i, j);
+      i = j - 1;
+      attendVirgule = true;
+    }
+  }
+  if (dansChaine) o += '"';
+  retirerVirguleFinale();
+  while (pile.length) {
+    retirerVirguleFinale();
+    o += pile.pop();
+  }
+  return o;
+}
+
+/** Extrait l’objet JSON d’une réponse de chat (tolère les blocs ```json et répare les défauts courants). */
 function extraireJSON(contenu) {
   if (contenu && typeof contenu === "object") {
     return contenu;
@@ -6465,11 +6544,24 @@ function extraireJSON(contenu) {
     return JSON.parse(t);
   } catch (e) {
     const debut = t.indexOf("{");
+    if (debut === -1) throw new Error("La réponse du modèle n’est pas un JSON valide");
     const fin = t.lastIndexOf("}");
-    if (debut !== -1 && fin > debut) {
-      return JSON.parse(t.slice(debut, fin + 1));
+    const extrait = fin > debut ? t.slice(debut, fin + 1) : t.slice(debut);
+    try {
+      return JSON.parse(extrait);
+    } catch (e2) {
+      try {
+        // d’abord tout depuis la première accolade (réponse tronquée), sans le bloc ``` final
+        return JSON.parse(reparerJSON(t.slice(debut).replace(/\s*```\s*$/, "")));
+      } catch (e3) {
+        try {
+          // texte parasite après le JSON : on s’arrête à la dernière accolade
+          return JSON.parse(reparerJSON(extrait));
+        } catch (e4) {
+          throw new Error("La réponse de l’IA est mal formée et n’a pas pu être réparée (" + e2.message + "). Relancez : un nouvel essai suffit en général");
+        }
+      }
     }
-    throw new Error("La réponse du modèle n’est pas un JSON valide");
   }
 }
 
@@ -6555,6 +6647,7 @@ if (typeof module !== "undefined" && module.exports) {
     construireMessagesAnalyseLot,
     texteAbonnement,
     extraireJSON,
+    reparerJSON,
     messageErreurHTTP,
     analysesEnCSV,
     empreinte,

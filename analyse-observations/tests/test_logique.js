@@ -385,6 +385,14 @@ test("Analyse : lot pour abonnement et texte à coller", () => {
   assert.deepStrictEqual(L.extraireJSON('Voici :\n```json\n{"analyses":[{"reference":"O1"}]}\n```'), { analyses: [{ reference: "O1" }] });
 });
 
+test("JSON de l’IA mal formé : réparation (virgule manquante ou en trop, guillemets, retour à la ligne, troncature)", () => {
+  assert.deepStrictEqual(L.extraireJSON('{"points":["p1",\n"p2"\n"p3"],"q":["q1"]}'), { points: ["p1", "p2", "p3"], q: ["q1"] });
+  assert.deepStrictEqual(L.extraireJSON('{"a":"il a dit "non" hier","b":[1,2,]}'), { a: 'il a dit "non" hier', b: [1, 2] });
+  assert.deepStrictEqual(L.extraireJSON('{"a":"ligne1\nligne2"}'), { a: "ligne1\nligne2" });
+  assert.deepStrictEqual(L.extraireJSON('{"t":[{"n":2}{"n":3}],"s":"abc'), { t: [{ n: 2 }, { n: 3 }], s: "abc" });
+  assert.throws(() => L.extraireJSON("pas de JSON"), /JSON/);
+});
+
 test("Analyse : normalisation tolérante (gras Markdown, objets, positions)", () => {
   const a = L.normaliserAnalyse({ position: "plutôt contre", synthese: { a: "Texte **important**." }, themes: "a; b" }, "O1");
   assert.strictEqual(a.position, "défavorable");

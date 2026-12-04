@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.6.0",
+ "version": "3.6.1",
  "date": "2026-12-04",
- "nouveautes": "**Rapport de synthèse**\n- Les contributions passent dans un **document annexe séparé** (« Annexes — Contributions du public » : tableau récapitulatif, fiches détaillées, index) ; le rapport ne garde que l’analyse par thèmes. Chaque référence (« O12 ») est un **lien** vers sa fiche dans le document annexe, et un encart relie les deux documents (HTML et Word : liens cliquables si les deux fichiers sont dans le même dossier ; PDF : nom du document cité). Option pour revenir au document unique.\n- **Questions au maître d’ouvrage au choix** : liste par thème des questions relevées par l’IA, à retenir ou écarter une à une (« Tout retenir », « Tout écarter »), et ajout de questions du commissaire enquêteur. Seules les questions retenues figurent dans le projet de procès-verbal de synthèse ; le choix est mémorisé.\n\n**Classeur Excel d’analyse** (nouveau, onglet Export et sous le rapport)\n- Tableau de bord (chiffres clés, graphiques des positions, thèmes, canaux et chronologie), croisement thèmes × positions avec code couleur et graphique, tableaux filtrables des contributions et des thèmes, **deux tableaux croisés dynamiques**, feuille des questions au maître d’ouvrage (retenue Oui/Non, réponse, appréciation), méthode et traçabilité. L’ancien export devient « XLSX simple ».\n\n**Guide d’usage**\n- Nouvelle section « Se repérer : à quoi sert chaque onglet » (tableau et parcours type en cinq étapes) ; rapport et annexes, choix des questions et classeur Excel documentés.",
+ "nouveautes": "- « Synthèse globale impossible : Expected ',' or ']' after array element in JSON… » : la réponse de l’IA (modèle local ou copier-coller depuis un abonnement) contenait un défaut de format. Le kit répare désormais automatiquement les défauts courants — virgule manquante entre deux éléments, virgule en trop, guillemets non échappés dans un texte, retour à la ligne dans un texte, réponse coupée avant la fin — pour la synthèse comme pour les analyses. Si la réparation échoue, le message invite à relancer (un nouvel essai suffit en général).",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,13 +38,13 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "7c269ac52f9defdc924c7c42d490da6149e0562124d3ed4996b75cb93b681fb8",
-   "taille": 16212
+   "sha256": "d5a1c57e6368e1b1c70339f2c7ce342e24d144ac266b93d7766d3a6e3610201f",
+   "taille": 16877
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "138203e3f604a08fad0c4d0a297efe2c486219820dcdd053e72b7d843504c7a1",
+   "sha256": "de58d841bd709aa85a66ecc500dfbb48e7c207e84c399e30e751e8ccad6e8c9b",
    "taille": 6
   },
   {
@@ -68,20 +68,20 @@
   {
    "source": "app.js",
    "cible": "application/app.js",
-   "sha256": "9e3402555dbe0047d2babc421093dc0f430c08b31b2090b45876951d9f703f62",
-   "taille": 106103
+   "sha256": "f1c0d898aa11ea4065f68455e5580807a40074a658209bbd0b1e56367855f061",
+   "taille": 109169
   },
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "138203e3f604a08fad0c4d0a297efe2c486219820dcdd053e72b7d843504c7a1",
+   "sha256": "de58d841bd709aa85a66ecc500dfbb48e7c207e84c399e30e751e8ccad6e8c9b",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "7c269ac52f9defdc924c7c42d490da6149e0562124d3ed4996b75cb93b681fb8",
-   "taille": 16212
+   "sha256": "d5a1c57e6368e1b1c70339f2c7ce342e24d144ac266b93d7766d3a6e3610201f",
+   "taille": 16877
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -152,7 +152,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "947fc022db4ed5586ca38af5e61c63458aef3ef1389927a3a582c9daff12028f",
+   "sha256": "df36f18ced0112b626e0018a4fb80a5f2135ccca76519f696a6204040047ad4d",
    "taille": 271
   },
   {
@@ -266,7 +266,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "3b16acc35776f0a5ab51cdbb708a3eb19b1ad8d4ae15f11327782e1a9c984246",
+   "sha256": "0396e426018afea9a55c9acf9b7dc6f68436253231d65aa4542c37c88045c072",
    "taille": 488732
   },
   {
@@ -278,7 +278,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "bb6d321cf8f6f024655047b05d28d9aa2360f6c25e1744638403413df3ccd540",
+   "sha256": "702a7487666ab164d640c24af672fd92c68df5715288b5e2819ce2ca0fa00387",
    "taille": 517340
   },
   {
@@ -290,13 +290,13 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "0000993b41fca8d7e443fb7d0ec0898c829bf393c0ffbc0b75989bec20e4ab60",
+   "sha256": "6606415567bf88c96e0723e6598d31f492c4f52b1930b8931714467eed7aab9e",
    "taille": 529648
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "c2f6cd0757dc7408e70aee178f0306c612a6001a8700173c2c839dd374d502ab",
+   "sha256": "62ca023832723a59e84e82e955192c9c3cc9547852530b3dd16752c7463e6d54",
    "taille": 27380
   },
   {
@@ -350,7 +350,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "efbfc6254057af97466f684944382c413a6774a26dd6e5a9ed969954f6e4f7b2",
+   "sha256": "3b5858245c76473caf3143aef62ed53f74de9ff0aeb090fa8b2696af69991aba",
    "taille": 490916
   },
   {
