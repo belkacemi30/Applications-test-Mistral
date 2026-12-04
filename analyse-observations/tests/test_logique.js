@@ -40,6 +40,101 @@ test("Import : jeu fictif, JSON et TXT", () => {
   assert.deepStrictEqual(txt.map((o) => o.reference), ["T1", "OBS-002"]);
 });
 
+const ENTETE_PUBLILEGAL =
+  "ID Unique;Registre papier;Provenance;Nom;Prénom;Organisme;Date de dépôt;Anonymat;Adresse;Ville;Code postal;Département;Région;Pays;Objet de la contribution;" +
+  "Texte de la contribution;Pièce(s) jointes;Référence parcellaire;Emplacement (déposant);Thématique(s) (déposant);Pétition;Nombre de pétitionnaires;" +
+  "Doublon de;Doublonné par;Projet;Typologie du déposant;Orientation;Argumenté ?;Proposition ?;Question au MO;Envoi au MO;Réponse du MO;Avis CE;Intérêt;" +
+  "Attributaire;Etat;Adresse IP;IP ville;IP région;IP pays";
+
+test("Import Publilégal : toutes les colonnes utiles reconnues, adresse IP jamais importée", () => {
+  const cols = ENTETE_PUBLILEGAL.split(";");
+  const map = F.correspondreColonnes(cols);
+  assert.deepStrictEqual(map.reference, ["ID Unique"]);
+  assert.deepStrictEqual(map.auteur, ["Nom", "Prénom"]);
+  assert.deepStrictEqual(map.lieu, ["Adresse", "Ville", "Code postal"]);
+  assert.deepStrictEqual(map.texte, ["Texte de la contribution"]);
+  assert.deepStrictEqual(map.objet, ["Objet de la contribution"]);
+  assert.deepStrictEqual(map.date, ["Date de dépôt"]);
+  assert.deepStrictEqual(map.organisme, ["Organisme"]);
+  assert.deepStrictEqual(map.parcelle, ["Référence parcellaire"]);
+  assert.deepStrictEqual(map.emplacement, ["Emplacement (déposant)"]);
+  assert.deepStrictEqual(map.themeDeclare, ["Thématique(s) (déposant)"]);
+  assert.deepStrictEqual(map.pieces, ["Pièce(s) jointes"]);
+  assert.deepStrictEqual(map.canal, ["Provenance"]);
+  assert.deepStrictEqual(map.typologie, ["Typologie du déposant"]);
+  assert.ok(!JSON.stringify(map).includes("IP"), "colonne IP retenue");
+  const valeurs = cols.map((c) => ({ "ID Unique": "42", Nom: "Martin", "Prénom": "Léa", "Texte de la contribution": "Texte A", "Pièce(s) jointes": "plan-martin.pdf, photo.jpg", "Adresse IP": "192.0.2.1", Ville: "Alès", "Code postal": "30100" })[c] || "");
+  const obs = F.importerObservations("p.csv", ENTETE_PUBLILEGAL + "\n" + valeurs.join(";") + "\n");
+  assert.strictEqual(obs[0].reference, "42");
+  assert.strictEqual(obs[0].auteur, "Martin Léa");
+  assert.strictEqual(obs[0].lieu, "Alès, 30100");
+  assert.strictEqual(obs[0].pieces, "2 pièces jointes");
+  assert.ok(!JSON.stringify(obs).includes("192.0.2.1") && !JSON.stringify(obs).includes("plan-martin"));
+});
+
+test("Import : seul le texte est obligatoire ; correspondance manuelle prise en compte", () => {
+  assert.throws(() => F.importerObservations("x.csv", "A;B\n1;2\n"), /seul champ obligatoire/);
+  const obs = F.importerObservations("x.csv", "A;B\n1;Mon texte\n", { texte: ["B"], reference: ["A"] });
+  assert.deepStrictEqual([obs[0].reference, obs[0].texte], ["1", "Mon texte"]);
+});
+
+test("Import : CSV enregistré en ANSI (Windows-1252) décodé sans perte", () => {
+  const ansi = Buffer.from([0x52, 0xe9, 0x66, 0xe9, 0x72, 0x65, 0x6e, 0x63, 0x65, 0x3b, 0x54, 0x65, 0x78, 0x74, 0x65, 0x0a, 0x31, 0x3b, 0x64, 0xe9, 0x70, 0xf4, 0x74, 0x0a]);
+  const d = F.decoderTexte(ansi);
+  assert.match(d.encodage, /1252/);
+  const obs = F.importerObservations("a.csv", d.texte);
+  assert.deepStrictEqual([obs[0].reference, obs[0].texte], ["1", "dépôt"]);
+  const utf8 = F.decoderTexte(Buffer.from("﻿Référence;Texte\n1;été\n", "utf8"));
+  assert.strictEqual(utf8.encodage, "UTF-8");
+  assert.ok(utf8.texte.startsWith("Référence"));
+});
+
+/** Archive ZIP compressée (deflate) minimale, comme celles produites par Excel. */
+function zipDeflate(fichiers) {
+  const morceaux = [];
+  const central = [];
+  let pos = 0;
+  for (const [nom, contenu] of Object.entries(fichiers)) {
+    const n = Buffer.from(nom);
+    const brut = Buffer.from(contenu);
+    const c = zlib.deflateRawSync(brut);
+    const crc = F.crc32(brut);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(crc >>> 0, 14); local.writeUInt32LE(c.length, 18); local.writeUInt32LE(brut.length, 22); local.writeUInt16LE(n.length, 26);
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(20, 4); cd.writeUInt16LE(20, 6); cd.writeUInt16LE(8, 10);
+    cd.writeUInt32LE(crc >>> 0, 16); cd.writeUInt32LE(c.length, 20); cd.writeUInt32LE(brut.length, 24); cd.writeUInt16LE(n.length, 28); cd.writeUInt32LE(pos, 42);
+    morceaux.push(local, n, c);
+    central.push(cd, n);
+    pos += 30 + n.length + c.length;
+  }
+  const cdBuf = Buffer.concat(central);
+  const fin = Buffer.alloc(22);
+  fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(Object.keys(fichiers).length, 8); fin.writeUInt16LE(Object.keys(fichiers).length, 10);
+  fin.writeUInt32LE(cdBuf.length, 12); fin.writeUInt32LE(pos, 16);
+  return new Uint8Array(Buffer.concat(morceaux.concat([cdBuf, fin])));
+}
+
+test("Import XLSX : classeur du kit (stocké) et classeur Excel (compressé, chaînes partagées, dates)", async () => {
+  const xlsx = F.versXLSX([{ cle: "r", titre: "Référence" }, { cle: "texte", titre: "Texte" }], [{ r: "X1", texte: "Été & <hiver>" }]);
+  const t1 = await F.lireXLSX(xlsx);
+  assert.deepStrictEqual(t1.colonnes, ["Référence", "Texte"]);
+  assert.strictEqual(F.importerObservations("c.xlsx", t1)[0].texte, "Été & <hiver>");
+  const excel = zipDeflate({
+    "xl/workbook.xml": '<workbook><sheets><sheet name="Contributions" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="x" Target="worksheets/sheet1.xml"/></Relationships>',
+    "xl/sharedStrings.xml": "<sst><si><t>ID Unique</t></si><si><t>Date de dépôt</t></si><si><t>Texte de la contribution</t></si><si><r><t>Texte </t></r><r><t>riche</t></r></si></sst>",
+    "xl/worksheets/sheet1.xml":
+      '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row>' +
+      '<row r="2"><c r="A2"><v>7</v></c><c r="B2"><v>45608</v></c><c r="C2" t="s"><v>3</v></c></row>' +
+      '<row r="3"><c r="A3"><v>8</v></c><c r="C3" t="inlineStr"><is><t>Sans date</t></is></c></row></sheetData></worksheet>'
+  });
+  const t2 = await F.lireXLSX(excel);
+  const obs = F.importerObservations("e.xlsx", t2);
+  assert.deepStrictEqual(obs.map((o) => [o.reference, o.date, o.texte]), [["7", "12/11/2024", "Texte riche"], ["8", "", "Sans date"]]);
+});
+
 /** Lit une archive ZIP « stockée » (et vérifie les CRC). */
 function lireZip(octets) {
   const b = Buffer.from(octets);
@@ -166,6 +261,69 @@ test("Pseudonymisation : quasi-identifiants conservés et comptés, auteur pseud
   assert.strictEqual(r.statut, "traitee");
 });
 
+test("Anonymisation : personnes morales conservées et localisation ramenée à la voie (sans numéro)", async () => {
+  const faux = async (m) =>
+    /contrôleur/.test(m[0].content)
+      ? { residus: [{ valeur: "Gardon Vivant", type: "ORGANISATION" }] }
+      : { entites: [{ type: "ORGANISATION", valeur: "Association Gardon Vivant", categorie: "quasi" }, { type: "PERSONNE", valeur: "Paul Durand", categorie: "direct" }] };
+  const obs = {
+    reference: "T3", auteur: "Paul Durand", organisme: "Association Gardon Vivant", lieu: "3 bis chemin des Vignes, 30100 Alès",
+    emplacement: "12 route de Nîmes", parcelle: "AB 123", texte: "Paul Durand, président de l’Association Gardon Vivant, habite 3 bis chemin des Vignes."
+  };
+  const r = await A.traiterObservation(obs, { mode: "anonymisation", appelModele: faux, table: new A.Correspondance(), conserverPersonnesMorales: true, localisationRue: true });
+  assert.strictEqual(r.organisme, "Association Gardon Vivant");
+  assert.ok(r.texte.includes("Association Gardon Vivant") && r.texte.includes("habite chemin des Vignes") && !r.texte.includes("Paul"), r.texte);
+  assert.strictEqual(r.lieu, "chemin des Vignes, Alès");
+  assert.strictEqual(r.emplacement, "route de Nîmes");
+  assert.strictEqual(r.parcelle, "[PARCELLE]");
+  assert.strictEqual(r.statut, "traitee");
+  // Sans les options : organisme et adresse masqués.
+  const r2 = await A.traiterObservation(obs, { mode: "anonymisation", appelModele: faux, table: new A.Correspondance() });
+  assert.strictEqual(r2.organisme, "[ORGANISATION]");
+  assert.ok(r2.texte.includes("[ADRESSE]") && !r2.texte.includes("Vignes"), r2.texte);
+  assert.strictEqual(A.localisationSansNumero("12"), null);
+});
+
+test("Regroupement par contributeur et fusion manuelle de deux pseudonymes", () => {
+  const table = new A.Correspondance();
+  const p1 = table.obtenir("PERSONNE", "Jean Dupont");
+  const p2 = table.obtenir("PERSONNE", "Marc Leroy");
+  const p3 = table.obtenir("PERSONNE", "J. Dupond");
+  const res = [
+    { reference: "R1", auteur: p1, canal: "Web", texte: "Avis de " + p1 + ".", entites: [{ valeur: "Jean Dupont" }] },
+    { reference: "R2", auteur: p2, canal: "Registre papier", texte: "Texte." },
+    { reference: "R3", auteur: p3, canal: "Courriel", texte: "Je confirme, " + p3 + "." },
+    { reference: "R4", auteur: p1, canal: "Courriel", texte: "Complément." },
+    { reference: "R5", auteur: "", texte: "Anonyme." }
+  ];
+  const g = A.regrouperParContributeur(res);
+  assert.deepStrictEqual(g.map((x) => [x.pseudo, x.references.length]), [[p1, 2], [p2, 1], [p3, 1], ["", 1]]);
+  assert.deepStrictEqual(g[0].canaux, ["Web", "Courriel"]);
+  const modifiees = A.fusionnerPseudonymes(res, p1, p3, table);
+  assert.deepStrictEqual(modifiees, ["R3"]);
+  assert.strictEqual(res[2].texte, "Je confirme, " + p1 + ".");
+  assert.strictEqual(res[0].entites[0].valeur, "Jean Dupont");
+  assert.strictEqual(A.regrouperParContributeur(res)[0].references.length, 3);
+  assert.ok(!table.entrees[p3] && table.entrees[p1].valeurs.includes("J. Dupond"));
+  assert.strictEqual(table.obtenir("PERSONNE", "J. Dupond"), p1);
+  assert.throws(() => A.fusionnerPseudonymes(res, p1, p1, table));
+});
+
+test("Profil enquête parcellaire : noms et parcelles conservés, coordonnées masquées, aucun appel au modèle", async () => {
+  let appels = 0;
+  const faux = async () => { appels += 1; return { entites: [] }; };
+  const r = await A.traiterObservation(
+    { reference: "P1", auteur: "Marie Roux", parcelle: "section AB n° 12", texte: "Propriétaire de la parcelle AB n° 12, joignable au 06 12 34 56 78 ou marie.roux@exemple.invalid." },
+    { mode: "parcellaire", appelModele: faux, table: new A.Correspondance() }
+  );
+  assert.strictEqual(appels, 0);
+  assert.strictEqual(r.mode, "parcellaire");
+  assert.strictEqual(r.auteur, "Marie Roux");
+  assert.strictEqual(r.parcelle, "section AB n° 12");
+  assert.ok(r.texte.includes("AB n° 12") && r.texte.includes("[TÉLÉPHONE]") && r.texte.includes("[COURRIEL]"), r.texte);
+  assert.match(A.AVERTISSEMENTS.parcellaire, /JAMAIS en ligne/);
+});
+
 /* ------------------------------ Chiffrement ------------------------------ */
 test("Chiffrement du tableau de correspondance : aller-retour, mauvaise phrase, phrase trop courte", async () => {
   const donnees = { compteur: 1, entrees: { "[PSEUDO-01]": { type: "PERSONNE", valeurs: ["Jeanne Martinet"] } } };
@@ -202,6 +360,26 @@ test("Analyse : normalisation tolérante (gras Markdown, objets, positions)", ()
   assert.strictEqual(a.position, "défavorable");
   assert.strictEqual(a.synthese, "Texte important.");
   assert.deepStrictEqual(a.themes, ["a", "b"]);
+});
+
+test("Analyse : variantes de noms de champs acceptées (accents, majuscules, enveloppe)", () => {
+  const a = L.normaliserAnalyse({ "Synthèse": "Résumé neutre.", "Thèmes": ["eau"], "Points à vérifier": ["p"], "Position": "favorable" }, "O2");
+  assert.strictEqual(a.synthese, "Résumé neutre.");
+  assert.deepStrictEqual(a.themes, ["eau"]);
+  assert.deepStrictEqual(a.points, ["p"]);
+  assert.strictEqual(a.position, "favorable");
+  assert.strictEqual(L.normaliserAnalyse({ analyse: { "résumé": "R.", themes: [] } }, "O3").synthese, "R.");
+});
+
+test("Analyse : fiche lisible avec texte traité et thème déclaré", () => {
+  const l = L.ficheAnalyse({ position: "réservé", themes: ["eau", "bruit"], demandes: [], themeDeclare: "Environnement" }, "O4", "Texte [PERSONNE_1].");
+  const rubriques = l.map((x) => x[0]);
+  assert.ok(rubriques.includes("Thème déclaré par le contributeur"));
+  assert.match(l.find((x) => x[0] === "Synthèse neutre")[1], /pas fourni de synthèse/);
+  assert.strictEqual(l[l.length - 1][1], "Texte [PERSONNE_1].");
+  const t = L.ficheEnTexte("Analyse IA — O4", l, "À vérifier.");
+  assert.match(t, /THÈMES\n {2}• eau\n {2}• bruit/);
+  assert.match(t, /DEMANDES EXPLICITES\n {2}Aucune/);
 });
 
 /* ------------------------------ Cohérence ------------------------------ */

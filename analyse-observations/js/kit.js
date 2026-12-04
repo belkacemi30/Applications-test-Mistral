@@ -126,12 +126,30 @@
     async ecrire(nom, valeur) {
       if (kit.actif) {
         const corps = typeof valeur === "string" ? valeur : JSON.stringify(valeur);
-        const r = await fetch("api/donnees/" + encodeURIComponent(nom), {
-          method: "PUT",
-          headers: { "Content-Type": "application/octet-stream", "X-Kit": "1" },
-          body: corps
+        // Écritures d’un même fichier en file d’attente (jamais deux en parallèle),
+        // avec nouvelles tentatives si le fichier est momentanément verrouillé (503 :
+        // antivirus, indexation, clé USB lente) ou si la connexion locale échoue.
+        const precedente = Stockage.files[nom] || Promise.resolve();
+        const tache = precedente.catch(() => {}).then(async () => {
+          let dernier = "";
+          for (let essai = 0; essai < 6; essai++) {
+            if (essai) await new Promise((res) => setTimeout(res, 250 * essai));
+            let r;
+            try {
+              r = await fetch("api/donnees/" + encodeURIComponent(nom), {
+                method: "PUT",
+                headers: { "Content-Type": "application/octet-stream", "X-Kit": "1" },
+                body: corps
+              });
+            } catch (e) { dernier = "serveur injoignable"; continue; }
+            if (r.ok) return;
+            dernier = String(r.status);
+            if (r.status !== 503 && r.status !== 500) break;
+          }
+          throw new Error("écriture impossible dans le dossier « donnees » (" + dernier + ")");
         });
-        if (!r.ok) throw new Error("écriture impossible dans le dossier « donnees » (" + r.status + ")");
+        Stockage.files[nom] = tache;
+        try { await tache; } finally { if (Stockage.files[nom] === tache) delete Stockage.files[nom]; }
         return;
       }
       // Vitrine : rien n’est écrit durablement (aucune donnée personnelle dans le navigateur).
@@ -145,7 +163,8 @@
       }
       delete Stockage.memoire[nom];
     },
-    memoire: {}
+    memoire: {},
+    files: {}
   };
 
   const minuteriesMiroir = {};
@@ -415,9 +434,10 @@
   function majAvertissementMode() {
     const mode = dossier && Object.keys(dossier.resultats).length ? dossier.mode : modeChoisi();
     $("avertissement-mode").textContent = A.AVERTISSEMENTS[mode];
-    $("avertissement-mode").className = "avertissement-rgpd " + (mode === "anonymisation" ? "irreversible" : "");
+    $("avertissement-mode").className = "avertissement-rgpd " + (mode === "anonymisation" || mode === "parcellaire" ? "irreversible" : "");
     $("options-pseudo").hidden = mode !== "pseudonymisation";
     $("options-anon").hidden = mode !== "anonymisation";
+    $("options-communes").hidden = mode === "parcellaire";
     $("bloc-phrase").hidden = !$("conserver-table").checked;
     const verrou = Boolean(dossier && Object.keys(dossier.resultats).length);
     document.querySelectorAll("input[name=mode-traitement]").forEach((r) => {
@@ -426,6 +446,12 @@
     });
     $("conserver-table").disabled = verrou;
     $("generaliser-date-depot").disabled = verrou;
+    $("conserver-personnes-morales").disabled = verrou;
+    $("localisation-rue").disabled = verrou;
+    if (verrou) {
+      $("conserver-personnes-morales").checked = Boolean(dossier.options.conserverPersonnesMorales);
+      $("localisation-rue").checked = Boolean(dossier.options.localisationRue);
+    }
   }
   document.querySelectorAll("input[name=mode-traitement]").forEach((r) => r.addEventListener("change", majAvertissementMode));
   $("conserver-table").addEventListener("change", majAvertissementMode);
@@ -450,7 +476,65 @@
     }
     $("btn-importer").disabled = !kit.actif;
     $("btn-importer").title = kit.actif ? "" : "Import de fichiers réservé au kit local (protection des données)";
+    majAccueilIA();
   }
+
+  /* ---------- Accueil : choix du modèle et arrêt du kit ---------- */
+  function majAccueilIA() {
+    const ia = IA();
+    const source = $("ollama-modele");
+    const cible = $("accueil-modele");
+    if (!source || !cible) return;
+    // Même liste que « Paramètres IA » (copie des options, sans données).
+    const options = [...source.options].map((o) => [o.value, o.textContent]);
+    if (JSON.stringify(options) !== JSON.stringify([...cible.options].map((o) => [o.value, o.textContent]))) {
+      cible.innerHTML = "";
+      for (const [v, t] of options) cible.appendChild(el("option", { value: v, texte: t }));
+    }
+    cible.value = source.value;
+    cible.disabled = !options.length;
+    const badge = $("accueil-ia-etat");
+    const pret = ia && ia.ollamaPret();
+    badge.textContent = pret ? "✓ Prête (Ollama, sur ce poste)" : ia && ia.etat.ollamaDetecte ? "Aucun modèle choisi" : "✗ IA locale non détectée — voir « Installation »";
+    badge.className = "badge " + (pret ? "badge-ok" : "badge-erreur");
+    $("bloc-arreter-kit").hidden = !kit.actif;
+  }
+  $("accueil-modele").addEventListener("change", (ev) => {
+    const source = $("ollama-modele");
+    source.value = ev.target.value;
+    source.dispatchEvent(new Event("change", { bubbles: true }));
+    setTimeout(majIndicateurLocal, 50);
+  });
+  new MutationObserver(majAccueilIA).observe($("ollama-modele"), { childList: true });
+  $("ollama-modele").addEventListener("change", () => setTimeout(majAccueilIA, 50));
+
+  $("btn-arreter-kit").addEventListener("click", async () => {
+    const enCours = traitementEnCours || (IA() && IA().etat.lotEnCours);
+    const ok = await confirmer({
+      titre: "Arrêter le kit",
+      texte:
+        (enCours ? "Un traitement est en cours : il sera interrompu (ce qui est déjà fait est enregistré). " : "") +
+        "Le serveur local et l’IA intégrée au kit vont s’arrêter et libérer la mémoire. Vos données restent dans le dossier « donnees ». Pour relancer le kit : double-cliquez sur demarrer.bat.",
+      bouton: "Arrêter le kit"
+    });
+    if (!ok) return;
+    // Laisse partir les dernières sauvegardes en attente avant l’arrêt.
+    await Promise.all(Object.values(Stockage.files)).catch(() => {});
+    try {
+      const r = await fetch("api/arreter", { method: "POST", headers: { "X-Kit": "1" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+    } catch (e) {
+      toast("Arrêt impossible depuis l’application (" + e.message + ") : fermez la fenêtre noire du kit, puis lancez arreter.bat.");
+      return;
+    }
+    document.querySelector("main").innerHTML = "";
+    document.querySelector("main").appendChild(
+      el("section", { classe: "carte" }, [
+        el("h2", { texte: "Le kit est arrêté" }),
+        el("p", { texte: "Le serveur local et l’IA intégrée sont arrêtés ; vos données sont conservées. Vous pouvez fermer cet onglet. Pour reprendre, double-cliquez sur demarrer.bat dans le dossier du kit." })
+      ])
+    );
+  });
 
   async function sauverDossier() {
     if (!dossier) return;
@@ -480,10 +564,133 @@
     $("btn-traiter").disabled = !n || traitees >= n;
   }
 
-  async function chargerFichierObservations(nom, contenu) {
+  /* ---------- Correspondance des colonnes (fenêtre de choix, à la manière de CADEPOTE) ---------- */
+  const MODELE_PUBLILEGAL = {
+    reference: ["ID Unique"],
+    date: ["Date de dépôt"],
+    auteur: ["Nom", "Prénom"],
+    organisme: ["Organisme"],
+    objet: ["Objet de la contribution"],
+    texte: ["Texte de la contribution"],
+    lieu: ["Adresse", "Ville", "Code postal"],
+    emplacement: ["Emplacement (déposant)"],
+    parcelle: ["Référence parcellaire"],
+    themeDeclare: ["Thématique(s) (déposant)"],
+    pieces: ["Pièce(s) jointes"],
+    canal: ["Provenance"],
+    typologie: ["Typologie du déposant"]
+  };
+
+  function dialogueCorrespondance(nom, tableau, encodage) {
+    const auto = F.correspondreColonnes(tableau.colonnes);
+    return ouvrirDialogue("Correspondance des colonnes — " + nom, (corps, boutons, fermer) => {
+      corps.appendChild(
+        el("p", {
+          texte:
+            tableau.lignes.length + " ligne" + (tableau.lignes.length > 1 ? "s" : "") + ", " + tableau.colonnes.length + " colonnes" +
+            (encodage ? " — encodage détecté : " + encodage : "") +
+            ". Indiquez pour chaque rubrique la colonne du fichier qui la contient. Seul le texte est obligatoire ; les colonnes non choisies ne sont pas importées."
+        })
+      );
+      const selects = {};
+      const exemple = (col) => {
+        const v = (tableau.lignes.find((l) => String(l[col] || "").trim()) || {})[col];
+        return v ? " — ex. « " + String(v).replace(/\s+/g, " ").slice(0, 28) + (String(v).length > 28 ? "…" : "") + " »" : " — (vide)";
+      };
+      const grille = el("div", { classe: "grille-correspondance" });
+      for (const champ of F.CHAMPS_IMPORT) {
+        selects[champ.cle] = [];
+        const ligne = el("div", { classe: "ligne-correspondance" });
+        const id = "corr-" + champ.cle;
+        ligne.appendChild(el("label", { for: id, texte: champ.libelle + (champ.obligatoire ? " *" : champ.recommande ? " (recommandé)" : "") }));
+        const zone = el("div", { classe: "choix-correspondance" });
+        for (let k = 0; k < (champ.max || 1); k++) {
+          const s = el("select", { id: k ? id + "-" + k : id, "aria-label": champ.libelle + (k ? " (colonne " + (k + 1) + ")" : "") });
+          s.appendChild(el("option", { value: "", texte: k ? "+ autre colonne (facultatif)" : "— aucune —" }));
+          for (const c of tableau.colonnes) s.appendChild(el("option", { value: c, texte: c + exemple(c) }));
+          selects[champ.cle].push(s);
+          zone.appendChild(s);
+        }
+        ligne.appendChild(zone);
+        grille.appendChild(ligne);
+      }
+      corps.appendChild(grille);
+      const bilan = el("p", { classe: "retour", role: "status" });
+      corps.appendChild(bilan);
+      const lire = () => {
+        const corr = {};
+        for (const [cle, liste] of Object.entries(selects)) {
+          const cols = liste.map((s) => s.value).filter(Boolean);
+          if (cols.length) corr[cle] = Array.from(new Set(cols));
+        }
+        return corr;
+      };
+      const majBilan = () => {
+        const corr = lire();
+        if (!corr.texte) {
+          bilan.className = "retour retour-erreur";
+          bilan.textContent = "Choisissez la colonne du texte des observations (obligatoire).";
+          return;
+        }
+        const n = tableau.lignes.filter((l) => corr.texte.some((c) => String(l[c] || "").trim())).length;
+        const manquants = ["reference", "date", "auteur"].filter((c) => !corr[c]).map((c) => F.CHAMPS_IMPORT.find((x) => x.cle === c).libelle.toLowerCase());
+        bilan.className = "retour retour-ok";
+        bilan.textContent =
+          "✓ " + n + " observation" + (n > 1 ? "s" : "") + " avec texte." +
+          (manquants.length ? " Non renseigné (facultatif) : " + manquants.join(", ") + (manquants.includes("référence (identifiant)") ? " — des références OBS-001… seront attribuées." : ".") : "");
+      };
+      const appliquer = (corr) => {
+        for (const [cle, liste] of Object.entries(selects)) {
+          const cols = (corr[cle] || []).filter((c) => tableau.colonnes.includes(c));
+          liste.forEach((s, k) => (s.value = cols[k] || ""));
+        }
+        majBilan();
+      };
+      grille.addEventListener("change", majBilan);
+      appliquer(auto);
+      const publilegal = tableau.colonnes.includes("ID Unique") && tableau.colonnes.includes("Texte de la contribution");
+      boutons.append(
+        boutonDialogue("Annuler", "doux", () => fermer(null)),
+        boutonDialogue("Détection automatique", "doux", () => appliquer(auto)),
+        boutonDialogue("Modèle Publilégal" + (publilegal ? " ✓" : ""), "doux", () => {
+          appliquer(MODELE_PUBLILEGAL);
+          if (!publilegal) toast("Les en-têtes Publilégal n’ont pas tous été trouvés dans ce fichier");
+        }),
+        boutonDialogue("Importer", "principal", () => {
+          const corr = lire();
+          if (!corr.texte) {
+            majBilan();
+            return;
+          }
+          fermer(corr);
+        })
+      );
+    });
+  }
+
+  /** Lecture d’un fichier choisi : XLSX, CSV (UTF-8 ou ANSI), JSON ou TXT. */
+  async function lireFichierImport(f) {
+    const ext = f.name.toLowerCase().split(".").pop();
+    const octets = new Uint8Array(await f.arrayBuffer());
+    if (ext === "xlsx") return { tableau: await F.lireXLSX(octets), encodage: "" };
+    if (ext === "xls" || ext === "ods") throw new Error("format ." + ext + " non pris en charge : enregistrez le classeur au format .xlsx ou CSV");
+    const d = F.decoderTexte(octets);
+    if (ext === "json" || ext === "txt") return { texte: d.texte, encodage: d.encodage };
+    return { tableau: F.lireCSV(d.texte), encodage: d.encodage };
+  }
+
+  async function chargerFichierObservations(nom, contenu, encodage) {
     let obs;
     try {
-      obs = F.importerObservations(nom, contenu);
+      if (contenu && typeof contenu === "object") {
+        // Tableau (CSV ou XLSX) : l’utilisateur valide ou corrige la correspondance des colonnes.
+        if (!contenu.colonnes.length || !contenu.lignes.length) throw new Error("le fichier ne contient aucune ligne de données");
+        const corr = await dialogueCorrespondance(nom, contenu, encodage);
+        if (!corr) return;
+        obs = F.importerObservations(nom, contenu, corr);
+      } else {
+        obs = F.importerObservations(nom, contenu);
+      }
     } catch (e) {
       toast("Import impossible : " + e.message);
       return;
@@ -514,7 +721,15 @@
   $("fichier-observations").addEventListener("change", async (ev) => {
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
-    if (f) await chargerFichierObservations(f.name, await f.text());
+    if (!f) return;
+    let lu;
+    try {
+      lu = await lireFichierImport(f);
+    } catch (e) {
+      toast("Import impossible : " + e.message);
+      return;
+    }
+    await chargerFichierObservations(f.name, lu.tableau || lu.texte, lu.encodage);
   });
   $("btn-exemple-fictif").addEventListener("click", async () => {
     try {
@@ -579,6 +794,16 @@
         });
         if (!ok) return;
         dossier.options = { generaliserDateDepot: $("generaliser-date-depot").checked };
+      } else if (dossier.mode === "parcellaire") {
+        const ok = await confirmer({
+          titre: "Profil « enquête parcellaire »",
+          texte: A.AVERTISSEMENTS.parcellaire,
+          caseACocher: "Ces données resteront à usage interne : aucune publication en ligne.",
+          bouton: "Lancer le traitement"
+        });
+        if (!ok) return;
+        dossier.options = {};
+        table = new A.Correspondance();
       } else {
         dossier.options = { tableConservee: $("conserver-table").checked };
         if (dossier.options.tableConservee) {
@@ -599,6 +824,10 @@
         table = new A.Correspondance();
       }
       majAvertissementMode();
+    }
+    if (dossier.mode !== "parcellaire") {
+      dossier.options.conserverPersonnesMorales = premiereFois ? $("conserver-personnes-morales").checked : Boolean(dossier.options.conserverPersonnesMorales);
+      dossier.options.localisationRue = premiereFois ? $("localisation-rue").checked : Boolean(dossier.options.localisationRue);
     }
     if (!(await preparerTable())) return;
 
@@ -629,7 +858,9 @@
               mode: dossier.mode,
               appelModele: (m, opt) => ia.appelLocal(m, opt),
               table,
-              generaliserDateDepot: dossier.options.generaliserDateDepot !== false
+              generaliserDateDepot: dossier.options.generaliserDateDepot !== false,
+              conserverPersonnesMorales: dossier.options.conserverPersonnesMorales,
+              localisationRue: dossier.options.localisationRue
             });
             r.modele = modele;
             dossier.resultats[o.reference] = r;
@@ -704,12 +935,73 @@
       zone.appendChild(el("p", { classe: "note-normale", texte: "Pseudonymisation : " + r.quasiIdentifiantsConserves + " quasi-identifiant(s) (fonction, date, parcelle, lieu, santé…) ont été volontairement conservés. Les données restent personnelles." }));
     }
     rendreRelecture();
+    rendreContributeurs();
+  }
+
+  /* ---------- Regroupement par contributeur (pseudonymisation) ---------- */
+  function rendreContributeurs() {
+    const section = $("section-contributeurs");
+    const liste = resultatsListe();
+    section.hidden = !(dossier && dossier.mode === "pseudonymisation" && liste.length);
+    if (section.hidden) return;
+    const groupes = A.regrouperParContributeur(liste);
+    const nommes = groupes.filter((g) => g.pseudo);
+    const multiples = nommes.filter((g) => g.references.length > 1);
+    $("resume-contributeurs").className = "retour retour-ok";
+    $("resume-contributeurs").textContent =
+      nommes.length + " contributeur" + (nommes.length > 1 ? "s" : "") + " identifié" + (nommes.length > 1 ? "s" : "") + " pour " + liste.length + " observations" +
+      (multiples.length ? " — " + multiples.length + (multiples.length > 1 ? " ont" : " a") + " déposé plusieurs contributions." : ".") +
+      (groupes.some((g) => !g.pseudo) ? " Les observations sans auteur sont regroupées en fin de tableau." : "");
+    const corps = $("corps-contributeurs");
+    corps.innerHTML = "";
+    for (const g of groupes) {
+      const action = el("td");
+      if (g.pseudo && nommes.length > 1) {
+        const choix = el("select", { "aria-label": "Même personne que (pour " + g.pseudo + ")" }, [el("option", { value: "", texte: "Même personne que…" })]);
+        for (const autre of nommes) if (autre.pseudo !== g.pseudo) choix.appendChild(el("option", { value: autre.pseudo, texte: autre.pseudo + " (" + autre.references.length + ")" }));
+        const bouton = el("button", { type: "button", classe: "petit", texte: "Fusionner", onclick: () => choix.value && fusionner(choix.value, g.pseudo) });
+        action.append(choix, " ", bouton);
+      }
+      corps.appendChild(
+        el("tr", {}, [
+          el("th", { scope: "row", texte: g.pseudo || "Sans auteur identifié" }),
+          el("td", { texte: String(g.references.length) }),
+          el("td", { texte: g.references.join(", ") }),
+          el("td", { texte: g.canaux.join(", ") || "—" }),
+          action
+        ])
+      );
+    }
+  }
+
+  async function fusionner(garde, absorbe) {
+    const ok = await confirmer({
+      titre: "Fusionner deux pseudonymes",
+      texte:
+        "Toutes les mentions de " + absorbe + " seront remplacées par " + garde + " dans les observations traitées" +
+        (dossier.options.tableConservee ? " et dans le tableau de correspondance chiffré" : "") +
+        ". Ne fusionnez que si vous êtes certain qu’il s’agit de la même personne : l’opération ne peut pas être annulée automatiquement.",
+      bouton: "Fusionner"
+    });
+    if (!ok) return;
+    const resultats = Object.values(dossier.resultats);
+    const avant = {};
+    for (const r of resultats) avant[r.reference] = r.texte;
+    const modifiees = A.fusionnerPseudonymes(resultats, garde, absorbe, table);
+    const textes = {};
+    for (const ref of modifiees) textes[ref] = [avant[ref], dossier.resultats[ref].texte];
+    if (IA() && IA().fusionPseudonymes) IA().fusionPseudonymes(absorbe, garde, textes);
+    dossier.fusions = (dossier.fusions || []).concat([{ garde, absorbe, date: new Date().toISOString() }]);
+    await sauverDossier();
+    journal("Fusion de pseudonymes : " + absorbe + " → " + garde + " (" + modifiees.length + " observation(s))");
+    rendreRapport();
+    toast(absorbe + " fusionné avec " + garde + " (" + modifiees.length + " observation" + (modifiees.length > 1 ? "s" : "") + ")");
   }
   $("btn-rapport-json").addEventListener("click", () => telecharger("rapport-traitement-" + dateFichier() + ".json", JSON.stringify(rapportCourant(), null, 2), "application/json"));
   $("btn-rapport-txt").addEventListener("click", () => {
     const r = rapportCourant();
     const l = [
-      "RAPPORT DE TRAITEMENT — " + (r.mode === "anonymisation" ? "ANONYMISATION IRRÉVERSIBLE" : "PSEUDONYMISATION"),
+      "RAPPORT DE TRAITEMENT — " + (r.mode === "anonymisation" ? "ANONYMISATION IRRÉVERSIBLE" : r.mode === "parcellaire" ? "ENQUÊTE PARCELLAIRE (données nominatives conservées)" : "PSEUDONYMISATION"),
       "Date : " + horodatage(),
       "Modèle local : " + r.modele,
       "Observations traitées : " + r.observationsTraitees + " / " + r.observationsImportees,
@@ -780,6 +1072,12 @@
       ])
     );
     if (r.objet) carte.appendChild(el("p", { classe: "objet-observation" }, [document.createTextNode("Objet : "), texteSurligne(r.objet, r.residus)]));
+    // Champs complémentaires traités (import Publilégal…) : à relire comme le texte.
+    for (const [cle, libelle] of [["organisme", "Organisme"], ["lieu", "Localisation du déposant"], ["emplacement", "Emplacement concerné"], ["parcelle", "Référence parcellaire"]]) {
+      if (r[cle]) carte.appendChild(el("p", { classe: "objet-observation" }, [document.createTextNode(libelle + " : "), texteSurligne(r[cle], r.residus)]));
+    }
+    const meta = [r.themeDeclare ? "Thème déclaré : " + r.themeDeclare : "", r.canal ? "Provenance : " + r.canal : "", r.pieces ? r.pieces : ""].filter(Boolean);
+    if (meta.length) carte.appendChild(el("p", { classe: "aide", texte: meta.join(" · ") }));
     const bloc = el("div", { classe: "texte-observation" }, [texteSurligne(r.texte, r.residus)]);
     carte.appendChild(bloc);
 
@@ -1007,6 +1305,18 @@
       date: r.date,
       objet: r.objet,
       lieu: r.lieu,
+      // Contexte transmis à l’IA avec le texte (version traitée) : localisation, parcelle, organisme, pièces jointes.
+      contexte: [
+        r.organisme ? "Organisme : " + r.organisme : "",
+        r.typologie ? "Typologie du déposant : " + r.typologie : "",
+        r.emplacement ? "Emplacement concerné : " + r.emplacement : "",
+        r.lieu ? "Localisation du déposant : " + r.lieu : "",
+        r.parcelle ? "Référence parcellaire : " + r.parcelle : "",
+        r.pieces ? "Pièces jointes : " + r.pieces + " (non transmises)" : ""
+      ].filter(Boolean).join("\n"),
+      themeDeclare: r.themeDeclare || "",
+      canal: r.canal || "",
+      organisme: r.organisme || "",
       texte: r.texte,
       modeTraitement: r.mode,
       statutTraitement: r.statut
@@ -1088,7 +1398,7 @@
       return { colonnes, lignes, nominatif: false, source };
     }
     if (auteur) colonnes.splice(2, 0, { cle: "auteur", titre: "Auteur" });
-    return { colonnes, lignes, nominatif: nominatif || (auteur && source !== "registre" && lignes.some((l) => l.mode && /pseudonymisation|original/.test(l.mode))), source };
+    return { colonnes, lignes, nominatif: nominatif || (auteur && source !== "registre" && lignes.some((l) => l.mode && /pseudonymisation|original/.test(l.mode))) || lignes.some((l) => /parcellaire/.test(l.mode || "")), source };
   }
 
   function majResumeExport() {
@@ -1387,7 +1697,7 @@
       titre: "Supprimer le modèle " + m.modele,
       texte:
         "Le modèle sera supprimé de ce poste et libérera environ " + m.taille.toLocaleString("fr-FR") + " Go." +
-        (m.inclus ? " Ce modèle fait partie du kit livré : « verifier-integrite.bat » signalera ses fichiers comme manquants." : "") +
+        (m.inclus ? " Ce modèle fait partie du kit livré : « autres-outils\\verifier-integrite.bat » signalera ses fichiers comme manquants." : "") +
         " Vous pourrez le télécharger à nouveau plus tard (Internet nécessaire).",
       bouton: "Supprimer"
     });
@@ -1601,6 +1911,13 @@
     const st = statsRapport();
     if (!zone || !st) return;
     dernierControle = RS().controler(infosRapport, st.s);
+    if (dossier && dossier.mode === "parcellaire" && Object.keys(dossier.resultats).length) {
+      dernierControle.unshift({
+        niveau: "alerte",
+        champ: "",
+        message: "Dossier traité en profil « enquête parcellaire » : les analyses peuvent citer des noms de propriétaires. Relisez le rapport avant toute diffusion ; ne le publiez pas en ligne sans anonymisation."
+      });
+    }
     const n = (niv) => dernierControle.filter((c) => c.niveau === niv).length;
     for (const c of RS().CHAMPS) {
       const champ = $("rf-" + c.cle);

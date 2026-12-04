@@ -34,8 +34,9 @@
   --rayon: 14px;
 }
 
+/* Thèmes d’affichage : sans choix (js/theme.js), le réglage du système s’applique. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --fond: #0e131c;
     --carte: #161d29;
     --champ: #111723;
@@ -59,7 +60,66 @@
     --ligne-paire: #131a25;
     --entete-tableau: #22305a;
     --ombre: 0 1px 2px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
   }
+}
+
+:root[data-theme="sombre"] {
+  --fond: #0e131c;
+  --carte: #161d29;
+  --champ: #111723;
+  --texte: #e6ebf3;
+  --texte-doux: #9aa6bb;
+  --bord: #2a3446;
+  --primaire: #6c9bff;
+  --primaire-fonce: #a9c3ff;
+  --primaire-trefond: #1b2840;
+  --sur-primaire: #0b1220;
+  --accent: #5ad1bf;
+  --accent-fond: #12302c;
+  --accent-bord: #23574f;
+  --alerte-fond: #2c2312;
+  --alerte-bord: #6b5420;
+  --alerte-texte: #f2cf7f;
+  --danger: #ff8a80;
+  --danger-fond: #341a1a;
+  --danger-bord: #6e2e2e;
+  --danger-texte: #ffb4ab;
+  --ligne-paire: #131a25;
+  --entete-tableau: #22305a;
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+:root[data-theme="gris"] {
+  --fond: #c5cbd4;
+  --carte: #dde1e7;
+  --champ: #e9ecf1;
+  --texte: #141a25;
+  --texte-doux: #3b4658;
+  --bord: #aeb7c4;
+  --primaire: #1c45a8;
+  --primaire-fonce: #1a3374;
+  --primaire-trefond: #cfd8ec;
+  --sur-primaire: #ffffff;
+  --accent: #0a5a53;
+  --accent-fond: #cbe0dc;
+  --accent-bord: #93c4bb;
+  --alerte-fond: #efe0bd;
+  --alerte-bord: #c99a3c;
+  --alerte-texte: #563a00;
+  --danger: #9c1c13;
+  --danger-fond: #ecd3d1;
+  --danger-bord: #d39b97;
+  --danger-texte: #721818;
+  --ligne-paire: #d3d8df;
+  --entete-tableau: #1a3374;
+  --ombre: 0 1px 2px rgba(16, 24, 40, 0.14), 0 4px 14px rgba(16, 24, 40, 0.10);
+  color-scheme: light;
+}
+
+:root[data-theme="clair"] {
+  color-scheme: light;
 }
 
 * {
@@ -156,7 +216,8 @@ code {
   font-size: 0.98rem;
 }
 
-button.bouton-entete {
+button.bouton-entete,
+button.bouton-theme {
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.45);
@@ -164,7 +225,8 @@ button.bouton-entete {
   font-size: 0.9rem;
 }
 
-button.bouton-entete:hover:not(:disabled) {
+button.bouton-entete:hover:not(:disabled),
+button.bouton-theme:hover {
   background: rgba(255, 255, 255, 0.24);
 }
 
@@ -731,6 +793,13 @@ tbody th {
     scroll-behavior: auto !important;
   }
 }
+
+/* Fiche d’analyse lisible (3.5.0) */
+.liste-fiche { margin: 0; padding-left: 1.2em; }
+.liste-fiche li + li { margin-top: 0.2em; }
+.texte-fiche { white-space: pre-line; font-size: 0.92em; color: var(--texte-doux, inherit); }
+.sans-synthese { color: var(--texte-doux, #666); }
+.theme-declare { display: inline-block; margin-top: 0.25em; font-size: 0.85em; color: var(--texte-doux); font-style: italic; }
 
 </style>
   <style>
@@ -1376,7 +1445,169 @@ dialog .etapes {
 .etat-maj dd.en-retard { color: var(--alerte-texte); font-weight: 600; }
 #maj-procedure ol { margin: .4rem 0 .6rem 1.2rem; }
 
+/* Fiche de l’enquête et contrôles avant communication du rapport (3.4.0) */
+.groupe-fiche {
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  padding: 10px 14px 4px;
+  margin: 12px 0 0;
+}
+.groupe-fiche legend {
+  font-weight: 700;
+  padding: 0 6px;
+  color: var(--primaire-fonce);
+}
+.groupe-fiche .champ-large {
+  grid-column: 1 / -1;
+}
+.groupe-fiche textarea {
+  width: 100%;
+  resize: vertical;
+}
+.requis {
+  color: var(--danger);
+  font-weight: 700;
+}
+.groupe-fiche [aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-fond);
+}
+.controle-rapport {
+  margin: 14px 0 6px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  padding: 8px 12px;
+}
+.controle-rapport.ok {
+  border-color: var(--accent-bord);
+  background: var(--accent-fond);
+}
+.controle-rapport.attention {
+  border-color: var(--alerte-bord);
+  background: var(--alerte-fond);
+}
+.controle-rapport.ko {
+  border-color: var(--danger-bord);
+  background: var(--danger-fond);
+}
+.controle-rapport summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.liste-controle {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 2px;
+  font-size: 0.92rem;
+}
+.liste-controle li {
+  padding: 3px 0;
+  display: flex;
+  gap: 6px;
+}
+.liste-controle li.cliquable {
+  cursor: pointer;
+}
+.liste-controle li.cliquable:hover {
+  text-decoration: underline;
+}
+.liste-controle .icone {
+  width: 1.2em;
+  flex: none;
+  font-weight: 700;
+}
+.ctl-erreur .icone {
+  color: var(--danger);
+}
+.ctl-alerte .icone {
+  color: var(--alerte-texte);
+}
+.ctl-info .icone {
+  color: var(--primaire);
+}
+.ctl-ok .icone {
+  color: var(--accent);
+}
+.export-rapport button {
+  min-width: 11em;
+}
+
+/* Import : consignes et correspondance des colonnes (3.5.0) */
+.consignes-import { margin: 0.4em 0 0.8em; padding-left: 1.2em; font-size: 0.95em; }
+.consignes-import li + li { margin-top: 0.25em; }
+.grille-correspondance { display: grid; gap: 0.45em; max-height: 55vh; overflow: auto; padding-right: 0.3em; }
+.ligne-correspondance { display: grid; grid-template-columns: minmax(12em, 1fr) 2fr; gap: 0.6em; align-items: start; }
+.ligne-correspondance label { font-weight: 600; padding-top: 0.35em; }
+.choix-correspondance { display: grid; gap: 0.3em; }
+.choix-correspondance select { width: 100%; }
+@media (max-width: 640px) { .ligne-correspondance { grid-template-columns: 1fr; } }
+
+/* Dépouillement par l’IA : encadré d’explication (3.5.0) */
+.explication-depouillement p { margin-top: 0.3em; }
+.etapes-depouillement { margin: 0.4em 0 0; padding-left: 1.3em; }
+.etapes-depouillement li + li { margin-top: 0.2em; }
+#bloc-arreter-kit { align-items: center; gap: 0.8em; }
+
 </style>
+  <script>
+"use strict";
+/* =========================================================================
+ * Thème d'affichage : clair, gris (intermédiaire, moins éblouissant) ou sombre.
+ * Chargé dans <head> pour appliquer le choix avant le premier affichage.
+ * Sans choix enregistré, l'application suit le réglage du système.
+ * ========================================================================= */
+(function () {
+  const CLE = "iales.theme";
+  const THEMES = [
+    { id: "clair", icone: "☀", libelle: "Clair" },
+    { id: "gris", icone: "◐", libelle: "Gris" },
+    { id: "sombre", icone: "☾", libelle: "Sombre" }
+  ];
+  const racine = document.documentElement;
+  const lire = () => {
+    try {
+      return localStorage.getItem(CLE);
+    } catch (e) {
+      return null;
+    }
+  };
+  const systeme = () => (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair");
+  const actuel = () => racine.getAttribute("data-theme") || systeme();
+  const enregistre = lire();
+  if (THEMES.some((t) => t.id === enregistre)) racine.setAttribute("data-theme", enregistre);
+
+  function majBouton() {
+    const b = document.getElementById("btn-theme");
+    if (!b) return;
+    const t = THEMES.find((x) => x.id === actuel()) || THEMES[0];
+    const suivant = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
+    b.textContent = t.icone + " " + t.libelle;
+    b.title = "Affichage " + t.libelle.toLowerCase() + " — cliquer pour passer à l’affichage " + suivant.libelle.toLowerCase();
+    b.setAttribute("aria-label", "Thème d’affichage : " + t.libelle + ". Passer au thème " + suivant.libelle);
+  }
+  function choisir(id) {
+    racine.setAttribute("data-theme", id);
+    try {
+      localStorage.setItem(CLE, id);
+    } catch (e) {
+      /* stockage indisponible : le choix vaut pour cette session */
+    }
+    majBouton();
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const b = document.getElementById("btn-theme");
+    if (!b) return;
+    b.addEventListener("click", () => {
+      const i = THEMES.findIndex((x) => x.id === actuel());
+      choisir(THEMES[(i + 1) % THEMES.length].id);
+    });
+    if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", majBouton);
+    majBouton();
+  });
+  window.ThemeAffichage = { choisir, actuel, THEMES };
+})();
+
+</script>
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -1406,6 +1637,7 @@ dialog .etapes {
       <div class="entete-actions">
         <span class="badge badge-neutre" id="badge-local" role="status">Vérification…</span>
         <span class="badge badge-neutre" id="badge-ia" role="status">IA : vérification…</span>
+        <button type="button" id="btn-theme" class="bouton-theme">☀ Clair</button>
         <button type="button" id="btn-parametres" class="bouton-entete" aria-controls="parametres-ia" aria-expanded="false">⚙ Paramètres IA</button>
       </div>
     </div>
@@ -1413,7 +1645,7 @@ dialog .etapes {
       <div class="onglets-interieur" role="tablist" id="liste-onglets">
         <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true">Accueil</button>
         <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1">Anonymiser / Pseudonymiser</button>
-        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1">Analyse des observations</button>
+        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1">Dépouillement par l’IA</button>
         <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1">Export des contributions</button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1">Installation</button>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1">Guide d’usage</button>
@@ -1580,30 +1812,33 @@ dialog .etapes {
         </div>
       </section>
 
-      <section class="carte" aria-labelledby="titre-etat">
-        <div class="carte-entete">
-          <h2 id="titre-etat">État du poste</h2>
-          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
-        </div>
-        <dl class="grille-etat">
-          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
-          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
-          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
-          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
-          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
-          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
-          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
-        </dl>
-      </section>
-
       <section class="carte" aria-labelledby="titre-usages">
         <h2 id="titre-usages">Que souhaitez-vous faire ?</h2>
         <div class="grille-usages">
           <button type="button" class="carte-usage" data-aller="anonymiser"><strong>Anonymiser ou pseudonymiser</strong><span>Importer les observations et retirer les données personnelles, en local.</span></button>
-          <button type="button" class="carte-usage" data-aller="analyse"><strong>Analyser les observations</strong><span>Thèmes, synthèse neutre, questions au maître d’ouvrage.</span></button>
+          <button type="button" class="carte-usage" data-aller="analyse"><strong>Dépouillement par l’IA</strong><span>Position, thèmes, synthèse neutre, questions au maître d’ouvrage, rapport.</span></button>
           <button type="button" class="carte-usage" data-aller="export"><strong>Exporter les contributions</strong><span>CSV (préconisé), XLSX, JSON, TXT.</span></button>
           <button type="button" class="carte-usage" data-aller="installation"><strong>Installer ou vérifier le kit</strong><span>Ollama, modèle adapté à votre ordinateur, dépannage.</span></button>
           <button type="button" class="carte-usage" data-aller="guide"><strong>Se former</strong><span>Pseudonymisation, anonymisation, pièges à éviter, vidéo.</span></button>
+        </div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-ia-locale">
+        <div class="carte-entete">
+          <h2 id="titre-ia-locale">Votre IA locale</h2>
+          <span class="badge badge-neutre-clair" id="accueil-ia-etat" role="status">Vérification…</span>
+        </div>
+        <div class="champ">
+          <label for="accueil-modele">Modèle utilisé pour l’anonymisation et le dépouillement</label>
+          <select id="accueil-modele"></select>
+        </div>
+        <p class="aide">
+          Le kit propose le modèle adapté à votre ordinateur. Version, configuration et modèles plus puissants :
+          onglet <a href="#installation" data-aller="installation">Installation</a>.
+        </p>
+        <div class="boutons" id="bloc-arreter-kit" hidden>
+          <button type="button" id="btn-arreter-kit" class="danger">⏻ Arrêter le kit</button>
+          <span class="aide">Arrête le serveur local et l’IA intégrée (libère la mémoire). Vos données sont conservées. Pour relancer : <code>demarrer.bat</code>.</span>
         </div>
       </section>
     </section>
@@ -1631,6 +1866,14 @@ dialog .etapes {
               date précise, lieu, âge, santé…) généralisés, sans retour possible. Pour la diffusion, l’archivage, le partage.
             </span>
           </label>
+          <label class="carte-choix">
+            <input type="radio" name="mode-traitement" value="parcellaire">
+            <span>
+              <strong>Enquête parcellaire</strong> — noms des propriétaires, adresses et références cadastrales <strong>conservés</strong>
+              (objet même de l’enquête) ; seuls courriels, téléphones et numéros d’identification sont masqués. Usage interne
+              uniquement : <strong>jamais de publication en ligne</strong>, jamais d’IA externe.
+            </span>
+          </label>
         </fieldset>
         <p class="avertissement-rgpd" id="avertissement-mode" role="note"></p>
 
@@ -1651,6 +1894,18 @@ dialog .etapes {
             <p class="aide large">La phrase de passe n’est enregistrée nulle part : si vous la perdez, le tableau est inutilisable.</p>
           </div>
         </div>
+        <div id="options-communes">
+          <label class="case">
+            <input type="checkbox" id="conserver-personnes-morales">
+            Conserver les noms des <strong>personnes morales</strong> (associations, entreprises, collectivités, colonne « Organisme ») —
+            le RGPD ne protège que les personnes physiques ; vérifiez qu’aucun nom de personne n’y figure (ex. « EARL Dupont »)
+          </label>
+          <label class="case">
+            <input type="checkbox" id="localisation-rue">
+            Garder la <strong>localisation à la rue ou au lieu-dit, sans numéro</strong> (« 3 chemin des Vignes » → « chemin des Vignes ») —
+            utile pour situer une observation (zone inondable, bruit…) sans désigner un logement
+          </label>
+        </div>
         <div id="options-anon" hidden>
           <label class="case">
             <input type="checkbox" id="generaliser-date-depot" checked>
@@ -1661,10 +1916,15 @@ dialog .etapes {
 
       <section class="carte" aria-labelledby="titre-import">
         <h2 id="titre-import">2. Importer les observations</h2>
-        <p class="note-normale">Formats acceptés : CSV (colonnes référence ; date ; auteur ; objet ; texte), JSON, TXT (une observation par paragraphe). Le fichier reste sur votre poste.</p>
+        <p class="note-normale">Formats acceptés : <strong>Excel (.xlsx)</strong>, <strong>CSV</strong> (UTF-8 ou ANSI, séparateur ; , ou tabulation), JSON, TXT (une observation par paragraphe). L’export Publilégal s’importe tel quel. Le fichier reste sur votre poste.</p>
+        <ul class="consignes-import">
+          <li><strong>Seule la colonne du texte est obligatoire.</strong> Recommandées : référence (identifiant), date de dépôt, auteur (nom et prénom).</li>
+          <li>Facultatives : organisme, objet, adresse / ville / code postal, emplacement concerné, référence parcellaire, thématique déclarée, pièces jointes (seul leur nombre est conservé), provenance, typologie du déposant.</li>
+          <li>Après le choix du fichier, une fenêtre vous montre les colonnes reconnues : vous pouvez corriger chaque correspondance avant l’import. Les autres colonnes (adresse IP, état, réponse du MO…) ne sont jamais importées.</li>
+        </ul>
         <div class="boutons">
           <button type="button" id="btn-importer">Choisir un fichier…</button>
-          <input type="file" id="fichier-observations" accept=".csv,.json,.txt,text/csv,application/json,text/plain" hidden>
+          <input type="file" id="fichier-observations" accept=".xlsx,.csv,.json,.txt,text/csv,application/json,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <button type="button" id="btn-exemple-fictif" class="doux">Charger le jeu d’exemple fictif</button>
         </div>
         <p id="resume-import" class="retour" hidden role="status"></p>
@@ -1733,6 +1993,23 @@ dialog .etapes {
         </div>
       </section>
 
+      <section class="carte" aria-labelledby="titre-contributeurs" id="section-contributeurs" hidden>
+        <h2 id="titre-contributeurs">5. Regrouper par contributeur</h2>
+        <p class="note-normale">
+          En pseudonymisation, une même personne reçoit le même pseudonyme dans toutes ses observations, quel que soit le canal
+          (registre papier, courriel, site). Ce tableau montre qui a déposé plusieurs contributions : utile pour ne pas compter
+          cinq fois la même opinion. Si deux pseudonymes désignent en réalité la même personne (ex. « J. Dupont » et « Jean Dupont »
+          non rapprochés), choisissez « Même personne que… » puis « Fusionner ».
+        </p>
+        <p id="resume-contributeurs" class="retour" role="status"></p>
+        <div class="tableau-conteneur">
+          <table>
+            <thead><tr><th scope="col">Contributeur</th><th scope="col">Observations</th><th scope="col">Références</th><th scope="col">Canaux</th><th scope="col">Rapprochement manuel</th></tr></thead>
+            <tbody id="corps-contributeurs"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="carte" aria-labelledby="titre-outils">
         <h2 id="titre-outils">5. Outils et clôture</h2>
         <div class="boutons">
@@ -1757,6 +2034,21 @@ dialog .etapes {
 
     <!-- ===================== ANALYSE DES OBSERVATIONS ===================== -->
     <section id="panneau-analyse" role="tabpanel" aria-labelledby="onglet-analyse" class="panneau" hidden>
+      <section class="carte explication-depouillement" aria-labelledby="titre-depouillement">
+        <h2 id="titre-depouillement">Dépouillement par l’IA : de quoi s’agit-il ?</h2>
+        <p>
+          L’IA lit chaque observation (<strong>uniquement la version anonymisée ou pseudonymisée</strong> issue de l’onglet
+          « Anonymiser ») et propose une <strong>fiche</strong> : position de l’auteur, thèmes, synthèse neutre, demandes,
+          questions à poser au maître d’ouvrage, points à vérifier dans le dossier. Une <strong>synthèse globale</strong>
+          regroupe ensuite toutes les fiches, puis le <strong>rapport</strong> les met en forme.
+        </p>
+        <ol class="etapes-depouillement">
+          <li>Choisissez la source : votre dossier importé, ou le registre de démonstration.</li>
+          <li>« Analyser les observations restantes » : une fiche par observation (interruption et reprise possibles).</li>
+          <li>Relisez les fiches (« Détail ») : ce sont des <strong>propositions à vérifier</strong>, le commissaire enquêteur reste seul responsable.</li>
+          <li>Lancez la synthèse globale, complétez la fiche de l’enquête et exportez le rapport.</li>
+        </ol>
+      </section>
       <section class="carte" aria-labelledby="titre-saisie">
         <h2 id="titre-saisie">Saisie d’une observation</h2>
         <div class="champ">
@@ -1794,7 +2086,7 @@ dialog .etapes {
           </table>
         </div>
         <div class="boutons" id="actions-resultat">
-          <button type="button" id="btn-copier" class="petit">Copier le tableau</button>
+          <button type="button" id="btn-copier" class="petit">Copier la fiche</button>
           <button type="button" id="btn-export-un" class="petit">Télécharger (CSV)</button>
           <button type="button" id="btn-relancer" class="petit doux">Relancer l’analyse IA</button>
         </div>
@@ -1854,7 +2146,7 @@ dialog .etapes {
           <button type="button" id="btn-synthese">✦ Synthèse globale par l’IA</button>
           <button type="button" id="btn-export-csv">Exporter (CSV)</button>
           <button type="button" id="btn-export-json">Exporter (JSON)</button>
-          <button type="button" id="btn-import-json" class="doux">Importer (JSON)</button>
+          <button type="button" id="btn-import-json" class="doux" title="Recharger des analyses déjà produites (fichier JSON exporté par ce kit). Pour importer des observations, passez par l’onglet « Anonymiser »">Importer des analyses (JSON)</button>
           <input type="file" id="fichier-import" accept="application/json,.json" hidden>
           <button type="button" id="btn-vider" class="doux">Supprimer les analyses enregistrées</button>
         </div>
@@ -1947,33 +2239,40 @@ dialog .etapes {
           </div>
         </div>
         <details class="rapport-infos" open>
-          <summary>Références de l’enquête (page de garde et chapitre 1)</summary>
-          <div class="grille-2">
-            <div class="champ"><label for="rapport-objet">Objet de l’enquête</label><input type="text" id="rapport-objet" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-periode">Durée de l’enquête</label><input type="text" id="rapport-periode" placeholder="du 12/11/2024 au 11/12/2024" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-autorite">Autorité organisatrice</label><input type="text" id="rapport-autorite" placeholder="Ex. : Préfecture de l’Aude" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-arrete">Acte d’ouverture</label><input type="text" id="rapport-arrete" placeholder="Ex. : arrêté préfectoral du 15/10/2024" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-designation">Désignation du commissaire enquêteur</label><input type="text" id="rapport-designation" placeholder="Ex. : décision du président du tribunal administratif de … n° E24000… du …" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-commissaire">Commissaire enquêteur</label><input type="text" id="rapport-commissaire" placeholder="Prénom Nom" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-maitre-ouvrage">Maître d’ouvrage / responsable du projet</label><input type="text" id="rapport-maitre-ouvrage" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-lieux">Lieux de consultation et de permanence</label><input type="text" id="rapport-lieux" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-cadre">Cadre juridique</label><input type="text" id="rapport-cadre" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-lieu-signature">Fait à</label><input type="text" id="rapport-lieu-signature" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-date">Date du rapport</label><input type="text" id="rapport-date" placeholder="Ex. : 9 janvier 2025" autocomplete="off"></div>
-          </div>
-          <p class="aide">Ces références sont mémorisées dans ce navigateur. Les champs laissés vides apparaissent en rouge « à compléter » dans le rapport.</p>
+          <summary>Fiche de l’enquête (page de garde, chapitre 1, signature)</summary>
+          <div id="rapport-champs"></div>
+          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le rapport porte alors la mention « document provisoire ».</p>
         </details>
+        <div class="controle-rapport" id="rapport-controle" aria-live="polite"></div>
         <p id="rapport-resume" class="note-normale" role="status"></p>
-        <div class="boutons">
-          <button type="button" id="btn-rapport-ouvrir">Ouvrir le rapport (impression / PDF)</button>
-          <button type="button" class="doux" id="btn-rapport-telecharger">Télécharger le rapport (HTML autonome)</button>
+        <div class="boutons export-rapport">
+          <button type="button" id="btn-rapport-pdf">Télécharger en PDF</button>
+          <button type="button" class="doux" id="btn-rapport-word">Télécharger en Word (.docx)</button>
+          <button type="button" class="doux" id="btn-rapport-telecharger">Télécharger en HTML</button>
+          <button type="button" class="doux" id="btn-rapport-ouvrir">Aperçu / impression</button>
         </div>
-        <p class="aide">Pour le PDF : dans l’onglet du rapport, <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, option « Graphiques d’arrière-plan » cochée). Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+        <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
       </section>
     </section>
 
     <!-- ============================ INSTALLATION ============================ -->
     <section id="panneau-installation" role="tabpanel" aria-labelledby="onglet-installation" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-etat">
+        <div class="carte-entete">
+          <h2 id="titre-etat">État du poste</h2>
+          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
+        </div>
+        <dl class="grille-etat">
+          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
+          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
+          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
+          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
+          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
+          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
+          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
+        </dl>
+      </section>
+
       <section class="carte" aria-labelledby="titre-diagnostic">
         <div class="carte-entete">
           <h2 id="titre-diagnostic">Diagnostic de votre ordinateur</h2>
@@ -2055,12 +2354,14 @@ dialog .etapes {
         <div id="maj-procedure" class="encadre-alerte" hidden>
           <h3>Installer la mise à jour (2 minutes)</h3>
           <ol>
-            <li>Enregistrez votre travail en cours (il est conservé : le dossier <code>donnees</code> n’est jamais modifié).</li>
-            <li>Fermez cet onglet du navigateur.</li>
-            <li>Dans le dossier du kit, double-cliquez sur <strong>mettre-a-jour.bat</strong> et répondez « O » à la question.</li>
-            <li>Une fois la mise à jour terminée, relancez <strong>demarrer.bat</strong>.</li>
+            <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
+            <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>
+              (dans les kits antérieurs à la version 3.5.0, ce fichier est à la racine du kit), puis répondez « O ».</li>
+            <li>La nouvelle version est installée dans un <strong>nouveau dossier</strong> <code>kit-campus-iales-v&lt;version&gt;</code>,
+              à côté de l’ancien : vos données y sont copiées et l’IA intégrée y est déplacée. Lancez <strong>demarrer.bat</strong> depuis ce nouveau dossier.</li>
+            <li>L’ancien dossier n’est pas supprimé : après vérification, supprimez-le vous-même.</li>
           </ol>
-          <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256 avant d’être installé. En cas d’échec, l’ancienne version est remise en place automatiquement.</p>
+          <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256. En cas d’échec, rien n’est modifié : l’ancienne version reste utilisable.</p>
         </div>
         <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
         <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>
@@ -2085,7 +2386,7 @@ dialog .etapes {
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.3.0", date: "2026-12-04" };
+var VERSION_KIT = { numero: "3.5.0", date: "2026-12-04" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -2393,7 +2694,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
  *  - XLSX : classeur Office Open XML minimal (cellules texte, en-tête en gras, retour à la ligne).
  *  - ZIP  : archive « stockée » (sans compression) avec CRC-32, utilisée pour XLSX et l’export TXT multi-fichiers.
  *  - JSON, TXT.
- *  - Lecture CSV (séparateur ; , ou tabulation détecté automatiquement) et JSON pour l’import d’observations.
+ *  - Import : CSV (séparateur et encodage UTF-8 / Windows-1252 détectés), XLSX (première feuille), JSON, TXT ;
+ *    correspondance des colonnes automatique (en-têtes Publilégal reconnus) ou choisie par l’utilisateur.
  */
 (function (racine, fabrique) {
   const F = fabrique();
@@ -2474,37 +2776,238 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
   }
 
   /* --------------------- Correspondance des colonnes --------------------- */
-  const SYNONYMES = {
-    reference: ["reference", "référence", "ref", "réf", "id", "identifiant", "numero", "numéro", "n°", "no"],
-    date: ["date", "date de depot", "date de dépôt", "depot", "dépôt"],
-    auteur: ["auteur", "nom", "contributeur", "deposant", "déposant", "identite", "identité", "signataire"],
-    objet: ["objet", "sujet", "titre"],
-    texte: ["texte", "observation", "contribution", "contenu", "message", "commentaire", "description"],
-    lieu: ["lieu", "commune", "ville", "adresse"]
-  };
+  /*
+   * Champs reconnus à l’import. Seul « texte » est obligatoire ; « reference », « date » et
+   * « auteur » sont recommandés. Les noms d’en-têtes de Publilégal sont reconnus tels quels.
+   * Les colonnes non retenues (adresse IP, état, réponse du MO…) ne sont jamais importées.
+   */
+  const CHAMPS_IMPORT = [
+    { cle: "texte", libelle: "Texte de l’observation", obligatoire: true, noms: ["texte de la contribution", "texte", "observation", "contribution", "contenu", "message", "commentaire", "description", "texte de l observation"] },
+    { cle: "reference", libelle: "Référence (identifiant)", recommande: true, noms: ["id unique", "reference", "ref", "id", "identifiant", "numero", "n°", "no", "num"] },
+    { cle: "date", libelle: "Date de dépôt", recommande: true, noms: ["date de depot", "date", "depot", "date depot", "date de reception"] },
+    { cle: "auteur", libelle: "Auteur (nom et prénom)", recommande: true, max: 2, noms: ["nom", "prenom", "auteur", "contributeur", "deposant", "identite", "signataire", "nom prenom", "prenom nom", "nom et prenom"] },
+    { cle: "organisme", libelle: "Organisme (personne morale)", noms: ["organisme", "structure", "association", "societe", "entreprise", "raison sociale", "collectivite", "organisation"] },
+    { cle: "objet", libelle: "Objet", noms: ["objet de la contribution", "objet", "sujet", "titre", "intitule"] },
+    { cle: "lieu", libelle: "Adresse / ville / code postal du déposant", max: 3, noms: ["adresse", "ville", "code postal", "commune", "cp", "lieu", "localite"] },
+    { cle: "emplacement", libelle: "Emplacement concerné", noms: ["emplacement deposant", "emplacement", "localisation", "secteur", "lieu concerne", "situation"] },
+    { cle: "parcelle", libelle: "Référence parcellaire", noms: ["reference parcellaire", "references parcellaires", "parcelle", "parcelles", "cadastre", "references cadastrales", "reference cadastrale"] },
+    { cle: "themeDeclare", libelle: "Thématique déclarée", noms: ["thematique s deposant", "thematique s", "thematiques", "thematique", "theme", "themes", "rubrique"] },
+    { cle: "pieces", libelle: "Pièces jointes (nombre seulement)", noms: ["piece s jointes", "piece s jointe s", "pieces jointes", "piece jointe", "pj", "documents joints", "annexes"] },
+    { cle: "canal", libelle: "Provenance (canal de dépôt)", noms: ["provenance", "canal", "mode de depot", "source", "origine"] },
+    { cle: "typologie", libelle: "Typologie du déposant", noms: ["typologie du deposant", "typologie", "type de deposant", "categorie de deposant", "qualite"] }
+  ];
+  // Colonnes jamais proposées automatiquement (traces techniques ou données de suivi sans intérêt pour l’analyse).
+  const COLONNES_EXCLUES = /^(adresse ip|ip( |$)|ip ville|ip region|ip pays|etat|attributaire|reponse du mo|avis ce|envoi au mo)/;
+
   function normaliserNom(s) {
     return String(s || "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-z0-9° ]+/g, " ")
+      .replace(/[^a-z0-9°]+/g, " ")
       .trim();
   }
+
+  /** { champ: [colonnes…] } — d’abord les correspondances exactes, puis les débuts de nom. */
   function correspondreColonnes(colonnes) {
     const res = {};
-    for (const [cle, noms] of Object.entries(SYNONYMES)) {
-      const cibles = noms.map(normaliserNom);
-      const trouve = colonnes.find((c) => cibles.includes(normaliserNom(c))) || colonnes.find((c) => cibles.some((n) => normaliserNom(c).startsWith(n)));
-      if (trouve) res[cle] = trouve;
+    const prises = new Set();
+    const norm = colonnes.map((c) => normaliserNom(c));
+    const ajouter = (champ, i) => {
+      res[champ.cle] = (res[champ.cle] || []).concat(colonnes[i]);
+      prises.add(i);
+    };
+    for (const champ of CHAMPS_IMPORT) {
+      const cibles = champ.noms.map(normaliserNom);
+      for (const cible of cibles) {
+        const i = norm.findIndex((n, k) => !prises.has(k) && n === cible);
+        if (i >= 0 && (res[champ.cle] || []).length < (champ.max || 1)) ajouter(champ, i);
+      }
     }
+    for (const champ of CHAMPS_IMPORT) {
+      if (res[champ.cle]) continue;
+      const cibles = champ.noms.map(normaliserNom);
+      const i = norm.findIndex((n, k) => !prises.has(k) && !COLONNES_EXCLUES.test(n) && cibles.some((c) => n.startsWith(c + " ")));
+      if (i >= 0) ajouter(champ, i);
+    }
+    // Ordre des colonnes du fichier (ex. « Nom » puis « Prénom »).
+    for (const cle of Object.keys(res)) res[cle].sort((a, b) => colonnes.indexOf(a) - colonnes.indexOf(b));
     return res;
   }
 
-  /** Convertit un fichier importé (CSV, JSON ou TXT) en liste d’observations normalisées. */
-  function importerObservations(nomFichier, contenu) {
+  /* ----------------------- Décodage des fichiers texte ----------------------- */
+  /** UTF-8 si le contenu est valide, sinon Windows-1252 (CSV « ANSI » enregistré par Excel). */
+  function decoderTexte(octets) {
+    const u8 = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
+    try {
+      return { texte: new TextDecoder("utf-8", { fatal: true }).decode(u8).replace(/^﻿/, ""), encodage: "UTF-8" };
+    } catch (e) {
+      return { texte: new TextDecoder("windows-1252").decode(u8), encodage: "Windows-1252 (ANSI)" };
+    }
+  }
+
+  /* ----------------------------- Lecture XLSX ----------------------------- */
+  async function inflerBrut(donnees) {
+    if (typeof DecompressionStream === "undefined") throw new Error("lecture XLSX non prise en charge par ce navigateur : enregistrez le classeur en CSV UTF-8");
+    const flux = new Blob([donnees]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(flux).arrayBuffer());
+  }
+
+  /** Lit les entrées d’une archive ZIP (répertoire central) : { nom: Uint8Array } à la demande. */
+  function lireZIP(octets) {
+    const u8 = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let fin = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { fin = i; break; }
+    }
+    if (fin < 0) throw new Error("fichier XLSX illisible (archive ZIP invalide)");
+    const nb = dv.getUint16(fin + 10, true);
+    let p = dv.getUint32(fin + 16, true);
+    const entrees = {};
+    const dec = new TextDecoder("utf-8");
+    for (let k = 0; k < nb; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("fichier XLSX illisible (répertoire ZIP)");
+      const methode = dv.getUint16(p + 10, true);
+      const tailleC = dv.getUint32(p + 20, true);
+      const lnom = dv.getUint16(p + 28, true);
+      const lextra = dv.getUint16(p + 30, true);
+      const lcom = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const nom = dec.decode(u8.subarray(p + 46, p + 46 + lnom));
+      entrees[nom] = { methode, tailleC, local };
+      p += 46 + lnom + lextra + lcom;
+    }
+    return {
+      noms: Object.keys(entrees),
+      async lire(nom) {
+        const e = entrees[nom];
+        if (!e) return null;
+        const debut = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
+        const brut = u8.subarray(debut, debut + e.tailleC);
+        if (e.methode === 0) return brut;
+        if (e.methode === 8) return inflerBrut(brut);
+        throw new Error("compression ZIP non prise en charge (" + e.methode + ")");
+      }
+    };
+  }
+
+  function texteXML(s) {
+    return String(s)
+      .replace(/<[^>]+>/g, "")
+      .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(parseInt(d, 10)))
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, "&");
+  }
+  function colonneIndex(ref) {
+    let n = 0;
+    for (const c of String(ref).replace(/\d+$/, "").toUpperCase()) n = n * 26 + (c.charCodeAt(0) - 64);
+    return n - 1;
+  }
+
+  /** Première feuille d’un classeur XLSX → { colonnes, lignes } (comme lireCSV). */
+  async function lireXLSX(octets) {
+    const zip = lireZIP(octets);
+    const dec = new TextDecoder("utf-8");
+    const lireTexte = async (nom) => {
+      const b = await zip.lire(nom);
+      return b ? dec.decode(b) : "";
+    };
+    let feuille = "";
+    const classeur = await lireTexte("xl/workbook.xml");
+    const relations = await lireTexte("xl/_rels/workbook.xml.rels");
+    const premiere = classeur.match(/<sheet\b[^>]*\br:id="([^"]+)"/);
+    if (premiere) {
+      const rel = relations.match(new RegExp('<Relationship\\b[^>]*Id="' + premiere[1] + '"[^>]*>')) || [];
+      const cible = (String(rel[0] || "").match(/Target="([^"]+)"/) || [])[1];
+      if (cible) feuille = cible.startsWith("/") ? cible.slice(1) : "xl/" + cible.replace(/^\.\//, "");
+    }
+    if (!feuille || !zip.noms.includes(feuille)) feuille = zip.noms.filter((n) => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
+    if (!feuille) throw new Error("aucune feuille trouvée dans le classeur");
+    const partages = [];
+    const sst = await lireTexte("xl/sharedStrings.xml");
+    for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) {
+      partages.push(Array.from(m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g), (x) => texteXML(x[1])).join(""));
+    }
+    const xml = await lireTexte(feuille);
+    const tableau = [];
+    for (const ligne of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const valeurs = [];
+      for (const c of ligne[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const attrs = c[1];
+        const ref = (attrs.match(/\br="([A-Z]+\d+)"/) || [])[1];
+        const type = (attrs.match(/\bt="([^"]+)"/) || [])[1] || "n";
+        const contenu = c[2] || "";
+        let v = "";
+        if (type === "s") v = partages[parseInt(texteXML((contenu.match(/<v>([\s\S]*?)<\/v>/) || [])[1] || ""), 10)] || "";
+        else if (type === "inlineStr") v = Array.from(contenu.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g), (x) => texteXML(x[1])).join("");
+        else v = texteXML((contenu.match(/<v>([\s\S]*?)<\/v>/) || [])[1] || "");
+        valeurs[ref ? colonneIndex(ref) : valeurs.length] = v;
+      }
+      tableau.push(Array.from(valeurs, (x) => (x == null ? "" : x)));
+    }
+    while (tableau.length && tableau[0].every((x) => !String(x).trim())) tableau.shift();
+    if (!tableau.length) return { colonnes: [], lignes: [] };
+    const largeur = Math.max(...tableau.map((l) => l.length));
+    const colonnes = Array.from({ length: largeur }, (x, k) => String(tableau[0][k] || "").trim() || "Colonne " + (k + 1));
+    const lignes = tableau
+      .slice(1)
+      .filter((l) => l.some((x) => String(x).trim()))
+      .map((l) => {
+        const o = {};
+        colonnes.forEach((c, k) => (o[c] = l[k] == null ? "" : String(l[k])));
+        return o;
+      });
+    return { colonnes, lignes };
+  }
+
+  /** Date Excel (numéro de série) → JJ/MM/AAAA ; autres valeurs inchangées. */
+  function dateLisible(v) {
+    const s = String(v || "").trim();
+    if (!/^\d{5}(\.\d+)?$/.test(s)) return s;
+    const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(parseFloat(s)) * 864e5);
+    return String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + d.getUTCFullYear();
+  }
+
+  /** Nombre de pièces jointes (les noms de fichiers, souvent nominatifs, ne sont pas conservés). */
+  function compterPieces(v) {
+    const s = String(v || "").trim();
+    if (!s || /^(non|aucune?|0|-)$/i.test(s)) return "";
+    if (/^\d+$/.test(s)) return s === "0" ? "" : s + " pièce" + (s === "1" ? "" : "s") + " jointe" + (s === "1" ? "" : "s");
+    if (/^oui$/i.test(s)) return "pièce(s) jointe(s)";
+    const n = s.split(/\s*[;\n|]\s*|\s*,\s*(?=[^,]*\.[a-z0-9]{2,4}\b)/i).filter(Boolean).length;
+    return n + " pièce" + (n > 1 ? "s" : "") + " jointe" + (n > 1 ? "s" : "");
+  }
+
+  /** Tableau lu (CSV ou XLSX) + correspondance { champ: [colonnes] } → objets bruts. */
+  function observationsDepuisTableau(tableau, correspondance) {
+    const corr = correspondance || correspondreColonnes(tableau.colonnes);
+    if (!corr.texte || !corr.texte.length) {
+      throw new Error("indiquez la colonne qui contient le texte des observations (seul champ obligatoire)");
+    }
+    return tableau.lignes.map((l) => {
+      const o = {};
+      for (const [cle, cols] of Object.entries(corr)) {
+        const liste = [].concat(cols || []).filter((c) => c && c in l);
+        const valeurs = liste.map((c) => String(l[c] == null ? "" : l[c]).trim()).filter(Boolean);
+        o[cle] = valeurs.join(cle === "auteur" ? " " : cle === "texte" ? "\n\n" : ", ");
+      }
+      return o;
+    });
+  }
+
+  /** Convertit un fichier importé (CSV, JSON ou TXT) en liste d’observations normalisées.
+      contenu : texte, ou tableau déjà lu ({ colonnes, lignes }, ex. XLSX) ; correspondance facultative. */
+  function importerObservations(nomFichier, contenu, correspondance) {
     const ext = String(nomFichier || "").toLowerCase().split(".").pop();
     let brutes = [];
-    if (ext === "json") {
+    if (contenu && typeof contenu === "object" && Array.isArray(contenu.colonnes)) {
+      brutes = observationsDepuisTableau(contenu, correspondance);
+    } else if (ext === "json") {
       const d = JSON.parse(String(contenu).replace(/^﻿/, ""));
       const liste = Array.isArray(d) ? d : d.observations || d.contributions || d.donnees || [];
       const autres = !Array.isArray(d) && d.observations && d.contributions ? d.contributions : [];
@@ -2521,31 +3024,21 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
           return m ? { reference: m[1].trim(), texte: m[2].trim() } : { texte: b };
         });
     } else {
-      const csv = lireCSV(contenu);
-      const map = correspondreColonnes(csv.colonnes);
-      if (!map.texte) {
-        throw new Error("colonne du texte introuvable (en-têtes attendus : référence ; date ; auteur ; objet ; texte)");
-      }
-      brutes = csv.lignes.map((l) => {
-        const o = {};
-        for (const [cle, col] of Object.entries(map)) o[cle] = l[col];
-        return o;
-      });
+      brutes = observationsDepuisTableau(lireCSV(contenu), correspondance);
     }
     const vues = new Set();
+    const txt = (v) => String(v == null ? "" : v).trim();
     return brutes
       .map((o, i) => {
-        let reference = String(o.reference || o.id || o.ref || "").trim() || "OBS-" + String(i + 1).padStart(3, "0");
+        let reference = txt(o.reference || o.id || o.ref) || "OBS-" + String(i + 1).padStart(3, "0");
         while (vues.has(reference)) reference += "-bis";
         vues.add(reference);
-        return {
-          reference,
-          date: String(o.date || "").trim(),
-          auteur: String(o.auteur || "").trim(),
-          objet: String(o.objet || "").trim(),
-          lieu: String(o.lieu || "").trim(),
-          texte: String(o.texte || "").trim()
-        };
+        const obs = { reference, date: dateLisible(o.date), auteur: txt(o.auteur), objet: txt(o.objet), lieu: txt(o.lieu), texte: txt(o.texte) };
+        // Champs complémentaires (présents seulement s’ils sont renseignés).
+        for (const cle of ["organisme", "emplacement", "parcelle", "themeDeclare", "canal", "typologie"]) if (txt(o[cle])) obs[cle] = txt(o[cle]);
+        const pj = compterPieces(o.pieces);
+        if (pj) obs.pieces = pj;
+        return obs;
       })
       .filter((o) => o.texte !== "");
   }
@@ -2756,6 +3249,14 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     lireCSV,
     correspondreColonnes,
     importerObservations,
+    CHAMPS_IMPORT,
+    decoderTexte,
+    lireZIP,
+    lireXLSX,
+    observationsDepuisTableau,
+    dateLisible,
+    compterPieces,
+    normaliserNom,
     crc32,
     creerZIP,
     versXLSX,
@@ -2879,14 +3380,19 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     racine.Anonymisation = A;
   }
 })(typeof self !== "undefined" ? self : this, function () {
-  const MODES = { PSEUDO: "pseudonymisation", ANON: "anonymisation" };
+  const MODES = { PSEUDO: "pseudonymisation", ANON: "anonymisation", PARC: "parcellaire" };
 
   const AVERTISSEMENTS = {
     pseudonymisation:
       "La pseudonymisation reste une donnée personnelle au sens du RGPD ; le tableau de correspondance doit être protégé et détruit à la clôture du dossier.",
     anonymisation:
-      "L'anonymisation irréversible est définitive : les données ne sont plus personnelles au sens du RGPD, mais aucun retour en arrière n'est possible. Conservez une copie du fichier original dans un espace sécurisé."
+      "L'anonymisation irréversible est définitive : les données ne sont plus personnelles au sens du RGPD, mais aucun retour en arrière n'est possible. Conservez une copie du fichier original dans un espace sécurisé.",
+    parcellaire:
+      "Enquête parcellaire : les noms des propriétaires, adresses et références cadastrales sont CONSERVÉS (ils sont l’objet même de l’enquête) ; seuls les courriels, téléphones et numéros d’identification sont masqués. Ces données restent pleinement personnelles : ne les publiez JAMAIS en ligne et ne les confiez à aucune IA externe."
   };
+
+  /* Types masqués dans le profil « enquête parcellaire » (coordonnées sans intérêt pour l’enquête). */
+  const TYPES_PARCELLAIRE = ["COURRIEL", "TELEPHONE", "IDENTIFIANT"];
 
   /* Types d’entités. direct = identifiant direct ; quasi = quasi-identifiant (ré-identification par recoupement). */
   const TYPES = {
@@ -3140,8 +3646,31 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     return !motsOrigine.some((m) => ng.includes(m));
   }
 
-  function remplacement(e, mode, table) {
+  /** Adresse ramenée à la voie ou au lieu-dit, sans numéro ni code postal (« 3 bis chemin des Vignes » → « chemin des Vignes »). */
+  function localisationSansNumero(valeur) {
+    const v = String(valeur)
+      .trim()
+      .replace(/\b\d{5}\b/g, "") // codes postaux, où qu’ils soient
+      .replace(/^[\s,]+/, "")
+      .replace(/^\d{1,4}(?!\d)(?:\s?(?:bis|ter|b|t)\b)?\s*,?\s*/i, "")
+      .replace(/\s*,\s*(?:,\s*)*/g, ", ")
+      .replace(/^[\s,]+|[\s,]+$/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    // Il doit rester un nom de voie, de lieu-dit ou de commune, sans aucun chiffre.
+    return v.length >= 3 && !/\d/.test(v) ? v : null;
+  }
+
+  function remplacement(e, mode, table, options) {
     const t = TYPES[e.type] || TYPES.AUTRE;
+    const o = options || {};
+    if (mode === MODES.PARC) return TYPES_PARCELLAIRE.includes(e.type) ? t.balise : null;
+    if (e.type === "ORGANISATION" && o.conserverPersonnesMorales) return null; // personne morale : hors RGPD
+    if (e.type === "ADRESSE" && o.localisationRue) {
+      if (/^\d{5}$/.test(String(e.valeur).trim())) return null; // code postal seul : niveau commune, conservé
+      const rue = localisationSansNumero(e.valeur);
+      if (rue) return normaliser(rue) === normaliser(e.valeur) ? null : rue; // voie ou lieu-dit sans numéro : conservé
+    }
     if (mode === MODES.PSEUDO) {
       return t.categorie === "direct" ? table.obtenir(e.type, e.valeur) : null; // quasi-identifiants conservés
     }
@@ -3154,7 +3683,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
 
   /* --------------------------- 2. Application --------------------------- */
   /** Remplace toutes les occurrences des entités ; renvoie le texte et les comptes (sans valeurs). */
-  function appliquer(texte, entites, mode, table) {
+  function appliquer(texte, entites, mode, table, options) {
     const t = String(texte || "");
     if (!t) return { texte: t, remplacements: [] };
     const interdites = zonesBalises(t);
@@ -3179,7 +3708,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     let res = t;
     const remplacements = [];
     for (const s of retenus) {
-      const par = remplacement(s.e, mode, table);
+      const par = remplacement(s.e, mode, table, options);
       if (par == null) continue;
       res = res.slice(0, s.debut) + par + res.slice(s.fin);
       remplacements.push({ type: s.e.type, categorie: TYPES[s.e.type].categorie, source: s.e.source, debut: s.debut, longueur: s.fin - s.debut, par });
@@ -3252,42 +3781,65 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
    */
   async function traiterObservation(obs, ctx) {
     const debut = Date.now();
-    const mode = ctx.mode === MODES.ANON ? MODES.ANON : MODES.PSEUDO;
+    const mode = ctx.mode === MODES.ANON ? MODES.ANON : ctx.mode === MODES.PARC ? MODES.PARC : MODES.PSEUDO;
     const table = ctx.table || new Correspondance();
-    const champs = { objet: obs.objet || "", lieu: obs.lieu || "", texte: obs.texte || "" };
-    const texteComplet = [champs.objet, champs.lieu, champs.texte].filter(Boolean).join("\n\n");
+    const options = { conserverPersonnesMorales: Boolean(ctx.conserverPersonnesMorales), localisationRue: Boolean(ctx.localisationRue) };
+    // Champs libres traités (l’emplacement et la parcelle déclarés suivent les mêmes règles que le texte).
+    const champs = { objet: obs.objet || "", lieu: obs.lieu || "", emplacement: obs.emplacement || "", parcelle: obs.parcelle || "", texte: obs.texte || "" };
+    const texteComplet = Object.values(champs).filter(Boolean).join("\n\n");
 
     // 1. Détection
     let entites = detecterParRegles(texteComplet);
+    if (champs.parcelle.trim()) entites.push({ type: "PARCELLE", valeur: champs.parcelle.trim(), categorie: "quasi", source: "colonne parcelle" });
     if (obs.auteur && obs.auteur.trim()) {
       for (const partie of obs.auteur.split(/\s*(?:,|;|\bet\b|&)\s*/)) {
         if (partie.trim().length >= 2 && !estBalise(partie) && !estGenerique(partie)) entites.push({ type: "PERSONNE", valeur: partie.trim(), categorie: "direct", source: "auteur" });
       }
     }
-    const reponse = await ctx.appelModele(messagesDetection(texteComplet), { maxTokens: 1500 });
-    entites = dedupliquer(entites.concat(validerEntitesModele(reponse, texteComplet)));
+    // Organisme déclaré : personne morale (conservée si l’option est cochée, sinon traitée comme une organisation).
+    const organisme = String(obs.organisme || "").trim();
+    if (organisme && !estGenerique(organisme)) entites.push({ type: "ORGANISATION", valeur: organisme, categorie: "quasi", source: "organisme" });
+    if (mode === MODES.PARC) {
+      // Profil parcellaire : seules les coordonnées sont masquées (règles) ; aucun appel au modèle.
+      entites = dedupliquer(entites.filter((e) => TYPES_PARCELLAIRE.includes(e.type)));
+    } else {
+      const reponse = await ctx.appelModele(messagesDetection(texteComplet), { maxTokens: 1500 });
+      entites = dedupliquer(entites.concat(validerEntitesModele(reponse, texteComplet)));
+    }
 
     // 2. Application
     const sortie = {};
     const remplacements = [];
     for (const [cle, valeur] of Object.entries(champs)) {
-      const r = appliquer(valeur, entites, mode, table);
+      const r = appliquer(valeur, entites, mode, table, options);
       sortie[cle] = r.texte;
       remplacements.push(...r.remplacements.map((x) => Object.assign({ champ: cle }, x)));
     }
     let auteur = "";
     if (obs.auteur && obs.auteur.trim()) {
-      auteur = estGenerique(obs.auteur) ? obs.auteur.trim() : mode === MODES.PSEUDO ? appliquer(obs.auteur, entites, mode, table).texte : "[PERSONNE]";
+      auteur = estGenerique(obs.auteur) || mode === MODES.PARC ? obs.auteur.trim() : mode === MODES.PSEUDO ? appliquer(obs.auteur, entites, mode, table).texte : "[PERSONNE]";
     }
+    let organismeTraite = "";
+    if (organisme) organismeTraite = appliquer(organisme, entites, mode, table, options).texte;
     let date = obs.date || "";
     if (mode === MODES.ANON && date && ctx.generaliserDateDepot !== false) date = generaliserDate(date);
 
-    // 3. Contrôle qualité
+    // 3. Contrôle qualité (le profil parcellaire n’en a pas besoin : rien d’autre n’est masqué volontairement)
     let residus = [];
-    if (ctx.controle !== false) {
-      const texteTraite = [sortie.objet, sortie.lieu, sortie.texte, mode === MODES.PSEUDO ? "" : auteur].filter(Boolean).join("\n\n");
+    if (ctx.controle !== false && mode !== MODES.PARC) {
+      const texteTraite = [sortie.objet, sortie.lieu, sortie.emplacement, sortie.parcelle, sortie.texte, mode === MODES.PSEUDO ? "" : auteur].filter(Boolean).join("\n\n");
       const rc = await ctx.appelModele(messagesControle(texteTraite, mode), { maxTokens: 800 });
-      residus = validerResidus(rc, texteTraite, mode, remplacements.map((x) => x.par).concat(date ? [date] : []));
+      const conserves = remplacements.map((x) => x.par).concat(date ? [date] : []);
+      if (options.conserverPersonnesMorales && organisme) conserves.push(organisme);
+      residus = validerResidus(rc, texteTraite, mode, conserves);
+      if (options.conserverPersonnesMorales) residus = residus.filter((r) => r.type !== "ORGANISATION");
+      if (options.localisationRue) {
+        // Voie ou lieu-dit sans numéro : conservé volontairement, ce n’est pas un résidu.
+        residus = residus.filter((r) => {
+          const rue = localisationSansNumero(r.valeur);
+          return !(rue && normaliser(rue) === normaliser(r.valeur) && /^(ADRESSE|LIEU)$/.test(r.type));
+        });
+      }
     }
 
     const compteurs = {};
@@ -3300,6 +3852,15 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
       objet: sortie.objet,
       lieu: sortie.lieu,
       texte: sortie.texte,
+      // Champs complémentaires (présents seulement s’ils existent dans l’import).
+      ...(sortie.emplacement ? { emplacement: sortie.emplacement } : {}),
+      ...(sortie.parcelle ? { parcelle: sortie.parcelle } : {}),
+      ...(organismeTraite ? { organisme: organismeTraite } : {}),
+      ...(obs.themeDeclare ? { themeDeclare: obs.themeDeclare } : {}),
+      ...(obs.pieces ? { pieces: obs.pieces } : {}),
+      ...(obs.canal ? { canal: obs.canal } : {}),
+      ...(obs.typologie ? { typologie: obs.typologie } : {}),
+      options,
       // Entités détectées : conservées pour la relecture humaine (contiennent des valeurs personnelles :
       // elles ne sortent jamais du dossier de travail local et ne figurent ni dans le rapport ni dans le journal).
       entites: entites.map((e) => ({ type: e.type, categorie: e.categorie, source: e.source, valeur: e.valeur })),
@@ -3317,7 +3878,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     // En pseudonymisation, un quasi-identifiant que l’humain décide de masquer reçoit une balise générique.
     const modeApplique = resultat.mode === MODES.PSEUDO && e.categorie !== "direct" ? MODES.ANON : resultat.mode;
     let n = 0;
-    for (const champ of ["objet", "lieu", "texte", "auteur"]) {
+    for (const champ of ["objet", "lieu", "emplacement", "parcelle", "organisme", "texte", "auteur"]) {
+      if (resultat[champ] == null) continue;
       const r = appliquer(resultat[champ] || "", [e], modeApplique, table);
       n += r.remplacements.length;
       resultat[champ] = r.texte;
@@ -3326,6 +3888,61 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     resultat.compteurs[e.type] = (resultat.compteurs[e.type] || 0) + n;
     if (!resultat.residus.length && resultat.statut === "a_verifier") resultat.statut = "traitee";
     return n;
+  }
+
+  /* ------------------- Regroupement par contributeur (pseudonymisation) ------------------- */
+  const RE_PSEUDO = /\[PSEUDO-\d+\]/g;
+
+  /** Groupes { pseudo, references, canaux } : un même contributeur peut avoir déposé par plusieurs canaux. */
+  function regrouperParContributeur(resultats) {
+    const groupes = new Map();
+    const sans = { pseudo: "", references: [], canaux: [] };
+    for (const r of resultats || []) {
+      const pseudos = Array.from(new Set(String(r.auteur || "").match(RE_PSEUDO) || []));
+      const cibles = pseudos.length ? pseudos.map((p) => groupes.get(p) || groupes.set(p, { pseudo: p, references: [], canaux: [] }).get(p)) : [sans];
+      for (const g of cibles) {
+        g.references.push(r.reference);
+        if (r.canal && !g.canaux.includes(r.canal)) g.canaux.push(r.canal);
+      }
+    }
+    const liste = [...groupes.values()].sort((a, b) => b.references.length - a.references.length || a.pseudo.localeCompare(b.pseudo, "fr", { numeric: true }));
+    return sans.references.length ? liste.concat([sans]) : liste;
+  }
+
+  /** Remplace un pseudonyme par un autre dans toutes les chaînes d’un objet (récursif). */
+  function remplacerPseudo(valeur, ancien, nouveau) {
+    if (typeof valeur === "string") return valeur.split(ancien).join(nouveau);
+    if (Array.isArray(valeur)) return valeur.map((v) => remplacerPseudo(v, ancien, nouveau));
+    if (valeur && typeof valeur === "object") {
+      const o = {};
+      for (const [k, v] of Object.entries(valeur)) o[k] = k === "entites" ? v : remplacerPseudo(v, ancien, nouveau);
+      return o;
+    }
+    return valeur;
+  }
+
+  /**
+   * Fusion décidée par l’humain : « absorbe » désigne la même personne que « garde ».
+   * Réécrit les résultats (et le tableau de correspondance s’il est conservé). Renvoie les références modifiées.
+   */
+  function fusionnerPseudonymes(resultats, garde, absorbe, table) {
+    if (!/^\[PSEUDO-\d+\]$/.test(garde) || !/^\[PSEUDO-\d+\]$/.test(absorbe) || garde === absorbe) throw new Error("pseudonymes invalides");
+    const modifiees = [];
+    for (const r of resultats) {
+      const avant = JSON.stringify(r);
+      if (!avant.includes(absorbe)) continue;
+      const n = remplacerPseudo(r, absorbe, garde);
+      for (const k of Object.keys(n)) r[k] = n[k];
+      modifiees.push(r.reference);
+    }
+    if (table && table.entrees && table.entrees[absorbe]) {
+      const e = table.entrees[absorbe];
+      if (table.entrees[garde]) table.entrees[garde].valeurs.push(...e.valeurs);
+      else table.entrees[garde] = e;
+      delete table.entrees[absorbe];
+      for (const [cle, p] of Object.entries(table.index || {})) if (p === absorbe) table.index[cle] = garde;
+    }
+    return modifiees;
   }
 
   /** Rapport de traitement (aucune valeur personnelle). */
@@ -3354,7 +3971,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
         .sort((a, b) => b[1] - a[1])
         .map(([type, nombre]) => ({ type, libelle: (TYPES[type] || TYPES.AUTRE).libelle, nombre })),
       quasiIdentifiantsConserves: infos.mode === MODES.PSEUDO ? resultats.reduce((n, r) => n + (r.nbQuasiConserves || 0), 0) : 0,
-      tableauCorrespondance: infos.mode === MODES.PSEUDO ? (infos.tableConservee ? "conservé (chiffré)" : "non conservé") : "aucun (anonymisation irréversible)",
+      tableauCorrespondance: infos.mode === MODES.PSEUDO ? (infos.tableConservee ? "conservé (chiffré)" : "non conservé") : infos.mode === MODES.PARC ? "aucun (enquête parcellaire : noms et parcelles conservés)" : "aucun (anonymisation irréversible)",
       dureeTotaleSecondes: Math.round(resultats.reduce((n, r) => n + (r.dureeMs || 0), 0) / 1000)
     };
   }
@@ -3363,6 +3980,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     MODES,
     AVERTISSEMENTS,
     TYPES,
+    TYPES_PARCELLAIRE,
+    localisationSansNumero,
     normaliser,
     detecterParRegles,
     contientIdentifiantsDirects,
@@ -3377,7 +3996,10 @@ if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_
     appliquer,
     traiterObservation,
     masquerTerme,
-    rapport
+    rapport,
+    regrouperParContributeur,
+    remplacerPseudo,
+    fusionnerPseudonymes
   };
 });
 
@@ -5507,15 +6129,48 @@ function normaliserPosition(p) {
 
 /** Texte libre : accepte aussi un tableau ou un objet (certains modèles locaux en produisent). */
 function texteLibre(v) {
-  if (typeof v === "string") return v.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").trim();
+  if (typeof v === "string")
+    return v
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/(^|[\s(«“"'’])\*([^*\n]+)\*(?=$|[\s).,;:!?»”"])/g, "$1$2")
+      .trim();
   if (Array.isArray(v)) return v.map(texteLibre).filter(Boolean).join(" ");
   if (v && typeof v === "object") return Object.values(v).map(texteLibre).filter(Boolean).join(" ");
   return "";
 }
 
 /** Valide et normalise un objet d’analyse (réponse du modèle ou du serveur). */
+/* Les petits modèles ne respectent pas toujours le nom exact des champs
+   (« synthèse » accentué, « Résumé », « thèmes »…) : on accepte ces variantes. */
+const VARIANTES_CHAMPS = {
+  reference: ["reference", "ref", "id", "identifiant"],
+  position: ["position", "avis", "positionnement", "opinion"],
+  themes: ["themes", "theme", "thematiques", "thematique", "sujets"],
+  synthese: ["synthese", "resume", "synthese_neutre", "summary", "synthesis", "analyse"],
+  demandes: ["demandes", "demande", "demandes_explicites", "requetes"],
+  questions: ["questions", "question", "questions_mo", "questions_au_maitre_d_ouvrage", "questions_maitre_ouvrage"],
+  points: ["points", "points_a_verifier", "points_verifier", "verifications", "a_verifier"]
+};
+function cleChamp(cle) {
+  return String(cle).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "_").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+function harmoniserCles(source) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  // Certains modèles enveloppent la réponse : { "analyse": { … } }.
+  const cles = Object.keys(source);
+  if (cles.length === 1 && source[cles[0]] && typeof source[cles[0]] === "object" && !Array.isArray(source[cles[0]])) source = source[cles[0]];
+  const parCle = {};
+  for (const [k, v] of Object.entries(source)) parCle[cleChamp(k)] = v;
+  const sortie = {};
+  for (const [champ, variantes] of Object.entries(VARIANTES_CHAMPS)) {
+    for (const v of variantes) if (parCle[v] != null && parCle[v] !== "") { sortie[champ] = parCle[v]; break; }
+  }
+  return sortie;
+}
+
 function normaliserAnalyse(parse, reference) {
-  const p = parse && typeof parse === "object" ? parse : {};
+  const p = harmoniserCles(parse);
   return {
     reference: reference || (typeof p.reference === "string" ? p.reference.trim() : ""),
     position: normaliserPosition(p.position),
@@ -5539,6 +6194,38 @@ function lignesDepuisAnalyseIA(data, reference) {
     ["Questions au maître d’ouvrage", liste(a.questions)],
     ["Points à vérifier", liste(a.points)]
   ];
+}
+
+/** Fiche lisible d’une analyse : [rubrique, texte ou liste]. Le texte traité (anonymisé ou
+    pseudonymisé) est joint pour que la fiche se suffise à elle-même. */
+function ficheAnalyse(data, reference, texteTraite) {
+  const a = normaliserAnalyse(data, reference);
+  const l = [
+    ["Référence", a.reference || "—"],
+    ["Position", a.position.charAt(0).toUpperCase() + a.position.slice(1)],
+    ["Thèmes", a.themes.length ? a.themes : "—"]
+  ];
+  if (data && data.themeDeclare) l.push(["Thème déclaré par le contributeur", data.themeDeclare]);
+  l.push(
+    ["Synthèse neutre", a.synthese || "— (le modèle n’a pas fourni de synthèse : relancez l’analyse ou lisez le texte ci-dessous)"],
+    ["Demandes explicites", a.demandes.length ? a.demandes : "Aucune"],
+    ["Questions au maître d’ouvrage", a.questions.length ? a.questions : "Aucune"],
+    ["Points à vérifier", a.points.length ? a.points : "Aucun"]
+  );
+  if (texteTraite) l.push(["Texte de l’observation (version traitée)", texteTraite]);
+  return l;
+}
+
+function ficheEnTexte(titre, lignes, mention) {
+  const sortie = [titre, "=".repeat(Math.min(70, titre.length)), ""];
+  for (const [rubrique, contenu] of lignes) {
+    sortie.push(rubrique.toUpperCase());
+    if (Array.isArray(contenu)) contenu.forEach((x) => sortie.push("  • " + x));
+    else sortie.push(String(contenu).split("\n").map((x) => "  " + x).join("\n"));
+    sortie.push("");
+  }
+  if (mention) sortie.push(mention);
+  return sortie.join("\n").trim() + "\n";
 }
 
 const PROMPT_SYSTEME_ANALYSE = [
@@ -5733,6 +6420,8 @@ if (typeof module !== "undefined" && module.exports) {
     compterThemes,
     construireLignesDemo,
     lignesDepuisAnalyseIA,
+    ficheAnalyse,
+    ficheEnTexte,
     normaliserAnalyse,
     normaliserSynthese,
     construireMessagesAnalyse,
@@ -6165,11 +6854,18 @@ if (typeof document !== "undefined") {
     );
   }
 
+  const contexteOllama = { cle: "", taille: 0 };
   async function appelOllama(messages, options) {
     const opts = options || {};
     // Contexte adapté à la taille du prompt (~3,5 caractères par jeton).
     const taille = messages.reduce((n, m) => n + m.content.length, 0);
-    const numCtx = Math.min(32768, Math.max(8192, Math.ceil(((taille / 3.5 + (opts.maxTokens || 1500)) * 1.2) / 1024) * 1024));
+    const besoin = Math.min(32768, Math.max(4096, Math.ceil(((taille / 3.5 + (opts.maxTokens || 1500)) * 1.2) / 1024) * 1024));
+    // Ollama recharge le modèle à chaque changement de contexte : on ne fait que l’agrandir
+    // (4 096 jetons suffisent aux observations courtes ; moins de mémoire, plus rapide sans carte graphique).
+    const cleCtx = etat.ollama.url + "|" + etat.ollama.modele;
+    if (contexteOllama.cle !== cleCtx) Object.assign(contexteOllama, { cle: cleCtx, taille: 0 });
+    contexteOllama.taille = Math.max(contexteOllama.taille, besoin);
+    const numCtx = contexteOllama.taille;
     // 1er essai : réglages sobres ; 2e essai (boucle de répétition ou JSON illisible) : plus de variété.
     const essais = [
       { temperature: 0.2, repeat_penalty: 1.1 },
@@ -6354,6 +7050,7 @@ if (typeof document !== "undefined") {
       throw erreurAvecStatut(
         "envoi refusé : seules les observations ANONYMISÉES de façon irréversible et VALIDÉES par relecture humaine peuvent être confiées à une IA externe" +
           (entree && entree.modeTraitement === "pseudonymisation" ? " (les données pseudonymisées restent des données personnelles)" : "") +
+          (entree && entree.modeTraitement === "parcellaire" ? " (profil « enquête parcellaire » : noms et parcelles conservés)" : "") +
           ". Utilisez un moteur local (Ollama)",
         451
       );
@@ -6831,7 +7528,19 @@ if (typeof document !== "undefined") {
       celluleRubrique.scope = "row";
       celluleRubrique.textContent = rubrique;
       const celluleContenu = document.createElement("td");
-      celluleContenu.textContent = contenu;
+      if (Array.isArray(contenu)) {
+        const ul = document.createElement("ul");
+        ul.className = "liste-fiche";
+        for (const x of contenu) {
+          const li = document.createElement("li");
+          li.textContent = x;
+          ul.appendChild(li);
+        }
+        celluleContenu.appendChild(ul);
+      } else {
+        celluleContenu.textContent = contenu;
+        if (/version traitée/.test(rubrique)) celluleContenu.className = "texte-fiche";
+      }
       ligne.appendChild(celluleRubrique);
       ligne.appendChild(celluleContenu);
       corpsTableau.appendChild(ligne);
@@ -6856,8 +7565,10 @@ if (typeof document !== "undefined") {
 
   function afficherAnalyseIA(a, defiler) {
     etat.derniereAnalyse = a;
+    const entree = registreParId.get(a.reference);
+    const texteTraite = entree ? texteAAnalyser(entree) : etat.derniereSource && etat.derniereSource.texte;
     afficherResultat(
-      lignesDepuisAnalyseIA(a, a.reference),
+      ficheAnalyse(Object.assign({}, a, entree && entree.themeDeclare ? { themeDeclare: entree.themeDeclare } : {}), a.reference, texteTraite),
       "Analyse IA — " + (a.modele || "Mistral") + " · à vérifier",
       "badge-ia",
       "Résultat généré par IA" + (a.date ? " le " + a.date : "") + ", dans le cadre de l’enquête « " + TITRE_ENQUETE + " ». Le commissaire enquêteur en reste pleinement responsable.",
@@ -6969,16 +7680,20 @@ if (typeof document !== "undefined") {
     }
   });
 
-  function tableauEnTexte() {
-    return Array.from(corpsTableau.querySelectorAll("tr"))
-      .map((tr) => tr.children[0].textContent + " : " + tr.children[1].textContent)
-      .join("\n");
+  function lignesAffichees() {
+    return Array.from(corpsTableau.querySelectorAll("tr")).map((tr) => {
+      const li = tr.children[1].querySelectorAll("li");
+      return [tr.children[0].textContent, li.length ? Array.from(li, (x) => x.textContent) : tr.children[1].textContent];
+    });
   }
 
-  $("btn-copier").addEventListener("click", () => copier($("titre-resultats").textContent + "\n\n" + tableauEnTexte()));
+  // Fiche lisible (titres, puces) prête à coller dans un rapport ou un courriel.
+  $("btn-copier").addEventListener("click", () =>
+    copier(ficheEnTexte($("titre-resultats").textContent, lignesAffichees(), $("note-resultats").textContent))
+  );
 
   $("btn-export-un").addEventListener("click", () => {
-    const lignes = Array.from(corpsTableau.querySelectorAll("tr")).map((tr) => [tr.children[0].textContent, tr.children[1].textContent]);
+    const lignes = lignesAffichees().map(([r, c]) => [r, Array.isArray(c) ? c.join(" ; ") : c]);
     const csv = "﻿" + [["Rubrique", "Contenu"]].concat(lignes).map((l) => l.map(echapperCSV).join(";")).join("\r\n");
     const ref = (etat.derniereAnalyse && etat.derniereAnalyse.reference) || champReference.value.trim() || "observation";
     telecharger("analyse-" + ref.replace(/[^\w-]+/g, "_") + ".csv", csv, "text/csv;charset=utf-8");
@@ -7065,7 +7780,11 @@ if (typeof document !== "undefined") {
     $("detail-observation").hidden = false;
     $("detail-id").textContent = e.id;
     const metaParts = [e.type === "orale" ? "Observation orale" : "Contribution écrite", e.auteur || "Auteur non précisé"];
-    if (e.modeTraitement) metaParts.push(e.modeTraitement === "anonymisation" ? "anonymisée" + (e.statutTraitement === "validee" ? " et validée" : " (non validée)") : "pseudonymisée");
+    if (e.modeTraitement)
+      metaParts.push(
+        e.modeTraitement === "anonymisation" ? "anonymisée" + (e.statutTraitement === "validee" ? " et validée" : " (non validée)") : e.modeTraitement === "parcellaire" ? "enquête parcellaire (nominative)" : "pseudonymisée"
+      );
+    if (e.themeDeclare) metaParts.push("thème déclaré : " + e.themeDeclare);
     if (e.date) metaParts.push(e.date);
     if (e.lieu) metaParts.push(e.lieu);
     $("detail-meta").textContent = "— " + metaParts.join(" — ");
@@ -7230,8 +7949,25 @@ if (typeof document !== "undefined") {
       th.appendChild(pos);
       const tdThemes = document.createElement("td");
       tdThemes.textContent = (a.themes || []).join(" ; ");
+      const declare = (registreParId.get(a.reference) || {}).themeDeclare;
+      if (declare) {
+        // Thème choisi par le contributeur lui-même (Publilégal), à comparer avec ceux de l’IA.
+        const s = document.createElement("span");
+        s.className = "theme-declare";
+        s.textContent = "Déclaré : " + declare;
+        tdThemes.append(document.createElement("br"), s);
+      }
       const tdSynthese = document.createElement("td");
-      tdSynthese.textContent = a.synthese;
+      if (a.synthese) tdSynthese.textContent = a.synthese;
+      else {
+        // Pas de synthèse (réponse incomplète du modèle) : on montre le début du texte traité.
+        const e = registreParId.get(a.reference);
+        const em = document.createElement("em");
+        em.className = "sans-synthese";
+        em.textContent = "Synthèse absente — texte traité : ";
+        const brut = e ? texteAAnalyser(e).replace(/\s+/g, " ").trim() : "indisponible";
+        tdSynthese.append(em, document.createTextNode(brut.length > 300 ? brut.slice(0, 300) + "…" : brut));
+      }
       const tdAction = document.createElement("td");
       const b = document.createElement("button");
       b.type = "button";
@@ -7250,6 +7986,14 @@ if (typeof document !== "undefined") {
 
   let controleurLot = null;
 
+  /** « Temps restant estimé : environ 12 min » (moyenne des observations déjà traitées). */
+  function dureeRestante(ms) {
+    const min = Math.round(ms / 60000);
+    if (min < 1) return "Temps restant estimé : moins d’une minute.";
+    if (min < 90) return "Temps restant estimé : environ " + min + " min.";
+    return "Temps restant estimé : environ " + Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0") + ".";
+  }
+
   $("btn-lot").addEventListener("click", async () => {
     if (etat.lotEnCours || !exigerIA()) return;
     const source = $("lot-filtre").checked ? entreesFiltrees : entrees;
@@ -7262,6 +8006,8 @@ if (typeof document !== "undefined") {
     etat.lotStop = false;
     controleurLot = new AbortController();
     $("btn-lot").disabled = true;
+    $("btn-synthese").disabled = true;
+    $("btn-synthese").title = "Disponible à la fin de l’analyse en lot";
     $("btn-lot-stop").hidden = false;
     $("progression").hidden = false;
     masquerMessage();
@@ -7302,11 +8048,13 @@ if (typeof document !== "undefined") {
         }
       }
     }
+    const debutLot = Date.now();
     for (let i = 0; i < aFaire.length && fournisseurActif() !== "abonnement"; i++) {
       if (etat.lotStop) break;
       const e = aFaire[i];
       remplissage.style.width = Math.round((100 * i) / aFaire.length) + "%";
-      texteProg.textContent = "Analyse de " + e.id + " (" + (i + 1) + " / " + aFaire.length + ")…";
+      texteProg.textContent =
+        "Analyse de " + e.id + " (" + (i + 1) + " / " + aFaire.length + ")…" + (i >= 2 ? " " + dureeRestante(((Date.now() - debutLot) / i) * (aFaire.length - i)) : "");
       try {
         const a = await analyserTexte(e.id, texteAAnalyser(e), {
           origine: sourceCourante,
@@ -7346,6 +8094,8 @@ if (typeof document !== "undefined") {
     }
     etat.lotEnCours = false;
     $("btn-lot").disabled = false;
+    $("btn-synthese").disabled = false;
+    $("btn-synthese").title = "";
     $("btn-lot-stop").hidden = true;
     appliquerFiltre();
   });
@@ -7384,6 +8134,12 @@ if (typeof document !== "undefined") {
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
+    if (!/\.json$/i.test(f.name)) {
+      afficherMessage(
+        "Ce bouton recharge des analyses déjà produites (fichier JSON exporté par le kit). Pour analyser un fichier d’observations (Excel, CSV…), importez-le d’abord dans l’onglet « Anonymiser » : il y est anonymisé ou pseudonymisé, puis apparaît ici dans la source « Mon dossier importé »."
+      );
+      return;
+    }
     try {
       const data = JSON.parse(await f.text());
       const liste = Array.isArray(data) ? data : data.analyses;
@@ -7486,6 +8242,12 @@ if (typeof document !== "undefined") {
   }
 
   $("btn-synthese").addEventListener("click", async (ev) => {
+    if (etat.lotEnCours) {
+      // Le modèle local ne traite qu’une demande à la fois : lancer la synthèse maintenant
+      // ralentirait le lot et risquerait de l’interrompre.
+      afficherMessage("Une analyse en lot est en cours : la synthèse globale sera disponible à la fin (ou après « Interrompre »).");
+      return;
+    }
     const liste = analysesListe();
     if (liste.length < 3) {
       afficherMessage("La synthèse globale s’appuie sur les analyses individuelles : analysez au moins 3 observations (idéalement tout le registre) avant de la lancer.", {
@@ -7606,6 +8368,21 @@ if (typeof document !== "undefined") {
       const externe = Object.values(analyses).some((a) => /\(API|compatible OpenAI|Abonnement/.test(a.modele || ""));
       return { source: src, entrees: liste, analyses, synthese: synthesesParSource[src] || null, themes: THEMES, externe };
     },
+    /** Après une fusion de pseudonymes dans le dossier : analyses réécrites, toujours valides
+        si elles l’étaient pour le texte d’avant (textes : { référence: [avant, après] }). */
+    fusionPseudonymes(ancien, nouveau, textes) {
+      const cible = analysesParSource.dossier;
+      for (const [ref, [avant, apres]] of Object.entries(textes || {})) {
+        const a = cible[ref];
+        if (!a) continue;
+        const valide = !a.empreinte || a.empreinte === empreinte(avant);
+        const n = window.Anonymisation.remplacerPseudo(a, ancien, nouveau);
+        if (valide && a.empreinte) n.empreinte = empreinte(apres);
+        cible[ref] = n;
+      }
+      stock.ecrire(CLE_ANALYSES_DOSSIER, cible);
+      if (sourceCourante === "dossier") rafraichirApresAnalyse();
+    },
     chargerAnalyses(source, objet) {
       if (!objet || typeof objet !== "object") return;
       const cible = analysesParSource[source];
@@ -7690,6 +8467,20 @@ if (typeof document !== "undefined") {
     return m ? Number(m[3]) + (m[3] === "01" ? "er" : "") + " " + MOIS[Number(m[2]) - 1] + " " + m[1] : "";
   }
   const dateCourte = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "—");
+  /** Date saisie (AAAA-MM-JJ ou JJ/MM/AAAA) → AAAA-MM-JJ, ou "" si invalide. */
+  function dateSaisie(v) {
+    const t = String(v || "").trim();
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.test(t) ? t : dateISO(t);
+    if (!iso) return "";
+    const d = new Date(iso + "T12:00:00Z");
+    return !isNaN(d) && d.toISOString().slice(0, 10) === iso ? iso : "";
+  }
+  const ajouterJours = (iso, n) => {
+    const d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const ecartJours = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 86400000);
   function joursEntre(debut, fin) {
     const jours = [];
     const d = new Date(debut + "T12:00:00Z");
@@ -7753,9 +8544,10 @@ if (typeof document !== "undefined") {
       (p) => p.n > 0 || p.cle !== "non analysée"
     );
     const dates = lignes.map((l) => l.date).filter(Boolean).sort();
-    const periode = String((d.infos && d.infos.periode) || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
-    const debut = (periode[0] && dateISO(periode[0])) || dates[0] || "";
-    const fin = (periode[1] && dateISO(periode[1])) || dates[dates.length - 1] || "";
+    const inf = d.infos || {};
+    const periode = String(inf.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
+    const debut = dateSaisie(inf.dateDebut) || (periode[0] && dateISO(periode[0])) || dates[0] || "";
+    const fin = dateSaisie(inf.dateFin) || (periode[1] && dateISO(periode[1])) || dates[dates.length - 1] || "";
     const parJour = compter((l) => l.date);
     // Permanences : dépositions orales regroupées par date.
     const permanences = new Map();
@@ -7811,6 +8603,151 @@ if (typeof document !== "undefined") {
       }
     }
     return [...vues.values()].sort((a, b) => b.refs.length - a.refs.length);
+  }
+
+  /* ------------------------------------------------------------------ références compactes */
+  /**
+   * Liste de références → plages lisibles, dans l'ordre du registre :
+   * ["O1","O2","O3","O5","C1b","E7","E8"] → ["O1 à O3", "O5", "C1b", "E7", "E8"].
+   * Seules les références « lettre(s) + nombre » consécutives sont regroupées (3 au moins).
+   */
+  function plages(ids, rangs) {
+    const ordre = (id) => (rangs && rangs.has(id) ? rangs.get(id) : Infinity);
+    const tries = [...new Set(ids)].sort((a, b) => ordre(a) - ordre(b));
+    const res = [];
+    let suite = [];
+    const vider = () => {
+      if (suite.length >= 3) res.push(suite[0].id + " à " + suite[suite.length - 1].id);
+      else res.push(...suite.map((x) => x.id));
+      suite = [];
+    };
+    for (const id of tries) {
+      const m = /^([A-Za-z]+)(\d+)$/.exec(id);
+      const x = m ? { id, p: m[1], n: Number(m[2]) } : null;
+      const der = suite[suite.length - 1];
+      if (x && der && der.p === x.p && x.n === der.n + 1) suite.push(x);
+      else {
+        vider();
+        if (x) suite.push(x);
+        else res.push(id);
+      }
+    }
+    vider();
+    return res;
+  }
+
+  /* ------------------------------------------------------------------ fiche de l'enquête */
+  /** Champs de la fiche « Références de l'enquête » (formulaire, contrôles, rapport). */
+  const CHAMPS = [
+    { groupe: "L’enquête", cle: "objet", libelle: "Objet de l’enquête", type: "zone", requis: true },
+    { groupe: "L’enquête", cle: "nature", libelle: "Nature de l’enquête", aide: "Ex. : enquête publique environnementale (art. L.123-2 du code de l’environnement)", recommande: true },
+    { groupe: "L’enquête", cle: "evaluationEnv", libelle: "Projet soumis à évaluation environnementale", type: "choix", choix: ["", "oui", "non"], recommande: true },
+    { groupe: "L’enquête", cle: "communes", libelle: "Commune(s) concernée(s)", recommande: true },
+    { groupe: "L’enquête", cle: "siege", libelle: "Siège de l’enquête", aide: "Ex. : mairie de …", recommande: true },
+    { groupe: "L’enquête", cle: "dateDebut", libelle: "Ouverture de l’enquête", type: "date", requis: true },
+    { groupe: "L’enquête", cle: "dateFin", libelle: "Clôture de l’enquête", type: "date", requis: true },
+    { groupe: "L’enquête", cle: "permanences", libelle: "Permanences (lieux, dates, horaires)", type: "zone", recommande: true },
+    { groupe: "L’enquête", cle: "modalites", libelle: "Autres modalités de dépôt des observations", type: "zone", aide: "Registre papier, registre électronique (adresse), courriel, courrier postal…" },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "autorite", libelle: "Autorité organisatrice", aide: "Ex. : Préfecture de l’Aude", requis: true },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "arreteNumero", libelle: "N° de l’arrêté d’ouverture", recommande: true },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "arreteDate", libelle: "Date de l’arrêté d’ouverture", type: "date", requis: true },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "maitreOuvrage", libelle: "Maître d’ouvrage / responsable du projet", requis: true },
+    { groupe: "Désignation par le tribunal administratif", cle: "tribunal", libelle: "Tribunal administratif de", aide: "Ex. : Montpellier", requis: true },
+    { groupe: "Désignation par le tribunal administratif", cle: "decisionNumero", libelle: "N° de la décision de désignation", aide: "Ex. : E24000123/34", requis: true },
+    { groupe: "Désignation par le tribunal administratif", cle: "decisionDate", libelle: "Date de la décision", type: "date", requis: true },
+    { groupe: "Commissaire enquêteur", cle: "civilite", libelle: "Civilité", type: "choix", choix: ["", "Madame", "Monsieur"], recommande: true },
+    { groupe: "Commissaire enquêteur", cle: "commissaire", libelle: "Prénom et nom", requis: true },
+    { groupe: "Commissaire enquêteur", cle: "qualite", libelle: "Qualité / profession", aide: "Ex. : ingénieur territorial honoraire", recommande: true },
+    { groupe: "Commissaire enquêteur", cle: "adresse", libelle: "Adresse postale", type: "zone" },
+    { groupe: "Commissaire enquêteur", cle: "telephone", libelle: "Téléphone", type: "tel" },
+    { groupe: "Commissaire enquêteur", cle: "courriel", libelle: "Courriel", type: "courriel" },
+    { groupe: "Commissaire enquêteur", cle: "coordonneesCouverture", libelle: "Faire figurer ces coordonnées sur la page de garde", type: "case" },
+    { groupe: "Rapport", cle: "cadreJuridique", libelle: "Cadre juridique" },
+    { groupe: "Rapport", cle: "lieuRapport", libelle: "Fait à", requis: true },
+    { groupe: "Rapport", cle: "dateRapport", libelle: "Date du rapport", type: "date", requis: true }
+  ];
+  const LIBELLE = Object.fromEntries(CHAMPS.map((c) => [c.cle, c.libelle]));
+  const CADRE_DEFAUT = "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants";
+  const vide = (v) => !(v && String(v).trim());
+
+  /** Libellés composés à partir de la fiche (avec repli sur les anciens champs libres). */
+  function textesInfos(inf) {
+    const dd = dateSaisie(inf.dateDebut);
+    const df = dateSaisie(inf.dateFin);
+    const da = dateSaisie(inf.arreteDate);
+    const ddec = dateSaisie(inf.decisionDate);
+    const periode = dd && df ? "du " + dateLongue(dd) + " au " + dateLongue(df) + " inclus" : inf.periode || "";
+    const arrete = !vide(inf.arreteNumero) || da ? "Arrêté" + (vide(inf.arreteNumero) ? "" : " n° " + inf.arreteNumero.trim()) + (da ? " du " + dateLongue(da) : "") : inf.arrete || "";
+    const designation =
+      !vide(inf.decisionNumero) || ddec || !vide(inf.tribunal)
+        ? "Décision" + (vide(inf.decisionNumero) ? "" : " n° " + inf.decisionNumero.trim()) + (ddec ? " du " + dateLongue(ddec) : "") + " du président du tribunal administratif" + (vide(inf.tribunal) ? "" : " de " + inf.tribunal.trim())
+        : inf.designation || "";
+    const ce = [inf.civilite, inf.commissaire].filter((x) => !vide(x)).join(" ").trim();
+    const coordonnees = [inf.adresse, inf.telephone && "Tél. " + inf.telephone, inf.courriel].filter((x) => !vide(x)).map((x) => String(x).trim());
+    return { periode, arrete, designation, ce, coordonnees, permanences: inf.permanences || inf.lieux || "", dateRapport: dateSaisie(inf.dateRapport) ? dateLongue(dateSaisie(inf.dateRapport)) : inf.dateRapport || "" };
+  }
+
+  /**
+   * Contrôle de la fiche de l'enquête avant communication du rapport.
+   * Renvoie [{ niveau: "erreur" | "alerte" | "info" | "ok", champ, message }].
+   * Repères : code de l'environnement, art. L.123-9 (durée), L.123-10 et R.123-11 (avis d'enquête
+   * 15 jours avant l'ouverture), R.123-18 (procès-verbal de synthèse sous 8 jours, réponse sous 15 jours),
+   * L.123-15 (rapport et conclusions sous 30 jours).
+   */
+  function controler(inf, s) {
+    inf = inf || {};
+    const r = [];
+    const add = (niveau, champ, message) => r.push({ niveau, champ, message });
+    for (const c of CHAMPS) {
+      if (c.type === "case") continue;
+      const v = inf[c.cle];
+      if (c.type === "date" && !vide(v) && !dateSaisie(v)) add("erreur", c.cle, c.libelle + " : date invalide.");
+      else if (vide(v) && c.requis) add("erreur", c.cle, c.libelle + " : à renseigner.");
+      else if (vide(v) && c.recommande) add("alerte", c.cle, c.libelle + " : non renseigné(e) (recommandé).");
+    }
+    const num = String(inf.decisionNumero || "").replace(/\s+/g, "");
+    if (num && !/^E\d{8}\/\d{2,3}$/i.test(num)) add("alerte", "decisionNumero", "N° de décision « " + inf.decisionNumero.trim() + " » : format habituel E + 8 chiffres / n° de juridiction (ex. E24000123/34).");
+    if (!vide(inf.courriel) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inf.courriel.trim())) add("alerte", "courriel", "Courriel du commissaire enquêteur : format invalide.");
+    if (!vide(inf.telephone) && !/^(\+33|0033|0)[1-9]\d{8}$/.test(inf.telephone.replace(/[\s.\-()]/g, ""))) add("alerte", "telephone", "Téléphone : format inattendu (10 chiffres ou +33…).");
+    if (inf.coordonneesCouverture && vide(inf.adresse) && vide(inf.telephone) && vide(inf.courriel)) add("alerte", "adresse", "Coordonnées demandées sur la page de garde, mais aucune n’est renseignée.");
+
+    const dd = dateSaisie(inf.dateDebut), df = dateSaisie(inf.dateFin), da = dateSaisie(inf.arreteDate), ddec = dateSaisie(inf.decisionDate), dr = dateSaisie(inf.dateRapport);
+    if (ddec && da && ddec > da) add("alerte", "decisionDate", "La décision de désignation (" + dateCourte(ddec) + ") est postérieure à l’arrêté d’ouverture (" + dateCourte(da) + ") : l’arrêté est normalement pris après la désignation et la concertation avec le commissaire enquêteur (R.123-9).");
+    if (da && dd) {
+      if (da >= dd) add("erreur", "arreteDate", "L’arrêté d’ouverture (" + dateCourte(da) + ") doit précéder l’ouverture de l’enquête (" + dateCourte(dd) + ").");
+      else if (ecartJours(da, dd) < 15) add("alerte", "arreteDate", "Seulement " + ecartJours(da, dd) + " jours entre l’arrêté et l’ouverture : l’avis d’enquête doit être publié et affiché 15 jours au moins avant l’ouverture (L.123-10, R.123-11).");
+      else add("ok", "arreteDate", "Arrêté pris " + ecartJours(da, dd) + " jours avant l’ouverture.");
+    }
+    if (dd && df) {
+      if (df <= dd) add("erreur", "dateFin", "La clôture (" + dateCourte(df) + ") doit être postérieure à l’ouverture (" + dateCourte(dd) + ").");
+      else {
+        const duree = ecartJours(dd, df) + 1;
+        if (duree < 15) add("erreur", "dateFin", "Durée de " + duree + " jours : inférieure au minimum de 15 jours (L.123-9).");
+        else if (duree < 30 && inf.evaluationEnv === "oui") add("erreur", "dateFin", "Durée de " + duree + " jours : un projet soumis à évaluation environnementale requiert 30 jours au moins (L.123-9).");
+        else if (duree < 30 && inf.evaluationEnv !== "non") add("alerte", "evaluationEnv", "Durée de " + duree + " jours : admise seulement si le projet n’est pas soumis à évaluation environnementale (L.123-9) — précisez-le.");
+        else if (duree > 61) add("alerte", "dateFin", "Durée de " + duree + " jours : supérieure à deux mois, vérifiez la prolongation éventuelle.");
+        else add("ok", "dateFin", "Durée de l’enquête : " + duree + " jours consécutifs.");
+        add("info", "dateFin", "Procès-verbal de synthèse à remettre au responsable du projet au plus tard le " + dateCourte(ajouterJours(df, 8)) + " (8 jours après la clôture), mémoire en réponse attendu sous 15 jours (R.123-18).");
+      }
+    }
+    if (df && dr) {
+      if (dr < df) add("erreur", "dateRapport", "La date du rapport (" + dateCourte(dr) + ") précède la clôture de l’enquête.");
+      else if (ecartJours(df, dr) > 30) add("alerte", "dateRapport", "Rapport daté " + ecartJours(df, dr) + " jours après la clôture : le délai est de 30 jours (L.123-15), soit le " + dateCourte(ajouterJours(df, 30)) + " — un report doit avoir été accordé par l’autorité organisatrice.");
+      else add("ok", "dateRapport", "Rapport dans le délai de 30 jours suivant la clôture (au plus tard le " + dateCourte(ajouterJours(df, 30)) + ").");
+    }
+    if (s && s.lignes) {
+      const rangs = new Map(s.lignes.map((l) => [l.e.id, l.rang]));
+      if (dd && df) {
+        const hors = s.lignes.filter((l) => l.date && (l.date < dd || l.date > df)).map((l) => l.e.id);
+        if (hors.length) add("alerte", "dateDebut", hors.length + " contribution(s) datée(s) hors de la période d’enquête : " + plages(hors, rangs).join(", ") + ". Vérifiez leur recevabilité ou les dates saisies.");
+        else add("ok", "dateDebut", "Toutes les contributions datées s’inscrivent dans la période d’enquête.");
+      }
+      const sansDate = s.lignes.filter((l) => !l.date).map((l) => l.e.id);
+      if (sansDate.length) add("info", "dateDebut", sansDate.length + " contribution(s) sans date exploitable : " + plages(sansDate, rangs).join(", ") + ".");
+      if (s.analysees < s.total) add("alerte", null, "Dépouillement partiel : " + s.analysees + " contributions analysées sur " + s.total + " (onglet « Analyse »).");
+      else if (s.total) add("ok", null, "Dépouillement complet : " + s.total + " contributions analysées.");
+    }
+    return r;
   }
 
   /* ------------------------------------------------------------------ graphiques SVG */
@@ -7936,10 +8873,20 @@ if (typeof document !== "undefined") {
       : "";
   const legendeTableau = (texte) => `<p class="legende-tableau"><strong>Tableau ${++compteurTableau}.</strong> ${esc(texte)}</p>`;
   const liste = (items) => (items && items.length ? "<ul>" + items.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : "<p class=\"vide\">—</p>");
+  let rangsCourants = null;
+  /** Références en plages compactes (« O1 à O13 »), limitées à `max` éléments affichés. */
   const refs = (r, max) => {
-    const l = r.slice(0, max || r.length).map(esc).join(", ");
-    return r.length > (max || r.length) ? l + ` … (+${r.length - max})` : l;
+    const p = plages(r, rangsCourants);
+    if (!max || p.length <= max) return esc(p.join(", "));
+    const montres = p.slice(0, max);
+    const nMontres = r.filter((id) => montres.some((x) => x === id || (x.includes(" à ") && enPlage(id, x)))).length;
+    return esc(montres.join(", ")) + ` <em>… et ${fr(r.length - nMontres)} autre${r.length - nMontres > 1 ? "s" : ""}</em>`;
   };
+  function enPlage(id, plage) {
+    const [a, b] = plage.split(" à ");
+    const m = /^([A-Za-z]+)(\d+)$/.exec(id), ma = /^([A-Za-z]+)(\d+)$/.exec(a), mb = /^([A-Za-z]+)(\d+)$/.exec(b);
+    return !!(m && ma && mb && m[1] === ma[1] && +m[2] >= +ma[2] && +m[2] <= +mb[2]);
+  }
   function pastille(position) {
     const p = POSITIONS.find((x) => x.cle === position) || POSITIONS[3];
     return `<span class="pastille" style="background:${p.couleur};${p.cle === "non analysée" ? "color:#374151" : ""}">${esc(p.libelle)}</span>`;
@@ -7954,24 +8901,14 @@ if (typeof document !== "undefined") {
   function construire(d) {
     compteurFigure = 0;
     compteurTableau = 0;
-    const infos = Object.assign(
-      {
-        objet: "",
-        autorite: "",
-        arrete: "",
-        designation: "",
-        commissaire: "",
-        maitreOuvrage: "",
-        periode: "",
-        lieux: "",
-        cadreJuridique: "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants",
-        lieuRapport: "",
-        dateRapport: ""
-      },
-      d.infos || {}
-    );
+    const infos = Object.assign({ cadreJuridique: CADRE_DEFAUT }, d.infos || {});
+    if (vide(infos.cadreJuridique)) infos.cadreJuridique = CADRE_DEFAUT;
+    const tx = textesInfos(infos);
     const options = Object.assign({ textesIntegraux: true }, d.options || {});
     const s = calculer(d);
+    rangsCourants = new Map(s.lignes.map((l) => [l.e.id, l.rang]));
+    const controles = controler(infos, s);
+    const provisoire = controles.some((c) => c.niveau === "erreur");
     const outil = d.outil || {};
     const genere = outil.genereLe ? new Date(outil.genereLe) : new Date();
     const dateGeneration = genere.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -8016,13 +8953,18 @@ if (typeof document !== "undefined") {
       <table class="tableau fiche">
         <tbody>
           <tr><th>Objet de l’enquête</th><td>${nonVide(infos.objet)}</td></tr>
+          ${vide(infos.nature) ? "" : `<tr><th>Nature de l’enquête</th><td>${esc(infos.nature)}</td></tr>`}
+          ${vide(infos.evaluationEnv) ? "" : `<tr><th>Évaluation environnementale</th><td>${infos.evaluationEnv === "oui" ? "Projet soumis à évaluation environnementale" : "Projet non soumis à évaluation environnementale"}</td></tr>`}
+          ${vide(infos.communes) ? "" : `<tr><th>Commune(s) concernée(s)</th><td>${esc(infos.communes)}</td></tr>`}
           <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}</td></tr>
-          <tr><th>Acte d’ouverture</th><td>${nonVide(infos.arrete)}</td></tr>
-          <tr><th>Désignation du commissaire enquêteur</th><td>${nonVide(infos.designation)}</td></tr>
-          <tr><th>Commissaire enquêteur</th><td>${nonVide(infos.commissaire)}</td></tr>
-          <tr><th>Maître d’ouvrage / responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
-          <tr><th>Durée de l’enquête</th><td>${nonVide(infos.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
-          <tr><th>Lieux de consultation et de permanence</th><td>${nonVide(infos.lieux)}</td></tr>
+          <tr><th>Acte d’ouverture</th><td>${nonVide(tx.arrete)}</td></tr>
+          <tr><th>Responsable du projet (maître d’ouvrage)</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+          <tr><th>Désignation du commissaire enquêteur</th><td>${nonVide(tx.designation)}</td></tr>
+          <tr><th>Commissaire enquêteur</th><td>${nonVide(tx.ce)}${vide(infos.qualite) ? "" : ", " + esc(infos.qualite)}</td></tr>
+          <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
+          ${vide(infos.siege) ? "" : `<tr><th>Siège de l’enquête</th><td>${esc(infos.siege)}</td></tr>`}
+          <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}</td></tr>
+          ${vide(infos.modalites) ? "" : `<tr><th>Autres modalités de dépôt</th><td>${esc(infos.modalites).replace(/\n/g, "<br>")}</td></tr>`}
           <tr><th>Cadre juridique</th><td>${nonVide(infos.cadreJuridique)}</td></tr>
         </tbody>
       </table>`
@@ -8036,7 +8978,7 @@ if (typeof document !== "undefined") {
       [fr(s.permanences.length), "permanences tenues"]
     ];
     const lignesPerm = s.permanences
-      .map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(dateLongue(p.date) || p.libelle)}</td><td class="num">${fr(p.n)}</td><td class="num">${fr(s.parJour.get(p.date) || p.n)}</td><td class="refs">${refs(p.refs, 40)}</td></tr>`)
+      .map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(dateLongue(p.date) || p.libelle)}</td><td class="num">${fr(p.n)}</td><td class="num">${fr(s.parJour.get(p.date) || p.n)}</td><td class="refs">${refs(p.refs, 12)}</td></tr>`)
       .join("");
     section(
       "s-participation",
@@ -8096,14 +9038,14 @@ if (typeof document !== "undefined") {
         const repartition = POSITIONS.filter((p) => t.positions[p.cle]).map((p) => `${p.libelle.toLowerCase()} : ${t.positions[p.cle]}`).join(" ; ");
         return `<div class="theme"><h3>5.${i + 1} ${esc(t.nom)}</h3>
           <p><strong>${fr(t.n)} contributions</strong> (${pct(t.n, s.total)} du total). Positions — ${esc(repartition)}.</p>
-          ${dem.length ? `<p class="sous-titre-liste">Demandes formulées dans ces contributions${t.lignes.filter((l) => l.a).length < t.n ? " (contributions analysées)" : ""} :</p><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 6)}]</span></li>`).join("")}</ul>` : ""}
-          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${refs(t.lignes.map((l) => l.e.id))}</p></div>`;
+          ${dem.length ? `<p class="sous-titre-liste">Demandes formulées dans ces contributions${t.lignes.filter((l) => l.a).length < t.n ? " (contributions analysées)" : ""} :</p><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}
+          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${plages(t.lignes.map((l) => l.e.id), rangsCourants).length <= 18 ? refs(t.lignes.map((l) => l.e.id)) : refs(t.lignes.map((l) => l.e.id), 10) + " — liste complète en annexe D"}</p></div>`;
       })
       .join("");
     const syntheseIA = synthese
       ? `<h3>5.${s.themes.filter((t) => t.n).length + 1} Synthèse thématique générale (établie par l’IA à partir des fiches, à valider)</h3>
         ${synthese.bilan ? `<p class="citation">${esc(synthese.bilan)}</p>` : ""}
-        ${(synthese.themes || []).length ? `${legendeTableau("Thèmes dégagés par la synthèse générale")}<table class="tableau"><thead><tr><th>Thème</th><th>Nombre estimé</th><th>Résumé</th><th>Exemples</th></tr></thead><tbody>${synthese.themes.map((t) => `<tr><td><strong>${esc(t.theme)}</strong></td><td class="num">${t.nombre != null ? "≈ " + fr(t.nombre) : "—"}</td><td>${esc(t.resume)}</td><td class="refs">${refs(t.references || [], 8)}</td></tr>`).join("")}</tbody></table>` : ""}`
+        ${(synthese.themes || []).length ? `${legendeTableau("Thèmes dégagés par la synthèse générale")}<table class="tableau"><thead><tr><th>Thème</th><th>Nombre estimé</th><th>Résumé</th><th>Exemples</th></tr></thead><tbody>${synthese.themes.map((t) => `<tr><td><strong>${esc(t.theme)}</strong></td><td class="num">${t.nombre != null ? "≈ " + fr(t.nombre) : "—"}</td><td>${esc(t.resume)}</td><td class="refs">${refs(t.references || [], 6)}</td></tr>`).join("")}</tbody></table>` : ""}`
       : "";
     section(
       "s-themes",
@@ -8128,7 +9070,7 @@ if (typeof document !== "undefined") {
         themeCourant = q.theme;
         lignesQuestions.push(`<tr class="groupe"><td colspan="5">${esc(q.theme)}</td></tr>`);
       }
-      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${refs(q.refs, 10)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
+      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${refs(q.refs, 6)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
     }
     section(
       "s-questions",
@@ -8156,13 +9098,13 @@ if (typeof document !== "undefined") {
       "7. Points du dossier à vérifier",
       `${vigilance.length ? `<h3>7.1 Points de vigilance (synthèse générale)</h3><ol>${vigilance.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
       <h3>${vigilance.length ? "7.2 " : ""}Points à vérifier relevés dans les contributions (${fr(points.length)})</h3>
-      ${points.length ? `${legendeTableau("Points du dossier à vérifier, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Point à vérifier</th><th>Contributions</th></tr></thead><tbody>${points.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 10)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      ${points.length ? `${legendeTableau("Points du dossier à vérifier, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Point à vérifier</th><th>Contributions</th></tr></thead><tbody>${points.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
       <h3>${vigilance.length ? "7.3 " : ""}Demandes explicites du public (${fr(demandes.length)})</h3>
-      ${demandes.length ? `${legendeTableau("Demandes explicites, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Demande</th><th>Contributions</th></tr></thead><tbody>${demandes.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 10)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      ${demandes.length ? `${legendeTableau("Demandes explicites, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Demande</th><th>Contributions</th></tr></thead><tbody>${demandes.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
       <div class="signature">
-        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${infos.dateRapport ? esc(infos.dateRapport) : "…………………………"}</p>
-        <p class="qualite">Le commissaire enquêteur</p>
-        <p class="nom">${infos.commissaire ? esc(infos.commissaire) : ""}</p>
+        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+        <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
+        <p class="nom">${esc(tx.ce)}</p>
         <div class="cadre-signature">Signature</div>
       </div>`
     );
@@ -8208,10 +9150,31 @@ if (typeof document !== "undefined") {
       </tbody></table>`
     );
 
-    /* Annexe D */
+    /* Annexe D — index */
+    const ligneIndex = (libelle, ids) => `<tr><td><strong>${esc(libelle)}</strong></td><td class="num">${fr(ids.length)}</td><td class="refs-index">${ids.length ? esc(plages(ids, rangsCourants).join(", ")) : "—"}</td></tr>`;
     section(
       "s-annexe-d",
-      "Annexe D — Traçabilité du document",
+      "Annexe D — Index des contributions",
+      `<p>Cet index donne, pour chaque thème et pour chaque position, la liste complète des contributions concernées. Les références consécutives sont regroupées (« O1 à O13 » désigne les contributions O1, O2, … O13).</p>
+      ${legendeTableau("Index des contributions par thème")}
+      <table class="tableau index"><thead><tr><th>Thème</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
+      ${s.themes.map((t) => ligneIndex(t.nom, t.lignes.map((l) => l.e.id))).join("")}
+      ${ligneIndex("Sans thème identifié", s.sansTheme.map((l) => l.e.id))}
+      </tbody></table>
+      ${legendeTableau("Index des contributions par position exprimée")}
+      <table class="tableau index"><thead><tr><th>Position</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
+      ${s.parPosition.map((p) => ligneIndex(p.libelle, s.lignes.filter((l) => l.position === p.cle).map((l) => l.e.id))).join("")}
+      </tbody></table>
+      ${legendeTableau("Index des contributions par canal de dépôt")}
+      <table class="tableau index"><thead><tr><th>Canal</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
+      ${s.parCanal.map(([c]) => ligneIndex(c, s.lignes.filter((l) => l.canal === c).map((l) => l.e.id))).join("")}
+      </tbody></table>`
+    );
+
+    /* Annexe E — traçabilité */
+    section(
+      "s-annexe-trace",
+      "Annexe E — Traçabilité du document",
       `${legendeTableau("Éléments de traçabilité")}
       <table class="tableau fiche"><tbody>
         <tr><th>Document généré le</th><td>${esc(genere.toLocaleString("fr-FR"))}</td></tr>
@@ -8219,6 +9182,10 @@ if (typeof document !== "undefined") {
         <tr><th>Contributions / analysées</th><td>${fr(s.total)} / ${fr(s.analysees)} (${couverture} %)</td></tr>
         <tr><th>Modèle(s) d’IA utilisé(s)</th><td>${esc(s.modeles.join(", ") || "non renseigné")}</td></tr>
         <tr><th>Exécution de l’IA</th><td>${d.externe ? "locale ; service externe autorisé pour les seules contributions anonymisées irréversiblement" : "locale, sur le poste du commissaire enquêteur (aucune transmission à un service extérieur)"}</td></tr>
+        <tr><th>Contrôle de la fiche de l’enquête</th><td>${(() => {
+          const n = (niv) => controles.filter((c) => c.niveau === niv).length;
+          return n("erreur") ? `<span class="a-completer">${n("erreur")} élément(s) obligatoire(s) manquant(s) ou incohérent(s) — document provisoire</span>` : "complet" + (n("alerte") ? ` (${n("alerte")} point(s) d’attention)` : "");
+        })()}</td></tr>
         <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
         <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
         <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
@@ -8240,15 +9207,17 @@ if (typeof document !== "undefined") {
 <div class="ecran-seulement barre">Pour obtenir le PDF : <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, marges par défaut, graphiques d’arrière-plan activés).</div>
 <main class="document">
 <section class="couverture">
-  <p class="surtitre">Enquête publique</p>
+  ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : ""}
+  <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
   <h1>Synthèse des observations du public</h1>
   <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
+  ${vide(infos.communes) ? "" : `<p class="communes">${esc(infos.communes)}</p>`}
   <div class="filet"></div>
   <table class="couverture-infos"><tbody>
-    <tr><th>Durée de l’enquête</th><td>${nonVide(infos.periode)}</td></tr>
-    <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}</td></tr>
-    <tr><th>Désignation</th><td>${nonVide(infos.designation)}</td></tr>
-    <tr><th>Maître d’ouvrage</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+    <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}</td></tr>
+    <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}${vide(tx.arrete) ? "" : `<span class="detail">${esc(tx.arrete)}</span>`}</td></tr>
+    <tr><th>Responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+    <tr><th>Désignation</th><td>${nonVide(tx.designation)}</td></tr>
   </tbody></table>
   <div class="chiffres-couverture">
     <div><span>${fr(s.total)}</span>contributions</div>
@@ -8257,9 +9226,18 @@ if (typeof document !== "undefined") {
     <div><span>${fr(questions.length)}</span>questions</div>
   </div>
   <div class="auteur-couverture">
-    <p>Document établi par le commissaire enquêteur</p>
-    <p class="nom">${infos.commissaire ? esc(infos.commissaire) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
-    <p>${esc(infos.dateRapport || dateGeneration)}</p>
+    <div>
+      <p>Document établi par ${infos.civilite === "Madame" ? "la" : "le"} commissaire enquêteur</p>
+      <p class="nom">${tx.ce ? esc(tx.ce) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
+      ${vide(infos.qualite) ? "" : `<p>${esc(infos.qualite)}</p>`}
+      ${infos.coordonneesCouverture && tx.coordonnees.length ? `<p class="coordonnees">${tx.coordonnees.map((c) => esc(c).replace(/\n/g, ", ")).join("<br>")}</p>` : ""}
+    </div>
+    <div class="destinataires">
+      <p><strong>Destinataires</strong></p>
+      <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
+      <p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>
+      <p class="date-couverture">${esc(tx.dateRapport || dateGeneration)}</p>
+    </div>
   </div>
 </section>
 <nav class="sommaire"><h2>Sommaire</h2><ul>${sommaire.map(([id, t]) => `<li${/^Annexe/.test(t) ? ' class="annexe"' : ""}><a href="#${id}">${esc(t)}</a></li>`).join("")}</ul>
@@ -8294,6 +9272,16 @@ body{margin:0;font:10.5pt/1.5 Arial,Helvetica,sans-serif;color:#1F2937}
 .chiffres-couverture span{display:block;font-size:20pt;font-weight:700;color:${BLEU}}
 .auteur-couverture{margin-top:auto;border-top:1px solid #CBD5E1;padding-top:6mm;font-size:10.5pt;color:#374151}
 .auteur-couverture p{margin:1mm 0}.auteur-couverture .nom{font-size:13pt;font-weight:700;color:#111827}
+.provisoire{position:absolute;top:4mm;right:22mm;border:1.5px solid #B5413B;color:#B5413B;font-weight:700;text-transform:uppercase;font-size:8.5pt;letter-spacing:.06em;padding:1.5mm 3mm;margin:0}
+.couverture{position:relative}
+.couverture .communes{font-size:11.5pt;color:#374151;margin:3mm 0 0}
+.couverture-infos .detail{display:block;font-weight:400;color:#4B5563;font-size:9.5pt}
+.auteur-couverture{display:grid;grid-template-columns:1.4fr 1fr;gap:8mm}
+.coordonnees{font-size:9.5pt;color:#4B5563;margin-top:2mm !important}
+.destinataires{border-left:1px solid #CBD5E1;padding-left:6mm;font-size:9.5pt}
+.date-couverture{margin-top:4mm !important;font-weight:700;color:#111827}
+.refs-index{font-size:8.5pt;line-height:1.45}
+.tableau.index td:first-child{width:52mm}
 .sommaire,.section{padding:0 20mm}
 .sommaire h2,.section h2{font-size:15pt;color:${BLEU};border-bottom:2px solid ${BLEU};padding-bottom:2mm;margin:12mm 0 5mm}
 .sommaire ul{list-style:none;padding-left:0;line-height:2.1;font-size:11pt}.sommaire li{border-bottom:1px dotted #CBD5E1}.sommaire li.annexe{font-size:10pt;color:#374151}.sommaire a{color:#1F2937;text-decoration:none}
@@ -8362,7 +9350,686 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, calculer, canalDe, dateISO, regrouperQuestions, POSITIONS };
+  return { construire, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, POSITIONS, CHAMPS, CADRE_DEFAUT };
+});
+
+</script>
+  <script>
+"use strict";
+/* =========================================================================
+ * Export Word (.docx) du rapport de synthèse
+ *
+ * Convertit le document HTML produit par js/rapport.js (balisage connu et
+ * maîtrisé) en document Office Open XML natif : styles de titres (volet de
+ * navigation, table des matières Word), tableaux avec ligne d'en-tête répétée,
+ * graphiques en images PNG haute définition, en-tête et pied de page avec
+ * numérotation « Page X / Y », page de garde sans en-tête.
+ *
+ * Aucune dépendance : l'archive est assemblée par Formats.creerZIP.
+ * Fonctionne dans le navigateur et sous Node.js (tests) ; la conversion des
+ * graphiques SVG en PNG est fournie par la fonction `rasteriser`.
+ * ========================================================================= */
+(function (racine, fabrique) {
+  const m = fabrique(typeof module !== "undefined" && module.exports ? require("./formats.js") : racine.Formats);
+  if (typeof module !== "undefined" && module.exports) module.exports = m;
+  else racine.ExportDOCX = m;
+})(typeof self !== "undefined" ? self : this, function (Formats) {
+  const BLEU = "1F3A5F";
+  const GRIS = "4B5563";
+  const LARGEUR = 10092; // largeur utile A4 (marges 16 mm), en vingtièmes de point
+  const EMU_CM = 360000;
+
+  /* ------------------------------------------------------------------ analyse du HTML */
+  const ENTITES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  const decoder = (s) =>
+    s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) =>
+      e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENTITES[e.toLowerCase()] ?? m
+    );
+  const VIDES = new Set(["br", "meta", "link", "img", "hr", "input"]);
+  function attributs(s) {
+    const a = {};
+    const re = /([a-zA-Z_:][\w:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    let m;
+    while ((m = re.exec(s))) a[m[1].toLowerCase()] = decoder(m[2] ?? m[3] ?? m[4] ?? "");
+    return a;
+  }
+  /** Arbre minimal { tag, a, enfants } / { texte } ; les <svg> sont conservés bruts. */
+  function analyser(html) {
+    const racine = { tag: "#racine", a: {}, enfants: [] };
+    const pile = [racine];
+    const re = /<!--[\s\S]*?-->|<!DOCTYPE[^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+    let pos = 0;
+    let m;
+    const courant = () => pile[pile.length - 1];
+    while ((m = re.exec(html))) {
+      if (m.index > pos) courant().enfants.push({ texte: decoder(html.slice(pos, m.index)) });
+      pos = re.lastIndex;
+      if (!m[2]) continue;
+      const tag = m[2].toLowerCase();
+      if (m[1]) {
+        for (let i = pile.length - 1; i > 0; i--)
+          if (pile[i].tag === tag) {
+            pile.length = i;
+            break;
+          }
+        continue;
+      }
+      if (tag === "svg") {
+        const fin = html.indexOf("</svg>", pos);
+        const brut = html.slice(m.index, fin + 6);
+        courant().enfants.push({ tag, a: attributs(m[3]), brut, enfants: [] });
+        re.lastIndex = pos = fin + 6;
+        continue;
+      }
+      if (tag === "style" || tag === "script" || tag === "title") {
+        const fin = html.toLowerCase().indexOf("</" + tag + ">", pos);
+        re.lastIndex = pos = fin < 0 ? html.length : fin + tag.length + 3;
+        continue;
+      }
+      const n = { tag, a: attributs(m[3]), enfants: [] };
+      courant().enfants.push(n);
+      if (!VIDES.has(tag) && !/\/\s*$/.test(m[3])) pile.push(n);
+    }
+    if (pos < html.length) courant().enfants.push({ texte: decoder(html.slice(pos)) });
+    return racine;
+  }
+  const classes = (n) => (n && n.a && n.a.class ? n.a.class.split(/\s+/) : []);
+  const a = (n, c) => classes(n).includes(c);
+  const texteDe = (n) => (n.texte != null ? n.texte : (n.enfants || []).map(texteDe).join(""));
+  function trouver(n, test, res) {
+    res = res || [];
+    if (n.tag && test(n)) res.push(n);
+    for (const e of n.enfants || []) trouver(e, test, res);
+    return res;
+  }
+
+  /* ------------------------------------------------------------------ XML */
+  const x = (s) =>
+    String(s == null ? "" : s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  function couleur(v) {
+    if (!v) return null;
+    v = v.trim().toLowerCase();
+    let m = /^#([0-9a-f]{3})$/.exec(v);
+    if (m) return m[1].split("").map((c) => c + c).join("").toUpperCase();
+    m = /^#([0-9a-f]{6})$/.exec(v);
+    if (m) return m[1].toUpperCase();
+    m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)$/.exec(v);
+    if (m) {
+      const al = m[4] == null ? 1 : Number(m[4]);
+      return [m[1], m[2], m[3]].map((c) => Math.round(Number(c) * al + 255 * (1 - al)).toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+    return null;
+  }
+  function styleCSS(n) {
+    const r = {};
+    for (const d of String((n.a && n.a.style) || "").split(";")) {
+      const i = d.indexOf(":");
+      if (i > 0) r[d.slice(0, i).trim().toLowerCase()] = d.slice(i + 1).trim();
+    }
+    return r;
+  }
+
+  /** Propriétés de paragraphe → <w:pPr> (ordre imposé par le schéma). */
+  function pPr(p) {
+    let s = "";
+    if (p.style) s += `<w:pStyle w:val="${p.style}"/>`;
+    if (p.keepNext) s += "<w:keepNext/>";
+    if (p.keepLines) s += "<w:keepLines/>";
+    if (p.saut) s += "<w:pageBreakBefore/>";
+    if (p.num) s += `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${p.num}"/></w:numPr>`;
+    if (p.bordures) s += `<w:pBdr>${p.bordures}</w:pBdr>`;
+    if (p.fond) s += `<w:shd w:val="clear" w:color="auto" w:fill="${p.fond}"/>`;
+    if (p.tabs) s += `<w:tabs>${p.tabs}</w:tabs>`;
+    if (p.avant != null || p.apres != null || p.interligne) s += `<w:spacing${p.avant != null ? ` w:before="${p.avant}"` : ""}${p.apres != null ? ` w:after="${p.apres}"` : ""}${p.interligne ? ` w:line="${p.interligne}" w:lineRule="auto"` : ""}/>`;
+    if (p.gauche || p.droite) s += `<w:ind${p.gauche ? ` w:left="${p.gauche}"` : ""}${p.droite ? ` w:right="${p.droite}"` : ""}/>`;
+    if (p.jc) s += `<w:jc w:val="${p.jc}"/>`;
+    return s ? `<w:pPr>${s}</w:pPr>` : "";
+  }
+  /** Propriétés de caractère → <w:rPr>. */
+  function rPr(f) {
+    let s = "";
+    if (f.gras) s += "<w:b/><w:bCs/>";
+    if (f.ital) s += "<w:i/><w:iCs/>";
+    if (f.maj) s += "<w:caps/>";
+    if (f.couleur) s += `<w:color w:val="${f.couleur}"/>`;
+    if (f.taille) s += `<w:sz w:val="${Math.round(f.taille * 2)}"/><w:szCs w:val="${Math.round(f.taille * 2)}"/>`;
+    if (f.fond) s += `<w:shd w:val="clear" w:color="auto" w:fill="${f.fond}"/>`;
+    return s ? `<w:rPr>${s}</w:rPr>` : "";
+  }
+  const run = (texte, f) => `<w:r>${rPr(f || {})}<w:t xml:space="preserve">${x(texte)}</w:t></w:r>`;
+  const bordure = (cote, coul, ep, espace) => `<w:${cote} w:val="single" w:sz="${ep || 4}" w:space="${espace || 1}" w:color="${coul}"/>`;
+
+  /* ------------------------------------------------------------------ conversion */
+  const EN_LIGNE = new Set(["#texte", "strong", "b", "em", "i", "span", "a", "br", "code", "sup", "sub", "small", "u"]);
+  const enLigne = (n) => n.texte != null || EN_LIGNE.has(n.tag);
+  const SECTIONS_SANS_SAUT = new Set(["s-cadre", "s-methode", "s-positions", "s-vigilance"]);
+
+  function Convertisseur(images) {
+    let numeros = 2; // 1 = puces ; listes numérotées : instances suivantes
+    const instancesNum = [];
+    let idDessin = 0;
+    const self = {};
+
+    /** Formatage de caractère induit par un élément en ligne. */
+    function formatEnLigne(n, f) {
+      const g = Object.assign({}, f);
+      const st = styleCSS(n);
+      if (n.tag === "strong" || n.tag === "b") g.gras = true;
+      if (n.tag === "em" || n.tag === "i") g.ital = true;
+      if (a(n, "a-completer")) Object.assign(g, { couleur: "B5413B", ital: true, gras: false });
+      if (a(n, "refs")) Object.assign(g, { couleur: GRIS, taille: Math.min(f.taille || 10.5, 8) });
+      if (a(n, "ref")) Object.assign(g, { couleur: BLEU, gras: true, taille: 11 });
+      if (a(n, "pastille")) Object.assign(g, { gras: true, taille: 7.5, couleur: couleur(st.color) || "FFFFFF", fond: couleur(st.background) || "8792A2" });
+      if (a(n, "source") || a(n, "detail")) Object.assign(g, { couleur: GRIS, ital: a(n, "source"), gras: false, taille: a(n, "detail") ? 9.5 : f.taille });
+      if (a(n, "valeur")) Object.assign(g, { taille: 20, gras: true, couleur: BLEU });
+      if (a(n, "non-analyse")) Object.assign(g, { couleur: "6B7280", ital: true });
+      if (st.color && !a(n, "pastille")) g.couleur = couleur(st.color) || g.couleur;
+      return g;
+    }
+    /** Suite de nœuds en ligne → runs (espaces normalisés comme en HTML). */
+    function runs(noeuds, f) {
+      const morceaux = [];
+      const parcourir = (n, g) => {
+        if (n.texte != null) {
+          morceaux.push({ t: n.texte.replace(/\s+/g, " "), f: g });
+          return;
+        }
+        if (n.tag === "br") {
+          morceaux.push({ br: true });
+          return;
+        }
+        const h = formatEnLigne(n, g);
+        if (a(n, "source") || a(n, "detail")) morceaux.push({ br: true });
+        if (a(n, "pastille")) morceaux.push({ t: " ", f: h });
+        for (const e of n.enfants) parcourir(e, h);
+        if (a(n, "pastille")) morceaux.push({ t: " ", f: h });
+      };
+      for (const n of noeuds) parcourir(n, f);
+      // Espaces de début / fin de paragraphe et autour des sauts de ligne.
+      let debut = true;
+      for (const m of morceaux) {
+        if (m.br) {
+          debut = true;
+          continue;
+        }
+        if (debut) m.t = m.t.replace(/^ +/, "");
+        if (m.t) debut = / $/.test(m.t);
+      }
+      for (let i = morceaux.length - 1; i >= 0; i--) {
+        if (morceaux[i].br) continue;
+        morceaux[i].t = morceaux[i].t.replace(/ +$/, "");
+        if (morceaux[i].t) break;
+      }
+      return morceaux.map((m) => (m.br ? "<w:r><w:br/></w:r>" : m.t ? run(m.t, m.f) : "")).join("");
+    }
+    const paragraphe = (p, contenu) => `<w:p>${pPr(p || {})}${contenu || ""}</w:p>`;
+
+    /** Contexte de bloc : propriétés de paragraphe et de caractère héritées. */
+    function blocs(noeuds, ctx) {
+      const out = [];
+      let tampon = [];
+      const vider = () => {
+        if (tampon.some((n) => (n.texte != null ? n.texte.trim() : true))) out.push(paragraphe(ctx.p, runs(tampon, ctx.f)));
+        tampon = [];
+      };
+      for (const n of noeuds) {
+        if (enLigne(n)) tampon.push(n);
+        else {
+          vider();
+          out.push(...bloc(n, ctx));
+        }
+      }
+      vider();
+      return out;
+    }
+
+    function bloc(n, ctx) {
+      const c = classes(n);
+      const p = (extra) => Object.assign({}, ctx.p, extra);
+      const f = (extra) => Object.assign({}, ctx.f, extra);
+      if (a(n, "ecran-seulement")) return [];
+      switch (n.tag) {
+        case "#racine":
+        case "html":
+        case "body":
+        case "main":
+        case "header":
+        case "article":
+        case "details":
+        case "div":
+        case "nav":
+        case "section":
+        case "figure":
+          return conteneur(n, ctx);
+        case "head":
+          return [];
+        case "h1":
+          return [paragraphe(p({ style: "Titre", jc: "left" }), runs(n.enfants, {}))];
+        case "h2": {
+          const saut = ctx.sautH2;
+          ctx.sautH2 = false;
+          return [paragraphe({ style: "Titre1", saut }, runs(n.enfants, {}))];
+        }
+        case "h3":
+          return [paragraphe({ style: "Titre2" }, runs(n.enfants, {}))];
+        case "summary":
+          return [paragraphe(p({ keepNext: true, jc: "left", avant: 80, apres: 40 }), runs(n.enfants, f({ gras: true })))];
+        case "figcaption":
+          return [paragraphe({ style: "Legende", jc: "left" }, runs(n.enfants, {}))];
+        case "p":
+          return [paragrapheClasse(n, ctx)];
+        case "ul":
+        case "ol":
+          return liste(n, ctx);
+        case "li":
+          return blocs(n.enfants, ctx);
+        case "table":
+          return [tableau(n, ctx)];
+        case "svg":
+          return [image(n, ctx)];
+        default:
+          return conteneur(n, ctx);
+      }
+    }
+
+    function paragrapheClasse(n, ctx) {
+      const c = classes(n);
+      const P = Object.assign({}, ctx.p);
+      const F = Object.assign({}, ctx.f);
+      if (c.includes("legende-tableau")) return paragraphe({ style: "Legende", keepNext: true, avant: 160, jc: "left" }, runs(n.enfants, {}));
+      if (c.includes("surtitre")) return paragraphe({ fond: BLEU, avant: 0, apres: 480, jc: "left" }, runs(n.enfants, { gras: true, maj: true, couleur: "FFFFFF", taille: 11 }));
+      if (c.includes("objet")) Object.assign(F, { taille: 15, couleur: "111827" }), Object.assign(P, { jc: "left", apres: 120 });
+      if (c.includes("communes")) Object.assign(F, { taille: 11.5, couleur: "374151" }), Object.assign(P, { jc: "left" });
+      if (c.includes("provisoire")) return paragraphe({ jc: "right", apres: 200 }, runs(n.enfants, { gras: true, maj: true, couleur: "B5413B", taille: 9 }));
+      if (c.includes("alerte")) Object.assign(P, { fond: "FFF7E6", bordures: ["top", "left", "bottom", "right"].map((k) => bordure(k, "E8C377", 6, 4)).join("") });
+      if (c.includes("rappel") || c.includes("note")) Object.assign(F, { ital: true, couleur: GRIS, taille: 9.5 });
+      if (c.includes("citation")) Object.assign(P, { gauche: 284, bordures: bordure("left", "C58A1C", 18, 8) }), Object.assign(F, { ital: true });
+      if (c.includes("sous-titre-liste")) Object.assign(P, { keepNext: true, avant: 60, apres: 40 }), Object.assign(F, { gras: true, taille: 9.5 });
+      if (c.includes("refs-bloc")) Object.assign(F, { taille: 9, couleur: "374151" });
+      if (c.includes("liste-figures")) Object.assign(F, { taille: 9.5, couleur: "6B7280" });
+      if (c.includes("vide") || c.includes("non-analyse")) Object.assign(F, { ital: true, couleur: "6B7280" });
+      if (c.includes("pieces")) Object.assign(F, { taille: 8.5, couleur: GRIS });
+      if (c.includes("nom")) Object.assign(F, { gras: true, taille: ctx.couverture ? 13 : F.taille });
+      if (c.includes("qualite")) Object.assign(F, { gras: true }), Object.assign(P, { avant: 240 });
+      if (c.includes("date-couverture")) Object.assign(F, { gras: true }), Object.assign(P, { avant: 160 });
+      if (c.includes("coordonnees")) Object.assign(F, { taille: 9.5, couleur: GRIS });
+      return paragraphe(P, runs(n.enfants, F));
+    }
+
+    function conteneur(n, ctx) {
+      const c = classes(n);
+      const sous = { p: Object.assign({}, ctx.p), f: Object.assign({}, ctx.f), couverture: ctx.couverture, sautH2: ctx.sautH2 };
+      let avant = [];
+      let apres = [];
+      if (n.tag === "section" && c.includes("section")) {
+        sous.sautH2 = !SECTIONS_SANS_SAUT.has(n.a.id);
+      }
+      if (n.tag === "nav") sous.sautH2 = true;
+      if (c.includes("couverture")) {
+        sous.couverture = true;
+        sous.p = { jc: "left", apres: 80 };
+        sous.f = { taille: 10.5 };
+      }
+      if (c.includes("filet")) return [paragraphe({ droite: 7500, bordures: bordure("bottom", "C58A1C", 18, 1), avant: 120, apres: 360 }, "")];
+      if (c.includes("tuiles") || c.includes("chiffres-couverture")) return [grilleTuiles(n, ctx)];
+      if (c.includes("auteur-couverture")) return [grilleColonnes(n.enfants.filter((e) => e.tag), sous, { haut: true })];
+      if (c.includes("encadre")) {
+        sous.p = Object.assign({}, sous.p, { fond: "F4F7FB", gauche: 113, bordures: bordure("left", BLEU, 24, 6) });
+      }
+      if (c.includes("fiche-contribution")) {
+        sous.f = Object.assign({}, sous.f, { taille: 9.5 });
+        sous.p = Object.assign({}, sous.p, { apres: 60 });
+        apres = [paragraphe({ apres: 120, bordures: bordure("bottom", "CBD5E1", 4, 1) }, "")];
+      }
+      if (n.tag === "header" && ctx.p) {
+        // En-tête de fiche : référence, canal, date, position sur une ligne.
+        const morceaux = [];
+        n.enfants.filter((e) => e.tag).forEach((e, i) => {
+          if (i) morceaux.push({ texte: "   ·   " });
+          morceaux.push(e);
+        });
+        return [paragraphe({ keepNext: true, avant: 160, apres: 60, bordures: bordure("top", "CBD5E1", 6, 4) }, runs(morceaux, { couleur: GRIS, taille: 9.5 }))];
+      }
+      if (c.includes("texte-integral")) {
+        sous.p = Object.assign({}, sous.p, { fond: "F8FAFC", gauche: 113, bordures: bordure("left", "CBD5E1", 18, 6), jc: "both" });
+        sous.f = Object.assign({}, sous.f, { taille: 9 });
+        // Les <br> du texte intégral deviennent des paragraphes distincts.
+        const lignes = [[]];
+        for (const e of n.enfants) {
+          if (e.tag === "br") lignes.push([]);
+          else lignes[lignes.length - 1].push(e);
+        }
+        return lignes.map((l) => paragraphe(Object.assign({}, sous.p, { apres: 40 }), runs(l, sous.f)));
+      }
+      if (c.includes("signature")) {
+        sous.p = Object.assign({}, sous.p, { jc: "center", gauche: 5200 });
+        avant = [paragraphe({}, ""), paragraphe({}, "")];
+      }
+      if (c.includes("cadre-signature")) return [paragraphe({ jc: "center", gauche: 5200, avant: 120 }, run("Signature", { couleur: "A0AEC0", taille: 8 })), paragraphe({}, ""), paragraphe({}, ""), paragraphe({}, "")];
+      if (c.includes("theme")) avant = [paragraphe({ apres: 0, bordures: bordure("top", "E2E8F0", 4, 1) }, "")];
+      if (n.tag === "nav") {
+        // Sommaire : titres, puis liste des chapitres.
+        const res = [];
+        for (const e of n.enfants) {
+          if (e.tag === "h2") res.push(paragraphe({ style: "Titre1", saut: true }, runs(e.enfants, {})));
+          else if (e.tag === "ul")
+            for (const li of e.enfants.filter((y) => y.tag === "li"))
+              res.push(paragraphe({ style: "Sommaire", gauche: a(li, "annexe") ? 284 : 0 }, runs(li.enfants, a(li, "annexe") ? { couleur: "374151", taille: 10 } : {})));
+          else if (e.tag) res.push(...bloc(e, sous));
+        }
+        return res;
+      }
+      return avant.concat(blocs(n.enfants, sous), apres);
+    }
+
+    function liste(n, ctx) {
+      let num = 1;
+      if (n.tag === "ol") {
+        num = numeros++;
+        instancesNum.push(num);
+      }
+      const res = [];
+      for (const li of n.enfants.filter((e) => e.tag === "li")) {
+        const sous = { p: Object.assign({}, ctx.p, { num, apres: 40, gauche: null }), f: Object.assign({}, ctx.f), couverture: ctx.couverture };
+        res.push(...blocs(li.enfants, sous));
+      }
+      return res;
+    }
+
+    function grilleTuiles(n, ctx) {
+      const cellules = n.enfants.filter((e) => e.tag);
+      const w = Math.floor(LARGEUR / cellules.length);
+      const tc = cellules
+        .map((cel) => {
+          const valeur = cel.enfants.find((e) => e.tag === "span" && (a(e, "valeur") || !cel.a.class));
+          const reste = cel.enfants.filter((e) => e !== valeur);
+          return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcBorders>${bordure("top", BLEU, 24)}${bordure("left", "CBD5E1")}${bordure("bottom", "CBD5E1")}${bordure("right", "CBD5E1")}</w:tcBorders><w:vAlign w:val="center"/></w:tcPr>${paragraphe({ jc: "center", apres: 0, avant: 80 }, runs(valeur ? valeur.enfants : [], { taille: 20, gras: true, couleur: BLEU }))}${paragraphe({ jc: "center", apres: 80 }, runs(reste, { taille: 9, couleur: GRIS }))}</w:tc>`;
+        })
+        .join("");
+      return `<w:tbl><w:tblPr><w:tblW w:w="${LARGEUR}" w:type="dxa"/><w:tblCellSpacing w:w="60" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cellules.map(() => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${tc}</w:tr></w:tbl>${paragraphe({ apres: 120 }, "")}`;
+    }
+    function grilleColonnes(colonnes, ctx, o) {
+      const largeurs = colonnes.length === 2 ? [Math.round(LARGEUR * 0.58), LARGEUR - Math.round(LARGEUR * 0.58)] : colonnes.map(() => Math.floor(LARGEUR / colonnes.length));
+      const tc = colonnes
+        .map((col, i) => {
+          const contenu = blocs(col.enfants, ctx).join("") || paragraphe({}, "");
+          const gauche = i && a(col, "destinataires") ? bordure("left", "CBD5E1", 4, 8) : "";
+          return `<w:tc><w:tcPr><w:tcW w:w="${largeurs[i]}" w:type="dxa"/>${gauche ? `<w:tcBorders>${gauche}</w:tcBorders>` : ""}<w:tcMar><w:left w:w="${i ? 220 : 0}" w:type="dxa"/></w:tcMar></w:tcPr>${contenu}</w:tc>`;
+        })
+        .join("");
+      return `<w:p>${pPr({ bordures: bordure("bottom", "CBD5E1", 4, 1), avant: 600, apres: 200 })}</w:p><w:tbl><w:tblPr><w:tblW w:w="${LARGEUR}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${largeurs.map((l) => `<w:gridCol w:w="${l}"/>`).join("")}</w:tblGrid><w:tr>${tc}</w:tr></w:tbl>`;
+    }
+
+    /** Largeurs de colonnes : selon le contenu (cellules numériques étroites, colonnes de réponse larges). */
+    function largeurs(lignes, nCol, tab) {
+      if (a(tab, "fiche") || a(tab, "couverture-infos")) {
+        const l0 = Math.round(LARGEUR * (a(tab, "fiche") ? 0.34 : 0.3));
+        return [l0, LARGEUR - l0];
+      }
+      const poids = new Array(nCol).fill(0);
+      const nb = new Array(nCol).fill(0);
+      for (const l of lignes) {
+        let i = 0;
+        for (const c of l.cellules) {
+          const span = Number(c.a.colspan || 1);
+          if (span === 1 && i < nCol) {
+            const t = texteDe(c).replace(/\s+/g, " ").trim().length;
+            const v = a(c, "reponse") ? 34 : c.tag === "th" ? Math.min(14, t * 0.6) : t;
+            poids[i] = Math.max(poids[i], 0) + Math.min(70, v);
+            nb[i] += 1;
+          }
+          i += span;
+        }
+      }
+      const moy = poids.map((p, i) => Math.max(a(tab, "croise") && i ? 9 : 4.5, nb[i] ? p / nb[i] : 8));
+      // Largeur minimale : le mot le plus long de la colonne ne doit pas être coupé.
+      const mini = new Array(nCol).fill(500);
+      const pt = a(tab, "annexe") ? 8 : 9;
+      for (const l of lignes) {
+        let i = 0;
+        for (const c of l.cellules) {
+          const span = Number(c.a.colspan || 1);
+          if (span === 1 && i < nCol && !a(c, "reponse")) {
+            const mots = texteDe(c).split(/\s+/).filter(Boolean);
+            const long = Math.max(0, ...mots.map((m) => m.length));
+            mini[i] = Math.max(mini[i], Math.min(2600, Math.round(long * pt * 11.5 + 260)));
+          }
+          i += span;
+        }
+      }
+      const total = moy.reduce((t, v) => t + v, 0);
+      let res = moy.map((v) => Math.round((LARGEUR * v) / total));
+      for (let tour = 0; tour < 4; tour++) {
+        const fixes = res.map((v, i) => v < mini[i]);
+        if (!fixes.some(Boolean)) break;
+        const pris = res.reduce((t, v, i) => t + (fixes[i] ? mini[i] : 0), 0);
+        const libres = res.reduce((t, v, i) => t + (fixes[i] ? 0 : v), 0) || 1;
+        res = res.map((v, i) => (fixes[i] ? mini[i] : Math.round((v * (LARGEUR - pris)) / libres)));
+      }
+      res[res.length - 1] += LARGEUR - res.reduce((t, v) => t + v, 0);
+      return res;
+    }
+
+    function tableau(tab, ctx) {
+      const lignes = [];
+      const collecter = (n, entete) => {
+        for (const e of n.enfants) {
+          if (e.tag === "thead") collecter(e, true);
+          else if (e.tag === "tbody" || e.tag === "tfoot") collecter(e, false);
+          else if (e.tag === "tr") lignes.push({ tr: e, entete, cellules: e.enfants.filter((c) => c.tag === "td" || c.tag === "th") });
+        }
+      };
+      collecter(tab, false);
+      const nCol = Math.max(1, ...lignes.map((l) => l.cellules.reduce((t, c) => t + Number(c.a.colspan || 1), 0)));
+      const L = largeurs(lignes, nCol, tab);
+      const sansBordure = a(tab, "couverture-infos");
+      const taille = a(tab, "annexe") ? 8 : sansBordure ? 10.5 : 9;
+      let rangCorps = 0;
+      const rangees = lignes
+        .map((l) => {
+          const pair = !l.entete && rangCorps++ % 2 === 1;
+          let col = 0;
+          const cellules = l.cellules
+            .map((c) => {
+              const span = Number(c.a.colspan || 1);
+              const w = L.slice(col, col + span).reduce((t, v) => t + v, 0);
+              col += span;
+              const st = styleCSS(c);
+              const entete = l.entete || (c.tag === "th" && !sansBordure);
+              let fond = null;
+              let F = { taille };
+              if (entete && l.entete) (fond = BLEU), (F = { taille, gras: true, couleur: "FFFFFF" });
+              else if (c.tag === "th" && a(tab, "fiche")) (fond = "F1F4F8"), (F = { taille, gras: true, couleur: "1F2937" });
+              else if (c.tag === "th" && sansBordure) F = { taille, couleur: GRIS };
+              else if (sansBordure) F = { taille, gras: true, couleur: "111827" };
+              if (a(l.tr, "groupe")) (fond = "E7EDF5"), (F = { taille, gras: true, couleur: BLEU });
+              if (a(l.tr, "total")) F.gras = true;
+              if (a(c, "gris")) (fond = "F1F4F8"), (F.couleur = "6B7280");
+              if (a(c, "zero")) F.couleur = "A0AEC0";
+              if (!fond && pair && !sansBordure && !a(c, "reponse")) fond = "F8FAFC";
+              if (st.background) fond = couleur(st.background) || fond;
+              if (st.color) F.couleur = couleur(st.color) || F.couleur;
+              const jc = a(c, "num") ? (a(tab, "croise") ? "center" : "right") : "left";
+              const contenu = blocs(c.enfants, { p: { jc, apres: 0, avant: 0 }, f: F }).join("") || paragraphe({ apres: 0 }, "");
+              const bords = sansBordure ? "" : a(l.tr, "total") ? `<w:tcBorders>${bordure("top", BLEU, 12)}</w:tcBorders>` : a(c, "reponse") ? `<w:tcBorders>${bordure("left", "CBD5E1", 4)}</w:tcBorders>` : "";
+              return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ""}${bords}${fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${fond}"/>` : ""}${l.entete ? '<w:vAlign w:val="bottom"/>' : ""}</w:tcPr>${contenu}</w:tc>`;
+            })
+            .join("");
+          return `<w:tr><w:trPr><w:cantSplit/>${l.entete ? "<w:tblHeader/>" : ""}</w:trPr>${cellules}</w:tr>`;
+        })
+        .join("");
+      const bordures = sansBordure ? "" : `<w:tblBorders>${bordure("bottom", "E2E8F0")}${bordure("insideH", "E2E8F0")}</w:tblBorders>`;
+      const marges = sansBordure ? '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar>' : '<w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="85" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar>';
+      return `<w:tbl><w:tblPr><w:tblW w:w="${LARGEUR}" w:type="dxa"/>${bordures}<w:tblLayout w:type="fixed"/>${marges}<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr><w:tblGrid>${L.map((v) => `<w:gridCol w:w="${v}"/>`).join("")}</w:tblGrid>${rangees}</w:tbl>${paragraphe({ apres: 80 }, "")}`;
+    }
+
+    function image(n) {
+      const img = images.get(n);
+      if (!img) return "";
+      const id = ++idDessin;
+      const cx = Math.round(img.largeurCm * EMU_CM);
+      const cy = Math.round(cx * (img.h / img.w));
+      const alt = x(n.a["aria-label"] || "Figure " + id);
+      return paragraphe(
+        { jc: "center", keepNext: true, avant: 120, apres: 60 },
+        `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Figure ${id}" descr="${alt}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="${img.nom}" descr="${alt}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${img.rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+      );
+    }
+
+    self.corps = (arbre) => blocs(arbre.enfants, { p: { jc: "both" }, f: {} }).join("");
+    self.instancesNum = () => instancesNum;
+    return self;
+  }
+
+  /* ------------------------------------------------------------------ parties fixes */
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const NS_DOC =
+    NS + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  const ENTETE_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+
+  function styles() {
+    const titre = (id, nom, taille, extra, niveau) =>
+      `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nom}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/>${extra || ""}${niveau != null ? `<w:outlineLvl w:val="${niveau}"/>` : ""}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${BLEU}"/><w:sz w:val="${taille * 2}"/><w:szCs w:val="${taille * 2}"/></w:rPr></w:style>`;
+    return `${ENTETE_XML}<w:styles ${NS}>
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:color w:val="1F2937"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="fr-FR" w:eastAsia="fr-FR" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl/></w:pPr></w:style>
+${titre("Titre", "Title", 28, '<w:spacing w:before="120" w:after="240"/>')}
+${titre("Titre1", "heading 1", 15, `<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${BLEU}"/></w:pBdr><w:spacing w:before="360" w:after="200"/>`, 0)}
+${titre("Titre2", "heading 2", 12, '<w:spacing w:before="280" w:after="100"/>', 1)}
+<w:style w:type="paragraph" w:styleId="Legende"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="60" w:after="160"/></w:pPr><w:rPr><w:color w:val="374151"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:pPr><w:pBdr><w:bottom w:val="dotted" w:sz="4" w:space="2" w:color="CBD5E1"/></w:pBdr><w:spacing w:after="80"/></w:pPr><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="EnTete"><w:name w:val="header"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:color w:val="6B7280"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="PiedDePage"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:color w:val="6B7280"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>
+<w:style w:type="table" w:default="1" w:styleId="TableauNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+</w:styles>`;
+  }
+  function numerotation(instances) {
+    const niveau = (fmt, texte) =>
+      `<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${texte}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="397" w:hanging="284"/></w:pPr>${fmt === "bullet" ? '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>' : ""}</w:lvl>`;
+    return `${ENTETE_XML}<w:numbering ${NS}>
+<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>${niveau("bullet", "•")}</w:abstractNum>
+<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="singleLevel"/>${niveau("decimal", "%1.")}</w:abstractNum>
+<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
+${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join("\n")}
+</w:numbering>`;
+  }
+  const champ = (code) =>
+    `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+  const entete = (titre) => `${ENTETE_XML}<w:hdr ${NS}><w:p><w:pPr><w:pStyle w:val="EnTete"/><w:jc w:val="right"/></w:pPr>${run(titre)}</w:p></w:hdr>`;
+  const pied = (texte) =>
+    `${ENTETE_XML}<w:ftr ${NS}><w:p><w:pPr><w:pStyle w:val="PiedDePage"/><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="${LARGEUR}"/></w:tabs></w:pPr>${run(texte)}<w:r><w:tab/></w:r>${run("Page ")}${champ("PAGE")}${run(" / ")}${champ("NUMPAGES")}</w:p></w:ftr>`;
+
+  /* ------------------------------------------------------------------ assemblage */
+  /**
+   * html → Promise<Uint8Array> (.docx).
+   * options.rasteriser(svg, largeurPx, hauteurPx) → Promise<Uint8Array PNG>.
+   */
+  async function versDOCX(html, options) {
+    const o = Object.assign({ rasteriser: null }, options);
+    const arbre = analyser(html);
+    const titre = (/<title>([\s\S]*?)<\/title>/i.exec(html) || [])[1];
+    const titreDoc = titre ? decoder(titre).trim() : "Synthèse des observations du public";
+    // Graphiques : conversion préalable (asynchrone) en PNG.
+    const svgs = trouver(arbre, (n) => n.tag === "svg");
+    const images = new Map();
+    const medias = [];
+    let i = 0;
+    for (const n of svgs) {
+      const vb = String(n.a.viewbox || "").split(/[\s,]+/).map(Number);
+      const w = vb[2] || 680;
+      const h = vb[3] || 300;
+      if (!o.rasteriser) continue;
+      let png;
+      try {
+        png = await o.rasteriser(n.brut, w, h);
+      } catch (e) {
+        png = null;
+      }
+      if (!png) continue;
+      i += 1;
+      const nom = "graphique" + i + ".png";
+      images.set(n, { nom, rid: "rIdImg" + i, w, h, largeurCm: Math.min(16.5, 16.5 * (w / 680)) });
+      medias.push({ nom: "word/media/" + nom, contenu: png, rid: "rIdImg" + i });
+    }
+    const conv = Convertisseur(images);
+    const corps = conv.corps(arbre);
+    const piedTexte = titreDoc.length > 95 ? titreDoc.slice(0, 94) + "…" : titreDoc;
+    const document = `${ENTETE_XML}<w:document ${NS_DOC}><w:body>${corps}<w:sectPr><w:headerReference w:type="default" r:id="rIdEntete"/><w:footerReference w:type="default" r:id="rIdPied"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1077" w:right="907" w:bottom="1134" w:left="907" w:header="510" w:footer="510" w:gutter="0"/><w:cols w:space="708"/><w:titlePg/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
+    const maintenant = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    const fichiers = [
+      {
+        nom: "[Content_Types].xml",
+        contenu: `${ENTETE_XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`
+      },
+      {
+        nom: "_rels/.rels",
+        contenu: `${ENTETE_XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`
+      },
+      {
+        nom: "docProps/core.xml",
+        contenu: `${ENTETE_XML}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(titreDoc)}</dc:title><dc:subject>Synthèse des observations du public — enquête publique</dc:subject><dc:language>fr-FR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:modified></cp:coreProperties>`
+      },
+      {
+        nom: "docProps/app.xml",
+        contenu: `${ENTETE_XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Kit Analyse des observations — Campus IAlès</Application></Properties>`
+      },
+      {
+        nom: "word/_rels/document.xml.rels",
+        contenu: `${ENTETE_XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdEntete" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdPied" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${medias.map((m) => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.nom.split("/").pop()}"/>`).join("")}</Relationships>`
+      },
+      { nom: "word/document.xml", contenu: document },
+      { nom: "word/styles.xml", contenu: styles() },
+      { nom: "word/numbering.xml", contenu: numerotation(conv.instancesNum()) },
+      {
+        nom: "word/settings.xml",
+        contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
+      },
+      { nom: "word/header1.xml", contenu: entete("Synthèse des observations du public") },
+      { nom: "word/footer1.xml", contenu: pied(piedTexte) }
+    ].concat(medias.map((m) => ({ nom: m.nom, contenu: m.contenu })));
+    return Formats.creerZIP(fichiers);
+  }
+
+  /** Conversion SVG → PNG dans le navigateur (canevas, résolution ×3 pour l'impression). */
+  function rasteriserNavigateur(svg, w, h) {
+    return new Promise((resoudre, rejeter) => {
+      const echelle = 3;
+      const source = svg.replace(/<svg\b([^>]*)>/, (m, attrs) => `<svg${attrs.replace(/\swidth="[^"]*"/, "").replace(/\sheight="[^"]*"/, "")} width="${w}" height="${h}">`);
+      const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = Math.round(w * echelle);
+          c.height = Math.round(h * echelle);
+          const g = c.getContext("2d");
+          g.fillStyle = "#ffffff";
+          g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(async (b) => {
+            if (!b) return rejeter(new Error("conversion du graphique impossible"));
+            resoudre(new Uint8Array(await b.arrayBuffer()));
+          }, "image/png");
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          rejeter(e);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        rejeter(new Error("graphique illisible"));
+      };
+      img.src = url;
+    });
+  }
+
+  return { versDOCX, rasteriserNavigateur, analyser };
 });
 
 </script>
@@ -8495,12 +10162,30 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
     async ecrire(nom, valeur) {
       if (kit.actif) {
         const corps = typeof valeur === "string" ? valeur : JSON.stringify(valeur);
-        const r = await fetch("api/donnees/" + encodeURIComponent(nom), {
-          method: "PUT",
-          headers: { "Content-Type": "application/octet-stream", "X-Kit": "1" },
-          body: corps
+        // Écritures d’un même fichier en file d’attente (jamais deux en parallèle),
+        // avec nouvelles tentatives si le fichier est momentanément verrouillé (503 :
+        // antivirus, indexation, clé USB lente) ou si la connexion locale échoue.
+        const precedente = Stockage.files[nom] || Promise.resolve();
+        const tache = precedente.catch(() => {}).then(async () => {
+          let dernier = "";
+          for (let essai = 0; essai < 6; essai++) {
+            if (essai) await new Promise((res) => setTimeout(res, 250 * essai));
+            let r;
+            try {
+              r = await fetch("api/donnees/" + encodeURIComponent(nom), {
+                method: "PUT",
+                headers: { "Content-Type": "application/octet-stream", "X-Kit": "1" },
+                body: corps
+              });
+            } catch (e) { dernier = "serveur injoignable"; continue; }
+            if (r.ok) return;
+            dernier = String(r.status);
+            if (r.status !== 503 && r.status !== 500) break;
+          }
+          throw new Error("écriture impossible dans le dossier « donnees » (" + dernier + ")");
         });
-        if (!r.ok) throw new Error("écriture impossible dans le dossier « donnees » (" + r.status + ")");
+        Stockage.files[nom] = tache;
+        try { await tache; } finally { if (Stockage.files[nom] === tache) delete Stockage.files[nom]; }
         return;
       }
       // Vitrine : rien n’est écrit durablement (aucune donnée personnelle dans le navigateur).
@@ -8514,7 +10199,8 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       }
       delete Stockage.memoire[nom];
     },
-    memoire: {}
+    memoire: {},
+    files: {}
   };
 
   const minuteriesMiroir = {};
@@ -8784,9 +10470,10 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   function majAvertissementMode() {
     const mode = dossier && Object.keys(dossier.resultats).length ? dossier.mode : modeChoisi();
     $("avertissement-mode").textContent = A.AVERTISSEMENTS[mode];
-    $("avertissement-mode").className = "avertissement-rgpd " + (mode === "anonymisation" ? "irreversible" : "");
+    $("avertissement-mode").className = "avertissement-rgpd " + (mode === "anonymisation" || mode === "parcellaire" ? "irreversible" : "");
     $("options-pseudo").hidden = mode !== "pseudonymisation";
     $("options-anon").hidden = mode !== "anonymisation";
+    $("options-communes").hidden = mode === "parcellaire";
     $("bloc-phrase").hidden = !$("conserver-table").checked;
     const verrou = Boolean(dossier && Object.keys(dossier.resultats).length);
     document.querySelectorAll("input[name=mode-traitement]").forEach((r) => {
@@ -8795,6 +10482,12 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
     });
     $("conserver-table").disabled = verrou;
     $("generaliser-date-depot").disabled = verrou;
+    $("conserver-personnes-morales").disabled = verrou;
+    $("localisation-rue").disabled = verrou;
+    if (verrou) {
+      $("conserver-personnes-morales").checked = Boolean(dossier.options.conserverPersonnesMorales);
+      $("localisation-rue").checked = Boolean(dossier.options.localisationRue);
+    }
   }
   document.querySelectorAll("input[name=mode-traitement]").forEach((r) => r.addEventListener("change", majAvertissementMode));
   $("conserver-table").addEventListener("change", majAvertissementMode);
@@ -8819,7 +10512,65 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
     }
     $("btn-importer").disabled = !kit.actif;
     $("btn-importer").title = kit.actif ? "" : "Import de fichiers réservé au kit local (protection des données)";
+    majAccueilIA();
   }
+
+  /* ---------- Accueil : choix du modèle et arrêt du kit ---------- */
+  function majAccueilIA() {
+    const ia = IA();
+    const source = $("ollama-modele");
+    const cible = $("accueil-modele");
+    if (!source || !cible) return;
+    // Même liste que « Paramètres IA » (copie des options, sans données).
+    const options = [...source.options].map((o) => [o.value, o.textContent]);
+    if (JSON.stringify(options) !== JSON.stringify([...cible.options].map((o) => [o.value, o.textContent]))) {
+      cible.innerHTML = "";
+      for (const [v, t] of options) cible.appendChild(el("option", { value: v, texte: t }));
+    }
+    cible.value = source.value;
+    cible.disabled = !options.length;
+    const badge = $("accueil-ia-etat");
+    const pret = ia && ia.ollamaPret();
+    badge.textContent = pret ? "✓ Prête (Ollama, sur ce poste)" : ia && ia.etat.ollamaDetecte ? "Aucun modèle choisi" : "✗ IA locale non détectée — voir « Installation »";
+    badge.className = "badge " + (pret ? "badge-ok" : "badge-erreur");
+    $("bloc-arreter-kit").hidden = !kit.actif;
+  }
+  $("accueil-modele").addEventListener("change", (ev) => {
+    const source = $("ollama-modele");
+    source.value = ev.target.value;
+    source.dispatchEvent(new Event("change", { bubbles: true }));
+    setTimeout(majIndicateurLocal, 50);
+  });
+  new MutationObserver(majAccueilIA).observe($("ollama-modele"), { childList: true });
+  $("ollama-modele").addEventListener("change", () => setTimeout(majAccueilIA, 50));
+
+  $("btn-arreter-kit").addEventListener("click", async () => {
+    const enCours = traitementEnCours || (IA() && IA().etat.lotEnCours);
+    const ok = await confirmer({
+      titre: "Arrêter le kit",
+      texte:
+        (enCours ? "Un traitement est en cours : il sera interrompu (ce qui est déjà fait est enregistré). " : "") +
+        "Le serveur local et l’IA intégrée au kit vont s’arrêter et libérer la mémoire. Vos données restent dans le dossier « donnees ». Pour relancer le kit : double-cliquez sur demarrer.bat.",
+      bouton: "Arrêter le kit"
+    });
+    if (!ok) return;
+    // Laisse partir les dernières sauvegardes en attente avant l’arrêt.
+    await Promise.all(Object.values(Stockage.files)).catch(() => {});
+    try {
+      const r = await fetch("api/arreter", { method: "POST", headers: { "X-Kit": "1" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+    } catch (e) {
+      toast("Arrêt impossible depuis l’application (" + e.message + ") : fermez la fenêtre noire du kit, puis lancez arreter.bat.");
+      return;
+    }
+    document.querySelector("main").innerHTML = "";
+    document.querySelector("main").appendChild(
+      el("section", { classe: "carte" }, [
+        el("h2", { texte: "Le kit est arrêté" }),
+        el("p", { texte: "Le serveur local et l’IA intégrée sont arrêtés ; vos données sont conservées. Vous pouvez fermer cet onglet. Pour reprendre, double-cliquez sur demarrer.bat dans le dossier du kit." })
+      ])
+    );
+  });
 
   async function sauverDossier() {
     if (!dossier) return;
@@ -8849,10 +10600,133 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
     $("btn-traiter").disabled = !n || traitees >= n;
   }
 
-  async function chargerFichierObservations(nom, contenu) {
+  /* ---------- Correspondance des colonnes (fenêtre de choix, à la manière de CADEPOTE) ---------- */
+  const MODELE_PUBLILEGAL = {
+    reference: ["ID Unique"],
+    date: ["Date de dépôt"],
+    auteur: ["Nom", "Prénom"],
+    organisme: ["Organisme"],
+    objet: ["Objet de la contribution"],
+    texte: ["Texte de la contribution"],
+    lieu: ["Adresse", "Ville", "Code postal"],
+    emplacement: ["Emplacement (déposant)"],
+    parcelle: ["Référence parcellaire"],
+    themeDeclare: ["Thématique(s) (déposant)"],
+    pieces: ["Pièce(s) jointes"],
+    canal: ["Provenance"],
+    typologie: ["Typologie du déposant"]
+  };
+
+  function dialogueCorrespondance(nom, tableau, encodage) {
+    const auto = F.correspondreColonnes(tableau.colonnes);
+    return ouvrirDialogue("Correspondance des colonnes — " + nom, (corps, boutons, fermer) => {
+      corps.appendChild(
+        el("p", {
+          texte:
+            tableau.lignes.length + " ligne" + (tableau.lignes.length > 1 ? "s" : "") + ", " + tableau.colonnes.length + " colonnes" +
+            (encodage ? " — encodage détecté : " + encodage : "") +
+            ". Indiquez pour chaque rubrique la colonne du fichier qui la contient. Seul le texte est obligatoire ; les colonnes non choisies ne sont pas importées."
+        })
+      );
+      const selects = {};
+      const exemple = (col) => {
+        const v = (tableau.lignes.find((l) => String(l[col] || "").trim()) || {})[col];
+        return v ? " — ex. « " + String(v).replace(/\s+/g, " ").slice(0, 28) + (String(v).length > 28 ? "…" : "") + " »" : " — (vide)";
+      };
+      const grille = el("div", { classe: "grille-correspondance" });
+      for (const champ of F.CHAMPS_IMPORT) {
+        selects[champ.cle] = [];
+        const ligne = el("div", { classe: "ligne-correspondance" });
+        const id = "corr-" + champ.cle;
+        ligne.appendChild(el("label", { for: id, texte: champ.libelle + (champ.obligatoire ? " *" : champ.recommande ? " (recommandé)" : "") }));
+        const zone = el("div", { classe: "choix-correspondance" });
+        for (let k = 0; k < (champ.max || 1); k++) {
+          const s = el("select", { id: k ? id + "-" + k : id, "aria-label": champ.libelle + (k ? " (colonne " + (k + 1) + ")" : "") });
+          s.appendChild(el("option", { value: "", texte: k ? "+ autre colonne (facultatif)" : "— aucune —" }));
+          for (const c of tableau.colonnes) s.appendChild(el("option", { value: c, texte: c + exemple(c) }));
+          selects[champ.cle].push(s);
+          zone.appendChild(s);
+        }
+        ligne.appendChild(zone);
+        grille.appendChild(ligne);
+      }
+      corps.appendChild(grille);
+      const bilan = el("p", { classe: "retour", role: "status" });
+      corps.appendChild(bilan);
+      const lire = () => {
+        const corr = {};
+        for (const [cle, liste] of Object.entries(selects)) {
+          const cols = liste.map((s) => s.value).filter(Boolean);
+          if (cols.length) corr[cle] = Array.from(new Set(cols));
+        }
+        return corr;
+      };
+      const majBilan = () => {
+        const corr = lire();
+        if (!corr.texte) {
+          bilan.className = "retour retour-erreur";
+          bilan.textContent = "Choisissez la colonne du texte des observations (obligatoire).";
+          return;
+        }
+        const n = tableau.lignes.filter((l) => corr.texte.some((c) => String(l[c] || "").trim())).length;
+        const manquants = ["reference", "date", "auteur"].filter((c) => !corr[c]).map((c) => F.CHAMPS_IMPORT.find((x) => x.cle === c).libelle.toLowerCase());
+        bilan.className = "retour retour-ok";
+        bilan.textContent =
+          "✓ " + n + " observation" + (n > 1 ? "s" : "") + " avec texte." +
+          (manquants.length ? " Non renseigné (facultatif) : " + manquants.join(", ") + (manquants.includes("référence (identifiant)") ? " — des références OBS-001… seront attribuées." : ".") : "");
+      };
+      const appliquer = (corr) => {
+        for (const [cle, liste] of Object.entries(selects)) {
+          const cols = (corr[cle] || []).filter((c) => tableau.colonnes.includes(c));
+          liste.forEach((s, k) => (s.value = cols[k] || ""));
+        }
+        majBilan();
+      };
+      grille.addEventListener("change", majBilan);
+      appliquer(auto);
+      const publilegal = tableau.colonnes.includes("ID Unique") && tableau.colonnes.includes("Texte de la contribution");
+      boutons.append(
+        boutonDialogue("Annuler", "doux", () => fermer(null)),
+        boutonDialogue("Détection automatique", "doux", () => appliquer(auto)),
+        boutonDialogue("Modèle Publilégal" + (publilegal ? " ✓" : ""), "doux", () => {
+          appliquer(MODELE_PUBLILEGAL);
+          if (!publilegal) toast("Les en-têtes Publilégal n’ont pas tous été trouvés dans ce fichier");
+        }),
+        boutonDialogue("Importer", "principal", () => {
+          const corr = lire();
+          if (!corr.texte) {
+            majBilan();
+            return;
+          }
+          fermer(corr);
+        })
+      );
+    });
+  }
+
+  /** Lecture d’un fichier choisi : XLSX, CSV (UTF-8 ou ANSI), JSON ou TXT. */
+  async function lireFichierImport(f) {
+    const ext = f.name.toLowerCase().split(".").pop();
+    const octets = new Uint8Array(await f.arrayBuffer());
+    if (ext === "xlsx") return { tableau: await F.lireXLSX(octets), encodage: "" };
+    if (ext === "xls" || ext === "ods") throw new Error("format ." + ext + " non pris en charge : enregistrez le classeur au format .xlsx ou CSV");
+    const d = F.decoderTexte(octets);
+    if (ext === "json" || ext === "txt") return { texte: d.texte, encodage: d.encodage };
+    return { tableau: F.lireCSV(d.texte), encodage: d.encodage };
+  }
+
+  async function chargerFichierObservations(nom, contenu, encodage) {
     let obs;
     try {
-      obs = F.importerObservations(nom, contenu);
+      if (contenu && typeof contenu === "object") {
+        // Tableau (CSV ou XLSX) : l’utilisateur valide ou corrige la correspondance des colonnes.
+        if (!contenu.colonnes.length || !contenu.lignes.length) throw new Error("le fichier ne contient aucune ligne de données");
+        const corr = await dialogueCorrespondance(nom, contenu, encodage);
+        if (!corr) return;
+        obs = F.importerObservations(nom, contenu, corr);
+      } else {
+        obs = F.importerObservations(nom, contenu);
+      }
     } catch (e) {
       toast("Import impossible : " + e.message);
       return;
@@ -8883,7 +10757,15 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   $("fichier-observations").addEventListener("change", async (ev) => {
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
-    if (f) await chargerFichierObservations(f.name, await f.text());
+    if (!f) return;
+    let lu;
+    try {
+      lu = await lireFichierImport(f);
+    } catch (e) {
+      toast("Import impossible : " + e.message);
+      return;
+    }
+    await chargerFichierObservations(f.name, lu.tableau || lu.texte, lu.encodage);
   });
   $("btn-exemple-fictif").addEventListener("click", async () => {
     try {
@@ -8948,6 +10830,16 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
         });
         if (!ok) return;
         dossier.options = { generaliserDateDepot: $("generaliser-date-depot").checked };
+      } else if (dossier.mode === "parcellaire") {
+        const ok = await confirmer({
+          titre: "Profil « enquête parcellaire »",
+          texte: A.AVERTISSEMENTS.parcellaire,
+          caseACocher: "Ces données resteront à usage interne : aucune publication en ligne.",
+          bouton: "Lancer le traitement"
+        });
+        if (!ok) return;
+        dossier.options = {};
+        table = new A.Correspondance();
       } else {
         dossier.options = { tableConservee: $("conserver-table").checked };
         if (dossier.options.tableConservee) {
@@ -8968,6 +10860,10 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
         table = new A.Correspondance();
       }
       majAvertissementMode();
+    }
+    if (dossier.mode !== "parcellaire") {
+      dossier.options.conserverPersonnesMorales = premiereFois ? $("conserver-personnes-morales").checked : Boolean(dossier.options.conserverPersonnesMorales);
+      dossier.options.localisationRue = premiereFois ? $("localisation-rue").checked : Boolean(dossier.options.localisationRue);
     }
     if (!(await preparerTable())) return;
 
@@ -8998,7 +10894,9 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
               mode: dossier.mode,
               appelModele: (m, opt) => ia.appelLocal(m, opt),
               table,
-              generaliserDateDepot: dossier.options.generaliserDateDepot !== false
+              generaliserDateDepot: dossier.options.generaliserDateDepot !== false,
+              conserverPersonnesMorales: dossier.options.conserverPersonnesMorales,
+              localisationRue: dossier.options.localisationRue
             });
             r.modele = modele;
             dossier.resultats[o.reference] = r;
@@ -9073,12 +10971,73 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       zone.appendChild(el("p", { classe: "note-normale", texte: "Pseudonymisation : " + r.quasiIdentifiantsConserves + " quasi-identifiant(s) (fonction, date, parcelle, lieu, santé…) ont été volontairement conservés. Les données restent personnelles." }));
     }
     rendreRelecture();
+    rendreContributeurs();
+  }
+
+  /* ---------- Regroupement par contributeur (pseudonymisation) ---------- */
+  function rendreContributeurs() {
+    const section = $("section-contributeurs");
+    const liste = resultatsListe();
+    section.hidden = !(dossier && dossier.mode === "pseudonymisation" && liste.length);
+    if (section.hidden) return;
+    const groupes = A.regrouperParContributeur(liste);
+    const nommes = groupes.filter((g) => g.pseudo);
+    const multiples = nommes.filter((g) => g.references.length > 1);
+    $("resume-contributeurs").className = "retour retour-ok";
+    $("resume-contributeurs").textContent =
+      nommes.length + " contributeur" + (nommes.length > 1 ? "s" : "") + " identifié" + (nommes.length > 1 ? "s" : "") + " pour " + liste.length + " observations" +
+      (multiples.length ? " — " + multiples.length + (multiples.length > 1 ? " ont" : " a") + " déposé plusieurs contributions." : ".") +
+      (groupes.some((g) => !g.pseudo) ? " Les observations sans auteur sont regroupées en fin de tableau." : "");
+    const corps = $("corps-contributeurs");
+    corps.innerHTML = "";
+    for (const g of groupes) {
+      const action = el("td");
+      if (g.pseudo && nommes.length > 1) {
+        const choix = el("select", { "aria-label": "Même personne que (pour " + g.pseudo + ")" }, [el("option", { value: "", texte: "Même personne que…" })]);
+        for (const autre of nommes) if (autre.pseudo !== g.pseudo) choix.appendChild(el("option", { value: autre.pseudo, texte: autre.pseudo + " (" + autre.references.length + ")" }));
+        const bouton = el("button", { type: "button", classe: "petit", texte: "Fusionner", onclick: () => choix.value && fusionner(choix.value, g.pseudo) });
+        action.append(choix, " ", bouton);
+      }
+      corps.appendChild(
+        el("tr", {}, [
+          el("th", { scope: "row", texte: g.pseudo || "Sans auteur identifié" }),
+          el("td", { texte: String(g.references.length) }),
+          el("td", { texte: g.references.join(", ") }),
+          el("td", { texte: g.canaux.join(", ") || "—" }),
+          action
+        ])
+      );
+    }
+  }
+
+  async function fusionner(garde, absorbe) {
+    const ok = await confirmer({
+      titre: "Fusionner deux pseudonymes",
+      texte:
+        "Toutes les mentions de " + absorbe + " seront remplacées par " + garde + " dans les observations traitées" +
+        (dossier.options.tableConservee ? " et dans le tableau de correspondance chiffré" : "") +
+        ". Ne fusionnez que si vous êtes certain qu’il s’agit de la même personne : l’opération ne peut pas être annulée automatiquement.",
+      bouton: "Fusionner"
+    });
+    if (!ok) return;
+    const resultats = Object.values(dossier.resultats);
+    const avant = {};
+    for (const r of resultats) avant[r.reference] = r.texte;
+    const modifiees = A.fusionnerPseudonymes(resultats, garde, absorbe, table);
+    const textes = {};
+    for (const ref of modifiees) textes[ref] = [avant[ref], dossier.resultats[ref].texte];
+    if (IA() && IA().fusionPseudonymes) IA().fusionPseudonymes(absorbe, garde, textes);
+    dossier.fusions = (dossier.fusions || []).concat([{ garde, absorbe, date: new Date().toISOString() }]);
+    await sauverDossier();
+    journal("Fusion de pseudonymes : " + absorbe + " → " + garde + " (" + modifiees.length + " observation(s))");
+    rendreRapport();
+    toast(absorbe + " fusionné avec " + garde + " (" + modifiees.length + " observation" + (modifiees.length > 1 ? "s" : "") + ")");
   }
   $("btn-rapport-json").addEventListener("click", () => telecharger("rapport-traitement-" + dateFichier() + ".json", JSON.stringify(rapportCourant(), null, 2), "application/json"));
   $("btn-rapport-txt").addEventListener("click", () => {
     const r = rapportCourant();
     const l = [
-      "RAPPORT DE TRAITEMENT — " + (r.mode === "anonymisation" ? "ANONYMISATION IRRÉVERSIBLE" : "PSEUDONYMISATION"),
+      "RAPPORT DE TRAITEMENT — " + (r.mode === "anonymisation" ? "ANONYMISATION IRRÉVERSIBLE" : r.mode === "parcellaire" ? "ENQUÊTE PARCELLAIRE (données nominatives conservées)" : "PSEUDONYMISATION"),
       "Date : " + horodatage(),
       "Modèle local : " + r.modele,
       "Observations traitées : " + r.observationsTraitees + " / " + r.observationsImportees,
@@ -9149,6 +11108,12 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       ])
     );
     if (r.objet) carte.appendChild(el("p", { classe: "objet-observation" }, [document.createTextNode("Objet : "), texteSurligne(r.objet, r.residus)]));
+    // Champs complémentaires traités (import Publilégal…) : à relire comme le texte.
+    for (const [cle, libelle] of [["organisme", "Organisme"], ["lieu", "Localisation du déposant"], ["emplacement", "Emplacement concerné"], ["parcelle", "Référence parcellaire"]]) {
+      if (r[cle]) carte.appendChild(el("p", { classe: "objet-observation" }, [document.createTextNode(libelle + " : "), texteSurligne(r[cle], r.residus)]));
+    }
+    const meta = [r.themeDeclare ? "Thème déclaré : " + r.themeDeclare : "", r.canal ? "Provenance : " + r.canal : "", r.pieces ? r.pieces : ""].filter(Boolean);
+    if (meta.length) carte.appendChild(el("p", { classe: "aide", texte: meta.join(" · ") }));
     const bloc = el("div", { classe: "texte-observation" }, [texteSurligne(r.texte, r.residus)]);
     carte.appendChild(bloc);
 
@@ -9376,6 +11341,18 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       date: r.date,
       objet: r.objet,
       lieu: r.lieu,
+      // Contexte transmis à l’IA avec le texte (version traitée) : localisation, parcelle, organisme, pièces jointes.
+      contexte: [
+        r.organisme ? "Organisme : " + r.organisme : "",
+        r.typologie ? "Typologie du déposant : " + r.typologie : "",
+        r.emplacement ? "Emplacement concerné : " + r.emplacement : "",
+        r.lieu ? "Localisation du déposant : " + r.lieu : "",
+        r.parcelle ? "Référence parcellaire : " + r.parcelle : "",
+        r.pieces ? "Pièces jointes : " + r.pieces + " (non transmises)" : ""
+      ].filter(Boolean).join("\n"),
+      themeDeclare: r.themeDeclare || "",
+      canal: r.canal || "",
+      organisme: r.organisme || "",
       texte: r.texte,
       modeTraitement: r.mode,
       statutTraitement: r.statut
@@ -9457,7 +11434,7 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       return { colonnes, lignes, nominatif: false, source };
     }
     if (auteur) colonnes.splice(2, 0, { cle: "auteur", titre: "Auteur" });
-    return { colonnes, lignes, nominatif: nominatif || (auteur && source !== "registre" && lignes.some((l) => l.mode && /pseudonymisation|original/.test(l.mode))), source };
+    return { colonnes, lignes, nominatif: nominatif || (auteur && source !== "registre" && lignes.some((l) => l.mode && /pseudonymisation|original/.test(l.mode))) || lignes.some((l) => /parcellaire/.test(l.mode || "")), source };
   }
 
   function majResumeExport() {
@@ -9756,7 +11733,7 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       titre: "Supprimer le modèle " + m.modele,
       texte:
         "Le modèle sera supprimé de ce poste et libérera environ " + m.taille.toLocaleString("fr-FR") + " Go." +
-        (m.inclus ? " Ce modèle fait partie du kit livré : « verifier-integrite.bat » signalera ses fichiers comme manquants." : "") +
+        (m.inclus ? " Ce modèle fait partie du kit livré : « autres-outils\\verifier-integrite.bat » signalera ses fichiers comme manquants." : "") +
         " Vous pourrez le télécharger à nouveau plus tard (Internet nécessaire).",
       bouton: "Supprimer"
     });
@@ -9862,45 +11839,148 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
    * Rapport de synthèse des observations (autorité organisatrice, tribunal administratif)
    * ========================================================================= */
   const CLE_RAPPORT = "iales.rapport.infos";
-  const CHAMPS_RAPPORT = {
-    objet: "rapport-objet",
-    periode: "rapport-periode",
-    autorite: "rapport-autorite",
-    arrete: "rapport-arrete",
-    designation: "rapport-designation",
-    commissaire: "rapport-commissaire",
-    maitreOuvrage: "rapport-maitre-ouvrage",
-    lieux: "rapport-lieux",
-    cadreJuridique: "rapport-cadre",
-    lieuRapport: "rapport-lieu-signature",
-    dateRapport: "rapport-date"
-  };
+  const RS = () => window.RapportSynthese;
   function infosRapportParDefaut() {
     const meta = (typeof OBSERVATIONS_REGISTRE !== "undefined" && OBSERVATIONS_REGISTRE.meta) || {};
     const dates = String(meta.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
     return {
       objet: typeof TITRE_ENQUETE !== "undefined" ? TITRE_ENQUETE : "",
-      periode: dates.length === 2 ? "du " + dates[0] + " au " + dates[1] : "",
-      cadreJuridique: "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants"
+      dateDebut: dates.length === 2 && RS() ? RS().dateSaisie(dates[0]) : "",
+      dateFin: dates.length === 2 && RS() ? RS().dateSaisie(dates[1]) : "",
+      cadreJuridique: RS() ? RS().CADRE_DEFAUT : ""
     };
+  }
+  /** Reprise des fiches enregistrées par la version 3.3 (champs libres). */
+  function migrerInfosRapport(i) {
+    if (!RS()) return i;
+    const ds = RS().dateSaisie;
+    const periode = String(i.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
+    if (!i.dateDebut && periode.length === 2) [i.dateDebut, i.dateFin] = [ds(periode[0]), ds(periode[1])];
+    if (i.arrete && !i.arreteNumero && !i.arreteDate) {
+      const d = String(i.arrete).match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+      if (d) i.arreteDate = ds(d[0]);
+      const n = String(i.arrete).match(/n°\s*([\w./-]+)/i);
+      if (n) i.arreteNumero = n[1];
+    }
+    if (i.designation && !i.decisionNumero) {
+      const n = String(i.designation).match(/E\s?\d{8}\s?\/\s?\d{2,3}/i);
+      if (n) i.decisionNumero = n[0].replace(/\s+/g, "");
+      const d = String(i.designation).match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+      if (d && !i.decisionDate) i.decisionDate = ds(d[0]);
+      const t = String(i.designation).match(/tribunal administratif de\s+([^,;\d]+)/i);
+      if (t && !i.tribunal) i.tribunal = t[1].trim();
+    }
+    if (i.lieux && !i.permanences) i.permanences = i.lieux;
+    if (i.dateRapport && !/^\d{4}-\d{2}-\d{2}$/.test(i.dateRapport)) i.dateRapport = ds(i.dateRapport);
+    for (const k of ["periode", "arrete", "designation", "lieux"]) delete i[k];
+    return i;
   }
   const infosRapport = (() => {
     try {
-      return Object.assign(infosRapportParDefaut(), JSON.parse(localStorage.getItem(CLE_RAPPORT) || "{}"));
+      return migrerInfosRapport(Object.assign(infosRapportParDefaut(), JSON.parse(localStorage.getItem(CLE_RAPPORT) || "{}")));
     } catch (e) {
       return infosRapportParDefaut();
     }
   })();
-  for (const [cle, id] of Object.entries(CHAMPS_RAPPORT)) {
-    $(id).value = infosRapport[cle] || "";
-    $(id).addEventListener("input", () => {
-      infosRapport[cle] = $(id).value.trim();
-      try {
-        localStorage.setItem(CLE_RAPPORT, JSON.stringify(infosRapport));
-      } catch (e) {
-        /* stockage indisponible */
+  function enregistrerInfosRapport() {
+    try {
+      localStorage.setItem(CLE_RAPPORT, JSON.stringify(infosRapport));
+    } catch (e) {
+      /* stockage indisponible */
+    }
+  }
+
+  /** Formulaire construit à partir de la définition unique des champs (js/rapport.js). */
+  (function construireFicheEnquete() {
+    const zone = $("rapport-champs");
+    if (!zone || !RS()) return;
+    const groupes = new Map();
+    for (const c of RS().CHAMPS) {
+      if (!groupes.has(c.groupe)) {
+        const fs = el("fieldset", { classe: "groupe-fiche" }, [el("legend", { texte: c.groupe })]);
+        const grille = el("div", { classe: "grille-2" });
+        fs.appendChild(grille);
+        zone.appendChild(fs);
+        groupes.set(c.groupe, grille);
       }
-    });
+      const id = "rf-" + c.cle;
+      let champ;
+      if (c.type === "zone") champ = el("textarea", { id, rows: "2" });
+      else if (c.type === "choix") {
+        champ = el("select", { id });
+        for (const v of c.choix) champ.appendChild(el("option", { value: v, texte: v === "" ? "—" : v === "oui" ? "Oui" : v === "non" ? "Non" : v }));
+      } else if (c.type === "case") champ = el("input", { id, type: "checkbox" });
+      else champ = el("input", { id, type: c.type === "date" ? "date" : c.type === "tel" ? "tel" : c.type === "courriel" ? "email" : "text", autocomplete: "off" });
+      if (c.aide && champ.tagName !== "SELECT" && c.type !== "case") champ.setAttribute("placeholder", c.aide);
+      if (c.type === "case") champ.checked = Boolean(infosRapport[c.cle]);
+      else champ.value = infosRapport[c.cle] || "";
+      const maj = () => {
+        infosRapport[c.cle] = c.type === "case" ? champ.checked : champ.value.trim();
+        enregistrerInfosRapport();
+        majControleRapport();
+      };
+      champ.addEventListener(c.type === "case" || c.type === "choix" || c.type === "date" ? "change" : "input", maj);
+      const bloc =
+        c.type === "case"
+          ? el("div", { classe: "champ champ-large" }, [el("label", { classe: "case", for: id }, [champ, " " + c.libelle])])
+          : el("div", { classe: "champ" + (c.type === "zone" ? " champ-large" : "") }, [
+              el("label", { for: id }, [c.libelle, c.requis ? el("span", { classe: "requis", title: "obligatoire", texte: " *" }) : null]),
+              champ
+            ]);
+      groupes.get(c.groupe).appendChild(bloc);
+    }
+  })();
+
+  function statsRapport() {
+    if (!IA() || !IA().donneesRapport || !RS()) return null;
+    const d = IA().donneesRapport($("rapport-source").value);
+    return { d, s: RS().calculer(Object.assign({}, d, { infos: infosRapport })) };
+  }
+  let dernierControle = [];
+  let minuterieControle = null;
+  function majControleRapport() {
+    clearTimeout(minuterieControle);
+    minuterieControle = setTimeout(rendreControleRapport, 150);
+  }
+  function rendreControleRapport() {
+    const zone = $("rapport-controle");
+    const st = statsRapport();
+    if (!zone || !st) return;
+    dernierControle = RS().controler(infosRapport, st.s);
+    if (dossier && dossier.mode === "parcellaire" && Object.keys(dossier.resultats).length) {
+      dernierControle.unshift({
+        niveau: "alerte",
+        champ: "",
+        message: "Dossier traité en profil « enquête parcellaire » : les analyses peuvent citer des noms de propriétaires. Relisez le rapport avant toute diffusion ; ne le publiez pas en ligne sans anonymisation."
+      });
+    }
+    const n = (niv) => dernierControle.filter((c) => c.niveau === niv).length;
+    for (const c of RS().CHAMPS) {
+      const champ = $("rf-" + c.cle);
+      if (champ) champ.setAttribute("aria-invalid", dernierControle.some((x) => x.champ === c.cle && x.niveau === "erreur") ? "true" : "false");
+    }
+    zone.textContent = "";
+    const titre = n("erreur")
+      ? "✗ " + n("erreur") + " élément(s) à corriger avant communication — le rapport porterait la mention « document provisoire »"
+      : "✓ Fiche complète" + (n("alerte") ? " — " + n("alerte") + " point(s) d’attention" : " et cohérente");
+    zone.className = "controle-rapport " + (n("erreur") ? "ko" : n("alerte") ? "attention" : "ok");
+    const icones = { erreur: "✗", alerte: "⚠", info: "ℹ", ok: "✓" };
+    const ordre = { erreur: 0, alerte: 1, info: 2, ok: 3 };
+    const liste = el("ul", { classe: "liste-controle" });
+    for (const c of [...dernierControle].sort((a, b) => ordre[a.niveau] - ordre[b.niveau])) {
+      const li = el("li", { classe: "ctl-" + c.niveau }, [el("span", { classe: "icone", "aria-hidden": "true", texte: icones[c.niveau] }), " " + c.message]);
+      if (c.champ && $("rf-" + c.champ)) {
+        li.classList.add("cliquable");
+        li.title = "Aller au champ";
+        li.addEventListener("click", () => {
+          $("rf-" + c.champ).closest("details").open = true;
+          $("rf-" + c.champ).focus();
+        });
+      }
+      liste.appendChild(li);
+    }
+    const details = el("details", n("erreur") ? { open: "" } : {}, [el("summary", { texte: titre + " (contrôles des données de l’enquête publique)" }), liste]);
+    zone.appendChild(details);
   }
   function majResumeRapport() {
     if (!IA() || !IA().donneesRapport) return;
@@ -9908,6 +11988,7 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
     const n = d.entrees.length;
     const a = Object.keys(d.analyses).length;
     const zone = $("rapport-resume");
+    rendreControleRapport();
     if (!n) {
       zone.textContent = "Aucune contribution dans cette source : importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
       return;
@@ -9927,12 +12008,12 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       return "";
     }
   }
-  async function produireRapport() {
-    if (!window.RapportSynthese || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
+  async function produireRapport(format) {
+    if (!RS() || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
     const src = $("rapport-source").value;
     const d = IA().donneesRapport(src);
     if (!d.entrees.length) throw new Error("aucune contribution dans la source choisie");
-    const html = window.RapportSynthese.construire(
+    const html = RS().construire(
       Object.assign({}, d, {
         libelleSource: src === "dossier" ? "Dossier du commissaire enquêteur — version traitée (pseudonymisée ou anonymisée)" : "Registre d’enquête anonymisé (démonstration)",
         infos: Object.assign({}, infosRapport),
@@ -9941,31 +12022,87 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
         empreinte: await empreinteDonnees(d)
       })
     );
-    journal("Rapport de synthèse établi (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+    journal("Rapport de synthèse établi — " + (format || "HTML") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
     return html;
+  }
+  /** Avertit si la fiche comporte des erreurs : le document serait « provisoire ». */
+  async function accordExport() {
+    rendreControleRapport();
+    const n = dernierControle.filter((c) => c.niveau === "erreur").length;
+    if (!n) return true;
+    return confirmer({
+      titre: "Fiche de l’enquête incomplète",
+      texte: n + " élément(s) obligatoire(s) manquent ou sont incohérents (voir la liste des contrôles). Le rapport sera marqué « document provisoire » sur sa page de garde. Produire quand même ce document de travail ?",
+      bouton: "Produire le document provisoire"
+    });
+  }
+  const nomRapport = (ext) => "synthese-observations-" + dateFichier() + "." + ext;
+  function ouvrirApercu(html, fenetre) {
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    if (fenetre) fenetre.location.href = url;
+    else window.open(url, "_blank");
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  }
+  async function avecBouton(bouton, travail) {
+    const libelle = bouton.textContent;
+    bouton.disabled = true;
+    bouton.textContent = "Préparation…";
+    try {
+      await travail();
+    } catch (e) {
+      toast("Rapport impossible : " + e.message);
+    } finally {
+      bouton.disabled = false;
+      bouton.textContent = libelle;
+    }
   }
   $("btn-rapport-ouvrir").addEventListener("click", async () => {
     // Fenêtre ouverte immédiatement (sinon bloquée comme fenêtre surgissante), puis remplie.
     const fenetre = window.open("", "_blank");
     try {
-      const html = await produireRapport();
-      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-      if (fenetre) fenetre.location.href = url;
-      else window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      ouvrirApercu(await produireRapport("aperçu"), fenetre);
     } catch (e) {
       if (fenetre) fenetre.close();
       toast("Rapport impossible : " + e.message);
     }
   });
-  $("btn-rapport-telecharger").addEventListener("click", async () => {
-    try {
-      const html = await produireRapport();
-      telecharger("synthese-observations-" + dateFichier() + ".html", html, "text/html;charset=utf-8");
-    } catch (e) {
-      toast("Rapport impossible : " + e.message);
-    }
-  });
+  $("btn-rapport-telecharger").addEventListener("click", (ev) =>
+    avecBouton(ev.currentTarget, async () => {
+      if (!(await accordExport())) return;
+      telecharger(nomRapport("html"), await produireRapport("HTML"), "text/html;charset=utf-8");
+    })
+  );
+  $("btn-rapport-word").addEventListener("click", (ev) =>
+    avecBouton(ev.currentTarget, async () => {
+      if (!window.ExportDOCX) throw new Error("module Word indisponible");
+      if (!(await accordExport())) return;
+      const html = await produireRapport("Word");
+      const octets = await window.ExportDOCX.versDOCX(html, { rasteriser: window.ExportDOCX.rasteriserNavigateur });
+      telecharger(nomRapport("docx"), new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+      toast("Document Word enregistré dans vos téléchargements.");
+    })
+  );
+  $("btn-rapport-pdf").addEventListener("click", (ev) =>
+    avecBouton(ev.currentTarget, async () => {
+      if (!(await accordExport())) return;
+      const html = await produireRapport("PDF");
+      if (kit.actif) {
+        try {
+          const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: html });
+          if (r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf")) {
+            telecharger(nomRapport("pdf"), await r.blob());
+            toast("PDF enregistré dans vos téléchargements.");
+            return;
+          }
+        } catch (e) {
+          /* repli ci-dessous */
+        }
+      }
+      // Repli (version en ligne, ou ni Edge ni Chrome sur le poste) : impression par le navigateur.
+      ouvrirApercu(html, null);
+      toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF ».");
+    })
+  );
 
   window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage };
 

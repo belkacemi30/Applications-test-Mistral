@@ -18,12 +18,13 @@
  *   GET|PUT|DELETE /api/donnees/<nom>  → fichiers de données (PUT/DELETE : en-tête X-Kit: 1)
  *   GET  /api/pdf | POST /api/pdf      → conversion du rapport HTML en PDF par Edge / Chrome
  *                                         installé sur le poste (mode sans interface, tout script refusé)
+ *   POST /api/arreter                  → arrêt du kit depuis l’application (serveur + IA intégrée au kit)
  */
 const http = require("http");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFile } = require("child_process");
+const { execFile, spawnSync } = require("child_process");
 
 const PORT = Number(process.env.KIT_PORT || 3030);
 const RACINE = path.resolve(__dirname, "..");
@@ -59,6 +60,8 @@ const TYPES = {
 };
 
 fs.mkdirSync(DONNEES, { recursive: true });
+// Fichiers temporaires laissés par une écriture interrompue (arrêt brutal) : supprimés au démarrage.
+for (const f of fs.readdirSync(DONNEES)) if (/\.tmp-\d+(-[0-9a-z]+)?$/.test(f)) fs.rmSync(path.join(DONNEES, f), { force: true });
 
 function lireConfig() {
   try {
@@ -184,13 +187,58 @@ function produirePDF(html) {
   });
 }
 
-function ecrireAtomique(fichier, contenu) {
-  const tmp = fichier + ".tmp-" + process.pid;
+/**
+ * Écriture atomique (fichier temporaire unique puis remplacement). Sous Windows, le remplacement
+ * échoue (EPERM, EBUSY, EACCES) tant qu'un autre programme lit le fichier (lecture simultanée,
+ * antivirus, indexation) : nouvelles tentatives pendant 5 secondes au plus.
+ */
+let compteurTmp = 0;
+async function ecrireAtomique(fichier, contenu) {
+  const tmp = fichier + ".tmp-" + process.pid + "-" + ++compteurTmp;
   fs.writeFileSync(tmp, contenu);
-  fs.renameSync(tmp, fichier);
+  for (let essai = 0; ; essai++) {
+    try {
+      fs.renameSync(tmp, fichier);
+      return;
+    } catch (e) {
+      if (!["EPERM", "EBUSY", "EACCES"].includes(e.code) || essai >= 40) {
+        try {
+          fs.unlinkSync(tmp);
+        } catch (e2) {
+          /* déjà absent */
+        }
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, 25 + essai * 10));
+    }
+  }
+}
+
+/** Arrête l’IA intégrée (programmes lancés depuis le dossier outils-integres de CE kit uniquement). */
+function arreterOutilsIntegres() {
+  const outils = path.resolve(RACINE, "..", "outils-integres");
+  if (process.platform !== "win32" || !fs.existsSync(outils)) return;
+  const k = outils.replace(/'/g, "''");
+  const script =
+    "$k=[IO.Path]::GetFullPath('" + k + "'); Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne " + process.pid +
+    " -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($k, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
+  try {
+    spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { timeout: 15000, windowsHide: true });
+  } catch (e) {}
 }
 
 async function api(req, res, chemin) {
+  if (chemin === "/api/arreter") {
+    if (req.method !== "POST") return json(res, 405, { erreur: "méthode non autorisée" });
+    if (!ecritureAutorisee(req)) return json(res, 403, { erreur: "requête refusée" });
+    json(res, 200, { arret: true });
+    console.log("Arrêt demandé depuis l’application.");
+    setTimeout(() => {
+      arreterOutilsIntegres();
+      process.exit(0);
+    }, 300);
+    return;
+  }
   if (chemin === "/api/etat" && req.method === "GET") {
     const c = lireConfig();
     return json(res, 200, { kit: true, version: VERSION, serveur: "Node.js " + process.version, ia_externe: c.ia_externe, hotes_externes: c.hotes_externes, ollama_url: OLLAMA_URL });
@@ -207,7 +255,7 @@ async function api(req, res, chemin) {
       }
       const hotes = Array.isArray(c.hotes_externes) ? c.hotes_externes.filter((h) => typeof h === "string" && HOTE_EXTERNE.test(h)).slice(0, 10) : [];
       const config = { ia_externe: Boolean(c.ia_externe) && hotes.length > 0, hotes_externes: c.ia_externe ? hotes : [], modifie: new Date().toISOString() };
-      ecrireAtomique(path.join(DONNEES, "config.json"), JSON.stringify(config, null, 2));
+      await ecrireAtomique(path.join(DONNEES, "config.json"), JSON.stringify(config, null, 2));
       return json(res, 200, config);
     }
     return json(res, 405, { erreur: "méthode non autorisée" });
@@ -249,7 +297,11 @@ async function api(req, res, chemin) {
       } catch (e) {
         return json(res, 413, { erreur: "fichier trop volumineux" });
       }
-      ecrireAtomique(fichier, corps);
+      try {
+        await ecrireAtomique(fichier, corps);
+      } catch (e) {
+        return json(res, 503, { erreur: "fichier momentanément verrouillé (" + e.code + "), réessayez" });
+      }
       return json(res, 200, { ok: true, taille: corps.length });
     }
     if (req.method === "DELETE") {

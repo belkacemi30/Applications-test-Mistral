@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.4.0",
+ "version": "3.5.0",
  "date": "2026-12-04",
- "nouveautes": "**Trois formats d’export du rapport de synthèse**\n- **PDF** en un clic : produit sur le poste par Edge ou Chrome en mode sans interface (aucune installation, aucun envoi), A4 avec page de garde et pages numérotées. Hors kit ou sans navigateur compatible, l’aperçu s’ouvre pour « Enregistrer au format PDF ».\n- **Word (.docx)** modifiable : styles de titres (volet de navigation, table des matières Word), tableaux dont l’en-tête se répète à chaque page, graphiques en images haute définition, en-tête et pied de page « Page X / Y », page de garde sans en-tête.\n- **HTML** autonome, inchangé, et aperçu pour impression.\n\n**Document plus facile à communiquer**\n- Références regroupées en plages (« O1 à O13 », « E8 à E11 ») ; les longues listes du corps du rapport sont abrégées et renvoient au nouvel **index des contributions** (annexe D : par thème, par position, par canal). La traçabilité devient l’annexe E.\n- Page de garde enrichie : nature de l’enquête, communes, arrêté, décision de désignation, commissaire enquêteur (civilité, qualité, coordonnées sur option) et destinataires (autorité organisatrice, tribunal administratif). Mention « document provisoire » tant que la fiche est incomplète.\n\n**Fiche de l’enquête et contrôles**\n- Fiche structurée : objet, nature, évaluation environnementale, communes, siège, dates d’ouverture et de clôture, permanences, modalités, autorité organisatrice, arrêté (n° et date), maître d’ouvrage, tribunal administratif, n° et date de la décision, commissaire enquêteur et coordonnées, lieu et date du rapport. Les anciennes saisies (3.3) sont reprises automatiquement.\n- Contrôles affichés avant export (✗ à corriger, ⚠ point d’attention, ✓ conforme) : champs obligatoires, format du n° de décision (E24000123/34), courriel et téléphone, chronologie désignation → arrêté → ouverture → clôture → rapport, durée minimale de 15 ou 30 jours (L.123-9), avis 15 jours avant l’ouverture (L.123-10, R.123-11), échéances du procès-verbal de synthèse (R.123-18) et délai de 30 jours du rapport (L.123-15), contributions datées hors période, dépouillement partiel.\n\n**Affichage**\n- Bouton de thème dans l’en-tête : clair, gris (intermédiaire, moins éblouissant) ou sombre ; choix mémorisé, réglage du système appliqué par défaut.",
+ "nouveautes": "**Mise à jour sans écraser l’ancienne version**\n- `mettre-a-jour.bat` installe désormais la nouvelle version dans un **nouveau dossier** `kit-campus-iales-v<version>`, à côté de l’ancien : fichiers contrôlés (SHA-256), **données copiées**, IA intégrée **déplacée** (instantané ; option `-CopierOutils` pour la copier). Espace disque vérifié, rien n’est modifié en cas d’échec ; l’ancien dossier est conservé et se supprime à la main.\n- Racine du kit simplifiée : `demarrer.bat` et `arreter.bat` ; mise à jour et vérification dans `autres-outils/`.\n- Kits 3.4 et antérieurs : leur ancien programme installe encore la 3.5.0 dans le même dossier ; les mises à jour suivantes créeront un nouveau dossier.\n\n**Fiabilité**\n- Erreur « écriture impossible dans le dossier données (500) » corrigée (purge, analyse en lot, clés USB) : écritures mises en file d’attente et réessayées quand Windows verrouille un fichier (antivirus, indexation) ; fichiers temporaires orphelins nettoyés au démarrage.\n- Synthèses manquantes : les variantes de champs renvoyées par les petits modèles (« synthèse », « résumé », « thèmes »…) sont acceptées ; si la synthèse manque malgré tout, le tableau montre le début du texte traité.\n- La synthèse globale ne peut plus interrompre une analyse en lot : elle est disponible à la fin du lot.\n- Analyse plus rapide sur les ordinateurs sans carte graphique : contexte du modèle réduit pour les observations courtes ; **temps restant estimé** pendant le lot.\n\n**Import des observations**\n- **Excel (.xlsx)** et CSV enregistrés en **ANSI** (Windows-1252) en plus de l’UTF-8 : accents conservés, colonne « Référence » reconnue.\n- **Correspondance des colonnes** à la manière de CADEPOTE : fenêtre de choix, détection automatique et modèle **Publilégal** (ID unique, date de dépôt, nom + prénom, organisme, adresse / ville / code postal, objet, texte, pièces jointes, référence parcellaire, emplacement, thématique déclarée, provenance, typologie). Seul le texte est obligatoire ; adresse IP et données de suivi ne sont jamais importées ; des pièces jointes, seul le nombre est conservé.\n- Consignes d’import claires ; l’onglet de dépouillement explique que son bouton recharge des analyses (JSON), l’import des observations se faisant dans « Anonymiser ».\n\n**Anonymisation**\n- Options : **conserver les personnes morales** ; **localisation à la rue ou au lieu-dit, sans numéro** (zones inondables, bruit…).\n- Profil **« enquête parcellaire »** : noms et parcelles conservés, coordonnées masquées, avertissement « jamais en ligne », IA externe refusée, export et rapport signalés nominatifs.\n- **Regroupement par contributeur** (pseudonymisation) : contributions d’une même personne tous canaux confondus, fusion manuelle de deux pseudonymes.\n- Relecture : organisme, localisation, emplacement et parcelle traités sont affichés avec le texte.\n\n**Ergonomie**\n- Accueil allégé : choix du modèle d’IA et bouton **« Arrêter le kit »** (serveur et IA intégrée, mémoire libérée) ; l’état technique du poste passe dans l’onglet Installation.\n- L’onglet « Analyse des observations » devient **« Dépouillement par l’IA »**, avec une explication en quatre étapes.\n- Fiche d’analyse lisible (listes à puces, texte traité joint, thème déclaré par le contributeur à côté des thèmes de l’IA) ; « Copier la fiche » remplace « Copier le tableau ».",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -20,68 +20,68 @@
   {
    "source": "kit/racine/verifier-integrite.bat",
    "cible": "verifier-integrite.bat",
-   "sha256": "0094701904b7a9aab1e5c9f52f606d82b94cd17ec006f59edcab24447e4dc6ba",
-   "taille": 410
+   "sha256": "602799cbc90969f460d07b0bec460176a8186ba0a7d273db3660f1a249370bc8",
+   "taille": 588
   },
   {
    "source": "kit/racine/mettre-a-jour.bat",
    "cible": "mettre-a-jour.bat",
-   "sha256": "e740ef97d6523b696be10111e3c01ecbb3e4b7b260be04e2d6744adbce48a61c",
-   "taille": 782
+   "sha256": "2a961978c716d3ad42ae6a1cde78522cfe193ccb8901d08d82b384c7634258ae",
+   "taille": 1009
   },
   {
    "source": "kit/racine/LISEZMOI.txt",
    "cible": "LISEZMOI.txt",
-   "sha256": "0f1828742d3e80071727ce35db8d77608ebb8678cdae548d24c619f2a0975756",
-   "taille": 2292
+   "sha256": "7384fa802158f528827ac66601a8b724bcd04f59b60020d40336a3eb8692e0de",
+   "taille": 2797
   },
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "dc8484da70361ad5aaefeb297c8d5fb8817edecf45f1080eb59ac2c93ec72ff8",
-   "taille": 9806
+   "sha256": "0fee8d43a1173b14af12035172560a71e0dd4a5cdea28c3e7099969e71e1e41b",
+   "taille": 13481
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "f5e3e93e58ffc2a20a3ca53e8025bc50d7c1dccbef4b34e2388aa9bbf8678466",
+   "sha256": "76120c1f2c4311c2154c22a6b58e00e411e0ebe76afae0daf608d9196c61f114",
    "taille": 6
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "07a3cc29693e59af6dd5d99ed2a3ed3cc6f0969fb29c1ce79775f47ef12695cf",
-   "taille": 44341
+   "sha256": "4543641f7db86ee95fc8a0f357388425d358ce9e9a3949f0595d7386022f73e0",
+   "taille": 50614
   },
   {
    "source": "styles.css",
    "cible": "application/styles.css",
-   "sha256": "b8b10733c84061b82c928c2cb5385e846757bb021486ad25a9dde172e0ace368",
-   "taille": 14121
+   "sha256": "e42ac48a41a0fd860fb690ce3877dcbde4fd329137ebfcc1685024a3c007fc30",
+   "taille": 14527
   },
   {
    "source": "styles-kit.css",
    "cible": "application/styles-kit.css",
-   "sha256": "ab3e4c4c0c4c85a762e0be3793ab55683ee07111450c0aa9795764b246311917",
-   "taille": 13151
+   "sha256": "3f755d854d6ae26ffdee6970263bf80cb59ad9954c1e974786e74eea276fdbe0",
+   "taille": 14129
   },
   {
    "source": "app.js",
    "cible": "application/app.js",
-   "sha256": "b68b1ad94920d2cfa7b36c9178f4115630d9c72475fa007f055fbe61f746cc8c",
-   "taille": 97839
+   "sha256": "9e3402555dbe0047d2babc421093dc0f430c08b31b2090b45876951d9f703f62",
+   "taille": 106103
   },
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "f5e3e93e58ffc2a20a3ca53e8025bc50d7c1dccbef4b34e2388aa9bbf8678466",
+   "sha256": "76120c1f2c4311c2154c22a6b58e00e411e0ebe76afae0daf608d9196c61f114",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "dc8484da70361ad5aaefeb297c8d5fb8817edecf45f1080eb59ac2c93ec72ff8",
-   "taille": 9806
+   "sha256": "0fee8d43a1173b14af12035172560a71e0dd4a5cdea28c3e7099969e71e1e41b",
+   "taille": 13481
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -98,8 +98,8 @@
   {
    "source": "js/anonymisation.js",
    "cible": "application/js/anonymisation.js",
-   "sha256": "e684fb5efdf0b6597364ccd8c4dd06395953981f5367897d0b90f8d557ce7250",
-   "taille": 27746
+   "sha256": "bc46e92ff6ccfc2a173d798daa05474928b0985ad25993eab7c50edca3989bb3",
+   "taille": 35146
   },
   {
    "source": "js/chiffrement.js",
@@ -116,14 +116,14 @@
   {
    "source": "js/formats.js",
    "cible": "application/js/formats.js",
-   "sha256": "33b625d38db3aea7a16da98044c6561bf9857417b851a0d5c3428ab4a29af44e",
-   "taille": 16779
+   "sha256": "e7d384a320c4d3146569e1b22f16e614949b2057a18af8da0ee0824a9062a6a1",
+   "taille": 28449
   },
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "ce3af5052c4104e71507f6a691f8f84b8b5c68056556914e5e1f9ef39140138a",
-   "taille": 94305
+   "sha256": "58056d2247820d1965d5738a3bbf4c060df0a177050ddcd57cb854f2bb7afa37",
+   "taille": 111564
   },
   {
    "source": "js/markdown.js",
@@ -146,7 +146,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "adc2ff29042d0540b7a671e11ee9cc58f6e318a29e8441285a0a2b07be709c1a",
+   "sha256": "cef2a9975e10275638020fcf696952c93e2d1b335f9b04ba4e4a1a5091ec6434",
    "taille": 271
   },
   {
@@ -170,8 +170,8 @@
   {
    "source": "kit/demarrer.ps1",
    "cible": "application/kit/demarrer.ps1",
-   "sha256": "a50945e8153f93475857a0ba1a582d34adfd6cd0c89c1ee13bd4a386c9ef58d5",
-   "taille": 6762
+   "sha256": "ebe0e40ecaddaad6c9b4e491888187870a2165bfa3649386152df0a7928d50b2",
+   "taille": 6796
   },
   {
    "source": "kit/diagnostic.ps1",
@@ -188,26 +188,68 @@
   {
    "source": "kit/mettre-a-jour.ps1",
    "cible": "application/kit/mettre-a-jour.ps1",
-   "sha256": "21d4d0aa7170e87274307addd0f1f5a11407a43fbc58936db31d909d6910a0e1",
-   "taille": 9810
+   "sha256": "87d6cdaef67ab4dd2c4c1e13945d9674f4aa74a72bebc3d0fa7cf0143e857245",
+   "taille": 15241
+  },
+  {
+   "source": "kit/racine/arreter.bat",
+   "cible": "application/kit/racine/arreter.bat",
+   "sha256": "f17f8a32f7f204a29aa865ddc01ccaa4d9a9bf2570fad13ecc697ce9118ca5d7",
+   "taille": 956
+  },
+  {
+   "source": "kit/racine/demarrer.bat",
+   "cible": "application/kit/racine/demarrer.bat",
+   "sha256": "9e26df28eced33fb41e37ca66672a522950c6ba828d9934791949a77b1c80067",
+   "taille": 2203
+  },
+  {
+   "source": "kit/racine/demarrer.command",
+   "cible": "application/kit/racine/demarrer.command",
+   "sha256": "48f6aaf287c160bce1e4796f66ef83a1637d08c14e6fc5b4de65ee11c6ab0a31",
+   "taille": 408
+  },
+  {
+   "source": "kit/racine/demarrer.sh",
+   "cible": "application/kit/racine/demarrer.sh",
+   "sha256": "dae865c76cb45326e03be41084992f02a4cf6faccc43ded7844770437135098a",
+   "taille": 338
+  },
+  {
+   "source": "kit/racine/LISEZMOI.txt",
+   "cible": "application/kit/racine/LISEZMOI.txt",
+   "sha256": "7384fa802158f528827ac66601a8b724bcd04f59b60020d40336a3eb8692e0de",
+   "taille": 2797
+  },
+  {
+   "source": "kit/racine/mettre-a-jour.bat",
+   "cible": "application/kit/racine/mettre-a-jour.bat",
+   "sha256": "2a961978c716d3ad42ae6a1cde78522cfe193ccb8901d08d82b384c7634258ae",
+   "taille": 1009
+  },
+  {
+   "source": "kit/racine/verifier-integrite.bat",
+   "cible": "application/kit/racine/verifier-integrite.bat",
+   "sha256": "602799cbc90969f460d07b0bec460176a8186ba0a7d273db3660f1a249370bc8",
+   "taille": 588
   },
   {
    "source": "kit/serveur.js",
    "cible": "application/kit/serveur.js",
-   "sha256": "3485265f31304f7f2808326f13d47744705a7f8302a17ae811a2fee070fa8e14",
-   "taille": 14711
+   "sha256": "76599a4df4084297abf4aa7e1b9fabcb2affaf0364e7051d094fe317fdb850d1",
+   "taille": 17167
   },
   {
    "source": "kit/serveur.ps1",
    "cible": "application/kit/serveur.ps1",
-   "sha256": "fddffa993233ea58aefaa0de80ed94748c83da071332fac8f83cbd5ec7ea4131",
-   "taille": 15131
+   "sha256": "b536947085457c3d5ae10b5e35244b896f671b969ee320f24fc20cb46ff7b204",
+   "taille": 16932
   },
   {
    "source": "kit/serveur.py",
    "cible": "application/kit/serveur.py",
-   "sha256": "23616616dff52d294e27b36b01388d1fa02f499cba6b83e319fa556819dfa3ec",
-   "taille": 15640
+   "sha256": "36510a977ae110225151bd60c4df3d797b800a261535402694b6fd70f2fa1271",
+   "taille": 17823
   },
   {
    "source": "kit/verifier.ps1",
@@ -218,7 +260,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "f282ed59b6307eed645f508fa9d41b4a6a6d5e50a8e4af81f0e01cf2715fbb74",
+   "sha256": "491475db1ecf06ada3ba0211a77a3cb08e88f9ec6ce783944a88102b1b764804",
    "taille": 488732
   },
   {
@@ -230,26 +272,26 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "cf515541db81c6b251686c3d476e0cccf1d15c79c98a3bc821fefbd62e9181ec",
-   "taille": 516106
+   "sha256": "b45685dcedf08f0816ed44d25e16ba72a4ac8c014c27566b9d0888301c6159f5",
+   "taille": 517340
   },
   {
    "source": "docs/GUIDE_INSTALLATION.md",
    "cible": "application/docs/GUIDE_INSTALLATION.md",
-   "sha256": "8cf997a20e1840989fa69cc4df3678f7bbf4e844f9f4aad2c8f49931c3215c6e",
-   "taille": 13091
+   "sha256": "484bd2fd15cbe9a29416368d5141ce9bd557f7cb69f0381550312ec8846960b7",
+   "taille": 14181
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "8fdfe1607452b9e1f39cf084b2ff6c7f2684c3264ff9fd176dc7edc391f47ee1",
-   "taille": 518167
+   "sha256": "f1d359dd1f150b1926a34302be533d30bcf3915d8a710023343fe3d8d69076da",
+   "taille": 520743
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "62a4ccf53503c62f3ad570d616ca5c2547cea2afae1e6e8d86a16a54f8759dad",
-   "taille": 17783
+   "sha256": "e292144dd74925d73290e982e97db81a8e4c97cdaf04900048189e194de3e296",
+   "taille": 20171
   },
   {
    "source": "docs/imprimer.js",
@@ -302,7 +344,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "dbae88ac8c6c31ea6ee23ea105fd4c8e89a3d167022cfa6914d49769207f8509",
+   "sha256": "4be3dba870e6a034269bc05e0d4035051f60cef106e9ccfea2ee69cb0617dec4",
    "taille": 490916
   },
   {

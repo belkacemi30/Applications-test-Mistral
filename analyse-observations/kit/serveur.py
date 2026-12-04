@@ -13,6 +13,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,6 +23,22 @@ from urllib.parse import unquote, urlsplit
 
 PORT = int(os.environ.get("KIT_PORT", "3030"))
 RACINE = Path(__file__).resolve().parent.parent
+
+
+def arreter_kit():
+    """Arrête l'IA intégrée (programmes du dossier outils-integres de CE kit), puis le serveur."""
+    outils = (RACINE.parent / "outils-integres").resolve()
+    if os.name == "nt" and outils.is_dir():
+        k = str(outils).replace("'", "''")
+        script = ("$k=[IO.Path]::GetFullPath('" + k + "'); Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne " + str(os.getpid()) +
+                  " -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($k, [StringComparison]::OrdinalIgnoreCase) } | "
+                  "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+        try:
+            subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], timeout=15,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError):
+            pass
+    os._exit(0)
 DONNEES = Path(os.environ.get("KIT_DONNEES", RACINE.parent / "donnees")).resolve()
 try:
     VERSION = (RACINE / "VERSION").read_text(encoding="utf-8").strip()
@@ -40,6 +59,10 @@ TYPES = {
 }
 
 DONNEES.mkdir(parents=True, exist_ok=True)
+# Fichiers temporaires laissés par une écriture interrompue (arrêt brutal) : supprimés au démarrage.
+for _f in DONNEES.iterdir():
+    if re.search(r"\.tmp-\d+(-[0-9a-z]+)?$", _f.name):
+        _f.unlink(missing_ok=True)
 
 
 def lire_config():
@@ -103,9 +126,20 @@ def produire_pdf(html):
 
 
 def ecrire_atomique(fichier, contenu):
-    tmp = fichier.with_name(fichier.name + ".tmp-" + str(os.getpid()))
+    """Écriture atomique (fichier temporaire unique puis remplacement). Sous Windows, le remplacement
+    échoue tant qu'un autre programme lit le fichier (lecture simultanée, antivirus) : nouvelles
+    tentatives pendant 5 secondes au plus."""
+    tmp = fichier.with_name(fichier.name + ".tmp-" + str(os.getpid()) + "-" + uuid.uuid4().hex[:8])
     tmp.write_bytes(contenu)
-    os.replace(tmp, fichier)
+    for essai in range(41):
+        try:
+            os.replace(tmp, fichier)
+            return
+        except PermissionError:
+            if essai == 40:
+                tmp.unlink(missing_ok=True)
+                raise
+            time.sleep(0.025 + essai * 0.01)
 
 
 class Gestionnaire(BaseHTTPRequestHandler):
@@ -202,6 +236,15 @@ class Gestionnaire(BaseHTTPRequestHandler):
                 ecrire_atomique(DONNEES / "config.json", json.dumps(config, indent=2).encode("utf-8"))
                 return self.json(200, config)
             return self.json(405, {"erreur": "méthode non autorisée"})
+        if chemin == "/api/arreter":
+            if self.command != "POST":
+                return self.json(405, {"erreur": "méthode non autorisée"})
+            if not self.ecriture_ok():
+                return self.json(403, {"erreur": "requête refusée"})
+            self.json(200, {"arret": True})
+            print("Arrêt demandé depuis l'application.", flush=True)
+            threading.Timer(0.3, arreter_kit).start()
+            return None
         if chemin == "/api/pdf":
             if self.command == "GET":
                 return self.json(200, {"disponible": navigateur_pdf() is not None})

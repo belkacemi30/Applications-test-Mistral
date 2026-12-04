@@ -74,6 +74,8 @@ async function attendrePret(port) {
 
 async function tester(nom, port) {
   const donnees = fs.mkdtempSync(path.join(os.tmpdir(), "kit-donnees-"));
+  // Fichier temporaire laissé par une écriture interrompue : doit disparaître au démarrage.
+  fs.writeFileSync(path.join(donnees, "analyses.json.tmp-1234-ab12cd34"), "{}");
   const [cmd, args, env] = SERVEURS[nom](port, donnees);
   const proc = spawn(cmd, args, { env: Object.assign({}, process.env, env, { KIT_OLLAMA_URL: "http://localhost:11435" }), stdio: "ignore" });
   const resultats = [];
@@ -126,6 +128,22 @@ async function tester(nom, port) {
       assert.strictEqual((await requete(port, "GET", "/api/donnees/essai.json")).corps, contenu);
       assert.strictEqual((await requete(port, "DELETE", "/api/donnees/essai.json", { entetes: { "X-Kit": "1" } })).statut, 200);
       assert.strictEqual((await requete(port, "GET", "/api/donnees/essai.json")).statut, 404);
+    });
+    await verifier("écritures concurrentes : aucune erreur, fichier jamais tronqué, temporaires nettoyés", async () => {
+      assert.ok(!fs.existsSync(path.join(donnees, "analyses.json.tmp-1234-ab12cd34")), "temporaire ancien non supprimé");
+      const promesses = [];
+      for (let i = 0; i < 60; i++) {
+        const corps = JSON.stringify({ i, texte: "x".repeat(2000 + i) });
+        promesses.push(requete(port, "PUT", "/api/donnees/concurrence.json", { corps, entetes: { "X-Kit": "1" } }).then((r) => r.statut));
+        promesses.push(requete(port, "GET", "/api/donnees/concurrence.json").then((r) => {
+          if (r.statut === 200) JSON.parse(r.corps); // jamais un contenu partiel
+          return r.statut === 404 ? 200 : r.statut;
+        }));
+        if (promesses.length >= 6) { for (const s of await Promise.all(promesses.splice(0))) assert.strictEqual(s, 200); }
+      }
+      for (const s of await Promise.all(promesses)) assert.strictEqual(s, 200);
+      assert.deepStrictEqual(fs.readdirSync(donnees).filter((f) => /\.tmp-/.test(f)), []);
+      await requete(port, "DELETE", "/api/donnees/concurrence.json", { entetes: { "X-Kit": "1" } });
     });
     await verifier("noms de fichiers hors liste blanche refusés", async () => {
       for (const nom of ["Essai.json", "essai.exe", "config.json", "..%2Fx.json"]) {
@@ -186,6 +204,16 @@ async function tester(nom, port) {
         const r = await requete(port, "GET", f);
         assert.strictEqual(r.statut, 200, f + " → " + r.statut);
       }
+    });
+    // En dernier : l’arrêt depuis l’application termine le serveur.
+    await verifier("arrêt du kit depuis l’application : X-Kit exigé, puis le serveur s’arrête", async () => {
+      assert.strictEqual((await requete(port, "POST", "/api/arreter")).statut, 403);
+      assert.strictEqual((await requete(port, "GET", "/api/arreter")).statut, 405);
+      const fin = new Promise((r) => (proc.exitCode !== null ? r() : proc.once("exit", r)));
+      const r = await requete(port, "POST", "/api/arreter", { entetes: { "X-Kit": "1" } });
+      assert.strictEqual(r.statut, 200);
+      const delai = new Promise((_, rej) => setTimeout(() => rej(new Error("le serveur ne s’est pas arrêté")), 8000));
+      await Promise.race([fin, delai]);
     });
   } catch (e) {
     resultats.push("  ✗ démarrage — " + e.message);

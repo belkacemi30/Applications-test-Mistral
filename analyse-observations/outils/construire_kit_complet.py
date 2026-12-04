@@ -8,7 +8,8 @@ Par défaut : destination « Documents/Kit Campus IAles », cache des téléchar
 
 Produit un DOSSIER prêt à copier (clé USB, disque externe) :
   kit-campus-iales-v<VERSION>/
-    demarrer.bat, arreter.bat, verifier-integrite.bat, mettre-a-jour.bat, LISEZMOI.txt, CHANGELOG.md, VERSION, SOMMES-SHA256.txt
+    demarrer.bat, arreter.bat, LISEZMOI.txt, CHANGELOG.md, VERSION, SOMMES-SHA256.txt,
+    autres-outils/ (mettre-a-jour.bat, verifier-integrite.bat)
     application/        le logiciel (identique au kit léger)
     outils-integres/    ollama/ (portable), modeles/ (format Ollama), node/, python/, LICENCES/
     donnees/            vos données (vide à la livraison)
@@ -152,7 +153,7 @@ def ecrire_sommes(kit):
         lignes.append(f"{sha256(f)}  {rel}")
     (kit / "SOMMES-SHA256.txt").write_text(
         "# Sommes SHA-256 de tous les fichiers du kit (hors dossier « donnees »).\n"
-        "# Vérification : double-cliquez sur verifier-integrite.bat\n" + "\n".join(lignes) + "\n",
+        "# Vérification : double-cliquez sur autres-outils\\verifier-integrite.bat\n" + "\n".join(lignes) + "\n",
         encoding="utf-8",
     )
     return len(lignes)
@@ -166,7 +167,9 @@ def construire():
     base.verifier_version()
     base.generer_guides()
     fichiers = list(base.fichiers_application())
-    racine = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "verifier-integrite.bat", "mettre-a-jour.bat", "LISEZMOI.txt")]
+    # Racine simplifiée : deux raccourcis visibles (démarrer, arrêter) ; les autres outils dans « autres-outils ».
+    racine = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "LISEZMOI.txt")]
+    racine += [(RACINE / "kit/racine" / n, "autres-outils/" + n) for n in ("mettre-a-jour.bat", "verifier-integrite.bat")]
     racine += [(RACINE / "CHANGELOG.md", "CHANGELOG.md"), (RACINE / "VERSION", "VERSION")]
     base.controler(racine + fichiers)
     if base.erreurs:

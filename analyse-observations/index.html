@@ -46,7 +46,7 @@
       <div class="onglets-interieur" role="tablist" id="liste-onglets">
         <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true">Accueil</button>
         <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1">Anonymiser / Pseudonymiser</button>
-        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1">Analyse des observations</button>
+        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1">Dépouillement par l’IA</button>
         <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1">Export des contributions</button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1">Installation</button>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1">Guide d’usage</button>
@@ -213,30 +213,33 @@
         </div>
       </section>
 
-      <section class="carte" aria-labelledby="titre-etat">
-        <div class="carte-entete">
-          <h2 id="titre-etat">État du poste</h2>
-          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
-        </div>
-        <dl class="grille-etat">
-          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
-          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
-          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
-          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
-          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
-          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
-          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
-        </dl>
-      </section>
-
       <section class="carte" aria-labelledby="titre-usages">
         <h2 id="titre-usages">Que souhaitez-vous faire ?</h2>
         <div class="grille-usages">
           <button type="button" class="carte-usage" data-aller="anonymiser"><strong>Anonymiser ou pseudonymiser</strong><span>Importer les observations et retirer les données personnelles, en local.</span></button>
-          <button type="button" class="carte-usage" data-aller="analyse"><strong>Analyser les observations</strong><span>Thèmes, synthèse neutre, questions au maître d’ouvrage.</span></button>
+          <button type="button" class="carte-usage" data-aller="analyse"><strong>Dépouillement par l’IA</strong><span>Position, thèmes, synthèse neutre, questions au maître d’ouvrage, rapport.</span></button>
           <button type="button" class="carte-usage" data-aller="export"><strong>Exporter les contributions</strong><span>CSV (préconisé), XLSX, JSON, TXT.</span></button>
           <button type="button" class="carte-usage" data-aller="installation"><strong>Installer ou vérifier le kit</strong><span>Ollama, modèle adapté à votre ordinateur, dépannage.</span></button>
           <button type="button" class="carte-usage" data-aller="guide"><strong>Se former</strong><span>Pseudonymisation, anonymisation, pièges à éviter, vidéo.</span></button>
+        </div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-ia-locale">
+        <div class="carte-entete">
+          <h2 id="titre-ia-locale">Votre IA locale</h2>
+          <span class="badge badge-neutre-clair" id="accueil-ia-etat" role="status">Vérification…</span>
+        </div>
+        <div class="champ">
+          <label for="accueil-modele">Modèle utilisé pour l’anonymisation et le dépouillement</label>
+          <select id="accueil-modele"></select>
+        </div>
+        <p class="aide">
+          Le kit propose le modèle adapté à votre ordinateur. Version, configuration et modèles plus puissants :
+          onglet <a href="#installation" data-aller="installation">Installation</a>.
+        </p>
+        <div class="boutons" id="bloc-arreter-kit" hidden>
+          <button type="button" id="btn-arreter-kit" class="danger">⏻ Arrêter le kit</button>
+          <span class="aide">Arrête le serveur local et l’IA intégrée (libère la mémoire). Vos données sont conservées. Pour relancer : <code>demarrer.bat</code>.</span>
         </div>
       </section>
     </section>
@@ -264,6 +267,14 @@
               date précise, lieu, âge, santé…) généralisés, sans retour possible. Pour la diffusion, l’archivage, le partage.
             </span>
           </label>
+          <label class="carte-choix">
+            <input type="radio" name="mode-traitement" value="parcellaire">
+            <span>
+              <strong>Enquête parcellaire</strong> — noms des propriétaires, adresses et références cadastrales <strong>conservés</strong>
+              (objet même de l’enquête) ; seuls courriels, téléphones et numéros d’identification sont masqués. Usage interne
+              uniquement : <strong>jamais de publication en ligne</strong>, jamais d’IA externe.
+            </span>
+          </label>
         </fieldset>
         <p class="avertissement-rgpd" id="avertissement-mode" role="note"></p>
 
@@ -284,6 +295,18 @@
             <p class="aide large">La phrase de passe n’est enregistrée nulle part : si vous la perdez, le tableau est inutilisable.</p>
           </div>
         </div>
+        <div id="options-communes">
+          <label class="case">
+            <input type="checkbox" id="conserver-personnes-morales">
+            Conserver les noms des <strong>personnes morales</strong> (associations, entreprises, collectivités, colonne « Organisme ») —
+            le RGPD ne protège que les personnes physiques ; vérifiez qu’aucun nom de personne n’y figure (ex. « EARL Dupont »)
+          </label>
+          <label class="case">
+            <input type="checkbox" id="localisation-rue">
+            Garder la <strong>localisation à la rue ou au lieu-dit, sans numéro</strong> (« 3 chemin des Vignes » → « chemin des Vignes ») —
+            utile pour situer une observation (zone inondable, bruit…) sans désigner un logement
+          </label>
+        </div>
         <div id="options-anon" hidden>
           <label class="case">
             <input type="checkbox" id="generaliser-date-depot" checked>
@@ -294,10 +317,15 @@
 
       <section class="carte" aria-labelledby="titre-import">
         <h2 id="titre-import">2. Importer les observations</h2>
-        <p class="note-normale">Formats acceptés : CSV (colonnes référence ; date ; auteur ; objet ; texte), JSON, TXT (une observation par paragraphe). Le fichier reste sur votre poste.</p>
+        <p class="note-normale">Formats acceptés : <strong>Excel (.xlsx)</strong>, <strong>CSV</strong> (UTF-8 ou ANSI, séparateur ; , ou tabulation), JSON, TXT (une observation par paragraphe). L’export Publilégal s’importe tel quel. Le fichier reste sur votre poste.</p>
+        <ul class="consignes-import">
+          <li><strong>Seule la colonne du texte est obligatoire.</strong> Recommandées : référence (identifiant), date de dépôt, auteur (nom et prénom).</li>
+          <li>Facultatives : organisme, objet, adresse / ville / code postal, emplacement concerné, référence parcellaire, thématique déclarée, pièces jointes (seul leur nombre est conservé), provenance, typologie du déposant.</li>
+          <li>Après le choix du fichier, une fenêtre vous montre les colonnes reconnues : vous pouvez corriger chaque correspondance avant l’import. Les autres colonnes (adresse IP, état, réponse du MO…) ne sont jamais importées.</li>
+        </ul>
         <div class="boutons">
           <button type="button" id="btn-importer">Choisir un fichier…</button>
-          <input type="file" id="fichier-observations" accept=".csv,.json,.txt,text/csv,application/json,text/plain" hidden>
+          <input type="file" id="fichier-observations" accept=".xlsx,.csv,.json,.txt,text/csv,application/json,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <button type="button" id="btn-exemple-fictif" class="doux">Charger le jeu d’exemple fictif</button>
         </div>
         <p id="resume-import" class="retour" hidden role="status"></p>
@@ -366,6 +394,23 @@
         </div>
       </section>
 
+      <section class="carte" aria-labelledby="titre-contributeurs" id="section-contributeurs" hidden>
+        <h2 id="titre-contributeurs">5. Regrouper par contributeur</h2>
+        <p class="note-normale">
+          En pseudonymisation, une même personne reçoit le même pseudonyme dans toutes ses observations, quel que soit le canal
+          (registre papier, courriel, site). Ce tableau montre qui a déposé plusieurs contributions : utile pour ne pas compter
+          cinq fois la même opinion. Si deux pseudonymes désignent en réalité la même personne (ex. « J. Dupont » et « Jean Dupont »
+          non rapprochés), choisissez « Même personne que… » puis « Fusionner ».
+        </p>
+        <p id="resume-contributeurs" class="retour" role="status"></p>
+        <div class="tableau-conteneur">
+          <table>
+            <thead><tr><th scope="col">Contributeur</th><th scope="col">Observations</th><th scope="col">Références</th><th scope="col">Canaux</th><th scope="col">Rapprochement manuel</th></tr></thead>
+            <tbody id="corps-contributeurs"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="carte" aria-labelledby="titre-outils">
         <h2 id="titre-outils">5. Outils et clôture</h2>
         <div class="boutons">
@@ -390,6 +435,21 @@
 
     <!-- ===================== ANALYSE DES OBSERVATIONS ===================== -->
     <section id="panneau-analyse" role="tabpanel" aria-labelledby="onglet-analyse" class="panneau" hidden>
+      <section class="carte explication-depouillement" aria-labelledby="titre-depouillement">
+        <h2 id="titre-depouillement">Dépouillement par l’IA : de quoi s’agit-il ?</h2>
+        <p>
+          L’IA lit chaque observation (<strong>uniquement la version anonymisée ou pseudonymisée</strong> issue de l’onglet
+          « Anonymiser ») et propose une <strong>fiche</strong> : position de l’auteur, thèmes, synthèse neutre, demandes,
+          questions à poser au maître d’ouvrage, points à vérifier dans le dossier. Une <strong>synthèse globale</strong>
+          regroupe ensuite toutes les fiches, puis le <strong>rapport</strong> les met en forme.
+        </p>
+        <ol class="etapes-depouillement">
+          <li>Choisissez la source : votre dossier importé, ou le registre de démonstration.</li>
+          <li>« Analyser les observations restantes » : une fiche par observation (interruption et reprise possibles).</li>
+          <li>Relisez les fiches (« Détail ») : ce sont des <strong>propositions à vérifier</strong>, le commissaire enquêteur reste seul responsable.</li>
+          <li>Lancez la synthèse globale, complétez la fiche de l’enquête et exportez le rapport.</li>
+        </ol>
+      </section>
       <section class="carte" aria-labelledby="titre-saisie">
         <h2 id="titre-saisie">Saisie d’une observation</h2>
         <div class="champ">
@@ -427,7 +487,7 @@
           </table>
         </div>
         <div class="boutons" id="actions-resultat">
-          <button type="button" id="btn-copier" class="petit">Copier le tableau</button>
+          <button type="button" id="btn-copier" class="petit">Copier la fiche</button>
           <button type="button" id="btn-export-un" class="petit">Télécharger (CSV)</button>
           <button type="button" id="btn-relancer" class="petit doux">Relancer l’analyse IA</button>
         </div>
@@ -487,7 +547,7 @@
           <button type="button" id="btn-synthese">✦ Synthèse globale par l’IA</button>
           <button type="button" id="btn-export-csv">Exporter (CSV)</button>
           <button type="button" id="btn-export-json">Exporter (JSON)</button>
-          <button type="button" id="btn-import-json" class="doux">Importer (JSON)</button>
+          <button type="button" id="btn-import-json" class="doux" title="Recharger des analyses déjà produites (fichier JSON exporté par ce kit). Pour importer des observations, passez par l’onglet « Anonymiser »">Importer des analyses (JSON)</button>
           <input type="file" id="fichier-import" accept="application/json,.json" hidden>
           <button type="button" id="btn-vider" class="doux">Supprimer les analyses enregistrées</button>
         </div>
@@ -598,6 +658,22 @@
 
     <!-- ============================ INSTALLATION ============================ -->
     <section id="panneau-installation" role="tabpanel" aria-labelledby="onglet-installation" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-etat">
+        <div class="carte-entete">
+          <h2 id="titre-etat">État du poste</h2>
+          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
+        </div>
+        <dl class="grille-etat">
+          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
+          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
+          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
+          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
+          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
+          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
+          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
+        </dl>
+      </section>
+
       <section class="carte" aria-labelledby="titre-diagnostic">
         <div class="carte-entete">
           <h2 id="titre-diagnostic">Diagnostic de votre ordinateur</h2>
@@ -679,12 +755,14 @@
         <div id="maj-procedure" class="encadre-alerte" hidden>
           <h3>Installer la mise à jour (2 minutes)</h3>
           <ol>
-            <li>Enregistrez votre travail en cours (il est conservé : le dossier <code>donnees</code> n’est jamais modifié).</li>
-            <li>Fermez cet onglet du navigateur.</li>
-            <li>Dans le dossier du kit, double-cliquez sur <strong>mettre-a-jour.bat</strong> et répondez « O » à la question.</li>
-            <li>Une fois la mise à jour terminée, relancez <strong>demarrer.bat</strong>.</li>
+            <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
+            <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>
+              (dans les kits antérieurs à la version 3.5.0, ce fichier est à la racine du kit), puis répondez « O ».</li>
+            <li>La nouvelle version est installée dans un <strong>nouveau dossier</strong> <code>kit-campus-iales-v&lt;version&gt;</code>,
+              à côté de l’ancien : vos données y sont copiées et l’IA intégrée y est déplacée. Lancez <strong>demarrer.bat</strong> depuis ce nouveau dossier.</li>
+            <li>L’ancien dossier n’est pas supprimé : après vérification, supprimez-le vous-même.</li>
           </ol>
-          <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256 avant d’être installé. En cas d’échec, l’ancienne version est remise en place automatiquement.</p>
+          <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256. En cas d’échec, rien n’est modifié : l’ancienne version reste utilisable.</p>
         </div>
         <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
         <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>

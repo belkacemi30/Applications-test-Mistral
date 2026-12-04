@@ -25,25 +25,25 @@ Il vous faut seulement :
 | Élément | Rôle |
 |---|---|
 | `demarrer.bat` | **Double-cliquez ici pour démarrer.** |
-| `arreter.bat` | Arrête complètement le kit et libère la mémoire. |
-| `verifier-integrite.bat` | Vérifie que le kit est complet et non modifié. |
+| `arreter.bat` | Arrête complètement le kit et libère la mémoire (aussi : bouton **Arrêter le kit** de l’onglet Accueil). |
+| `autres-outils/` | `mettre-a-jour.bat` (mise à jour) et `verifier-integrite.bat` (vérifie que le kit est complet et non modifié). |
 | `application/` | Le logiciel, les guides, le registre de démonstration, la vidéo. |
 | `outils-integres/` | L’IA locale (Ollama), les modèles, Node.js et Python. Ne pas modifier. |
-| `donnees/` | **Vos** données (dossier de travail, journal, analyses…). Conservé lors des mises à jour. |
+| `donnees/` | **Vos** données (dossier de travail, journal, analyses…). Copié dans le nouveau dossier lors des mises à jour. |
 | `LISEZMOI.txt`, `CHANGELOG.md`, `VERSION`, `SOMMES-SHA256.txt` | Informations et contrôle d’intégrité. |
 
 ## 3. Mettre le kit en place
 
 <!-- infographie: installation-etapes | Mettre le kit en place en quatre étapes -->
 
-1. Copiez le dossier `kit-campus-iales-v3.3.0` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
+1. Copiez le dossier `kit-campus-iales-v<version>` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
    - Évitez les dossiers synchronisés avec un service en ligne (OneDrive, Dropbox…) : le dossier `donnees/` contiendra des données personnelles.
-2. **Vérifiez la copie** (recommandé, 5 à 10 minutes) : double-cliquez sur `verifier-integrite.bat`. Le message « Kit intègre » doit s’afficher.
+2. **Vérifiez la copie** (recommandé, 5 à 10 minutes) : dans `autres-outils`, double-cliquez sur `verifier-integrite.bat`. Le message « Kit intègre » doit s’afficher.
 3. **Démarrez** : double-cliquez sur `demarrer.bat`.
    - Si Windows affiche « Windows a protégé votre ordinateur » : *Informations complémentaires* → *Exécuter quand même*.
    - Si le pare-feu Windows pose une question pour « ollama » ou « node » : vous pouvez **refuser** ; le kit ne communique qu’avec votre propre ordinateur.
 4. Une fenêtre noire s’ouvre : l’IA locale démarre (10 à 20 secondes), le diagnostic de votre ordinateur s’affiche, puis **le navigateur s’ouvre tout seul** sur l’application (`http://localhost:3030`).
-5. **Laissez la fenêtre noire ouverte** pendant votre travail. Pour arrêter : fermez-la, puis double-cliquez sur `arreter.bat` (libère la mémoire utilisée par l’IA).
+5. **Laissez la fenêtre noire ouverte** pendant votre travail. Pour arrêter : bouton **Arrêter le kit** de l’onglet Accueil (ou fermez la fenêtre, puis double-cliquez sur `arreter.bat`) ; la mémoire utilisée par l’IA est libérée.
 
 > N’ouvrez pas directement le fichier `index.html` : le navigateur bloquerait l’accès à l’IA locale et l’enregistrement de vos données. **Double-cliquez sur `demarrer.bat`, puis laissez le navigateur s’ouvrir.**
 
@@ -84,7 +84,7 @@ Le kit peut, si vous l’autorisez, utiliser une IA en ligne (API Mistral, API c
 
 **L’IA locale ne démarre pas / « Ollama non détecté »**
 - Fermez la fenêtre noire, double-cliquez sur `arreter.bat`, puis relancez `demarrer.bat`.
-- Vérifiez que le dossier `outils-integres\ollama` existe et contient `ollama.exe` (sinon le kit a été mal copié : lancez `verifier-integrite.bat`).
+- Vérifiez que le dossier `outils-integres\ollama` existe et contient `ollama.exe` (sinon le kit a été mal copié : lancez `autres-outils\verifier-integrite.bat`).
 - Un antivirus peut bloquer `ollama.exe` lors du premier lancement : autorisez-le ou demandez à votre service informatique.
 
 **Le traitement est trop lent**
@@ -111,14 +111,17 @@ L’onglet **Mise à jour** indique la version installée et la dernière versio
 
 **Installer une mise à jour (avec Internet)** :
 
-1. Fermez l’onglet du navigateur.
-2. Dans le dossier du kit, double-cliquez sur **`mettre-a-jour.bat`** et répondez **O**.
-3. Le programme arrête le kit, télécharge **uniquement les fichiers modifiés** depuis le site officiel du Campus IAlès, contrôle chacun par sa somme SHA-256, puis remplace le dossier `application/` et les fichiers de la racine. En cas de problème, l’ancienne version est remise en place automatiquement.
-4. Relancez `demarrer.bat` : la nouvelle version s’affiche dans l’en-tête.
+1. Arrêtez le kit (bouton **Arrêter le kit**) et fermez l’onglet du navigateur.
+2. Dans le dossier du kit, ouvrez **`autres-outils`** et double-cliquez sur **`mettre-a-jour.bat`** (kits antérieurs à 3.5.0 : ce fichier est à la racine), puis répondez **O**.
+3. Le programme arrête le kit et crée **un nouveau dossier** `kit-campus-iales-v<version>` à côté de l’ancien : fichiers inchangés repris de l’ancienne version, fichiers modifiés **téléchargés depuis le site officiel** et contrôlés un par un (somme SHA-256), **copie** de vos données (`donnees/`), **déplacement** de l’IA intégrée (`outils-integres/`, plusieurs Go : instantané sur le même disque). L’espace disque est vérifié avant de commencer ; en cas de problème, rien n’est modifié.
+4. Lancez `demarrer.bat` **depuis le nouveau dossier** : la nouvelle version s’affiche dans l’en-tête.
+5. L’ancien dossier n’est pas supprimé (un fichier `ANCIENNE-VERSION-LISEZMOI.txt` y rappelle où se trouve la nouvelle version). Après vérification, **supprimez-le vous-même**.
 
-Vos données (`donnees/`) et l’IA intégrée (`outils-integres/`, y compris les modèles téléchargés) ne sont jamais modifiées.
+Pour garder l’ancienne version entièrement fonctionnelle (IA comprise), lancez la mise à jour avec copie de l’IA au lieu du déplacement — plus long et double l’espace occupé : `powershell -ExecutionPolicy Bypass -File application\kit\mettre-a-jour.ps1 -Kit . -CopierOutils` depuis le dossier du kit.
 
-**Sans Internet** : demandez au référent le paquet « application » de la nouvelle version ; arrêtez le kit (`arreter.bat`), remplacez le dossier `application/` et les fichiers de la racine (`demarrer.bat`, `arreter.bat`, `mettre-a-jour.bat`, `verifier-integrite.bat`, `LISEZMOI.txt`, `CHANGELOG.md`, `VERSION`), sans toucher à `donnees/` ni à `outils-integres/`.
+**Depuis une version 3.4 ou antérieure** : l’ancien programme de mise à jour installe encore la version 3.5.0 *dans le même dossier* (comme auparavant) ; les mises à jour suivantes créeront un nouveau dossier.
+
+**Sans Internet** : demandez au référent le paquet « application » de la nouvelle version ; créez un dossier `kit-campus-iales-v<version>`, décompressez-y le paquet, puis copiez-y `donnees/` et déplacez-y `outils-integres/` depuis l’ancien dossier.
 
 ## 9. Désinstallation propre
 

@@ -15,9 +15,10 @@ Le **kit complet Windows** (`kit-campus-iales-v<version>`, ~23 Go, à copier sur
 l’IA locale **Ollama** (portable), les modèles `ministral-3:3b`, `ministral-3:8b`, `qwen3.5:9b`, `qwen2.5:7b-instruct`,
 ainsi que **Node.js** et **Python** portables (démarrage de secours).
 
-1. Copier le dossier ; double-cliquer sur `verifier-integrite.bat` (sommes SHA-256).
+1. Copier le dossier ; double-cliquer sur `autres-outils\verifier-integrite.bat` (sommes SHA-256).
 2. Double-cliquer sur `demarrer.bat` : l’IA intégrée démarre (port 11435), puis le navigateur s’ouvre sur `http://localhost:3030`.
-3. Pour arrêter : fermer la fenêtre, puis `arreter.bat`.
+3. Pour arrêter : bouton « Arrêter le kit » (onglet Accueil) ou `arreter.bat`.
+4. Mise à jour : `autres-outils\mettre-a-jour.bat` installe la nouvelle version dans un **nouveau dossier** `kit-campus-iales-v<version>` (données copiées, IA intégrée déplacée) ; l’ancien dossier est conservé et se supprime à la main.
 
 Le paquet léger `kit-campus-iales-v<version>-application.zip` (application seule) sert aux mises à jour et aux postes
 macOS / Linux où Ollama est installé séparément.

@@ -14,24 +14,31 @@ DÉMARRER (Windows 10/11)
   Ne pas ouvrir index.html directement.
 
 ARRÊTER
-  Fermez la fenêtre noire, puis double-cliquez sur  arreter.bat  (libère la mémoire de l'IA).
+  Bouton « Arrêter le kit » dans l'application (onglet Accueil), ou double-cliquez sur  arreter.bat
+  (libère la mémoire de l'IA).
 
 VÉRIFIER LA COPIE DU KIT
-  Double-cliquez sur  verifier-integrite.bat  (compare chaque fichier à SOMMES-SHA256.txt).
+  Dossier  autres-outils  : double-cliquez sur  verifier-integrite.bat  (compare chaque fichier à
+  SOMMES-SHA256.txt).
 
 METTRE À JOUR
-  L'onglet « Mise à jour » indique si une nouvelle version existe. Pour l'installer : fermez le
-  navigateur, double-cliquez sur  mettre-a-jour.bat  et répondez O. Seuls les fichiers modifiés sont
-  téléchargés et contrôlés (SHA-256) ; vos données et l'IA intégrée ne sont pas touchées.
+  L'onglet « Mise à jour » indique si une nouvelle version existe. Pour l'installer : arrêtez le kit,
+  ouvrez le dossier  autres-outils , double-cliquez sur  mettre-a-jour.bat  et répondez O.
+  La nouvelle version est installée dans un NOUVEAU dossier « kit-campus-iales-v<version> », à côté de
+  celui-ci : vos données y sont copiées, l'IA intégrée y est déplacée. Seuls les fichiers modifiés sont
+  téléchargés et contrôlés (SHA-256). L'ancien dossier n'est pas supprimé : supprimez-le vous-même
+  après avoir vérifié la nouvelle version.
 
 MODÈLES D'IA SELON VOTRE ORDINATEUR
   Onglet « Installation » > « Modèles d'IA de ce poste » : le kit détecte la mémoire de la carte
   graphique (NVIDIA 8, 16 ou 24 Go) et propose le modèle adapté, téléchargeable en un clic.
 
 CONTENU
-  application/      le logiciel (remplacé à chaque mise à jour)
+  demarrer.bat      démarrer le kit          arreter.bat   arrêter le kit
+  autres-outils/    mise à jour, vérification de la copie (et lanceurs macOS / Linux du paquet léger)
+  application/      le logiciel
   outils-integres/  IA locale, modèles, Node.js, Python (ne pas modifier)
-  donnees/          VOS données — conservé lors des mises à jour
+  donnees/          VOS données — copiées dans le nouveau dossier lors des mises à jour
 
 GUIDES
   application/docs/GUIDE_INSTALLATION.html et GUIDE_USAGE_ANONYMISATION.html (aussi dans l'application).

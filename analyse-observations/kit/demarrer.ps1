@@ -113,7 +113,7 @@ try {
 
 # 4. Serveur local + navigateur
 Write-Host ""
-Write-Host "Pour arrêter le kit : fermez cette fenêtre, puis double-cliquez sur « arreter.bat » pour libérer la mémoire de l'IA."
+Write-Host "Pour arrêter le kit : bouton « Arrêter le kit » dans l'application (onglet Accueil), ou fermez cette fenêtre puis double-cliquez sur « arreter.bat »."
 $NodeKit = Join-Path (Join-Path $Outils "node") "node.exe"
 if (Test-Path -LiteralPath $NodeKit) {
   # Kit complet : serveur Node.js embarqué (traite plusieurs requêtes à la fois, lecture vidéo fluide).

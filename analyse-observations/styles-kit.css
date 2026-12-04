@@ -726,3 +726,19 @@ dialog .etapes {
 .export-rapport button {
   min-width: 11em;
 }
+
+/* Import : consignes et correspondance des colonnes (3.5.0) */
+.consignes-import { margin: 0.4em 0 0.8em; padding-left: 1.2em; font-size: 0.95em; }
+.consignes-import li + li { margin-top: 0.25em; }
+.grille-correspondance { display: grid; gap: 0.45em; max-height: 55vh; overflow: auto; padding-right: 0.3em; }
+.ligne-correspondance { display: grid; grid-template-columns: minmax(12em, 1fr) 2fr; gap: 0.6em; align-items: start; }
+.ligne-correspondance label { font-weight: 600; padding-top: 0.35em; }
+.choix-correspondance { display: grid; gap: 0.3em; }
+.choix-correspondance select { width: 100%; }
+@media (max-width: 640px) { .ligne-correspondance { grid-template-columns: 1fr; } }
+
+/* Dépouillement par l’IA : encadré d’explication (3.5.0) */
+.explication-depouillement p { margin-top: 0.3em; }
+.etapes-depouillement { margin: 0.4em 0 0; padding-left: 1.3em; }
+.etapes-depouillement li + li { margin-top: 0.2em; }
+#bloc-arreter-kit { align-items: center; gap: 0.8em; }

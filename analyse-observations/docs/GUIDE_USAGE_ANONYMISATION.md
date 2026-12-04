@@ -59,7 +59,9 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 1. Onglet **Anonymiser / Pseudonymiser** : choisissez le mode. Lisez l’avertissement affiché.
 2. **Pseudonymisation** : cochez « Conserver un tableau de correspondance chiffré » **seulement** si vous aurez besoin de réidentifier ; choisissez alors une phrase de passe d’au moins 12 caractères, que vous conservez à part (elle n’est enregistrée nulle part).
 3. **Anonymisation** : une confirmation en deux étapes vous demande d’attester que l’original est sauvegardé dans un espace sécurisé.
-4. **Importez** le fichier (CSV avec les colonnes référence ; date ; auteur ; objet ; texte, ou JSON, ou TXT).
+   - **Enquête parcellaire** (troisième profil) : les noms des propriétaires, adresses et références cadastrales sont **conservés** (objet même de l’enquête) ; seuls courriels, téléphones et numéros d’identification sont masqués, sans appel au modèle. Ces données restent pleinement personnelles : **jamais de publication en ligne**, jamais d’IA externe ; le rapport et l’export le rappellent.
+   - Options (pseudonymisation et anonymisation) : **conserver les personnes morales** (associations, entreprises, collectivités, colonne « Organisme » — le RGPD ne protège que les personnes physiques ; vérifiez qu’aucun nom de personne n’y figure, ex. « EARL Dupont ») ; **localisation à la rue ou au lieu-dit, sans numéro** (« 3 chemin des Vignes, 30100 Alès » → « chemin des Vignes, Alès ») pour situer une observation (zone inondable, bruit…) sans désigner un logement.
+4. **Importez** le fichier : **Excel (.xlsx)**, **CSV** (UTF-8 ou ANSI, séparateur ; , ou tabulation), JSON ou TXT. L’export **Publilégal** s’importe tel quel. Une fenêtre affiche la **correspondance des colonnes** reconnue (référence, date, auteur = nom + prénom, organisme, objet, texte, adresse / ville / code postal, emplacement, référence parcellaire, thématique déclarée, pièces jointes, provenance, typologie) : corrigez-la au besoin. **Seule la colonne du texte est obligatoire** ; référence, date et auteur sont recommandées. Les autres colonnes (adresse IP, état, réponse du MO…) ne sont jamais importées ; des pièces jointes, seul le nombre est conservé.
 5. **Lancez le traitement** : par lots de 10 à 20, avec barre de progression ; vous pouvez interrompre et reprendre plus tard (le dossier est enregistré dans `donnees/`).
 6. Pour chaque observation, le kit :
    1. repère les identifiants avec des règles (courriels, téléphones, adresses, parcelles, dates…) **et** le modèle local ;
@@ -68,7 +70,8 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 7. **Relecture humaine** : les observations « À vérifier » affichent les éléments douteux surlignés. Pour chacun : *Masquer*, ou *Ce n’est pas identifiant*. Vous pouvez aussi masquer un autre terme, modifier le texte, comparer avec l’original, puis **valider**.
 8. **Contrôle par sondage** : tirez 5 observations au hasard et relisez-les entièrement, même si aucun doute n’a été signalé.
 9. **Rapport de traitement** : téléchargeable en JSON ou en TXT. Il ne contient aucune donnée personnelle (comptes par type, mode, modèle, durées).
-10. **Export** (onglet *Export des contributions*) : préférez le **CSV**. La colonne « auteur » est exclue par défaut.
+10. **Regrouper par contributeur** (pseudonymisation) : une même personne garde le même pseudonyme dans toutes ses contributions, quel que soit le canal (site, courriel, registre papier). Le tableau montre qui a déposé plusieurs contributions — pour ne pas compter plusieurs fois la même opinion. Si deux pseudonymes désignent la même personne (« J. Dupont » et « Jean Dupont » non rapprochés), choisissez « Même personne que… » puis **Fusionner** : les observations, les analyses déjà faites et le tableau de correspondance sont mis à jour.
+11. **Export** (onglet *Export des contributions*) : préférez le **CSV**. La colonne « auteur » est exclue par défaut.
 
 ## 5. Pièges à éviter
 
@@ -121,7 +124,7 @@ Désactivée par défaut. Pour l’utiliser :
 1. Anonymisez irréversiblement vos contributions (onglet *Anonymiser / Pseudonymiser*, mode « anonymisation irréversible »), relisez-les et **validez-les**.
 2. *Paramètres IA* → choisissez l’API Mistral, une API compatible OpenAI, l’API Anthropic, ou « Abonnement » (Le Chat, ChatGPT, Claude… sans API).
 3. **Autorisez l’IA externe sur ce poste** (confirmation en deux étapes). Le kit élargit alors sa politique de sécurité **aux seuls domaines** de ces services.
-4. Onglet *Analyse des observations* → « Observations à analyser » → **Mon dossier** : seules les contributions anonymisées et validées sont acceptées.
+4. Onglet *Dépouillement par l’IA* → « Observations à analyser » → **Mon dossier** : seules les contributions anonymisées et validées sont acceptées.
 5. **Abonnement** : le kit prépare le texte à coller dans votre service (8 contributions par envoi en lot), vous collez la réponse ; aucune connexion directe n’est établie par le kit.
 
 Avant usage, vérifiez les **conditions du fournisseur** : durée de conservation, réutilisation pour l’entraînement, localisation des serveurs, accord de traitement des données. Désactivez l’IA externe dès que vous n’en avez plus besoin.
@@ -134,7 +137,7 @@ La vidéo de l’atelier pratique CCE-LR « Anonymiser & pseudonymiser avec l’
 
 Onglet **Export des contributions** › **Rapport de synthèse des observations du public**. Le rapport est destiné à l’autorité organisatrice et au tribunal administratif : il présente, sans avis sur le projet, l’ensemble des contributions et leur dépouillement.
 
-1. Dans l’onglet **Analyse des observations**, analysez toutes les contributions (« Analyser tout le registre »), puis lancez la **synthèse globale**. Le rapport peut être établi avant, mais il signale alors un « dépouillement partiel ».
+1. Dans l’onglet **Dépouillement par l’IA**, analysez toutes les contributions (« Analyser les observations restantes »), puis lancez la **synthèse globale** (elle n’est disponible qu’à la fin de l’analyse en lot). Chaque fiche (« Détail ») présente la position, les thèmes de l’IA et le **thème déclaré** par le contributeur, la synthèse neutre, les demandes, les questions et le texte traité ; « Copier la fiche » la colle lisiblement dans un document. Le rapport peut être établi avant, mais il signale alors un « dépouillement partiel ».
 2. Choisissez la source : votre dossier (version traitée) ou le registre de démonstration.
 3. Remplissez la **fiche de l’enquête** : l’enquête (objet, nature, évaluation environnementale, communes, siège, dates d’ouverture et de clôture, permanences, modalités), l’autorité organisatrice (arrêté : n° et date), le maître d’ouvrage, la désignation (tribunal administratif, n° et date de la décision), le commissaire enquêteur (civilité, nom, qualité, adresse, téléphone, courriel — coordonnées reprises sur la page de garde si vous cochez l’option), le lieu et la date du rapport. Les champs marqués * sont obligatoires. La fiche est mémorisée dans le navigateur, jamais transmise.
 4. Vérifiez le cadre **Contrôles** : ✗ élément à corriger (le rapport porterait la mention « document provisoire »), ⚠ point d’attention (délais et durées du code de l’environnement : L.123-9, L.123-10, R.123-11, R.123-18, L.123-15 ; formats ; contributions hors période), ✓ conforme. Un clic sur une ligne amène au champ concerné.

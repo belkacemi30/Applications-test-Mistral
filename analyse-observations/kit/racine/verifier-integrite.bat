@@ -3,6 +3,9 @@ rem Campus IAlès — Vérifie que le kit est complet et non modifié (sommes SH
 rem À faire après chaque copie du kit (clé USB, disque externe). Peut prendre plusieurs minutes (modèles d'IA).
 chcp 65001 >nul
 title Campus IAlès - Vérification du kit
-cd /d "%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0application\kit\verifier.ps1"
+rem Ce fichier peut se trouver à la racine du kit ou dans son sous-dossier « autres-outils ».
+set "KIT=%~dp0"
+if not exist "%KIT%application\index.html" set "KIT=%~dp0..\"
+cd /d "%KIT%"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%KIT%application\kit\verifier.ps1"
 pause

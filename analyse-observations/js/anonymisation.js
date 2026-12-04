@@ -22,14 +22,19 @@
     racine.Anonymisation = A;
   }
 })(typeof self !== "undefined" ? self : this, function () {
-  const MODES = { PSEUDO: "pseudonymisation", ANON: "anonymisation" };
+  const MODES = { PSEUDO: "pseudonymisation", ANON: "anonymisation", PARC: "parcellaire" };
 
   const AVERTISSEMENTS = {
     pseudonymisation:
       "La pseudonymisation reste une donnée personnelle au sens du RGPD ; le tableau de correspondance doit être protégé et détruit à la clôture du dossier.",
     anonymisation:
-      "L'anonymisation irréversible est définitive : les données ne sont plus personnelles au sens du RGPD, mais aucun retour en arrière n'est possible. Conservez une copie du fichier original dans un espace sécurisé."
+      "L'anonymisation irréversible est définitive : les données ne sont plus personnelles au sens du RGPD, mais aucun retour en arrière n'est possible. Conservez une copie du fichier original dans un espace sécurisé.",
+    parcellaire:
+      "Enquête parcellaire : les noms des propriétaires, adresses et références cadastrales sont CONSERVÉS (ils sont l’objet même de l’enquête) ; seuls les courriels, téléphones et numéros d’identification sont masqués. Ces données restent pleinement personnelles : ne les publiez JAMAIS en ligne et ne les confiez à aucune IA externe."
   };
+
+  /* Types masqués dans le profil « enquête parcellaire » (coordonnées sans intérêt pour l’enquête). */
+  const TYPES_PARCELLAIRE = ["COURRIEL", "TELEPHONE", "IDENTIFIANT"];
 
   /* Types d’entités. direct = identifiant direct ; quasi = quasi-identifiant (ré-identification par recoupement). */
   const TYPES = {
@@ -283,8 +288,31 @@
     return !motsOrigine.some((m) => ng.includes(m));
   }
 
-  function remplacement(e, mode, table) {
+  /** Adresse ramenée à la voie ou au lieu-dit, sans numéro ni code postal (« 3 bis chemin des Vignes » → « chemin des Vignes »). */
+  function localisationSansNumero(valeur) {
+    const v = String(valeur)
+      .trim()
+      .replace(/\b\d{5}\b/g, "") // codes postaux, où qu’ils soient
+      .replace(/^[\s,]+/, "")
+      .replace(/^\d{1,4}(?!\d)(?:\s?(?:bis|ter|b|t)\b)?\s*,?\s*/i, "")
+      .replace(/\s*,\s*(?:,\s*)*/g, ", ")
+      .replace(/^[\s,]+|[\s,]+$/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    // Il doit rester un nom de voie, de lieu-dit ou de commune, sans aucun chiffre.
+    return v.length >= 3 && !/\d/.test(v) ? v : null;
+  }
+
+  function remplacement(e, mode, table, options) {
     const t = TYPES[e.type] || TYPES.AUTRE;
+    const o = options || {};
+    if (mode === MODES.PARC) return TYPES_PARCELLAIRE.includes(e.type) ? t.balise : null;
+    if (e.type === "ORGANISATION" && o.conserverPersonnesMorales) return null; // personne morale : hors RGPD
+    if (e.type === "ADRESSE" && o.localisationRue) {
+      if (/^\d{5}$/.test(String(e.valeur).trim())) return null; // code postal seul : niveau commune, conservé
+      const rue = localisationSansNumero(e.valeur);
+      if (rue) return normaliser(rue) === normaliser(e.valeur) ? null : rue; // voie ou lieu-dit sans numéro : conservé
+    }
     if (mode === MODES.PSEUDO) {
       return t.categorie === "direct" ? table.obtenir(e.type, e.valeur) : null; // quasi-identifiants conservés
     }
@@ -297,7 +325,7 @@
 
   /* --------------------------- 2. Application --------------------------- */
   /** Remplace toutes les occurrences des entités ; renvoie le texte et les comptes (sans valeurs). */
-  function appliquer(texte, entites, mode, table) {
+  function appliquer(texte, entites, mode, table, options) {
     const t = String(texte || "");
     if (!t) return { texte: t, remplacements: [] };
     const interdites = zonesBalises(t);
@@ -322,7 +350,7 @@
     let res = t;
     const remplacements = [];
     for (const s of retenus) {
-      const par = remplacement(s.e, mode, table);
+      const par = remplacement(s.e, mode, table, options);
       if (par == null) continue;
       res = res.slice(0, s.debut) + par + res.slice(s.fin);
       remplacements.push({ type: s.e.type, categorie: TYPES[s.e.type].categorie, source: s.e.source, debut: s.debut, longueur: s.fin - s.debut, par });
@@ -395,42 +423,65 @@
    */
   async function traiterObservation(obs, ctx) {
     const debut = Date.now();
-    const mode = ctx.mode === MODES.ANON ? MODES.ANON : MODES.PSEUDO;
+    const mode = ctx.mode === MODES.ANON ? MODES.ANON : ctx.mode === MODES.PARC ? MODES.PARC : MODES.PSEUDO;
     const table = ctx.table || new Correspondance();
-    const champs = { objet: obs.objet || "", lieu: obs.lieu || "", texte: obs.texte || "" };
-    const texteComplet = [champs.objet, champs.lieu, champs.texte].filter(Boolean).join("\n\n");
+    const options = { conserverPersonnesMorales: Boolean(ctx.conserverPersonnesMorales), localisationRue: Boolean(ctx.localisationRue) };
+    // Champs libres traités (l’emplacement et la parcelle déclarés suivent les mêmes règles que le texte).
+    const champs = { objet: obs.objet || "", lieu: obs.lieu || "", emplacement: obs.emplacement || "", parcelle: obs.parcelle || "", texte: obs.texte || "" };
+    const texteComplet = Object.values(champs).filter(Boolean).join("\n\n");
 
     // 1. Détection
     let entites = detecterParRegles(texteComplet);
+    if (champs.parcelle.trim()) entites.push({ type: "PARCELLE", valeur: champs.parcelle.trim(), categorie: "quasi", source: "colonne parcelle" });
     if (obs.auteur && obs.auteur.trim()) {
       for (const partie of obs.auteur.split(/\s*(?:,|;|\bet\b|&)\s*/)) {
         if (partie.trim().length >= 2 && !estBalise(partie) && !estGenerique(partie)) entites.push({ type: "PERSONNE", valeur: partie.trim(), categorie: "direct", source: "auteur" });
       }
     }
-    const reponse = await ctx.appelModele(messagesDetection(texteComplet), { maxTokens: 1500 });
-    entites = dedupliquer(entites.concat(validerEntitesModele(reponse, texteComplet)));
+    // Organisme déclaré : personne morale (conservée si l’option est cochée, sinon traitée comme une organisation).
+    const organisme = String(obs.organisme || "").trim();
+    if (organisme && !estGenerique(organisme)) entites.push({ type: "ORGANISATION", valeur: organisme, categorie: "quasi", source: "organisme" });
+    if (mode === MODES.PARC) {
+      // Profil parcellaire : seules les coordonnées sont masquées (règles) ; aucun appel au modèle.
+      entites = dedupliquer(entites.filter((e) => TYPES_PARCELLAIRE.includes(e.type)));
+    } else {
+      const reponse = await ctx.appelModele(messagesDetection(texteComplet), { maxTokens: 1500 });
+      entites = dedupliquer(entites.concat(validerEntitesModele(reponse, texteComplet)));
+    }
 
     // 2. Application
     const sortie = {};
     const remplacements = [];
     for (const [cle, valeur] of Object.entries(champs)) {
-      const r = appliquer(valeur, entites, mode, table);
+      const r = appliquer(valeur, entites, mode, table, options);
       sortie[cle] = r.texte;
       remplacements.push(...r.remplacements.map((x) => Object.assign({ champ: cle }, x)));
     }
     let auteur = "";
     if (obs.auteur && obs.auteur.trim()) {
-      auteur = estGenerique(obs.auteur) ? obs.auteur.trim() : mode === MODES.PSEUDO ? appliquer(obs.auteur, entites, mode, table).texte : "[PERSONNE]";
+      auteur = estGenerique(obs.auteur) || mode === MODES.PARC ? obs.auteur.trim() : mode === MODES.PSEUDO ? appliquer(obs.auteur, entites, mode, table).texte : "[PERSONNE]";
     }
+    let organismeTraite = "";
+    if (organisme) organismeTraite = appliquer(organisme, entites, mode, table, options).texte;
     let date = obs.date || "";
     if (mode === MODES.ANON && date && ctx.generaliserDateDepot !== false) date = generaliserDate(date);
 
-    // 3. Contrôle qualité
+    // 3. Contrôle qualité (le profil parcellaire n’en a pas besoin : rien d’autre n’est masqué volontairement)
     let residus = [];
-    if (ctx.controle !== false) {
-      const texteTraite = [sortie.objet, sortie.lieu, sortie.texte, mode === MODES.PSEUDO ? "" : auteur].filter(Boolean).join("\n\n");
+    if (ctx.controle !== false && mode !== MODES.PARC) {
+      const texteTraite = [sortie.objet, sortie.lieu, sortie.emplacement, sortie.parcelle, sortie.texte, mode === MODES.PSEUDO ? "" : auteur].filter(Boolean).join("\n\n");
       const rc = await ctx.appelModele(messagesControle(texteTraite, mode), { maxTokens: 800 });
-      residus = validerResidus(rc, texteTraite, mode, remplacements.map((x) => x.par).concat(date ? [date] : []));
+      const conserves = remplacements.map((x) => x.par).concat(date ? [date] : []);
+      if (options.conserverPersonnesMorales && organisme) conserves.push(organisme);
+      residus = validerResidus(rc, texteTraite, mode, conserves);
+      if (options.conserverPersonnesMorales) residus = residus.filter((r) => r.type !== "ORGANISATION");
+      if (options.localisationRue) {
+        // Voie ou lieu-dit sans numéro : conservé volontairement, ce n’est pas un résidu.
+        residus = residus.filter((r) => {
+          const rue = localisationSansNumero(r.valeur);
+          return !(rue && normaliser(rue) === normaliser(r.valeur) && /^(ADRESSE|LIEU)$/.test(r.type));
+        });
+      }
     }
 
     const compteurs = {};
@@ -443,6 +494,15 @@
       objet: sortie.objet,
       lieu: sortie.lieu,
       texte: sortie.texte,
+      // Champs complémentaires (présents seulement s’ils existent dans l’import).
+      ...(sortie.emplacement ? { emplacement: sortie.emplacement } : {}),
+      ...(sortie.parcelle ? { parcelle: sortie.parcelle } : {}),
+      ...(organismeTraite ? { organisme: organismeTraite } : {}),
+      ...(obs.themeDeclare ? { themeDeclare: obs.themeDeclare } : {}),
+      ...(obs.pieces ? { pieces: obs.pieces } : {}),
+      ...(obs.canal ? { canal: obs.canal } : {}),
+      ...(obs.typologie ? { typologie: obs.typologie } : {}),
+      options,
       // Entités détectées : conservées pour la relecture humaine (contiennent des valeurs personnelles :
       // elles ne sortent jamais du dossier de travail local et ne figurent ni dans le rapport ni dans le journal).
       entites: entites.map((e) => ({ type: e.type, categorie: e.categorie, source: e.source, valeur: e.valeur })),
@@ -460,7 +520,8 @@
     // En pseudonymisation, un quasi-identifiant que l’humain décide de masquer reçoit une balise générique.
     const modeApplique = resultat.mode === MODES.PSEUDO && e.categorie !== "direct" ? MODES.ANON : resultat.mode;
     let n = 0;
-    for (const champ of ["objet", "lieu", "texte", "auteur"]) {
+    for (const champ of ["objet", "lieu", "emplacement", "parcelle", "organisme", "texte", "auteur"]) {
+      if (resultat[champ] == null) continue;
       const r = appliquer(resultat[champ] || "", [e], modeApplique, table);
       n += r.remplacements.length;
       resultat[champ] = r.texte;
@@ -469,6 +530,61 @@
     resultat.compteurs[e.type] = (resultat.compteurs[e.type] || 0) + n;
     if (!resultat.residus.length && resultat.statut === "a_verifier") resultat.statut = "traitee";
     return n;
+  }
+
+  /* ------------------- Regroupement par contributeur (pseudonymisation) ------------------- */
+  const RE_PSEUDO = /\[PSEUDO-\d+\]/g;
+
+  /** Groupes { pseudo, references, canaux } : un même contributeur peut avoir déposé par plusieurs canaux. */
+  function regrouperParContributeur(resultats) {
+    const groupes = new Map();
+    const sans = { pseudo: "", references: [], canaux: [] };
+    for (const r of resultats || []) {
+      const pseudos = Array.from(new Set(String(r.auteur || "").match(RE_PSEUDO) || []));
+      const cibles = pseudos.length ? pseudos.map((p) => groupes.get(p) || groupes.set(p, { pseudo: p, references: [], canaux: [] }).get(p)) : [sans];
+      for (const g of cibles) {
+        g.references.push(r.reference);
+        if (r.canal && !g.canaux.includes(r.canal)) g.canaux.push(r.canal);
+      }
+    }
+    const liste = [...groupes.values()].sort((a, b) => b.references.length - a.references.length || a.pseudo.localeCompare(b.pseudo, "fr", { numeric: true }));
+    return sans.references.length ? liste.concat([sans]) : liste;
+  }
+
+  /** Remplace un pseudonyme par un autre dans toutes les chaînes d’un objet (récursif). */
+  function remplacerPseudo(valeur, ancien, nouveau) {
+    if (typeof valeur === "string") return valeur.split(ancien).join(nouveau);
+    if (Array.isArray(valeur)) return valeur.map((v) => remplacerPseudo(v, ancien, nouveau));
+    if (valeur && typeof valeur === "object") {
+      const o = {};
+      for (const [k, v] of Object.entries(valeur)) o[k] = k === "entites" ? v : remplacerPseudo(v, ancien, nouveau);
+      return o;
+    }
+    return valeur;
+  }
+
+  /**
+   * Fusion décidée par l’humain : « absorbe » désigne la même personne que « garde ».
+   * Réécrit les résultats (et le tableau de correspondance s’il est conservé). Renvoie les références modifiées.
+   */
+  function fusionnerPseudonymes(resultats, garde, absorbe, table) {
+    if (!/^\[PSEUDO-\d+\]$/.test(garde) || !/^\[PSEUDO-\d+\]$/.test(absorbe) || garde === absorbe) throw new Error("pseudonymes invalides");
+    const modifiees = [];
+    for (const r of resultats) {
+      const avant = JSON.stringify(r);
+      if (!avant.includes(absorbe)) continue;
+      const n = remplacerPseudo(r, absorbe, garde);
+      for (const k of Object.keys(n)) r[k] = n[k];
+      modifiees.push(r.reference);
+    }
+    if (table && table.entrees && table.entrees[absorbe]) {
+      const e = table.entrees[absorbe];
+      if (table.entrees[garde]) table.entrees[garde].valeurs.push(...e.valeurs);
+      else table.entrees[garde] = e;
+      delete table.entrees[absorbe];
+      for (const [cle, p] of Object.entries(table.index || {})) if (p === absorbe) table.index[cle] = garde;
+    }
+    return modifiees;
   }
 
   /** Rapport de traitement (aucune valeur personnelle). */
@@ -497,7 +613,7 @@
         .sort((a, b) => b[1] - a[1])
         .map(([type, nombre]) => ({ type, libelle: (TYPES[type] || TYPES.AUTRE).libelle, nombre })),
       quasiIdentifiantsConserves: infos.mode === MODES.PSEUDO ? resultats.reduce((n, r) => n + (r.nbQuasiConserves || 0), 0) : 0,
-      tableauCorrespondance: infos.mode === MODES.PSEUDO ? (infos.tableConservee ? "conservé (chiffré)" : "non conservé") : "aucun (anonymisation irréversible)",
+      tableauCorrespondance: infos.mode === MODES.PSEUDO ? (infos.tableConservee ? "conservé (chiffré)" : "non conservé") : infos.mode === MODES.PARC ? "aucun (enquête parcellaire : noms et parcelles conservés)" : "aucun (anonymisation irréversible)",
       dureeTotaleSecondes: Math.round(resultats.reduce((n, r) => n + (r.dureeMs || 0), 0) / 1000)
     };
   }
@@ -506,6 +622,8 @@
     MODES,
     AVERTISSEMENTS,
     TYPES,
+    TYPES_PARCELLAIRE,
+    localisationSansNumero,
     normaliser,
     detecterParRegles,
     contientIdentifiantsDirects,
@@ -520,6 +638,9 @@
     appliquer,
     traiterObservation,
     masquerTerme,
-    rapport
+    rapport,
+    regrouperParContributeur,
+    remplacerPseudo,
+    fusionnerPseudonymes
   };
 });

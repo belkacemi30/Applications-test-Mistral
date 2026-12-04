@@ -135,15 +135,48 @@ function normaliserPosition(p) {
 
 /** Texte libre : accepte aussi un tableau ou un objet (certains modèles locaux en produisent). */
 function texteLibre(v) {
-  if (typeof v === "string") return v.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").trim();
+  if (typeof v === "string")
+    return v
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/(^|[\s(«“"'’])\*([^*\n]+)\*(?=$|[\s).,;:!?»”"])/g, "$1$2")
+      .trim();
   if (Array.isArray(v)) return v.map(texteLibre).filter(Boolean).join(" ");
   if (v && typeof v === "object") return Object.values(v).map(texteLibre).filter(Boolean).join(" ");
   return "";
 }
 
 /** Valide et normalise un objet d’analyse (réponse du modèle ou du serveur). */
+/* Les petits modèles ne respectent pas toujours le nom exact des champs
+   (« synthèse » accentué, « Résumé », « thèmes »…) : on accepte ces variantes. */
+const VARIANTES_CHAMPS = {
+  reference: ["reference", "ref", "id", "identifiant"],
+  position: ["position", "avis", "positionnement", "opinion"],
+  themes: ["themes", "theme", "thematiques", "thematique", "sujets"],
+  synthese: ["synthese", "resume", "synthese_neutre", "summary", "synthesis", "analyse"],
+  demandes: ["demandes", "demande", "demandes_explicites", "requetes"],
+  questions: ["questions", "question", "questions_mo", "questions_au_maitre_d_ouvrage", "questions_maitre_ouvrage"],
+  points: ["points", "points_a_verifier", "points_verifier", "verifications", "a_verifier"]
+};
+function cleChamp(cle) {
+  return String(cle).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "_").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+function harmoniserCles(source) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  // Certains modèles enveloppent la réponse : { "analyse": { … } }.
+  const cles = Object.keys(source);
+  if (cles.length === 1 && source[cles[0]] && typeof source[cles[0]] === "object" && !Array.isArray(source[cles[0]])) source = source[cles[0]];
+  const parCle = {};
+  for (const [k, v] of Object.entries(source)) parCle[cleChamp(k)] = v;
+  const sortie = {};
+  for (const [champ, variantes] of Object.entries(VARIANTES_CHAMPS)) {
+    for (const v of variantes) if (parCle[v] != null && parCle[v] !== "") { sortie[champ] = parCle[v]; break; }
+  }
+  return sortie;
+}
+
 function normaliserAnalyse(parse, reference) {
-  const p = parse && typeof parse === "object" ? parse : {};
+  const p = harmoniserCles(parse);
   return {
     reference: reference || (typeof p.reference === "string" ? p.reference.trim() : ""),
     position: normaliserPosition(p.position),
@@ -167,6 +200,38 @@ function lignesDepuisAnalyseIA(data, reference) {
     ["Questions au maître d’ouvrage", liste(a.questions)],
     ["Points à vérifier", liste(a.points)]
   ];
+}
+
+/** Fiche lisible d’une analyse : [rubrique, texte ou liste]. Le texte traité (anonymisé ou
+    pseudonymisé) est joint pour que la fiche se suffise à elle-même. */
+function ficheAnalyse(data, reference, texteTraite) {
+  const a = normaliserAnalyse(data, reference);
+  const l = [
+    ["Référence", a.reference || "—"],
+    ["Position", a.position.charAt(0).toUpperCase() + a.position.slice(1)],
+    ["Thèmes", a.themes.length ? a.themes : "—"]
+  ];
+  if (data && data.themeDeclare) l.push(["Thème déclaré par le contributeur", data.themeDeclare]);
+  l.push(
+    ["Synthèse neutre", a.synthese || "— (le modèle n’a pas fourni de synthèse : relancez l’analyse ou lisez le texte ci-dessous)"],
+    ["Demandes explicites", a.demandes.length ? a.demandes : "Aucune"],
+    ["Questions au maître d’ouvrage", a.questions.length ? a.questions : "Aucune"],
+    ["Points à vérifier", a.points.length ? a.points : "Aucun"]
+  );
+  if (texteTraite) l.push(["Texte de l’observation (version traitée)", texteTraite]);
+  return l;
+}
+
+function ficheEnTexte(titre, lignes, mention) {
+  const sortie = [titre, "=".repeat(Math.min(70, titre.length)), ""];
+  for (const [rubrique, contenu] of lignes) {
+    sortie.push(rubrique.toUpperCase());
+    if (Array.isArray(contenu)) contenu.forEach((x) => sortie.push("  • " + x));
+    else sortie.push(String(contenu).split("\n").map((x) => "  " + x).join("\n"));
+    sortie.push("");
+  }
+  if (mention) sortie.push(mention);
+  return sortie.join("\n").trim() + "\n";
 }
 
 const PROMPT_SYSTEME_ANALYSE = [
@@ -361,6 +426,8 @@ if (typeof module !== "undefined" && module.exports) {
     compterThemes,
     construireLignesDemo,
     lignesDepuisAnalyseIA,
+    ficheAnalyse,
+    ficheEnTexte,
     normaliserAnalyse,
     normaliserSynthese,
     construireMessagesAnalyse,
@@ -793,11 +860,18 @@ if (typeof document !== "undefined") {
     );
   }
 
+  const contexteOllama = { cle: "", taille: 0 };
   async function appelOllama(messages, options) {
     const opts = options || {};
     // Contexte adapté à la taille du prompt (~3,5 caractères par jeton).
     const taille = messages.reduce((n, m) => n + m.content.length, 0);
-    const numCtx = Math.min(32768, Math.max(8192, Math.ceil(((taille / 3.5 + (opts.maxTokens || 1500)) * 1.2) / 1024) * 1024));
+    const besoin = Math.min(32768, Math.max(4096, Math.ceil(((taille / 3.5 + (opts.maxTokens || 1500)) * 1.2) / 1024) * 1024));
+    // Ollama recharge le modèle à chaque changement de contexte : on ne fait que l’agrandir
+    // (4 096 jetons suffisent aux observations courtes ; moins de mémoire, plus rapide sans carte graphique).
+    const cleCtx = etat.ollama.url + "|" + etat.ollama.modele;
+    if (contexteOllama.cle !== cleCtx) Object.assign(contexteOllama, { cle: cleCtx, taille: 0 });
+    contexteOllama.taille = Math.max(contexteOllama.taille, besoin);
+    const numCtx = contexteOllama.taille;
     // 1er essai : réglages sobres ; 2e essai (boucle de répétition ou JSON illisible) : plus de variété.
     const essais = [
       { temperature: 0.2, repeat_penalty: 1.1 },
@@ -982,6 +1056,7 @@ if (typeof document !== "undefined") {
       throw erreurAvecStatut(
         "envoi refusé : seules les observations ANONYMISÉES de façon irréversible et VALIDÉES par relecture humaine peuvent être confiées à une IA externe" +
           (entree && entree.modeTraitement === "pseudonymisation" ? " (les données pseudonymisées restent des données personnelles)" : "") +
+          (entree && entree.modeTraitement === "parcellaire" ? " (profil « enquête parcellaire » : noms et parcelles conservés)" : "") +
           ". Utilisez un moteur local (Ollama)",
         451
       );
@@ -1459,7 +1534,19 @@ if (typeof document !== "undefined") {
       celluleRubrique.scope = "row";
       celluleRubrique.textContent = rubrique;
       const celluleContenu = document.createElement("td");
-      celluleContenu.textContent = contenu;
+      if (Array.isArray(contenu)) {
+        const ul = document.createElement("ul");
+        ul.className = "liste-fiche";
+        for (const x of contenu) {
+          const li = document.createElement("li");
+          li.textContent = x;
+          ul.appendChild(li);
+        }
+        celluleContenu.appendChild(ul);
+      } else {
+        celluleContenu.textContent = contenu;
+        if (/version traitée/.test(rubrique)) celluleContenu.className = "texte-fiche";
+      }
       ligne.appendChild(celluleRubrique);
       ligne.appendChild(celluleContenu);
       corpsTableau.appendChild(ligne);
@@ -1484,8 +1571,10 @@ if (typeof document !== "undefined") {
 
   function afficherAnalyseIA(a, defiler) {
     etat.derniereAnalyse = a;
+    const entree = registreParId.get(a.reference);
+    const texteTraite = entree ? texteAAnalyser(entree) : etat.derniereSource && etat.derniereSource.texte;
     afficherResultat(
-      lignesDepuisAnalyseIA(a, a.reference),
+      ficheAnalyse(Object.assign({}, a, entree && entree.themeDeclare ? { themeDeclare: entree.themeDeclare } : {}), a.reference, texteTraite),
       "Analyse IA — " + (a.modele || "Mistral") + " · à vérifier",
       "badge-ia",
       "Résultat généré par IA" + (a.date ? " le " + a.date : "") + ", dans le cadre de l’enquête « " + TITRE_ENQUETE + " ». Le commissaire enquêteur en reste pleinement responsable.",
@@ -1597,16 +1686,20 @@ if (typeof document !== "undefined") {
     }
   });
 
-  function tableauEnTexte() {
-    return Array.from(corpsTableau.querySelectorAll("tr"))
-      .map((tr) => tr.children[0].textContent + " : " + tr.children[1].textContent)
-      .join("\n");
+  function lignesAffichees() {
+    return Array.from(corpsTableau.querySelectorAll("tr")).map((tr) => {
+      const li = tr.children[1].querySelectorAll("li");
+      return [tr.children[0].textContent, li.length ? Array.from(li, (x) => x.textContent) : tr.children[1].textContent];
+    });
   }
 
-  $("btn-copier").addEventListener("click", () => copier($("titre-resultats").textContent + "\n\n" + tableauEnTexte()));
+  // Fiche lisible (titres, puces) prête à coller dans un rapport ou un courriel.
+  $("btn-copier").addEventListener("click", () =>
+    copier(ficheEnTexte($("titre-resultats").textContent, lignesAffichees(), $("note-resultats").textContent))
+  );
 
   $("btn-export-un").addEventListener("click", () => {
-    const lignes = Array.from(corpsTableau.querySelectorAll("tr")).map((tr) => [tr.children[0].textContent, tr.children[1].textContent]);
+    const lignes = lignesAffichees().map(([r, c]) => [r, Array.isArray(c) ? c.join(" ; ") : c]);
     const csv = "﻿" + [["Rubrique", "Contenu"]].concat(lignes).map((l) => l.map(echapperCSV).join(";")).join("\r\n");
     const ref = (etat.derniereAnalyse && etat.derniereAnalyse.reference) || champReference.value.trim() || "observation";
     telecharger("analyse-" + ref.replace(/[^\w-]+/g, "_") + ".csv", csv, "text/csv;charset=utf-8");
@@ -1693,7 +1786,11 @@ if (typeof document !== "undefined") {
     $("detail-observation").hidden = false;
     $("detail-id").textContent = e.id;
     const metaParts = [e.type === "orale" ? "Observation orale" : "Contribution écrite", e.auteur || "Auteur non précisé"];
-    if (e.modeTraitement) metaParts.push(e.modeTraitement === "anonymisation" ? "anonymisée" + (e.statutTraitement === "validee" ? " et validée" : " (non validée)") : "pseudonymisée");
+    if (e.modeTraitement)
+      metaParts.push(
+        e.modeTraitement === "anonymisation" ? "anonymisée" + (e.statutTraitement === "validee" ? " et validée" : " (non validée)") : e.modeTraitement === "parcellaire" ? "enquête parcellaire (nominative)" : "pseudonymisée"
+      );
+    if (e.themeDeclare) metaParts.push("thème déclaré : " + e.themeDeclare);
     if (e.date) metaParts.push(e.date);
     if (e.lieu) metaParts.push(e.lieu);
     $("detail-meta").textContent = "— " + metaParts.join(" — ");
@@ -1858,8 +1955,25 @@ if (typeof document !== "undefined") {
       th.appendChild(pos);
       const tdThemes = document.createElement("td");
       tdThemes.textContent = (a.themes || []).join(" ; ");
+      const declare = (registreParId.get(a.reference) || {}).themeDeclare;
+      if (declare) {
+        // Thème choisi par le contributeur lui-même (Publilégal), à comparer avec ceux de l’IA.
+        const s = document.createElement("span");
+        s.className = "theme-declare";
+        s.textContent = "Déclaré : " + declare;
+        tdThemes.append(document.createElement("br"), s);
+      }
       const tdSynthese = document.createElement("td");
-      tdSynthese.textContent = a.synthese;
+      if (a.synthese) tdSynthese.textContent = a.synthese;
+      else {
+        // Pas de synthèse (réponse incomplète du modèle) : on montre le début du texte traité.
+        const e = registreParId.get(a.reference);
+        const em = document.createElement("em");
+        em.className = "sans-synthese";
+        em.textContent = "Synthèse absente — texte traité : ";
+        const brut = e ? texteAAnalyser(e).replace(/\s+/g, " ").trim() : "indisponible";
+        tdSynthese.append(em, document.createTextNode(brut.length > 300 ? brut.slice(0, 300) + "…" : brut));
+      }
       const tdAction = document.createElement("td");
       const b = document.createElement("button");
       b.type = "button";
@@ -1878,6 +1992,14 @@ if (typeof document !== "undefined") {
 
   let controleurLot = null;
 
+  /** « Temps restant estimé : environ 12 min » (moyenne des observations déjà traitées). */
+  function dureeRestante(ms) {
+    const min = Math.round(ms / 60000);
+    if (min < 1) return "Temps restant estimé : moins d’une minute.";
+    if (min < 90) return "Temps restant estimé : environ " + min + " min.";
+    return "Temps restant estimé : environ " + Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0") + ".";
+  }
+
   $("btn-lot").addEventListener("click", async () => {
     if (etat.lotEnCours || !exigerIA()) return;
     const source = $("lot-filtre").checked ? entreesFiltrees : entrees;
@@ -1890,6 +2012,8 @@ if (typeof document !== "undefined") {
     etat.lotStop = false;
     controleurLot = new AbortController();
     $("btn-lot").disabled = true;
+    $("btn-synthese").disabled = true;
+    $("btn-synthese").title = "Disponible à la fin de l’analyse en lot";
     $("btn-lot-stop").hidden = false;
     $("progression").hidden = false;
     masquerMessage();
@@ -1930,11 +2054,13 @@ if (typeof document !== "undefined") {
         }
       }
     }
+    const debutLot = Date.now();
     for (let i = 0; i < aFaire.length && fournisseurActif() !== "abonnement"; i++) {
       if (etat.lotStop) break;
       const e = aFaire[i];
       remplissage.style.width = Math.round((100 * i) / aFaire.length) + "%";
-      texteProg.textContent = "Analyse de " + e.id + " (" + (i + 1) + " / " + aFaire.length + ")…";
+      texteProg.textContent =
+        "Analyse de " + e.id + " (" + (i + 1) + " / " + aFaire.length + ")…" + (i >= 2 ? " " + dureeRestante(((Date.now() - debutLot) / i) * (aFaire.length - i)) : "");
       try {
         const a = await analyserTexte(e.id, texteAAnalyser(e), {
           origine: sourceCourante,
@@ -1974,6 +2100,8 @@ if (typeof document !== "undefined") {
     }
     etat.lotEnCours = false;
     $("btn-lot").disabled = false;
+    $("btn-synthese").disabled = false;
+    $("btn-synthese").title = "";
     $("btn-lot-stop").hidden = true;
     appliquerFiltre();
   });
@@ -2012,6 +2140,12 @@ if (typeof document !== "undefined") {
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
+    if (!/\.json$/i.test(f.name)) {
+      afficherMessage(
+        "Ce bouton recharge des analyses déjà produites (fichier JSON exporté par le kit). Pour analyser un fichier d’observations (Excel, CSV…), importez-le d’abord dans l’onglet « Anonymiser » : il y est anonymisé ou pseudonymisé, puis apparaît ici dans la source « Mon dossier importé »."
+      );
+      return;
+    }
     try {
       const data = JSON.parse(await f.text());
       const liste = Array.isArray(data) ? data : data.analyses;
@@ -2114,6 +2248,12 @@ if (typeof document !== "undefined") {
   }
 
   $("btn-synthese").addEventListener("click", async (ev) => {
+    if (etat.lotEnCours) {
+      // Le modèle local ne traite qu’une demande à la fois : lancer la synthèse maintenant
+      // ralentirait le lot et risquerait de l’interrompre.
+      afficherMessage("Une analyse en lot est en cours : la synthèse globale sera disponible à la fin (ou après « Interrompre »).");
+      return;
+    }
     const liste = analysesListe();
     if (liste.length < 3) {
       afficherMessage("La synthèse globale s’appuie sur les analyses individuelles : analysez au moins 3 observations (idéalement tout le registre) avant de la lancer.", {
@@ -2233,6 +2373,21 @@ if (typeof document !== "undefined") {
       }
       const externe = Object.values(analyses).some((a) => /\(API|compatible OpenAI|Abonnement/.test(a.modele || ""));
       return { source: src, entrees: liste, analyses, synthese: synthesesParSource[src] || null, themes: THEMES, externe };
+    },
+    /** Après une fusion de pseudonymes dans le dossier : analyses réécrites, toujours valides
+        si elles l’étaient pour le texte d’avant (textes : { référence: [avant, après] }). */
+    fusionPseudonymes(ancien, nouveau, textes) {
+      const cible = analysesParSource.dossier;
+      for (const [ref, [avant, apres]] of Object.entries(textes || {})) {
+        const a = cible[ref];
+        if (!a) continue;
+        const valide = !a.empreinte || a.empreinte === empreinte(avant);
+        const n = window.Anonymisation.remplacerPseudo(a, ancien, nouveau);
+        if (valide && a.empreinte) n.empreinte = empreinte(apres);
+        cible[ref] = n;
+      }
+      stock.ecrire(CLE_ANALYSES_DOSSIER, cible);
+      if (sourceCourante === "dossier") rafraichirApresAnalyse();
     },
     chargerAnalyses(source, objet) {
       if (!objet || typeof objet !== "object") return;

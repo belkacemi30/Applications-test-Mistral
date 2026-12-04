@@ -1,5 +1,34 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.5.0 — 04/12/2026 — Retours des commissaires enquêteurs : import Publilégal, options d’anonymisation, mise à jour dans un nouveau dossier
+
+**Mise à jour sans écraser l’ancienne version**
+- `mettre-a-jour.bat` installe désormais la nouvelle version dans un **nouveau dossier** `kit-campus-iales-v<version>`, à côté de l’ancien : fichiers contrôlés (SHA-256), **données copiées**, IA intégrée **déplacée** (instantané ; option `-CopierOutils` pour la copier). Espace disque vérifié, rien n’est modifié en cas d’échec ; l’ancien dossier est conservé et se supprime à la main.
+- Racine du kit simplifiée : `demarrer.bat` et `arreter.bat` ; mise à jour et vérification dans `autres-outils/`.
+- Kits 3.4 et antérieurs : leur ancien programme installe encore la 3.5.0 dans le même dossier ; les mises à jour suivantes créeront un nouveau dossier.
+
+**Fiabilité**
+- Erreur « écriture impossible dans le dossier données (500) » corrigée (purge, analyse en lot, clés USB) : écritures mises en file d’attente et réessayées quand Windows verrouille un fichier (antivirus, indexation) ; fichiers temporaires orphelins nettoyés au démarrage.
+- Synthèses manquantes : les variantes de champs renvoyées par les petits modèles (« synthèse », « résumé », « thèmes »…) sont acceptées ; si la synthèse manque malgré tout, le tableau montre le début du texte traité.
+- La synthèse globale ne peut plus interrompre une analyse en lot : elle est disponible à la fin du lot.
+- Analyse plus rapide sur les ordinateurs sans carte graphique : contexte du modèle réduit pour les observations courtes ; **temps restant estimé** pendant le lot.
+
+**Import des observations**
+- **Excel (.xlsx)** et CSV enregistrés en **ANSI** (Windows-1252) en plus de l’UTF-8 : accents conservés, colonne « Référence » reconnue.
+- **Correspondance des colonnes** à la manière de CADEPOTE : fenêtre de choix, détection automatique et modèle **Publilégal** (ID unique, date de dépôt, nom + prénom, organisme, adresse / ville / code postal, objet, texte, pièces jointes, référence parcellaire, emplacement, thématique déclarée, provenance, typologie). Seul le texte est obligatoire ; adresse IP et données de suivi ne sont jamais importées ; des pièces jointes, seul le nombre est conservé.
+- Consignes d’import claires ; l’onglet de dépouillement explique que son bouton recharge des analyses (JSON), l’import des observations se faisant dans « Anonymiser ».
+
+**Anonymisation**
+- Options : **conserver les personnes morales** ; **localisation à la rue ou au lieu-dit, sans numéro** (zones inondables, bruit…).
+- Profil **« enquête parcellaire »** : noms et parcelles conservés, coordonnées masquées, avertissement « jamais en ligne », IA externe refusée, export et rapport signalés nominatifs.
+- **Regroupement par contributeur** (pseudonymisation) : contributions d’une même personne tous canaux confondus, fusion manuelle de deux pseudonymes.
+- Relecture : organisme, localisation, emplacement et parcelle traités sont affichés avec le texte.
+
+**Ergonomie**
+- Accueil allégé : choix du modèle d’IA et bouton **« Arrêter le kit »** (serveur et IA intégrée, mémoire libérée) ; l’état technique du poste passe dans l’onglet Installation.
+- L’onglet « Analyse des observations » devient **« Dépouillement par l’IA »**, avec une explication en quatre étapes.
+- Fiche d’analyse lisible (listes à puces, texte traité joint, thème déclaré par le contributeur à côté des thèmes de l’IA) ; « Copier la fiche » remplace « Copier le tableau ».
+
 ## 3.4.0 — 04/12/2026 — Rapport communicable : Word, PDF, HTML ; fiche de l’enquête contrôlée ; thèmes d’affichage
 
 **Trois formats d’export du rapport de synthèse**

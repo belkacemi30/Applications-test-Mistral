@@ -19,6 +19,8 @@ $Racine = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 if (-not $Donnees) { $Donnees = if ($env:KIT_DONNEES) { $env:KIT_DONNEES } else { Join-Path $Racine "..\donnees" } }
 $Donnees = [IO.Path]::GetFullPath($Donnees)
 New-Item -ItemType Directory -Force -Path $Donnees | Out-Null
+# Fichiers temporaires laissés par une écriture interrompue : supprimés au démarrage.
+Get-ChildItem -LiteralPath $Donnees -File | Where-Object { $_.Name -match '\.tmp-\d+(-[0-9a-z]+)?$' } | Remove-Item -Force -ErrorAction SilentlyContinue
 $Version = "inconnue"
 try { $Version = (Get-Content -Raw -Encoding UTF8 (Join-Path $Racine "VERSION")).Trim() } catch { }
 
@@ -126,10 +128,18 @@ function Produire-Pdf([byte[]]$html) {
   }
 }
 
+# Écriture atomique ; sous Windows, le remplacement échoue tant qu'un autre programme (antivirus,
+# indexation) lit le fichier : nouvelles tentatives pendant 5 secondes au plus.
 function Ecrire-Atomique([string]$fichier, [byte[]]$contenu) {
-  $tmp = "$fichier.tmp-$PID"
+  $tmp = "$fichier.tmp-$PID-" + [Guid]::NewGuid().ToString("N").Substring(0, 8)
   [IO.File]::WriteAllBytes($tmp, $contenu)
-  Move-Item -LiteralPath $tmp -Destination $fichier -Force
+  for ($essai = 0; ; $essai++) {
+    try { Move-Item -LiteralPath $tmp -Destination $fichier -Force -ErrorAction Stop; return }
+    catch {
+      if ($essai -ge 40) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue; throw }
+      Start-Sleep -Milliseconds (25 + $essai * 10)
+    }
+  }
 }
 
 function Envoyer-Donnee($ctx, [string]$nom) {
@@ -139,9 +149,26 @@ function Envoyer-Donnee($ctx, [string]$nom) {
   Envoyer $ctx 200 ([IO.File]::ReadAllBytes($f)) $type "no-store"
 }
 
+$script:ArretDemande = $false
+
+function Arreter-OutilsIntegres {
+  # Arrête l'IA intégrée : programmes lancés depuis le dossier outils-integres de CE kit uniquement.
+  $outils = [IO.Path]::GetFullPath((Join-Path $Racine "..\outils-integres"))
+  if (-not (Test-Path -LiteralPath $outils)) { return }
+  Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($outils, [StringComparison]::OrdinalIgnoreCase) } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+
 function Traiter-Api($ctx, [string]$chemin) {
   $req = $ctx.Request
   $m = $req.HttpMethod
+  if ($chemin -eq "/api/arreter") {
+    if ($m -ne "POST") { return Json $ctx 405 @{ erreur = "méthode non autorisée" } }
+    if (-not (Ecriture-Autorisee $req)) { return Json $ctx 403 @{ erreur = "requête refusée" } }
+    $script:ArretDemande = $true
+    Write-Host "Arrêt demandé depuis l'application."
+    return Json $ctx 200 @{ arret = $true }
+  }
   if ($chemin -eq "/api/etat" -and $m -eq "GET") {
     $c = Lire-Config
     return Json $ctx 200 @{ kit = $true; version = $Version; serveur = "PowerShell " + $PSVersionTable.PSVersion.ToString(); ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes); ollama_url = $OllamaUrl }
@@ -284,6 +311,11 @@ try {
       try { Json $ctx 500 @{ erreur = "erreur interne" } } catch { }
     } finally {
       try { $ctx.Response.OutputStream.Close() } catch { }
+    }
+    if ($script:ArretDemande) {
+      Start-Sleep -Milliseconds 300
+      Arreter-OutilsIntegres
+      break
     }
   }
 } finally {

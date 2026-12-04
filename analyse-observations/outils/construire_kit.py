@@ -7,7 +7,7 @@ Produit : dist/kit-analyse-observations-v<VERSION>.zip et son fichier .sha256
 Étapes :
   1. vérifie la cohérence de version (VERSION, js/version.js, CHANGELOG.md) ;
   2. génère les guides HTML autonomes et imprimables (docs/*.html, HTML statique sans script) ;
-  3. assemble l'arborescence : demarrer.*, LISEZMOI.txt, CHANGELOG.md, VERSION, application/, donnees/ ;
+  3. assemble l'arborescence : demarrer.bat, arreter.bat, LISEZMOI.txt, CHANGELOG.md, VERSION, autres-outils/, application/, donnees/ ;
   4. contrôles bloquants : aucune ressource distante chargée par l'application, aucune donnée
      nominative (courriels / téléphones hors plages fictives), scripts PowerShell en UTF-8 avec BOM ;
   5. crée l'archive ZIP (droits d'exécution pour les scripts Unix) et sa somme SHA-256.
@@ -28,7 +28,8 @@ NOM = f"kit-campus-iales-v{VERSION}-application"  # paquet léger : application 
 
 # Fichiers et dossiers de l'application livrés dans application/
 APPLICATION = ["index.html", "styles.css", "styles-kit.css", "app.js", "VERSION", "CHANGELOG.md", "assets", "js", "registre", "exemples", "kit", "docs"]
-EXCLUS = {"kit/racine", "docs/PROMPT_KIT_COMPLETE.md"}
+# kit/racine est inclus dans application/ : la mise à jour (3.5.0+) y prend les fichiers de la racine du nouveau dossier.
+EXCLUS = {"docs/PROMPT_KIT_COMPLETE.md"}
 GUIDES = ["GUIDE_INSTALLATION", "GUIDE_USAGE_ANONYMISATION", "GRILLE_MODELES", "RAPPORT_ANONYMISATION"]
 # Domaines d'IA externe : n'apparaissent que dans le code d'appel optionnel (Exigence G), jamais chargés au démarrage.
 DOMAINES_IA_EXTERNE = {"api.mistral.ai", "api.openai.com", "api.anthropic.com"}
@@ -114,7 +115,9 @@ def construire():
     verifier_version()
     generer_guides()
     fichiers = list(fichiers_application())
-    racine_kit = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "mettre-a-jour.bat", "demarrer.command", "demarrer.sh", "LISEZMOI.txt")]
+    # Racine simplifiée : deux raccourcis visibles (démarrer, arrêter) ; les autres outils dans « autres-outils ».
+    racine_kit = [(RACINE / "kit/racine" / n, n) for n in ("demarrer.bat", "arreter.bat", "LISEZMOI.txt")]
+    racine_kit += [(RACINE / "kit/racine" / n, "autres-outils/" + n) for n in ("mettre-a-jour.bat", "demarrer.command", "demarrer.sh")]
     racine_kit += [(RACINE / "CHANGELOG.md", "CHANGELOG.md"), (RACINE / "VERSION", "VERSION")]
     tout = racine_kit + fichiers
     controler(tout)

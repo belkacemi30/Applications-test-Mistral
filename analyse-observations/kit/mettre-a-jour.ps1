@@ -1,24 +1,33 @@
 ﻿<#
   Campus IAlès — Mise à jour du kit « Analyse des observations ».
-  Lancé par mettre-a-jour.bat (copié dans %TEMP% pour ne pas se remplacer lui-même).
+  Lancé par mettre-a-jour.bat (copié dans %TEMP% pour ne pas dépendre du dossier en cours de mise à jour).
 
+  Depuis la version 3.5.0, la mise à jour N'ÉCRASE PLUS l'ancienne version : elle crée, à côté d'elle,
+  un nouveau dossier « kit-campus-iales-v<version> ».
   1. Lit le manifeste publié (version, nouveautés, liste des fichiers avec leur somme SHA-256).
-  2. Si une version plus récente existe et que l'utilisateur confirme : arrête le kit,
-     télécharge uniquement les fichiers modifiés, contrôle chaque somme SHA-256.
-  3. Remplace le dossier « application » et les fichiers de la racine ; en cas d'échec,
-     l'ancienne version est remise en place. Les dossiers « donnees » et « outils-integres »
-     (IA intégrée, modèles, Node.js, Python) ne sont jamais modifiés.
+  2. Si une version plus récente existe et que l'utilisateur confirme : arrête le kit, prépare le nouveau
+     dossier (fichiers identiques recopiés depuis l'ancien kit, fichiers modifiés téléchargés et contrôlés).
+  3. Copie le dossier « donnees » (vos données ; l'original reste dans l'ancien dossier) et DÉPLACE le
+     dossier « outils-integres » (IA intégrée, modèles, Node.js, Python : plusieurs Go, déplacement
+     instantané sur le même disque). Option -CopierOutils : copie au lieu de déplacer (plus long, double l'espace).
+  4. L'ancien dossier n'est pas supprimé : vous le supprimerez vous-même après avoir vérifié la nouvelle version.
+  En cas d'échec, rien n'est perdu : le dossier en préparation est retiré et « outils-integres » remis en place.
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Kit,
   [string]$Base = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
-  [switch]$Oui
+  [switch]$Oui,
+  [switch]$CopierOutils
 )
 
 $ErrorActionPreference = "Stop"
 $Kit = [IO.Path]::GetFullPath($Kit.TrimEnd('\', '"') + "\")
 if (-not $Base.EndsWith("/")) { $Base += "/" }
+# Fichiers de racine acceptés dans le manifeste (liste inchangée : compatibilité avec les anciennes versions).
 $Racines = @("demarrer.bat", "arreter.bat", "verifier-integrite.bat", "mettre-a-jour.bat", "LISEZMOI.txt", "CHANGELOG.md", "VERSION")
+# Nouvelle racine simplifiée : deux raccourcis visibles, les autres outils dans « autres-outils ».
+$Visibles = @("demarrer.bat", "arreter.bat", "LISEZMOI.txt")
+$AutresOutils = @("mettre-a-jour.bat", "verifier-integrite.bat")
 
 function Titre($t) { Write-Host ""; Write-Host "=== $t ===" -ForegroundColor Cyan }
 function Fin($code) {
@@ -26,6 +35,12 @@ function Fin($code) {
   exit $code
 }
 function Hash($chemin) { (Get-FileHash -Algorithm SHA256 -LiteralPath $chemin).Hash.ToLowerInvariant() }
+function TailleDossier($d) {
+  if (-not (Test-Path -LiteralPath $d)) { return 0 }
+  $s = (Get-ChildItem -LiteralPath $d -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+  if ($s) { return [long]$s } else { return 0 }
+}
+function EnMo($o) { "{0:N0} Mo" -f ($o / 1MB) }
 
 Titre "Mise à jour du kit Campus IAlès"
 if (-not (Test-Path -LiteralPath (Join-Path $Kit "application\index.html"))) {
@@ -34,7 +49,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $Kit "application\index.html"))) {
 }
 $locale = "0.0.0"
 if (Test-Path -LiteralPath (Join-Path $Kit "VERSION")) { $locale = (Get-Content -LiteralPath (Join-Path $Kit "VERSION") -Raw).Trim() }
-Write-Host "Version installée : $locale"
+Write-Host "Version installée : $locale ($Kit)"
 
 # ---------------------------------------------------------------- 1. manifeste
 try {
@@ -68,7 +83,7 @@ if ($manifeste.nouveautes) {
   Write-Host $manifeste.nouveautes
 }
 
-# Contrôle des chemins annoncés (aucune écriture hors du kit, aucun fichier inattendu à la racine).
+# Contrôle des chemins annoncés (aucune écriture hors du nouveau dossier, aucun fichier inattendu à la racine).
 $liste = @()
 foreach ($f in $manifeste.fichiers) {
   $cible = "$($f.cible)"; $source = "$($f.source)"
@@ -78,13 +93,46 @@ foreach ($f in $manifeste.fichiers) {
   $liste += $f
 }
 
+# ---------------------------------------------------------------- 2. nouveau dossier
+$Parent = Split-Path -Parent $Kit.TrimEnd('\')
+$NomNouveau = "kit-campus-iales-v" + $manifeste.version
+$Nouveau = Join-Path $Parent $NomNouveau
+$Prepa = $Nouveau + ".preparation"
+if (Test-Path -LiteralPath $Nouveau) {
+  Write-Host "Le dossier « $Nouveau » existe déjà : la version $($manifeste.version) semble déjà installée." -ForegroundColor Yellow
+  Write-Host "Lancez-la depuis ce dossier, ou renommez-le / supprimez-le avant de relancer la mise à jour."
+  Fin 8
+}
+$Outils = Join-Path $Kit "outils-integres"
+$Donnees = Join-Path $Kit "donnees"
+$aOutils = Test-Path -LiteralPath $Outils
+$besoin = [long](($liste | Measure-Object -Property taille -Sum).Sum) + (TailleDossier $Donnees) + 50MB
+if ($aOutils -and $CopierOutils) { Write-Host "Mesure du dossier outils-integres…"; $besoin += TailleDossier $Outils }
+$libre = $null
+try { $libre = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Parent))).AvailableFreeSpace } catch { }
+
+Titre "Ce qui va se passer"
+Write-Host "  Nouveau dossier    : $Nouveau"
+Write-Host "  Ancienne version   : $Kit"
+Write-Host "                       conservée telle quelle : vous la supprimerez vous-même après vérification."
+Write-Host "  Vos données        : COPIÉES de l'ancien dossier vers le nouveau (l'original reste en place)."
+if ($aOutils) {
+  if ($CopierOutils) { Write-Host "  IA intégrée        : COPIÉE dans le nouveau dossier (peut être long : plusieurs Go)." }
+  else { Write-Host "  IA intégrée        : DÉPLACÉE dans le nouveau dossier (instantané) ; l'ancienne version ne pourra plus utiliser l'IA intégrée." }
+}
+Write-Host ("  Espace nécessaire  : environ {0}{1}" -f (EnMo $besoin), $(if ($null -ne $libre) { " (disponible : " + (EnMo $libre) + ")" } else { "" }))
+if ($null -ne $libre -and $libre -lt $besoin) {
+  Write-Host "Espace disque insuffisant sur $([IO.Path]::GetPathRoot($Parent)) : libérez de la place puis relancez." -ForegroundColor Red
+  Fin 9
+}
+
 if (-not $Oui) {
   Write-Host ""
-  $r = Read-Host "Installer la version $($manifeste.version) maintenant ? Le kit sera arrêté pendant l'opération. (O/N)"
+  $r = Read-Host "Installer la version $($manifeste.version) dans ce nouveau dossier maintenant ? Le kit sera arrêté pendant l'opération. (O/N)"
   if ($r -notmatch '^[oOyY]') { Write-Host "Mise à jour annulée."; Fin 0 }
 }
 
-# ---------------------------------------------------------------- 2. arrêt du kit
+# ---------------------------------------------------------------- 3. arrêt du kit
 Titre "Arrêt du kit"
 Get-CimInstance Win32_Process | Where-Object {
   $_.ProcessId -ne $PID -and (
@@ -96,16 +144,16 @@ Get-CimInstance Win32_Process | Where-Object {
 }
 Start-Sleep -Seconds 2
 
-# ---------------------------------------------------------------- 3. téléchargement contrôlé
-Titre "Téléchargement des fichiers modifiés"
-$attente = Join-Path $Kit "mise-a-jour-en-cours"
-if (Test-Path -LiteralPath $attente) { Remove-Item -LiteralPath $attente -Recurse -Force }
-New-Item -ItemType Directory -Path $attente | Out-Null
+# ---------------------------------------------------------------- 4. préparation (téléchargement contrôlé)
+Titre "Préparation du nouveau dossier"
+if (Test-Path -LiteralPath $Prepa) { Remove-Item -LiteralPath $Prepa -Recurse -Force }
+New-Item -ItemType Directory -Path $Prepa | Out-Null
 $n = 0; $telecharges = 0; $octetsTotal = 0
+$outilsDeplaces = $false
 try {
   foreach ($f in $liste) {
     $n++
-    $dest = Join-Path $attente ($f.cible -replace '/', '\')
+    $dest = Join-Path $Prepa ($f.cible -replace '/', '\')
     New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
     $actuel = Join-Path $Kit ($f.cible -replace '/', '\')
     if ((Test-Path -LiteralPath $actuel) -and (Hash $actuel) -eq $f.sha256) {
@@ -124,66 +172,97 @@ try {
     }
   }
   Write-Progress -Activity "Téléchargement" -Completed
+  Write-Host ("{0} fichier(s) téléchargé(s) ({1:N1} Mo), {2} repris de l'ancienne version ; toutes les sommes SHA-256 sont correctes." -f $telecharges, ($octetsTotal / 1MB), ($liste.Count - $telecharges)) -ForegroundColor Green
+
+  # Racine simplifiée : deux raccourcis visibles, les autres outils dans « autres-outils ».
+  $modeles = Join-Path $Prepa "application\kit\racine"
+  $autres = Join-Path $Prepa "autres-outils"
+  New-Item -ItemType Directory -Force -Path $autres | Out-Null
+  foreach ($nom in ($Visibles + $AutresOutils)) {
+    $source = Join-Path $modeles $nom
+    if (-not (Test-Path -LiteralPath $source)) { $source = Join-Path $Prepa $nom }
+    if (-not (Test-Path -LiteralPath $source)) { continue }
+    $dest = if ($AutresOutils -contains $nom) { Join-Path $autres $nom } else { Join-Path $Prepa $nom }
+    if ($source -ne $dest) { Copy-Item -LiteralPath $source -Destination $dest -Force }
+    if ($dest.EndsWith(".bat")) {
+      $texte = [IO.File]::ReadAllText($dest) -replace "`r?`n", "`r`n"
+      [IO.File]::WriteAllText($dest, $texte, (New-Object Text.UTF8Encoding($false)))
+    }
+  }
+  foreach ($nom in $AutresOutils) { Remove-Item -LiteralPath (Join-Path $Prepa $nom) -Force -ErrorAction SilentlyContinue }
+
+  # Données : copie (l'original reste dans l'ancien dossier).
+  Titre "Copie de vos données"
+  $cibleDonnees = Join-Path $Prepa "donnees"
+  New-Item -ItemType Directory -Force -Path $cibleDonnees | Out-Null
+  if (Test-Path -LiteralPath $Donnees) {
+    Get-ChildItem -LiteralPath $Donnees -Force | Where-Object { $_.Name -notmatch '\.tmp-\d+' } | ForEach-Object {
+      Copy-Item -LiteralPath $_.FullName -Destination $cibleDonnees -Recurse -Force
+    }
+    Write-Host ("Données copiées ({0} élément(s))." -f @(Get-ChildItem -LiteralPath $cibleDonnees -Recurse -File -Force).Count) -ForegroundColor Green
+  }
+
+  # IA intégrée : déplacement (par défaut) ou copie.
+  if ($aOutils) {
+    Titre "IA intégrée (outils-integres)"
+    $cibleOutils = Join-Path $Prepa "outils-integres"
+    if ($CopierOutils) {
+      Write-Host "Copie en cours (plusieurs Go, patientez)…"
+      Copy-Item -LiteralPath $Outils -Destination $cibleOutils -Recurse -Force
+    } else {
+      try {
+        Move-Item -LiteralPath $Outils -Destination $cibleOutils
+        $outilsDeplaces = $true
+      } catch {
+        throw "le dossier outils-integres est utilisé par un programme (IA encore active, explorateur ouvert dedans…) : fermez-le puis relancez la mise à jour"
+      }
+    }
+    Write-Host "✓ IA intégrée prête dans le nouveau dossier." -ForegroundColor Green
+  }
+
+  # Sommes de contrôle du nouveau dossier (vérifiables par autres-outils\verifier-integrite.bat).
+  $anciennesSommes = Join-Path $Kit "SOMMES-SHA256.txt"
+  $entete = @("# Sommes SHA-256 du kit Campus IAlès version $($manifeste.version)", "# Vérification : autres-outils\verifier-integrite.bat")
+  $lignesOutils = @()
+  if ($aOutils -and (Test-Path -LiteralPath $anciennesSommes)) {
+    $lignesOutils = @(Get-Content -LiteralPath $anciennesSommes -Encoding UTF8 | Where-Object { $_ -match '^[0-9a-f]{64}  outils-integres/' })
+  }
+  $lignes = @()
+  Get-ChildItem -LiteralPath $Prepa -Recurse -File -Force | ForEach-Object {
+    $rel = $_.FullName.Substring($Prepa.Length + 1).Replace('\', '/')
+    if ($rel -like "donnees/*" -or $rel -like "outils-integres/*" -or $rel -eq "SOMMES-SHA256.txt") { return }
+    $lignes += (Hash $_.FullName) + "  " + $rel
+  }
+  $tout = @($lignes + $lignesOutils | Sort-Object { ($_ -split '  ', 2)[1] })
+  [IO.File]::WriteAllText((Join-Path $Prepa "SOMMES-SHA256.txt"), ((($entete + $tout) -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
+
+  # Le dossier préparé devient la nouvelle version.
+  Rename-Item -LiteralPath $Prepa -NewName $NomNouveau
 } catch {
-  Write-Host "Échec du téléchargement : $($_.Exception.Message)" -ForegroundColor Red
-  Write-Host "Aucun fichier du kit n'a été modifié."
-  Remove-Item -LiteralPath $attente -Recurse -Force -ErrorAction SilentlyContinue
+  Write-Host "Échec de la mise à jour : $($_.Exception.Message)" -ForegroundColor Red
+  if ($outilsDeplaces -and -not (Test-Path -LiteralPath $Outils)) {
+    try { Move-Item -LiteralPath (Join-Path $Prepa "outils-integres") -Destination $Outils; Write-Host "L'IA intégrée a été remise dans l'ancien dossier." }
+    catch { Write-Host "ATTENTION : remettez vous-même « $Prepa\outils-integres » dans « $Kit »." -ForegroundColor Yellow }
+  }
+  if (Test-Path -LiteralPath $Prepa) { Remove-Item -LiteralPath $Prepa -Recurse -Force -ErrorAction SilentlyContinue }
+  Write-Host "Votre version $locale est intacte dans : $Kit"
   Fin 5
 }
-Write-Host ("{0} fichier(s) téléchargé(s) ({1:N1} Mo), {2} inchangé(s), toutes les sommes SHA-256 sont correctes." -f $telecharges, ($octetsTotal / 1MB), ($liste.Count - $telecharges)) -ForegroundColor Green
 
-# ---------------------------------------------------------------- 4. remplacement
-Titre "Installation"
-$app = Join-Path $Kit "application"
-$ancienne = Join-Path $Kit "application-ancienne"
-if (Test-Path -LiteralPath $ancienne) { Remove-Item -LiteralPath $ancienne -Recurse -Force }
-try {
-  Move-Item -LiteralPath $app -Destination $ancienne
-} catch {
-  Write-Host "Le dossier « application » est utilisé par un programme (fenêtre du kit, explorateur…). Fermez-le puis relancez mettre-a-jour.bat." -ForegroundColor Red
-  Remove-Item -LiteralPath $attente -Recurse -Force -ErrorAction SilentlyContinue
-  Fin 6
-}
-$sauvegardeRacine = Join-Path $ancienne "_racine"
-try {
-  Move-Item -LiteralPath (Join-Path $attente "application") -Destination $app
-  New-Item -ItemType Directory -Path $sauvegardeRacine | Out-Null
-  foreach ($nom in $Racines) {
-    $nouveau = Join-Path $attente $nom
-    if (-not (Test-Path -LiteralPath $nouveau)) { continue }
-    $existant = Join-Path $Kit $nom
-    if (Test-Path -LiteralPath $existant) { Copy-Item -LiteralPath $existant -Destination $sauvegardeRacine }
-    Copy-Item -LiteralPath $nouveau -Destination $existant -Force
-  }
-} catch {
-  Write-Host "Échec de l'installation : $($_.Exception.Message). Retour à la version précédente…" -ForegroundColor Red
-  if (Test-Path -LiteralPath $app) { Remove-Item -LiteralPath $app -Recurse -Force -ErrorAction SilentlyContinue }
-  Move-Item -LiteralPath $ancienne -Destination $app
-  $retour = Join-Path $app "_racine"
-  if (Test-Path -LiteralPath $retour) {
-    Get-ChildItem -LiteralPath $retour | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $Kit -Force }
-    Remove-Item -LiteralPath $retour -Recurse -Force
-  }
-  Write-Host "La version $locale a été remise en place."
-  Fin 7
+# Note laissée dans l'ancien dossier (seul fichier ajouté ; rien n'y est supprimé).
+if ($outilsDeplaces) {
+  $note = "Ce dossier contient l'ancienne version $locale du kit Campus IAlès.`r`n" +
+          "La version $($manifeste.version) a été installée dans : $Nouveau`r`n" +
+          "L'IA intégrée (outils-integres) y a été déplacée ; vos données y ont été copiées.`r`n" +
+          "Après avoir vérifié la nouvelle version, vous pouvez supprimer ce dossier.`r`n"
+  try { [IO.File]::WriteAllText((Join-Path $Kit "ANCIENNE-VERSION-LISEZMOI.txt"), $note, (New-Object Text.UTF8Encoding($true))) } catch { }
 }
 
-# ---------------------------------------------------------------- 5. sommes de contrôle
-$sommes = Join-Path $Kit "SOMMES-SHA256.txt"
-if (Test-Path -LiteralPath $sommes) {
-  $gardees = @(Get-Content -LiteralPath $sommes -Encoding UTF8 | Where-Object {
-    $rel = if ($_ -match '^[0-9a-f]{64}  (.+)$') { $Matches[1] } else { $null }
-    -not $rel -or -not ($rel -like "application/*" -or $Racines -contains $rel)
-  })
-  $nouvelles = foreach ($f in $liste) { (Hash (Join-Path $Kit ($f.cible -replace '/', '\'))) + "  " + $f.cible }
-  $lignes = @($gardees | Where-Object { $_ -like "#*" }) + @(@($gardees | Where-Object { $_ -notlike "#*" }) + @($nouvelles) | Sort-Object { ($_ -split '  ', 2)[1] })
-  [IO.File]::WriteAllText($sommes, (($lignes -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
-}
-
-Remove-Item -LiteralPath $ancienne -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item -LiteralPath $attente -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host ""
-Write-Host "✓ Le kit est passé de la version $locale à la version $($manifeste.version)." -ForegroundColor Green
-Write-Host "  Vos données (dossier « donnees ») et l'IA intégrée n'ont pas été modifiées."
-Write-Host "  Relancez le kit : double-cliquez sur demarrer.bat."
+Write-Host "✓ La version $($manifeste.version) est installée dans un nouveau dossier :" -ForegroundColor Green
+Write-Host "    $Nouveau"
+Write-Host "  Lancez-la : double-cliquez sur « demarrer.bat » dans ce dossier."
+Write-Host "  L'ancienne version ($locale) n'a pas été supprimée : $Kit"
+Write-Host "  Après vérification, vous pourrez la supprimer vous-même (vos données ont été copiées)."
+if (-not $Oui) { try { Start-Process explorer.exe -ArgumentList "`"$Nouveau`"" } catch { } }
 Fin 0

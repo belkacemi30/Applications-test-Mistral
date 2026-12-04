@@ -5,7 +5,8 @@
  *  - XLSX : classeur Office Open XML minimal (cellules texte, en-tête en gras, retour à la ligne).
  *  - ZIP  : archive « stockée » (sans compression) avec CRC-32, utilisée pour XLSX et l’export TXT multi-fichiers.
  *  - JSON, TXT.
- *  - Lecture CSV (séparateur ; , ou tabulation détecté automatiquement) et JSON pour l’import d’observations.
+ *  - Import : CSV (séparateur et encodage UTF-8 / Windows-1252 détectés), XLSX (première feuille), JSON, TXT ;
+ *    correspondance des colonnes automatique (en-têtes Publilégal reconnus) ou choisie par l’utilisateur.
  */
 (function (racine, fabrique) {
   const F = fabrique();
@@ -86,37 +87,238 @@
   }
 
   /* --------------------- Correspondance des colonnes --------------------- */
-  const SYNONYMES = {
-    reference: ["reference", "référence", "ref", "réf", "id", "identifiant", "numero", "numéro", "n°", "no"],
-    date: ["date", "date de depot", "date de dépôt", "depot", "dépôt"],
-    auteur: ["auteur", "nom", "contributeur", "deposant", "déposant", "identite", "identité", "signataire"],
-    objet: ["objet", "sujet", "titre"],
-    texte: ["texte", "observation", "contribution", "contenu", "message", "commentaire", "description"],
-    lieu: ["lieu", "commune", "ville", "adresse"]
-  };
+  /*
+   * Champs reconnus à l’import. Seul « texte » est obligatoire ; « reference », « date » et
+   * « auteur » sont recommandés. Les noms d’en-têtes de Publilégal sont reconnus tels quels.
+   * Les colonnes non retenues (adresse IP, état, réponse du MO…) ne sont jamais importées.
+   */
+  const CHAMPS_IMPORT = [
+    { cle: "texte", libelle: "Texte de l’observation", obligatoire: true, noms: ["texte de la contribution", "texte", "observation", "contribution", "contenu", "message", "commentaire", "description", "texte de l observation"] },
+    { cle: "reference", libelle: "Référence (identifiant)", recommande: true, noms: ["id unique", "reference", "ref", "id", "identifiant", "numero", "n°", "no", "num"] },
+    { cle: "date", libelle: "Date de dépôt", recommande: true, noms: ["date de depot", "date", "depot", "date depot", "date de reception"] },
+    { cle: "auteur", libelle: "Auteur (nom et prénom)", recommande: true, max: 2, noms: ["nom", "prenom", "auteur", "contributeur", "deposant", "identite", "signataire", "nom prenom", "prenom nom", "nom et prenom"] },
+    { cle: "organisme", libelle: "Organisme (personne morale)", noms: ["organisme", "structure", "association", "societe", "entreprise", "raison sociale", "collectivite", "organisation"] },
+    { cle: "objet", libelle: "Objet", noms: ["objet de la contribution", "objet", "sujet", "titre", "intitule"] },
+    { cle: "lieu", libelle: "Adresse / ville / code postal du déposant", max: 3, noms: ["adresse", "ville", "code postal", "commune", "cp", "lieu", "localite"] },
+    { cle: "emplacement", libelle: "Emplacement concerné", noms: ["emplacement deposant", "emplacement", "localisation", "secteur", "lieu concerne", "situation"] },
+    { cle: "parcelle", libelle: "Référence parcellaire", noms: ["reference parcellaire", "references parcellaires", "parcelle", "parcelles", "cadastre", "references cadastrales", "reference cadastrale"] },
+    { cle: "themeDeclare", libelle: "Thématique déclarée", noms: ["thematique s deposant", "thematique s", "thematiques", "thematique", "theme", "themes", "rubrique"] },
+    { cle: "pieces", libelle: "Pièces jointes (nombre seulement)", noms: ["piece s jointes", "piece s jointe s", "pieces jointes", "piece jointe", "pj", "documents joints", "annexes"] },
+    { cle: "canal", libelle: "Provenance (canal de dépôt)", noms: ["provenance", "canal", "mode de depot", "source", "origine"] },
+    { cle: "typologie", libelle: "Typologie du déposant", noms: ["typologie du deposant", "typologie", "type de deposant", "categorie de deposant", "qualite"] }
+  ];
+  // Colonnes jamais proposées automatiquement (traces techniques ou données de suivi sans intérêt pour l’analyse).
+  const COLONNES_EXCLUES = /^(adresse ip|ip( |$)|ip ville|ip region|ip pays|etat|attributaire|reponse du mo|avis ce|envoi au mo)/;
+
   function normaliserNom(s) {
     return String(s || "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-z0-9° ]+/g, " ")
+      .replace(/[^a-z0-9°]+/g, " ")
       .trim();
   }
+
+  /** { champ: [colonnes…] } — d’abord les correspondances exactes, puis les débuts de nom. */
   function correspondreColonnes(colonnes) {
     const res = {};
-    for (const [cle, noms] of Object.entries(SYNONYMES)) {
-      const cibles = noms.map(normaliserNom);
-      const trouve = colonnes.find((c) => cibles.includes(normaliserNom(c))) || colonnes.find((c) => cibles.some((n) => normaliserNom(c).startsWith(n)));
-      if (trouve) res[cle] = trouve;
+    const prises = new Set();
+    const norm = colonnes.map((c) => normaliserNom(c));
+    const ajouter = (champ, i) => {
+      res[champ.cle] = (res[champ.cle] || []).concat(colonnes[i]);
+      prises.add(i);
+    };
+    for (const champ of CHAMPS_IMPORT) {
+      const cibles = champ.noms.map(normaliserNom);
+      for (const cible of cibles) {
+        const i = norm.findIndex((n, k) => !prises.has(k) && n === cible);
+        if (i >= 0 && (res[champ.cle] || []).length < (champ.max || 1)) ajouter(champ, i);
+      }
     }
+    for (const champ of CHAMPS_IMPORT) {
+      if (res[champ.cle]) continue;
+      const cibles = champ.noms.map(normaliserNom);
+      const i = norm.findIndex((n, k) => !prises.has(k) && !COLONNES_EXCLUES.test(n) && cibles.some((c) => n.startsWith(c + " ")));
+      if (i >= 0) ajouter(champ, i);
+    }
+    // Ordre des colonnes du fichier (ex. « Nom » puis « Prénom »).
+    for (const cle of Object.keys(res)) res[cle].sort((a, b) => colonnes.indexOf(a) - colonnes.indexOf(b));
     return res;
   }
 
-  /** Convertit un fichier importé (CSV, JSON ou TXT) en liste d’observations normalisées. */
-  function importerObservations(nomFichier, contenu) {
+  /* ----------------------- Décodage des fichiers texte ----------------------- */
+  /** UTF-8 si le contenu est valide, sinon Windows-1252 (CSV « ANSI » enregistré par Excel). */
+  function decoderTexte(octets) {
+    const u8 = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
+    try {
+      return { texte: new TextDecoder("utf-8", { fatal: true }).decode(u8).replace(/^﻿/, ""), encodage: "UTF-8" };
+    } catch (e) {
+      return { texte: new TextDecoder("windows-1252").decode(u8), encodage: "Windows-1252 (ANSI)" };
+    }
+  }
+
+  /* ----------------------------- Lecture XLSX ----------------------------- */
+  async function inflerBrut(donnees) {
+    if (typeof DecompressionStream === "undefined") throw new Error("lecture XLSX non prise en charge par ce navigateur : enregistrez le classeur en CSV UTF-8");
+    const flux = new Blob([donnees]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(flux).arrayBuffer());
+  }
+
+  /** Lit les entrées d’une archive ZIP (répertoire central) : { nom: Uint8Array } à la demande. */
+  function lireZIP(octets) {
+    const u8 = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let fin = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { fin = i; break; }
+    }
+    if (fin < 0) throw new Error("fichier XLSX illisible (archive ZIP invalide)");
+    const nb = dv.getUint16(fin + 10, true);
+    let p = dv.getUint32(fin + 16, true);
+    const entrees = {};
+    const dec = new TextDecoder("utf-8");
+    for (let k = 0; k < nb; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("fichier XLSX illisible (répertoire ZIP)");
+      const methode = dv.getUint16(p + 10, true);
+      const tailleC = dv.getUint32(p + 20, true);
+      const lnom = dv.getUint16(p + 28, true);
+      const lextra = dv.getUint16(p + 30, true);
+      const lcom = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const nom = dec.decode(u8.subarray(p + 46, p + 46 + lnom));
+      entrees[nom] = { methode, tailleC, local };
+      p += 46 + lnom + lextra + lcom;
+    }
+    return {
+      noms: Object.keys(entrees),
+      async lire(nom) {
+        const e = entrees[nom];
+        if (!e) return null;
+        const debut = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
+        const brut = u8.subarray(debut, debut + e.tailleC);
+        if (e.methode === 0) return brut;
+        if (e.methode === 8) return inflerBrut(brut);
+        throw new Error("compression ZIP non prise en charge (" + e.methode + ")");
+      }
+    };
+  }
+
+  function texteXML(s) {
+    return String(s)
+      .replace(/<[^>]+>/g, "")
+      .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(parseInt(d, 10)))
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, "&");
+  }
+  function colonneIndex(ref) {
+    let n = 0;
+    for (const c of String(ref).replace(/\d+$/, "").toUpperCase()) n = n * 26 + (c.charCodeAt(0) - 64);
+    return n - 1;
+  }
+
+  /** Première feuille d’un classeur XLSX → { colonnes, lignes } (comme lireCSV). */
+  async function lireXLSX(octets) {
+    const zip = lireZIP(octets);
+    const dec = new TextDecoder("utf-8");
+    const lireTexte = async (nom) => {
+      const b = await zip.lire(nom);
+      return b ? dec.decode(b) : "";
+    };
+    let feuille = "";
+    const classeur = await lireTexte("xl/workbook.xml");
+    const relations = await lireTexte("xl/_rels/workbook.xml.rels");
+    const premiere = classeur.match(/<sheet\b[^>]*\br:id="([^"]+)"/);
+    if (premiere) {
+      const rel = relations.match(new RegExp('<Relationship\\b[^>]*Id="' + premiere[1] + '"[^>]*>')) || [];
+      const cible = (String(rel[0] || "").match(/Target="([^"]+)"/) || [])[1];
+      if (cible) feuille = cible.startsWith("/") ? cible.slice(1) : "xl/" + cible.replace(/^\.\//, "");
+    }
+    if (!feuille || !zip.noms.includes(feuille)) feuille = zip.noms.filter((n) => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
+    if (!feuille) throw new Error("aucune feuille trouvée dans le classeur");
+    const partages = [];
+    const sst = await lireTexte("xl/sharedStrings.xml");
+    for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) {
+      partages.push(Array.from(m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g), (x) => texteXML(x[1])).join(""));
+    }
+    const xml = await lireTexte(feuille);
+    const tableau = [];
+    for (const ligne of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const valeurs = [];
+      for (const c of ligne[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const attrs = c[1];
+        const ref = (attrs.match(/\br="([A-Z]+\d+)"/) || [])[1];
+        const type = (attrs.match(/\bt="([^"]+)"/) || [])[1] || "n";
+        const contenu = c[2] || "";
+        let v = "";
+        if (type === "s") v = partages[parseInt(texteXML((contenu.match(/<v>([\s\S]*?)<\/v>/) || [])[1] || ""), 10)] || "";
+        else if (type === "inlineStr") v = Array.from(contenu.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g), (x) => texteXML(x[1])).join("");
+        else v = texteXML((contenu.match(/<v>([\s\S]*?)<\/v>/) || [])[1] || "");
+        valeurs[ref ? colonneIndex(ref) : valeurs.length] = v;
+      }
+      tableau.push(Array.from(valeurs, (x) => (x == null ? "" : x)));
+    }
+    while (tableau.length && tableau[0].every((x) => !String(x).trim())) tableau.shift();
+    if (!tableau.length) return { colonnes: [], lignes: [] };
+    const largeur = Math.max(...tableau.map((l) => l.length));
+    const colonnes = Array.from({ length: largeur }, (x, k) => String(tableau[0][k] || "").trim() || "Colonne " + (k + 1));
+    const lignes = tableau
+      .slice(1)
+      .filter((l) => l.some((x) => String(x).trim()))
+      .map((l) => {
+        const o = {};
+        colonnes.forEach((c, k) => (o[c] = l[k] == null ? "" : String(l[k])));
+        return o;
+      });
+    return { colonnes, lignes };
+  }
+
+  /** Date Excel (numéro de série) → JJ/MM/AAAA ; autres valeurs inchangées. */
+  function dateLisible(v) {
+    const s = String(v || "").trim();
+    if (!/^\d{5}(\.\d+)?$/.test(s)) return s;
+    const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(parseFloat(s)) * 864e5);
+    return String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + d.getUTCFullYear();
+  }
+
+  /** Nombre de pièces jointes (les noms de fichiers, souvent nominatifs, ne sont pas conservés). */
+  function compterPieces(v) {
+    const s = String(v || "").trim();
+    if (!s || /^(non|aucune?|0|-)$/i.test(s)) return "";
+    if (/^\d+$/.test(s)) return s === "0" ? "" : s + " pièce" + (s === "1" ? "" : "s") + " jointe" + (s === "1" ? "" : "s");
+    if (/^oui$/i.test(s)) return "pièce(s) jointe(s)";
+    const n = s.split(/\s*[;\n|]\s*|\s*,\s*(?=[^,]*\.[a-z0-9]{2,4}\b)/i).filter(Boolean).length;
+    return n + " pièce" + (n > 1 ? "s" : "") + " jointe" + (n > 1 ? "s" : "");
+  }
+
+  /** Tableau lu (CSV ou XLSX) + correspondance { champ: [colonnes] } → objets bruts. */
+  function observationsDepuisTableau(tableau, correspondance) {
+    const corr = correspondance || correspondreColonnes(tableau.colonnes);
+    if (!corr.texte || !corr.texte.length) {
+      throw new Error("indiquez la colonne qui contient le texte des observations (seul champ obligatoire)");
+    }
+    return tableau.lignes.map((l) => {
+      const o = {};
+      for (const [cle, cols] of Object.entries(corr)) {
+        const liste = [].concat(cols || []).filter((c) => c && c in l);
+        const valeurs = liste.map((c) => String(l[c] == null ? "" : l[c]).trim()).filter(Boolean);
+        o[cle] = valeurs.join(cle === "auteur" ? " " : cle === "texte" ? "\n\n" : ", ");
+      }
+      return o;
+    });
+  }
+
+  /** Convertit un fichier importé (CSV, JSON ou TXT) en liste d’observations normalisées.
+      contenu : texte, ou tableau déjà lu ({ colonnes, lignes }, ex. XLSX) ; correspondance facultative. */
+  function importerObservations(nomFichier, contenu, correspondance) {
     const ext = String(nomFichier || "").toLowerCase().split(".").pop();
     let brutes = [];
-    if (ext === "json") {
+    if (contenu && typeof contenu === "object" && Array.isArray(contenu.colonnes)) {
+      brutes = observationsDepuisTableau(contenu, correspondance);
+    } else if (ext === "json") {
       const d = JSON.parse(String(contenu).replace(/^﻿/, ""));
       const liste = Array.isArray(d) ? d : d.observations || d.contributions || d.donnees || [];
       const autres = !Array.isArray(d) && d.observations && d.contributions ? d.contributions : [];
@@ -133,31 +335,21 @@
           return m ? { reference: m[1].trim(), texte: m[2].trim() } : { texte: b };
         });
     } else {
-      const csv = lireCSV(contenu);
-      const map = correspondreColonnes(csv.colonnes);
-      if (!map.texte) {
-        throw new Error("colonne du texte introuvable (en-têtes attendus : référence ; date ; auteur ; objet ; texte)");
-      }
-      brutes = csv.lignes.map((l) => {
-        const o = {};
-        for (const [cle, col] of Object.entries(map)) o[cle] = l[col];
-        return o;
-      });
+      brutes = observationsDepuisTableau(lireCSV(contenu), correspondance);
     }
     const vues = new Set();
+    const txt = (v) => String(v == null ? "" : v).trim();
     return brutes
       .map((o, i) => {
-        let reference = String(o.reference || o.id || o.ref || "").trim() || "OBS-" + String(i + 1).padStart(3, "0");
+        let reference = txt(o.reference || o.id || o.ref) || "OBS-" + String(i + 1).padStart(3, "0");
         while (vues.has(reference)) reference += "-bis";
         vues.add(reference);
-        return {
-          reference,
-          date: String(o.date || "").trim(),
-          auteur: String(o.auteur || "").trim(),
-          objet: String(o.objet || "").trim(),
-          lieu: String(o.lieu || "").trim(),
-          texte: String(o.texte || "").trim()
-        };
+        const obs = { reference, date: dateLisible(o.date), auteur: txt(o.auteur), objet: txt(o.objet), lieu: txt(o.lieu), texte: txt(o.texte) };
+        // Champs complémentaires (présents seulement s’ils sont renseignés).
+        for (const cle of ["organisme", "emplacement", "parcelle", "themeDeclare", "canal", "typologie"]) if (txt(o[cle])) obs[cle] = txt(o[cle]);
+        const pj = compterPieces(o.pieces);
+        if (pj) obs.pieces = pj;
+        return obs;
       })
       .filter((o) => o.texte !== "");
   }
@@ -368,6 +560,14 @@
     lireCSV,
     correspondreColonnes,
     importerObservations,
+    CHAMPS_IMPORT,
+    decoderTexte,
+    lireZIP,
+    lireXLSX,
+    observationsDepuisTableau,
+    dateLisible,
+    compterPieces,
+    normaliserNom,
     crc32,
     creerZIP,
     versXLSX,
