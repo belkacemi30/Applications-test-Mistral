@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.5.0",
+ "version": "3.5.1",
  "date": "2026-12-04",
- "nouveautes": "**Mise à jour sans écraser l’ancienne version**\n- `mettre-a-jour.bat` installe désormais la nouvelle version dans un **nouveau dossier** `kit-campus-iales-v<version>`, à côté de l’ancien : fichiers contrôlés (SHA-256), **données copiées**, IA intégrée **déplacée** (instantané ; option `-CopierOutils` pour la copier). Espace disque vérifié, rien n’est modifié en cas d’échec ; l’ancien dossier est conservé et se supprime à la main.\n- Racine du kit simplifiée : `demarrer.bat` et `arreter.bat` ; mise à jour et vérification dans `autres-outils/`.\n- Kits 3.4 et antérieurs : leur ancien programme installe encore la 3.5.0 dans le même dossier ; les mises à jour suivantes créeront un nouveau dossier.\n\n**Fiabilité**\n- Erreur « écriture impossible dans le dossier données (500) » corrigée (purge, analyse en lot, clés USB) : écritures mises en file d’attente et réessayées quand Windows verrouille un fichier (antivirus, indexation) ; fichiers temporaires orphelins nettoyés au démarrage.\n- Synthèses manquantes : les variantes de champs renvoyées par les petits modèles (« synthèse », « résumé », « thèmes »…) sont acceptées ; si la synthèse manque malgré tout, le tableau montre le début du texte traité.\n- La synthèse globale ne peut plus interrompre une analyse en lot : elle est disponible à la fin du lot.\n- Analyse plus rapide sur les ordinateurs sans carte graphique : contexte du modèle réduit pour les observations courtes ; **temps restant estimé** pendant le lot.\n\n**Import des observations**\n- **Excel (.xlsx)** et CSV enregistrés en **ANSI** (Windows-1252) en plus de l’UTF-8 : accents conservés, colonne « Référence » reconnue.\n- **Correspondance des colonnes** à la manière de CADEPOTE : fenêtre de choix, détection automatique et modèle **Publilégal** (ID unique, date de dépôt, nom + prénom, organisme, adresse / ville / code postal, objet, texte, pièces jointes, référence parcellaire, emplacement, thématique déclarée, provenance, typologie). Seul le texte est obligatoire ; adresse IP et données de suivi ne sont jamais importées ; des pièces jointes, seul le nombre est conservé.\n- Consignes d’import claires ; l’onglet de dépouillement explique que son bouton recharge des analyses (JSON), l’import des observations se faisant dans « Anonymiser ».\n\n**Anonymisation**\n- Options : **conserver les personnes morales** ; **localisation à la rue ou au lieu-dit, sans numéro** (zones inondables, bruit…).\n- Profil **« enquête parcellaire »** : noms et parcelles conservés, coordonnées masquées, avertissement « jamais en ligne », IA externe refusée, export et rapport signalés nominatifs.\n- **Regroupement par contributeur** (pseudonymisation) : contributions d’une même personne tous canaux confondus, fusion manuelle de deux pseudonymes.\n- Relecture : organisme, localisation, emplacement et parcelle traités sont affichés avec le texte.\n\n**Ergonomie**\n- Accueil allégé : choix du modèle d’IA et bouton **« Arrêter le kit »** (serveur et IA intégrée, mémoire libérée) ; l’état technique du poste passe dans l’onglet Installation.\n- L’onglet « Analyse des observations » devient **« Dépouillement par l’IA »**, avec une explication en quatre étapes.\n- Fiche d’analyse lisible (listes à puces, texte traité joint, thème déclaré par le contributeur à côté des thèmes de l’IA) ; « Copier la fiche » remplace « Copier le tableau ».",
+ "nouveautes": "- Les cases à cocher de l’onglet Anonymiser s’affichaient en colonnes, avec des phrases coupées : texte remis d’un seul tenant.\n- Libellés simplifiés : « Garder le nom des organismes », « Garder le nom de la rue, sans le numéro », « Conserver un tableau de correspondance chiffré », chacun avec une explication courte.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,26 +38,26 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "0fee8d43a1173b14af12035172560a71e0dd4a5cdea28c3e7099969e71e1e41b",
-   "taille": 13481
+   "sha256": "a5499b2d16ea64b77cf62273648a18e57de33ffa5b4bd2023c933cd4047ae64b",
+   "taille": 13883
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "76120c1f2c4311c2154c22a6b58e00e411e0ebe76afae0daf608d9196c61f114",
+   "sha256": "eb41f86c3d67299b46490cde10158a521148fdc03641aa14a93fa2797becd78c",
    "taille": 6
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "4543641f7db86ee95fc8a0f357388425d358ce9e9a3949f0595d7386022f73e0",
-   "taille": 50614
+   "sha256": "dc7907e1b2b0d618d8e67c0b7eec69cb5bfcfb62b5461904619c7d541ee38135",
+   "taille": 50711
   },
   {
    "source": "styles.css",
    "cible": "application/styles.css",
-   "sha256": "e42ac48a41a0fd860fb690ce3877dcbde4fd329137ebfcc1685024a3c007fc30",
-   "taille": 14527
+   "sha256": "89804fb5d8d9bb3163083b7afa07a0975970f7f696b4e754bf2c8c9c6e65824a",
+   "taille": 14622
   },
   {
    "source": "styles-kit.css",
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "76120c1f2c4311c2154c22a6b58e00e411e0ebe76afae0daf608d9196c61f114",
+   "sha256": "eb41f86c3d67299b46490cde10158a521148fdc03641aa14a93fa2797becd78c",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "0fee8d43a1173b14af12035172560a71e0dd4a5cdea28c3e7099969e71e1e41b",
-   "taille": 13481
+   "sha256": "a5499b2d16ea64b77cf62273648a18e57de33ffa5b4bd2023c933cd4047ae64b",
+   "taille": 13883
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -146,7 +146,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "cef2a9975e10275638020fcf696952c93e2d1b335f9b04ba4e4a1a5091ec6434",
+   "sha256": "3bdcea43f2f0a3b225a1aa08cc3f0dc97ca2484fa6434d8a9ba962f83ed48837",
    "taille": 271
   },
   {
@@ -260,7 +260,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "491475db1ecf06ada3ba0211a77a3cb08e88f9ec6ce783944a88102b1b764804",
+   "sha256": "ff75bc01ec412ce027246c865c087e569d99f3d124f20e2f37cc10c4b072602d",
    "taille": 488732
   },
   {
@@ -272,7 +272,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "b45685dcedf08f0816ed44d25e16ba72a4ac8c014c27566b9d0888301c6159f5",
+   "sha256": "9d5faf775a129176c24a96a465cfc3f248badad02a49f39142c13010571e8abb",
    "taille": 517340
   },
   {
@@ -284,7 +284,7 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "f1d359dd1f150b1926a34302be533d30bcf3915d8a710023343fe3d8d69076da",
+   "sha256": "de2c827a27fa396bc2b9ccccc4eaf4cba4c78083c9595e6694fadb8fd48ee649",
    "taille": 520743
   },
   {
@@ -344,7 +344,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "4be3dba870e6a034269bc05e0d4035051f60cef106e9ccfea2ee69cb0617dec4",
+   "sha256": "b88c98ac5b67fd8376049373788779f001529d137766a3059adf2f534dba84e8",
    "taille": 490916
   },
   {

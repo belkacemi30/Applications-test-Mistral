@@ -385,7 +385,14 @@ main {
   cursor: pointer;
 }
 
+.case .precision {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+}
+
 .case input {
+  flex: none;
   margin-top: 5px;
   width: 17px;
   height: 17px;

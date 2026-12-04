@@ -281,7 +281,8 @@
         <div id="options-pseudo">
           <label class="case">
             <input type="checkbox" id="conserver-table">
-            Conserver un tableau de correspondance <strong>chiffré</strong> (permet de réidentifier si nécessaire — désactivé par défaut)
+            <span><strong>Conserver un tableau de correspondance chiffré</strong> (désactivé par défaut).
+              <span class="precision">Permet de retrouver qui se cache derrière chaque pseudonyme, si nécessaire.</span></span>
           </label>
           <div id="bloc-phrase" class="grille-2" hidden>
             <div class="champ">
@@ -298,13 +299,13 @@
         <div id="options-communes">
           <label class="case">
             <input type="checkbox" id="conserver-personnes-morales">
-            Conserver les noms des <strong>personnes morales</strong> (associations, entreprises, collectivités, colonne « Organisme ») —
-            le RGPD ne protège que les personnes physiques ; vérifiez qu’aucun nom de personne n’y figure (ex. « EARL Dupont »)
+            <span><strong>Garder le nom des organismes</strong> (mairies, associations, entreprises).
+              <span class="precision">Le RGPD ne protège que les personnes. Attention : un nom comme « EARL Dupont » désigne en fait une personne.</span></span>
           </label>
           <label class="case">
             <input type="checkbox" id="localisation-rue">
-            Garder la <strong>localisation à la rue ou au lieu-dit, sans numéro</strong> (« 3 chemin des Vignes » → « chemin des Vignes ») —
-            utile pour situer une observation (zone inondable, bruit…) sans désigner un logement
+            <span><strong>Garder le nom de la rue, sans le numéro</strong> (« 3 chemin des Vignes » devient « chemin des Vignes »).
+              <span class="precision">Pour situer les problèmes (inondation, bruit…) sans désigner une maison.</span></span>
           </label>
         </div>
         <div id="options-anon" hidden>

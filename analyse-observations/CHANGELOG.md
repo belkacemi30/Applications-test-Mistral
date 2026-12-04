@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.5.1 — 04/12/2026 — Options d’anonymisation lisibles
+
+- Les cases à cocher de l’onglet Anonymiser s’affichaient en colonnes, avec des phrases coupées : texte remis d’un seul tenant.
+- Libellés simplifiés : « Garder le nom des organismes », « Garder le nom de la rue, sans le numéro », « Conserver un tableau de correspondance chiffré », chacun avec une explication courte.
+
 ## 3.5.0 — 04/12/2026 — Retours des commissaires enquêteurs : import Publilégal, options d’anonymisation, mise à jour dans un nouveau dossier
 
 **Mise à jour sans écraser l’ancienne version**
