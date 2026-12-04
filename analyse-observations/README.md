@@ -65,7 +65,7 @@ tests/                                   tests automatisés
 
 ```bash
 node --test tests/test_logique.js        # logique (19 tests)
-node --test tests/test_rapport.js        # rapport de synthèse (7 tests)
+node --test tests/test_rapport.js        # rapport de synthèse, contrôles, export Word (11 tests)
 node tests/test_serveurs.js              # les 3 serveurs : mêmes 11 tests de sécurité / API
 node tests/e2e_ollama.js ministral-3:latest   # pipeline réel avec Ollama sur le jeu fictif
 python3 outils/construire_kit.py         # paquet léger → ../dist/kit-campus-iales-v<version>-application.zip (+ .sha256)

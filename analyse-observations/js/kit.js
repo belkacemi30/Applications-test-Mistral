@@ -1493,45 +1493,141 @@
    * Rapport de synthèse des observations (autorité organisatrice, tribunal administratif)
    * ========================================================================= */
   const CLE_RAPPORT = "iales.rapport.infos";
-  const CHAMPS_RAPPORT = {
-    objet: "rapport-objet",
-    periode: "rapport-periode",
-    autorite: "rapport-autorite",
-    arrete: "rapport-arrete",
-    designation: "rapport-designation",
-    commissaire: "rapport-commissaire",
-    maitreOuvrage: "rapport-maitre-ouvrage",
-    lieux: "rapport-lieux",
-    cadreJuridique: "rapport-cadre",
-    lieuRapport: "rapport-lieu-signature",
-    dateRapport: "rapport-date"
-  };
+  const RS = () => window.RapportSynthese;
   function infosRapportParDefaut() {
     const meta = (typeof OBSERVATIONS_REGISTRE !== "undefined" && OBSERVATIONS_REGISTRE.meta) || {};
     const dates = String(meta.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
     return {
       objet: typeof TITRE_ENQUETE !== "undefined" ? TITRE_ENQUETE : "",
-      periode: dates.length === 2 ? "du " + dates[0] + " au " + dates[1] : "",
-      cadreJuridique: "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants"
+      dateDebut: dates.length === 2 && RS() ? RS().dateSaisie(dates[0]) : "",
+      dateFin: dates.length === 2 && RS() ? RS().dateSaisie(dates[1]) : "",
+      cadreJuridique: RS() ? RS().CADRE_DEFAUT : ""
     };
+  }
+  /** Reprise des fiches enregistrées par la version 3.3 (champs libres). */
+  function migrerInfosRapport(i) {
+    if (!RS()) return i;
+    const ds = RS().dateSaisie;
+    const periode = String(i.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
+    if (!i.dateDebut && periode.length === 2) [i.dateDebut, i.dateFin] = [ds(periode[0]), ds(periode[1])];
+    if (i.arrete && !i.arreteNumero && !i.arreteDate) {
+      const d = String(i.arrete).match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+      if (d) i.arreteDate = ds(d[0]);
+      const n = String(i.arrete).match(/n°\s*([\w./-]+)/i);
+      if (n) i.arreteNumero = n[1];
+    }
+    if (i.designation && !i.decisionNumero) {
+      const n = String(i.designation).match(/E\s?\d{8}\s?\/\s?\d{2,3}/i);
+      if (n) i.decisionNumero = n[0].replace(/\s+/g, "");
+      const d = String(i.designation).match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+      if (d && !i.decisionDate) i.decisionDate = ds(d[0]);
+      const t = String(i.designation).match(/tribunal administratif de\s+([^,;\d]+)/i);
+      if (t && !i.tribunal) i.tribunal = t[1].trim();
+    }
+    if (i.lieux && !i.permanences) i.permanences = i.lieux;
+    if (i.dateRapport && !/^\d{4}-\d{2}-\d{2}$/.test(i.dateRapport)) i.dateRapport = ds(i.dateRapport);
+    for (const k of ["periode", "arrete", "designation", "lieux"]) delete i[k];
+    return i;
   }
   const infosRapport = (() => {
     try {
-      return Object.assign(infosRapportParDefaut(), JSON.parse(localStorage.getItem(CLE_RAPPORT) || "{}"));
+      return migrerInfosRapport(Object.assign(infosRapportParDefaut(), JSON.parse(localStorage.getItem(CLE_RAPPORT) || "{}")));
     } catch (e) {
       return infosRapportParDefaut();
     }
   })();
-  for (const [cle, id] of Object.entries(CHAMPS_RAPPORT)) {
-    $(id).value = infosRapport[cle] || "";
-    $(id).addEventListener("input", () => {
-      infosRapport[cle] = $(id).value.trim();
-      try {
-        localStorage.setItem(CLE_RAPPORT, JSON.stringify(infosRapport));
-      } catch (e) {
-        /* stockage indisponible */
+  function enregistrerInfosRapport() {
+    try {
+      localStorage.setItem(CLE_RAPPORT, JSON.stringify(infosRapport));
+    } catch (e) {
+      /* stockage indisponible */
+    }
+  }
+
+  /** Formulaire construit à partir de la définition unique des champs (js/rapport.js). */
+  (function construireFicheEnquete() {
+    const zone = $("rapport-champs");
+    if (!zone || !RS()) return;
+    const groupes = new Map();
+    for (const c of RS().CHAMPS) {
+      if (!groupes.has(c.groupe)) {
+        const fs = el("fieldset", { classe: "groupe-fiche" }, [el("legend", { texte: c.groupe })]);
+        const grille = el("div", { classe: "grille-2" });
+        fs.appendChild(grille);
+        zone.appendChild(fs);
+        groupes.set(c.groupe, grille);
       }
-    });
+      const id = "rf-" + c.cle;
+      let champ;
+      if (c.type === "zone") champ = el("textarea", { id, rows: "2" });
+      else if (c.type === "choix") {
+        champ = el("select", { id });
+        for (const v of c.choix) champ.appendChild(el("option", { value: v, texte: v === "" ? "—" : v === "oui" ? "Oui" : v === "non" ? "Non" : v }));
+      } else if (c.type === "case") champ = el("input", { id, type: "checkbox" });
+      else champ = el("input", { id, type: c.type === "date" ? "date" : c.type === "tel" ? "tel" : c.type === "courriel" ? "email" : "text", autocomplete: "off" });
+      if (c.aide && champ.tagName !== "SELECT" && c.type !== "case") champ.setAttribute("placeholder", c.aide);
+      if (c.type === "case") champ.checked = Boolean(infosRapport[c.cle]);
+      else champ.value = infosRapport[c.cle] || "";
+      const maj = () => {
+        infosRapport[c.cle] = c.type === "case" ? champ.checked : champ.value.trim();
+        enregistrerInfosRapport();
+        majControleRapport();
+      };
+      champ.addEventListener(c.type === "case" || c.type === "choix" || c.type === "date" ? "change" : "input", maj);
+      const bloc =
+        c.type === "case"
+          ? el("div", { classe: "champ champ-large" }, [el("label", { classe: "case", for: id }, [champ, " " + c.libelle])])
+          : el("div", { classe: "champ" + (c.type === "zone" ? " champ-large" : "") }, [
+              el("label", { for: id }, [c.libelle, c.requis ? el("span", { classe: "requis", title: "obligatoire", texte: " *" }) : null]),
+              champ
+            ]);
+      groupes.get(c.groupe).appendChild(bloc);
+    }
+  })();
+
+  function statsRapport() {
+    if (!IA() || !IA().donneesRapport || !RS()) return null;
+    const d = IA().donneesRapport($("rapport-source").value);
+    return { d, s: RS().calculer(Object.assign({}, d, { infos: infosRapport })) };
+  }
+  let dernierControle = [];
+  let minuterieControle = null;
+  function majControleRapport() {
+    clearTimeout(minuterieControle);
+    minuterieControle = setTimeout(rendreControleRapport, 150);
+  }
+  function rendreControleRapport() {
+    const zone = $("rapport-controle");
+    const st = statsRapport();
+    if (!zone || !st) return;
+    dernierControle = RS().controler(infosRapport, st.s);
+    const n = (niv) => dernierControle.filter((c) => c.niveau === niv).length;
+    for (const c of RS().CHAMPS) {
+      const champ = $("rf-" + c.cle);
+      if (champ) champ.setAttribute("aria-invalid", dernierControle.some((x) => x.champ === c.cle && x.niveau === "erreur") ? "true" : "false");
+    }
+    zone.textContent = "";
+    const titre = n("erreur")
+      ? "✗ " + n("erreur") + " élément(s) à corriger avant communication — le rapport porterait la mention « document provisoire »"
+      : "✓ Fiche complète" + (n("alerte") ? " — " + n("alerte") + " point(s) d’attention" : " et cohérente");
+    zone.className = "controle-rapport " + (n("erreur") ? "ko" : n("alerte") ? "attention" : "ok");
+    const icones = { erreur: "✗", alerte: "⚠", info: "ℹ", ok: "✓" };
+    const ordre = { erreur: 0, alerte: 1, info: 2, ok: 3 };
+    const liste = el("ul", { classe: "liste-controle" });
+    for (const c of [...dernierControle].sort((a, b) => ordre[a.niveau] - ordre[b.niveau])) {
+      const li = el("li", { classe: "ctl-" + c.niveau }, [el("span", { classe: "icone", "aria-hidden": "true", texte: icones[c.niveau] }), " " + c.message]);
+      if (c.champ && $("rf-" + c.champ)) {
+        li.classList.add("cliquable");
+        li.title = "Aller au champ";
+        li.addEventListener("click", () => {
+          $("rf-" + c.champ).closest("details").open = true;
+          $("rf-" + c.champ).focus();
+        });
+      }
+      liste.appendChild(li);
+    }
+    const details = el("details", n("erreur") ? { open: "" } : {}, [el("summary", { texte: titre + " (contrôles des données de l’enquête publique)" }), liste]);
+    zone.appendChild(details);
   }
   function majResumeRapport() {
     if (!IA() || !IA().donneesRapport) return;
@@ -1539,6 +1635,7 @@
     const n = d.entrees.length;
     const a = Object.keys(d.analyses).length;
     const zone = $("rapport-resume");
+    rendreControleRapport();
     if (!n) {
       zone.textContent = "Aucune contribution dans cette source : importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
       return;
@@ -1558,12 +1655,12 @@
       return "";
     }
   }
-  async function produireRapport() {
-    if (!window.RapportSynthese || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
+  async function produireRapport(format) {
+    if (!RS() || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
     const src = $("rapport-source").value;
     const d = IA().donneesRapport(src);
     if (!d.entrees.length) throw new Error("aucune contribution dans la source choisie");
-    const html = window.RapportSynthese.construire(
+    const html = RS().construire(
       Object.assign({}, d, {
         libelleSource: src === "dossier" ? "Dossier du commissaire enquêteur — version traitée (pseudonymisée ou anonymisée)" : "Registre d’enquête anonymisé (démonstration)",
         infos: Object.assign({}, infosRapport),
@@ -1572,31 +1669,87 @@
         empreinte: await empreinteDonnees(d)
       })
     );
-    journal("Rapport de synthèse établi (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+    journal("Rapport de synthèse établi — " + (format || "HTML") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
     return html;
+  }
+  /** Avertit si la fiche comporte des erreurs : le document serait « provisoire ». */
+  async function accordExport() {
+    rendreControleRapport();
+    const n = dernierControle.filter((c) => c.niveau === "erreur").length;
+    if (!n) return true;
+    return confirmer({
+      titre: "Fiche de l’enquête incomplète",
+      texte: n + " élément(s) obligatoire(s) manquent ou sont incohérents (voir la liste des contrôles). Le rapport sera marqué « document provisoire » sur sa page de garde. Produire quand même ce document de travail ?",
+      bouton: "Produire le document provisoire"
+    });
+  }
+  const nomRapport = (ext) => "synthese-observations-" + dateFichier() + "." + ext;
+  function ouvrirApercu(html, fenetre) {
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    if (fenetre) fenetre.location.href = url;
+    else window.open(url, "_blank");
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  }
+  async function avecBouton(bouton, travail) {
+    const libelle = bouton.textContent;
+    bouton.disabled = true;
+    bouton.textContent = "Préparation…";
+    try {
+      await travail();
+    } catch (e) {
+      toast("Rapport impossible : " + e.message);
+    } finally {
+      bouton.disabled = false;
+      bouton.textContent = libelle;
+    }
   }
   $("btn-rapport-ouvrir").addEventListener("click", async () => {
     // Fenêtre ouverte immédiatement (sinon bloquée comme fenêtre surgissante), puis remplie.
     const fenetre = window.open("", "_blank");
     try {
-      const html = await produireRapport();
-      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-      if (fenetre) fenetre.location.href = url;
-      else window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      ouvrirApercu(await produireRapport("aperçu"), fenetre);
     } catch (e) {
       if (fenetre) fenetre.close();
       toast("Rapport impossible : " + e.message);
     }
   });
-  $("btn-rapport-telecharger").addEventListener("click", async () => {
-    try {
-      const html = await produireRapport();
-      telecharger("synthese-observations-" + dateFichier() + ".html", html, "text/html;charset=utf-8");
-    } catch (e) {
-      toast("Rapport impossible : " + e.message);
-    }
-  });
+  $("btn-rapport-telecharger").addEventListener("click", (ev) =>
+    avecBouton(ev.currentTarget, async () => {
+      if (!(await accordExport())) return;
+      telecharger(nomRapport("html"), await produireRapport("HTML"), "text/html;charset=utf-8");
+    })
+  );
+  $("btn-rapport-word").addEventListener("click", (ev) =>
+    avecBouton(ev.currentTarget, async () => {
+      if (!window.ExportDOCX) throw new Error("module Word indisponible");
+      if (!(await accordExport())) return;
+      const html = await produireRapport("Word");
+      const octets = await window.ExportDOCX.versDOCX(html, { rasteriser: window.ExportDOCX.rasteriserNavigateur });
+      telecharger(nomRapport("docx"), new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+      toast("Document Word enregistré dans vos téléchargements.");
+    })
+  );
+  $("btn-rapport-pdf").addEventListener("click", (ev) =>
+    avecBouton(ev.currentTarget, async () => {
+      if (!(await accordExport())) return;
+      const html = await produireRapport("PDF");
+      if (kit.actif) {
+        try {
+          const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: html });
+          if (r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf")) {
+            telecharger(nomRapport("pdf"), await r.blob());
+            toast("PDF enregistré dans vos téléchargements.");
+            return;
+          }
+        } catch (e) {
+          /* repli ci-dessous */
+        }
+      }
+      // Repli (version en ligne, ou ni Edge ni Chrome sur le poste) : impression par le navigateur.
+      ouvrirApercu(html, null);
+      toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF ».");
+    })
+  );
 
   window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage };
 

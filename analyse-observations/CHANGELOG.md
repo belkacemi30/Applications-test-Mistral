@@ -1,5 +1,23 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.4.0 — 04/12/2026 — Rapport communicable : Word, PDF, HTML ; fiche de l’enquête contrôlée ; thèmes d’affichage
+
+**Trois formats d’export du rapport de synthèse**
+- **PDF** en un clic : produit sur le poste par Edge ou Chrome en mode sans interface (aucune installation, aucun envoi), A4 avec page de garde et pages numérotées. Hors kit ou sans navigateur compatible, l’aperçu s’ouvre pour « Enregistrer au format PDF ».
+- **Word (.docx)** modifiable : styles de titres (volet de navigation, table des matières Word), tableaux dont l’en-tête se répète à chaque page, graphiques en images haute définition, en-tête et pied de page « Page X / Y », page de garde sans en-tête.
+- **HTML** autonome, inchangé, et aperçu pour impression.
+
+**Document plus facile à communiquer**
+- Références regroupées en plages (« O1 à O13 », « E8 à E11 ») ; les longues listes du corps du rapport sont abrégées et renvoient au nouvel **index des contributions** (annexe D : par thème, par position, par canal). La traçabilité devient l’annexe E.
+- Page de garde enrichie : nature de l’enquête, communes, arrêté, décision de désignation, commissaire enquêteur (civilité, qualité, coordonnées sur option) et destinataires (autorité organisatrice, tribunal administratif). Mention « document provisoire » tant que la fiche est incomplète.
+
+**Fiche de l’enquête et contrôles**
+- Fiche structurée : objet, nature, évaluation environnementale, communes, siège, dates d’ouverture et de clôture, permanences, modalités, autorité organisatrice, arrêté (n° et date), maître d’ouvrage, tribunal administratif, n° et date de la décision, commissaire enquêteur et coordonnées, lieu et date du rapport. Les anciennes saisies (3.3) sont reprises automatiquement.
+- Contrôles affichés avant export (✗ à corriger, ⚠ point d’attention, ✓ conforme) : champs obligatoires, format du n° de décision (E24000123/34), courriel et téléphone, chronologie désignation → arrêté → ouverture → clôture → rapport, durée minimale de 15 ou 30 jours (L.123-9), avis 15 jours avant l’ouverture (L.123-10, R.123-11), échéances du procès-verbal de synthèse (R.123-18) et délai de 30 jours du rapport (L.123-15), contributions datées hors période, dépouillement partiel.
+
+**Affichage**
+- Bouton de thème dans l’en-tête : clair, gris (intermédiaire, moins éblouissant) ou sombre ; choix mémorisé, réglage du système appliqué par défaut.
+
 ## 3.3.0 — 04/12/2026 — Rapport de synthèse des observations
 
 **Rapport destiné à l’autorité organisatrice et au tribunal administratif**

@@ -47,6 +47,20 @@
     return m ? Number(m[3]) + (m[3] === "01" ? "er" : "") + " " + MOIS[Number(m[2]) - 1] + " " + m[1] : "";
   }
   const dateCourte = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "—");
+  /** Date saisie (AAAA-MM-JJ ou JJ/MM/AAAA) → AAAA-MM-JJ, ou "" si invalide. */
+  function dateSaisie(v) {
+    const t = String(v || "").trim();
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.test(t) ? t : dateISO(t);
+    if (!iso) return "";
+    const d = new Date(iso + "T12:00:00Z");
+    return !isNaN(d) && d.toISOString().slice(0, 10) === iso ? iso : "";
+  }
+  const ajouterJours = (iso, n) => {
+    const d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const ecartJours = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 86400000);
   function joursEntre(debut, fin) {
     const jours = [];
     const d = new Date(debut + "T12:00:00Z");
@@ -110,9 +124,10 @@
       (p) => p.n > 0 || p.cle !== "non analysée"
     );
     const dates = lignes.map((l) => l.date).filter(Boolean).sort();
-    const periode = String((d.infos && d.infos.periode) || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
-    const debut = (periode[0] && dateISO(periode[0])) || dates[0] || "";
-    const fin = (periode[1] && dateISO(periode[1])) || dates[dates.length - 1] || "";
+    const inf = d.infos || {};
+    const periode = String(inf.periode || "").match(/\d{1,2}\/\d{1,2}\/\d{4}/g) || [];
+    const debut = dateSaisie(inf.dateDebut) || (periode[0] && dateISO(periode[0])) || dates[0] || "";
+    const fin = dateSaisie(inf.dateFin) || (periode[1] && dateISO(periode[1])) || dates[dates.length - 1] || "";
     const parJour = compter((l) => l.date);
     // Permanences : dépositions orales regroupées par date.
     const permanences = new Map();
@@ -168,6 +183,151 @@
       }
     }
     return [...vues.values()].sort((a, b) => b.refs.length - a.refs.length);
+  }
+
+  /* ------------------------------------------------------------------ références compactes */
+  /**
+   * Liste de références → plages lisibles, dans l'ordre du registre :
+   * ["O1","O2","O3","O5","C1b","E7","E8"] → ["O1 à O3", "O5", "C1b", "E7", "E8"].
+   * Seules les références « lettre(s) + nombre » consécutives sont regroupées (3 au moins).
+   */
+  function plages(ids, rangs) {
+    const ordre = (id) => (rangs && rangs.has(id) ? rangs.get(id) : Infinity);
+    const tries = [...new Set(ids)].sort((a, b) => ordre(a) - ordre(b));
+    const res = [];
+    let suite = [];
+    const vider = () => {
+      if (suite.length >= 3) res.push(suite[0].id + " à " + suite[suite.length - 1].id);
+      else res.push(...suite.map((x) => x.id));
+      suite = [];
+    };
+    for (const id of tries) {
+      const m = /^([A-Za-z]+)(\d+)$/.exec(id);
+      const x = m ? { id, p: m[1], n: Number(m[2]) } : null;
+      const der = suite[suite.length - 1];
+      if (x && der && der.p === x.p && x.n === der.n + 1) suite.push(x);
+      else {
+        vider();
+        if (x) suite.push(x);
+        else res.push(id);
+      }
+    }
+    vider();
+    return res;
+  }
+
+  /* ------------------------------------------------------------------ fiche de l'enquête */
+  /** Champs de la fiche « Références de l'enquête » (formulaire, contrôles, rapport). */
+  const CHAMPS = [
+    { groupe: "L’enquête", cle: "objet", libelle: "Objet de l’enquête", type: "zone", requis: true },
+    { groupe: "L’enquête", cle: "nature", libelle: "Nature de l’enquête", aide: "Ex. : enquête publique environnementale (art. L.123-2 du code de l’environnement)", recommande: true },
+    { groupe: "L’enquête", cle: "evaluationEnv", libelle: "Projet soumis à évaluation environnementale", type: "choix", choix: ["", "oui", "non"], recommande: true },
+    { groupe: "L’enquête", cle: "communes", libelle: "Commune(s) concernée(s)", recommande: true },
+    { groupe: "L’enquête", cle: "siege", libelle: "Siège de l’enquête", aide: "Ex. : mairie de …", recommande: true },
+    { groupe: "L’enquête", cle: "dateDebut", libelle: "Ouverture de l’enquête", type: "date", requis: true },
+    { groupe: "L’enquête", cle: "dateFin", libelle: "Clôture de l’enquête", type: "date", requis: true },
+    { groupe: "L’enquête", cle: "permanences", libelle: "Permanences (lieux, dates, horaires)", type: "zone", recommande: true },
+    { groupe: "L’enquête", cle: "modalites", libelle: "Autres modalités de dépôt des observations", type: "zone", aide: "Registre papier, registre électronique (adresse), courriel, courrier postal…" },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "autorite", libelle: "Autorité organisatrice", aide: "Ex. : Préfecture de l’Aude", requis: true },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "arreteNumero", libelle: "N° de l’arrêté d’ouverture", recommande: true },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "arreteDate", libelle: "Date de l’arrêté d’ouverture", type: "date", requis: true },
+    { groupe: "Autorité organisatrice et responsable du projet", cle: "maitreOuvrage", libelle: "Maître d’ouvrage / responsable du projet", requis: true },
+    { groupe: "Désignation par le tribunal administratif", cle: "tribunal", libelle: "Tribunal administratif de", aide: "Ex. : Montpellier", requis: true },
+    { groupe: "Désignation par le tribunal administratif", cle: "decisionNumero", libelle: "N° de la décision de désignation", aide: "Ex. : E24000123/34", requis: true },
+    { groupe: "Désignation par le tribunal administratif", cle: "decisionDate", libelle: "Date de la décision", type: "date", requis: true },
+    { groupe: "Commissaire enquêteur", cle: "civilite", libelle: "Civilité", type: "choix", choix: ["", "Madame", "Monsieur"], recommande: true },
+    { groupe: "Commissaire enquêteur", cle: "commissaire", libelle: "Prénom et nom", requis: true },
+    { groupe: "Commissaire enquêteur", cle: "qualite", libelle: "Qualité / profession", aide: "Ex. : ingénieur territorial honoraire", recommande: true },
+    { groupe: "Commissaire enquêteur", cle: "adresse", libelle: "Adresse postale", type: "zone" },
+    { groupe: "Commissaire enquêteur", cle: "telephone", libelle: "Téléphone", type: "tel" },
+    { groupe: "Commissaire enquêteur", cle: "courriel", libelle: "Courriel", type: "courriel" },
+    { groupe: "Commissaire enquêteur", cle: "coordonneesCouverture", libelle: "Faire figurer ces coordonnées sur la page de garde", type: "case" },
+    { groupe: "Rapport", cle: "cadreJuridique", libelle: "Cadre juridique" },
+    { groupe: "Rapport", cle: "lieuRapport", libelle: "Fait à", requis: true },
+    { groupe: "Rapport", cle: "dateRapport", libelle: "Date du rapport", type: "date", requis: true }
+  ];
+  const LIBELLE = Object.fromEntries(CHAMPS.map((c) => [c.cle, c.libelle]));
+  const CADRE_DEFAUT = "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants";
+  const vide = (v) => !(v && String(v).trim());
+
+  /** Libellés composés à partir de la fiche (avec repli sur les anciens champs libres). */
+  function textesInfos(inf) {
+    const dd = dateSaisie(inf.dateDebut);
+    const df = dateSaisie(inf.dateFin);
+    const da = dateSaisie(inf.arreteDate);
+    const ddec = dateSaisie(inf.decisionDate);
+    const periode = dd && df ? "du " + dateLongue(dd) + " au " + dateLongue(df) + " inclus" : inf.periode || "";
+    const arrete = !vide(inf.arreteNumero) || da ? "Arrêté" + (vide(inf.arreteNumero) ? "" : " n° " + inf.arreteNumero.trim()) + (da ? " du " + dateLongue(da) : "") : inf.arrete || "";
+    const designation =
+      !vide(inf.decisionNumero) || ddec || !vide(inf.tribunal)
+        ? "Décision" + (vide(inf.decisionNumero) ? "" : " n° " + inf.decisionNumero.trim()) + (ddec ? " du " + dateLongue(ddec) : "") + " du président du tribunal administratif" + (vide(inf.tribunal) ? "" : " de " + inf.tribunal.trim())
+        : inf.designation || "";
+    const ce = [inf.civilite, inf.commissaire].filter((x) => !vide(x)).join(" ").trim();
+    const coordonnees = [inf.adresse, inf.telephone && "Tél. " + inf.telephone, inf.courriel].filter((x) => !vide(x)).map((x) => String(x).trim());
+    return { periode, arrete, designation, ce, coordonnees, permanences: inf.permanences || inf.lieux || "", dateRapport: dateSaisie(inf.dateRapport) ? dateLongue(dateSaisie(inf.dateRapport)) : inf.dateRapport || "" };
+  }
+
+  /**
+   * Contrôle de la fiche de l'enquête avant communication du rapport.
+   * Renvoie [{ niveau: "erreur" | "alerte" | "info" | "ok", champ, message }].
+   * Repères : code de l'environnement, art. L.123-9 (durée), L.123-10 et R.123-11 (avis d'enquête
+   * 15 jours avant l'ouverture), R.123-18 (procès-verbal de synthèse sous 8 jours, réponse sous 15 jours),
+   * L.123-15 (rapport et conclusions sous 30 jours).
+   */
+  function controler(inf, s) {
+    inf = inf || {};
+    const r = [];
+    const add = (niveau, champ, message) => r.push({ niveau, champ, message });
+    for (const c of CHAMPS) {
+      if (c.type === "case") continue;
+      const v = inf[c.cle];
+      if (c.type === "date" && !vide(v) && !dateSaisie(v)) add("erreur", c.cle, c.libelle + " : date invalide.");
+      else if (vide(v) && c.requis) add("erreur", c.cle, c.libelle + " : à renseigner.");
+      else if (vide(v) && c.recommande) add("alerte", c.cle, c.libelle + " : non renseigné(e) (recommandé).");
+    }
+    const num = String(inf.decisionNumero || "").replace(/\s+/g, "");
+    if (num && !/^E\d{8}\/\d{2,3}$/i.test(num)) add("alerte", "decisionNumero", "N° de décision « " + inf.decisionNumero.trim() + " » : format habituel E + 8 chiffres / n° de juridiction (ex. E24000123/34).");
+    if (!vide(inf.courriel) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inf.courriel.trim())) add("alerte", "courriel", "Courriel du commissaire enquêteur : format invalide.");
+    if (!vide(inf.telephone) && !/^(\+33|0033|0)[1-9]\d{8}$/.test(inf.telephone.replace(/[\s.\-()]/g, ""))) add("alerte", "telephone", "Téléphone : format inattendu (10 chiffres ou +33…).");
+    if (inf.coordonneesCouverture && vide(inf.adresse) && vide(inf.telephone) && vide(inf.courriel)) add("alerte", "adresse", "Coordonnées demandées sur la page de garde, mais aucune n’est renseignée.");
+
+    const dd = dateSaisie(inf.dateDebut), df = dateSaisie(inf.dateFin), da = dateSaisie(inf.arreteDate), ddec = dateSaisie(inf.decisionDate), dr = dateSaisie(inf.dateRapport);
+    if (ddec && da && ddec > da) add("alerte", "decisionDate", "La décision de désignation (" + dateCourte(ddec) + ") est postérieure à l’arrêté d’ouverture (" + dateCourte(da) + ") : l’arrêté est normalement pris après la désignation et la concertation avec le commissaire enquêteur (R.123-9).");
+    if (da && dd) {
+      if (da >= dd) add("erreur", "arreteDate", "L’arrêté d’ouverture (" + dateCourte(da) + ") doit précéder l’ouverture de l’enquête (" + dateCourte(dd) + ").");
+      else if (ecartJours(da, dd) < 15) add("alerte", "arreteDate", "Seulement " + ecartJours(da, dd) + " jours entre l’arrêté et l’ouverture : l’avis d’enquête doit être publié et affiché 15 jours au moins avant l’ouverture (L.123-10, R.123-11).");
+      else add("ok", "arreteDate", "Arrêté pris " + ecartJours(da, dd) + " jours avant l’ouverture.");
+    }
+    if (dd && df) {
+      if (df <= dd) add("erreur", "dateFin", "La clôture (" + dateCourte(df) + ") doit être postérieure à l’ouverture (" + dateCourte(dd) + ").");
+      else {
+        const duree = ecartJours(dd, df) + 1;
+        if (duree < 15) add("erreur", "dateFin", "Durée de " + duree + " jours : inférieure au minimum de 15 jours (L.123-9).");
+        else if (duree < 30 && inf.evaluationEnv === "oui") add("erreur", "dateFin", "Durée de " + duree + " jours : un projet soumis à évaluation environnementale requiert 30 jours au moins (L.123-9).");
+        else if (duree < 30 && inf.evaluationEnv !== "non") add("alerte", "evaluationEnv", "Durée de " + duree + " jours : admise seulement si le projet n’est pas soumis à évaluation environnementale (L.123-9) — précisez-le.");
+        else if (duree > 61) add("alerte", "dateFin", "Durée de " + duree + " jours : supérieure à deux mois, vérifiez la prolongation éventuelle.");
+        else add("ok", "dateFin", "Durée de l’enquête : " + duree + " jours consécutifs.");
+        add("info", "dateFin", "Procès-verbal de synthèse à remettre au responsable du projet au plus tard le " + dateCourte(ajouterJours(df, 8)) + " (8 jours après la clôture), mémoire en réponse attendu sous 15 jours (R.123-18).");
+      }
+    }
+    if (df && dr) {
+      if (dr < df) add("erreur", "dateRapport", "La date du rapport (" + dateCourte(dr) + ") précède la clôture de l’enquête.");
+      else if (ecartJours(df, dr) > 30) add("alerte", "dateRapport", "Rapport daté " + ecartJours(df, dr) + " jours après la clôture : le délai est de 30 jours (L.123-15), soit le " + dateCourte(ajouterJours(df, 30)) + " — un report doit avoir été accordé par l’autorité organisatrice.");
+      else add("ok", "dateRapport", "Rapport dans le délai de 30 jours suivant la clôture (au plus tard le " + dateCourte(ajouterJours(df, 30)) + ").");
+    }
+    if (s && s.lignes) {
+      const rangs = new Map(s.lignes.map((l) => [l.e.id, l.rang]));
+      if (dd && df) {
+        const hors = s.lignes.filter((l) => l.date && (l.date < dd || l.date > df)).map((l) => l.e.id);
+        if (hors.length) add("alerte", "dateDebut", hors.length + " contribution(s) datée(s) hors de la période d’enquête : " + plages(hors, rangs).join(", ") + ". Vérifiez leur recevabilité ou les dates saisies.");
+        else add("ok", "dateDebut", "Toutes les contributions datées s’inscrivent dans la période d’enquête.");
+      }
+      const sansDate = s.lignes.filter((l) => !l.date).map((l) => l.e.id);
+      if (sansDate.length) add("info", "dateDebut", sansDate.length + " contribution(s) sans date exploitable : " + plages(sansDate, rangs).join(", ") + ".");
+      if (s.analysees < s.total) add("alerte", null, "Dépouillement partiel : " + s.analysees + " contributions analysées sur " + s.total + " (onglet « Analyse »).");
+      else if (s.total) add("ok", null, "Dépouillement complet : " + s.total + " contributions analysées.");
+    }
+    return r;
   }
 
   /* ------------------------------------------------------------------ graphiques SVG */
@@ -293,10 +453,20 @@
       : "";
   const legendeTableau = (texte) => `<p class="legende-tableau"><strong>Tableau ${++compteurTableau}.</strong> ${esc(texte)}</p>`;
   const liste = (items) => (items && items.length ? "<ul>" + items.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : "<p class=\"vide\">—</p>");
+  let rangsCourants = null;
+  /** Références en plages compactes (« O1 à O13 »), limitées à `max` éléments affichés. */
   const refs = (r, max) => {
-    const l = r.slice(0, max || r.length).map(esc).join(", ");
-    return r.length > (max || r.length) ? l + ` … (+${r.length - max})` : l;
+    const p = plages(r, rangsCourants);
+    if (!max || p.length <= max) return esc(p.join(", "));
+    const montres = p.slice(0, max);
+    const nMontres = r.filter((id) => montres.some((x) => x === id || (x.includes(" à ") && enPlage(id, x)))).length;
+    return esc(montres.join(", ")) + ` <em>… et ${fr(r.length - nMontres)} autre${r.length - nMontres > 1 ? "s" : ""}</em>`;
   };
+  function enPlage(id, plage) {
+    const [a, b] = plage.split(" à ");
+    const m = /^([A-Za-z]+)(\d+)$/.exec(id), ma = /^([A-Za-z]+)(\d+)$/.exec(a), mb = /^([A-Za-z]+)(\d+)$/.exec(b);
+    return !!(m && ma && mb && m[1] === ma[1] && +m[2] >= +ma[2] && +m[2] <= +mb[2]);
+  }
   function pastille(position) {
     const p = POSITIONS.find((x) => x.cle === position) || POSITIONS[3];
     return `<span class="pastille" style="background:${p.couleur};${p.cle === "non analysée" ? "color:#374151" : ""}">${esc(p.libelle)}</span>`;
@@ -311,24 +481,14 @@
   function construire(d) {
     compteurFigure = 0;
     compteurTableau = 0;
-    const infos = Object.assign(
-      {
-        objet: "",
-        autorite: "",
-        arrete: "",
-        designation: "",
-        commissaire: "",
-        maitreOuvrage: "",
-        periode: "",
-        lieux: "",
-        cadreJuridique: "Code de l’environnement, articles L.123-1 et suivants et R.123-1 et suivants",
-        lieuRapport: "",
-        dateRapport: ""
-      },
-      d.infos || {}
-    );
+    const infos = Object.assign({ cadreJuridique: CADRE_DEFAUT }, d.infos || {});
+    if (vide(infos.cadreJuridique)) infos.cadreJuridique = CADRE_DEFAUT;
+    const tx = textesInfos(infos);
     const options = Object.assign({ textesIntegraux: true }, d.options || {});
     const s = calculer(d);
+    rangsCourants = new Map(s.lignes.map((l) => [l.e.id, l.rang]));
+    const controles = controler(infos, s);
+    const provisoire = controles.some((c) => c.niveau === "erreur");
     const outil = d.outil || {};
     const genere = outil.genereLe ? new Date(outil.genereLe) : new Date();
     const dateGeneration = genere.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -373,13 +533,18 @@
       <table class="tableau fiche">
         <tbody>
           <tr><th>Objet de l’enquête</th><td>${nonVide(infos.objet)}</td></tr>
+          ${vide(infos.nature) ? "" : `<tr><th>Nature de l’enquête</th><td>${esc(infos.nature)}</td></tr>`}
+          ${vide(infos.evaluationEnv) ? "" : `<tr><th>Évaluation environnementale</th><td>${infos.evaluationEnv === "oui" ? "Projet soumis à évaluation environnementale" : "Projet non soumis à évaluation environnementale"}</td></tr>`}
+          ${vide(infos.communes) ? "" : `<tr><th>Commune(s) concernée(s)</th><td>${esc(infos.communes)}</td></tr>`}
           <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}</td></tr>
-          <tr><th>Acte d’ouverture</th><td>${nonVide(infos.arrete)}</td></tr>
-          <tr><th>Désignation du commissaire enquêteur</th><td>${nonVide(infos.designation)}</td></tr>
-          <tr><th>Commissaire enquêteur</th><td>${nonVide(infos.commissaire)}</td></tr>
-          <tr><th>Maître d’ouvrage / responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
-          <tr><th>Durée de l’enquête</th><td>${nonVide(infos.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
-          <tr><th>Lieux de consultation et de permanence</th><td>${nonVide(infos.lieux)}</td></tr>
+          <tr><th>Acte d’ouverture</th><td>${nonVide(tx.arrete)}</td></tr>
+          <tr><th>Responsable du projet (maître d’ouvrage)</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+          <tr><th>Désignation du commissaire enquêteur</th><td>${nonVide(tx.designation)}</td></tr>
+          <tr><th>Commissaire enquêteur</th><td>${nonVide(tx.ce)}${vide(infos.qualite) ? "" : ", " + esc(infos.qualite)}</td></tr>
+          <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
+          ${vide(infos.siege) ? "" : `<tr><th>Siège de l’enquête</th><td>${esc(infos.siege)}</td></tr>`}
+          <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}</td></tr>
+          ${vide(infos.modalites) ? "" : `<tr><th>Autres modalités de dépôt</th><td>${esc(infos.modalites).replace(/\n/g, "<br>")}</td></tr>`}
           <tr><th>Cadre juridique</th><td>${nonVide(infos.cadreJuridique)}</td></tr>
         </tbody>
       </table>`
@@ -393,7 +558,7 @@
       [fr(s.permanences.length), "permanences tenues"]
     ];
     const lignesPerm = s.permanences
-      .map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(dateLongue(p.date) || p.libelle)}</td><td class="num">${fr(p.n)}</td><td class="num">${fr(s.parJour.get(p.date) || p.n)}</td><td class="refs">${refs(p.refs, 40)}</td></tr>`)
+      .map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(dateLongue(p.date) || p.libelle)}</td><td class="num">${fr(p.n)}</td><td class="num">${fr(s.parJour.get(p.date) || p.n)}</td><td class="refs">${refs(p.refs, 12)}</td></tr>`)
       .join("");
     section(
       "s-participation",
@@ -453,14 +618,14 @@
         const repartition = POSITIONS.filter((p) => t.positions[p.cle]).map((p) => `${p.libelle.toLowerCase()} : ${t.positions[p.cle]}`).join(" ; ");
         return `<div class="theme"><h3>5.${i + 1} ${esc(t.nom)}</h3>
           <p><strong>${fr(t.n)} contributions</strong> (${pct(t.n, s.total)} du total). Positions — ${esc(repartition)}.</p>
-          ${dem.length ? `<p class="sous-titre-liste">Demandes formulées dans ces contributions${t.lignes.filter((l) => l.a).length < t.n ? " (contributions analysées)" : ""} :</p><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 6)}]</span></li>`).join("")}</ul>` : ""}
-          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${refs(t.lignes.map((l) => l.e.id))}</p></div>`;
+          ${dem.length ? `<p class="sous-titre-liste">Demandes formulées dans ces contributions${t.lignes.filter((l) => l.a).length < t.n ? " (contributions analysées)" : ""} :</p><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}
+          <p class="refs-bloc"><strong>Contributions concernées :</strong> ${plages(t.lignes.map((l) => l.e.id), rangsCourants).length <= 18 ? refs(t.lignes.map((l) => l.e.id)) : refs(t.lignes.map((l) => l.e.id), 10) + " — liste complète en annexe D"}</p></div>`;
       })
       .join("");
     const syntheseIA = synthese
       ? `<h3>5.${s.themes.filter((t) => t.n).length + 1} Synthèse thématique générale (établie par l’IA à partir des fiches, à valider)</h3>
         ${synthese.bilan ? `<p class="citation">${esc(synthese.bilan)}</p>` : ""}
-        ${(synthese.themes || []).length ? `${legendeTableau("Thèmes dégagés par la synthèse générale")}<table class="tableau"><thead><tr><th>Thème</th><th>Nombre estimé</th><th>Résumé</th><th>Exemples</th></tr></thead><tbody>${synthese.themes.map((t) => `<tr><td><strong>${esc(t.theme)}</strong></td><td class="num">${t.nombre != null ? "≈ " + fr(t.nombre) : "—"}</td><td>${esc(t.resume)}</td><td class="refs">${refs(t.references || [], 8)}</td></tr>`).join("")}</tbody></table>` : ""}`
+        ${(synthese.themes || []).length ? `${legendeTableau("Thèmes dégagés par la synthèse générale")}<table class="tableau"><thead><tr><th>Thème</th><th>Nombre estimé</th><th>Résumé</th><th>Exemples</th></tr></thead><tbody>${synthese.themes.map((t) => `<tr><td><strong>${esc(t.theme)}</strong></td><td class="num">${t.nombre != null ? "≈ " + fr(t.nombre) : "—"}</td><td>${esc(t.resume)}</td><td class="refs">${refs(t.references || [], 6)}</td></tr>`).join("")}</tbody></table>` : ""}`
       : "";
     section(
       "s-themes",
@@ -485,7 +650,7 @@
         themeCourant = q.theme;
         lignesQuestions.push(`<tr class="groupe"><td colspan="5">${esc(q.theme)}</td></tr>`);
       }
-      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${refs(q.refs, 10)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
+      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${refs(q.refs, 6)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
     }
     section(
       "s-questions",
@@ -513,13 +678,13 @@
       "7. Points du dossier à vérifier",
       `${vigilance.length ? `<h3>7.1 Points de vigilance (synthèse générale)</h3><ol>${vigilance.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
       <h3>${vigilance.length ? "7.2 " : ""}Points à vérifier relevés dans les contributions (${fr(points.length)})</h3>
-      ${points.length ? `${legendeTableau("Points du dossier à vérifier, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Point à vérifier</th><th>Contributions</th></tr></thead><tbody>${points.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 10)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      ${points.length ? `${legendeTableau("Points du dossier à vérifier, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Point à vérifier</th><th>Contributions</th></tr></thead><tbody>${points.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
       <h3>${vigilance.length ? "7.3 " : ""}Demandes explicites du public (${fr(demandes.length)})</h3>
-      ${demandes.length ? `${legendeTableau("Demandes explicites, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Demande</th><th>Contributions</th></tr></thead><tbody>${demandes.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 10)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      ${demandes.length ? `${legendeTableau("Demandes explicites, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Demande</th><th>Contributions</th></tr></thead><tbody>${demandes.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
       <div class="signature">
-        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${infos.dateRapport ? esc(infos.dateRapport) : "…………………………"}</p>
-        <p class="qualite">Le commissaire enquêteur</p>
-        <p class="nom">${infos.commissaire ? esc(infos.commissaire) : ""}</p>
+        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+        <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
+        <p class="nom">${esc(tx.ce)}</p>
         <div class="cadre-signature">Signature</div>
       </div>`
     );
@@ -565,10 +730,31 @@
       </tbody></table>`
     );
 
-    /* Annexe D */
+    /* Annexe D — index */
+    const ligneIndex = (libelle, ids) => `<tr><td><strong>${esc(libelle)}</strong></td><td class="num">${fr(ids.length)}</td><td class="refs-index">${ids.length ? esc(plages(ids, rangsCourants).join(", ")) : "—"}</td></tr>`;
     section(
       "s-annexe-d",
-      "Annexe D — Traçabilité du document",
+      "Annexe D — Index des contributions",
+      `<p>Cet index donne, pour chaque thème et pour chaque position, la liste complète des contributions concernées. Les références consécutives sont regroupées (« O1 à O13 » désigne les contributions O1, O2, … O13).</p>
+      ${legendeTableau("Index des contributions par thème")}
+      <table class="tableau index"><thead><tr><th>Thème</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
+      ${s.themes.map((t) => ligneIndex(t.nom, t.lignes.map((l) => l.e.id))).join("")}
+      ${ligneIndex("Sans thème identifié", s.sansTheme.map((l) => l.e.id))}
+      </tbody></table>
+      ${legendeTableau("Index des contributions par position exprimée")}
+      <table class="tableau index"><thead><tr><th>Position</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
+      ${s.parPosition.map((p) => ligneIndex(p.libelle, s.lignes.filter((l) => l.position === p.cle).map((l) => l.e.id))).join("")}
+      </tbody></table>
+      ${legendeTableau("Index des contributions par canal de dépôt")}
+      <table class="tableau index"><thead><tr><th>Canal</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>
+      ${s.parCanal.map(([c]) => ligneIndex(c, s.lignes.filter((l) => l.canal === c).map((l) => l.e.id))).join("")}
+      </tbody></table>`
+    );
+
+    /* Annexe E — traçabilité */
+    section(
+      "s-annexe-trace",
+      "Annexe E — Traçabilité du document",
       `${legendeTableau("Éléments de traçabilité")}
       <table class="tableau fiche"><tbody>
         <tr><th>Document généré le</th><td>${esc(genere.toLocaleString("fr-FR"))}</td></tr>
@@ -576,6 +762,10 @@
         <tr><th>Contributions / analysées</th><td>${fr(s.total)} / ${fr(s.analysees)} (${couverture} %)</td></tr>
         <tr><th>Modèle(s) d’IA utilisé(s)</th><td>${esc(s.modeles.join(", ") || "non renseigné")}</td></tr>
         <tr><th>Exécution de l’IA</th><td>${d.externe ? "locale ; service externe autorisé pour les seules contributions anonymisées irréversiblement" : "locale, sur le poste du commissaire enquêteur (aucune transmission à un service extérieur)"}</td></tr>
+        <tr><th>Contrôle de la fiche de l’enquête</th><td>${(() => {
+          const n = (niv) => controles.filter((c) => c.niveau === niv).length;
+          return n("erreur") ? `<span class="a-completer">${n("erreur")} élément(s) obligatoire(s) manquant(s) ou incohérent(s) — document provisoire</span>` : "complet" + (n("alerte") ? ` (${n("alerte")} point(s) d’attention)` : "");
+        })()}</td></tr>
         <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
         <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
         <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
@@ -597,15 +787,17 @@
 <div class="ecran-seulement barre">Pour obtenir le PDF : <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, marges par défaut, graphiques d’arrière-plan activés).</div>
 <main class="document">
 <section class="couverture">
-  <p class="surtitre">Enquête publique</p>
+  ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : ""}
+  <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
   <h1>Synthèse des observations du public</h1>
   <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
+  ${vide(infos.communes) ? "" : `<p class="communes">${esc(infos.communes)}</p>`}
   <div class="filet"></div>
   <table class="couverture-infos"><tbody>
-    <tr><th>Durée de l’enquête</th><td>${nonVide(infos.periode)}</td></tr>
-    <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}</td></tr>
-    <tr><th>Désignation</th><td>${nonVide(infos.designation)}</td></tr>
-    <tr><th>Maître d’ouvrage</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+    <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}</td></tr>
+    <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}${vide(tx.arrete) ? "" : `<span class="detail">${esc(tx.arrete)}</span>`}</td></tr>
+    <tr><th>Responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+    <tr><th>Désignation</th><td>${nonVide(tx.designation)}</td></tr>
   </tbody></table>
   <div class="chiffres-couverture">
     <div><span>${fr(s.total)}</span>contributions</div>
@@ -614,9 +806,18 @@
     <div><span>${fr(questions.length)}</span>questions</div>
   </div>
   <div class="auteur-couverture">
-    <p>Document établi par le commissaire enquêteur</p>
-    <p class="nom">${infos.commissaire ? esc(infos.commissaire) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
-    <p>${esc(infos.dateRapport || dateGeneration)}</p>
+    <div>
+      <p>Document établi par ${infos.civilite === "Madame" ? "la" : "le"} commissaire enquêteur</p>
+      <p class="nom">${tx.ce ? esc(tx.ce) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
+      ${vide(infos.qualite) ? "" : `<p>${esc(infos.qualite)}</p>`}
+      ${infos.coordonneesCouverture && tx.coordonnees.length ? `<p class="coordonnees">${tx.coordonnees.map((c) => esc(c).replace(/\n/g, ", ")).join("<br>")}</p>` : ""}
+    </div>
+    <div class="destinataires">
+      <p><strong>Destinataires</strong></p>
+      <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
+      <p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>
+      <p class="date-couverture">${esc(tx.dateRapport || dateGeneration)}</p>
+    </div>
   </div>
 </section>
 <nav class="sommaire"><h2>Sommaire</h2><ul>${sommaire.map(([id, t]) => `<li${/^Annexe/.test(t) ? ' class="annexe"' : ""}><a href="#${id}">${esc(t)}</a></li>`).join("")}</ul>
@@ -651,6 +852,16 @@ body{margin:0;font:10.5pt/1.5 Arial,Helvetica,sans-serif;color:#1F2937}
 .chiffres-couverture span{display:block;font-size:20pt;font-weight:700;color:${BLEU}}
 .auteur-couverture{margin-top:auto;border-top:1px solid #CBD5E1;padding-top:6mm;font-size:10.5pt;color:#374151}
 .auteur-couverture p{margin:1mm 0}.auteur-couverture .nom{font-size:13pt;font-weight:700;color:#111827}
+.provisoire{position:absolute;top:4mm;right:22mm;border:1.5px solid #B5413B;color:#B5413B;font-weight:700;text-transform:uppercase;font-size:8.5pt;letter-spacing:.06em;padding:1.5mm 3mm;margin:0}
+.couverture{position:relative}
+.couverture .communes{font-size:11.5pt;color:#374151;margin:3mm 0 0}
+.couverture-infos .detail{display:block;font-weight:400;color:#4B5563;font-size:9.5pt}
+.auteur-couverture{display:grid;grid-template-columns:1.4fr 1fr;gap:8mm}
+.coordonnees{font-size:9.5pt;color:#4B5563;margin-top:2mm !important}
+.destinataires{border-left:1px solid #CBD5E1;padding-left:6mm;font-size:9.5pt}
+.date-couverture{margin-top:4mm !important;font-weight:700;color:#111827}
+.refs-index{font-size:8.5pt;line-height:1.45}
+.tableau.index td:first-child{width:52mm}
 .sommaire,.section{padding:0 20mm}
 .sommaire h2,.section h2{font-size:15pt;color:${BLEU};border-bottom:2px solid ${BLEU};padding-bottom:2mm;margin:12mm 0 5mm}
 .sommaire ul{list-style:none;padding-left:0;line-height:2.1;font-size:11pt}.sommaire li{border-bottom:1px dotted #CBD5E1}.sommaire li.annexe{font-size:10pt;color:#374151}.sommaire a{color:#1F2937;text-decoration:none}
@@ -719,5 +930,5 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, calculer, canalDe, dateISO, regrouperQuestions, POSITIONS };
+  return { construire, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, POSITIONS, CHAMPS, CADRE_DEFAUT };
 });

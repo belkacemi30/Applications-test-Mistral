@@ -8,6 +8,7 @@
   <title>Analyse des observations — Campus IAlès</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="styles-kit.css">
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -37,6 +38,7 @@
       <div class="entete-actions">
         <span class="badge badge-neutre" id="badge-local" role="status">Vérification…</span>
         <span class="badge badge-neutre" id="badge-ia" role="status">IA : vérification…</span>
+        <button type="button" id="btn-theme" class="bouton-theme">☀ Clair</button>
         <button type="button" id="btn-parametres" class="bouton-entete" aria-controls="parametres-ia" aria-expanded="false">⚙ Paramètres IA</button>
       </div>
     </div>
@@ -578,28 +580,19 @@
           </div>
         </div>
         <details class="rapport-infos" open>
-          <summary>Références de l’enquête (page de garde et chapitre 1)</summary>
-          <div class="grille-2">
-            <div class="champ"><label for="rapport-objet">Objet de l’enquête</label><input type="text" id="rapport-objet" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-periode">Durée de l’enquête</label><input type="text" id="rapport-periode" placeholder="du 12/11/2024 au 11/12/2024" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-autorite">Autorité organisatrice</label><input type="text" id="rapport-autorite" placeholder="Ex. : Préfecture de l’Aude" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-arrete">Acte d’ouverture</label><input type="text" id="rapport-arrete" placeholder="Ex. : arrêté préfectoral du 15/10/2024" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-designation">Désignation du commissaire enquêteur</label><input type="text" id="rapport-designation" placeholder="Ex. : décision du président du tribunal administratif de … n° E24000… du …" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-commissaire">Commissaire enquêteur</label><input type="text" id="rapport-commissaire" placeholder="Prénom Nom" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-maitre-ouvrage">Maître d’ouvrage / responsable du projet</label><input type="text" id="rapport-maitre-ouvrage" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-lieux">Lieux de consultation et de permanence</label><input type="text" id="rapport-lieux" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-cadre">Cadre juridique</label><input type="text" id="rapport-cadre" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-lieu-signature">Fait à</label><input type="text" id="rapport-lieu-signature" autocomplete="off"></div>
-            <div class="champ"><label for="rapport-date">Date du rapport</label><input type="text" id="rapport-date" placeholder="Ex. : 9 janvier 2025" autocomplete="off"></div>
-          </div>
-          <p class="aide">Ces références sont mémorisées dans ce navigateur. Les champs laissés vides apparaissent en rouge « à compléter » dans le rapport.</p>
+          <summary>Fiche de l’enquête (page de garde, chapitre 1, signature)</summary>
+          <div id="rapport-champs"></div>
+          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le rapport porte alors la mention « document provisoire ».</p>
         </details>
+        <div class="controle-rapport" id="rapport-controle" aria-live="polite"></div>
         <p id="rapport-resume" class="note-normale" role="status"></p>
-        <div class="boutons">
-          <button type="button" id="btn-rapport-ouvrir">Ouvrir le rapport (impression / PDF)</button>
-          <button type="button" class="doux" id="btn-rapport-telecharger">Télécharger le rapport (HTML autonome)</button>
+        <div class="boutons export-rapport">
+          <button type="button" id="btn-rapport-pdf">Télécharger en PDF</button>
+          <button type="button" class="doux" id="btn-rapport-word">Télécharger en Word (.docx)</button>
+          <button type="button" class="doux" id="btn-rapport-telecharger">Télécharger en HTML</button>
+          <button type="button" class="doux" id="btn-rapport-ouvrir">Aperçu / impression</button>
         </div>
-        <p class="aide">Pour le PDF : dans l’onglet du rapport, <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, option « Graphiques d’arrière-plan » cochée). Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+        <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
       </section>
     </section>
 
@@ -721,6 +714,7 @@
   <script src="registre/observations.js"></script>
   <script src="app.js"></script>
   <script src="js/rapport.js"></script>
+  <script src="js/docx.js"></script>
   <script src="js/kit.js"></script>
 </body>
 </html>

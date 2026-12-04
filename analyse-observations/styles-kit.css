@@ -639,3 +639,90 @@ dialog .etapes {
 .etat-maj dd.a-jour { color: var(--succes-texte, #22a06b); font-weight: 600; }
 .etat-maj dd.en-retard { color: var(--alerte-texte); font-weight: 600; }
 #maj-procedure ol { margin: .4rem 0 .6rem 1.2rem; }
+
+/* Fiche de l’enquête et contrôles avant communication du rapport (3.4.0) */
+.groupe-fiche {
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  padding: 10px 14px 4px;
+  margin: 12px 0 0;
+}
+.groupe-fiche legend {
+  font-weight: 700;
+  padding: 0 6px;
+  color: var(--primaire-fonce);
+}
+.groupe-fiche .champ-large {
+  grid-column: 1 / -1;
+}
+.groupe-fiche textarea {
+  width: 100%;
+  resize: vertical;
+}
+.requis {
+  color: var(--danger);
+  font-weight: 700;
+}
+.groupe-fiche [aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-fond);
+}
+.controle-rapport {
+  margin: 14px 0 6px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  padding: 8px 12px;
+}
+.controle-rapport.ok {
+  border-color: var(--accent-bord);
+  background: var(--accent-fond);
+}
+.controle-rapport.attention {
+  border-color: var(--alerte-bord);
+  background: var(--alerte-fond);
+}
+.controle-rapport.ko {
+  border-color: var(--danger-bord);
+  background: var(--danger-fond);
+}
+.controle-rapport summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.liste-controle {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 2px;
+  font-size: 0.92rem;
+}
+.liste-controle li {
+  padding: 3px 0;
+  display: flex;
+  gap: 6px;
+}
+.liste-controle li.cliquable {
+  cursor: pointer;
+}
+.liste-controle li.cliquable:hover {
+  text-decoration: underline;
+}
+.liste-controle .icone {
+  width: 1.2em;
+  flex: none;
+  font-weight: 700;
+}
+.ctl-erreur .icone {
+  color: var(--danger);
+}
+.ctl-alerte .icone {
+  color: var(--alerte-texte);
+}
+.ctl-info .icone {
+  color: var(--primaire);
+}
+.ctl-ok .icone {
+  color: var(--accent);
+}
+.export-rapport button {
+  min-width: 11em;
+}

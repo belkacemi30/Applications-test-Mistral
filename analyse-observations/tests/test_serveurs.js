@@ -167,6 +167,20 @@ async function tester(nom, port) {
       assert.strictEqual(tete.statut, 200);
       assert.strictEqual(Number(tete.entetes["content-length"]), taille);
     });
+    await verifier("export PDF : requête contrôlée, HTML exigé, PDF produit si Edge/Chrome présent", async () => {
+      const html = "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>t</title></head><body><h1>Rapport é</h1></body></html>";
+      assert.strictEqual((await requete(port, "POST", "/api/pdf", { corps: html })).statut, 403, "sans X-Kit");
+      assert.strictEqual((await requete(port, "POST", "/api/pdf", { corps: html, entetes: { "X-Kit": "1", Origin: "https://attaquant.example" } })).statut, 403, "origine étrangère");
+      assert.strictEqual((await requete(port, "POST", "/api/pdf", { corps: "%PDF pas du html", entetes: { "X-Kit": "1" } })).statut, 400);
+      assert.strictEqual((await requete(port, "POST", "/api/pdf", { corps: html.replace("<h1>", "<script>alert(1)</script><h1>"), entetes: { "X-Kit": "1" } })).statut, 400, "script refusé");
+      const dispo = JSON.parse((await requete(port, "GET", "/api/pdf")).corps).disponible;
+      const r = await requete(port, "POST", "/api/pdf", { corps: html, entetes: { "X-Kit": "1", "Content-Type": "text/html; charset=utf-8" } });
+      if (dispo) {
+        assert.strictEqual(r.statut, 200, r.corps.slice(0, 200));
+        assert.match(r.entetes["content-type"], /application\/pdf/);
+        assert.ok(r.corps.startsWith("%PDF"));
+      } else assert.strictEqual(r.statut, 501);
+    });
     await verifier("ressources de l’application et guides servis", async () => {
       for (const f of ["/app.js", "/js/kit.js", "/styles-kit.css", "/docs/GUIDE_INSTALLATION.md", "/registre/observations.js", "/exemples/observations-fictives.csv"]) {
         const r = await requete(port, "GET", f);

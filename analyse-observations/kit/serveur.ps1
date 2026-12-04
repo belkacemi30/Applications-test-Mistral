@@ -91,6 +91,41 @@ function Lire-Corps($req) {
   return $ms.ToArray()
 }
 
+# Navigateur Chromium (Edge, Chrome) présent sur le poste, pour produire les PDF.
+function Trouver-NavigateurPdf {
+  $candidats = @()
+  if ($env:KIT_NAVIGATEUR_PDF) { $candidats += $env:KIT_NAVIGATEUR_PDF }
+  foreach ($b in @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA)) {
+    if ($b) { $candidats += (Join-Path $b "Microsoft\Edge\Application\msedge.exe"), (Join-Path $b "Google\Chrome\Application\chrome.exe") }
+  }
+  return $candidats | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+}
+
+# HTML → PDF : fichier temporaire, navigateur sans interface, profil jetable, tout script refusé.
+function Produire-Pdf([byte[]]$html) {
+  $nav = Trouver-NavigateurPdf
+  if (-not $nav) { return $null }
+  $dossier = Join-Path ([IO.Path]::GetTempPath()) ("kit-pdf-" + [Guid]::NewGuid().ToString("N"))
+  New-Item -ItemType Directory -Path $dossier | Out-Null
+  try {
+    $source = Join-Path $dossier "rapport.html"
+    $sortie = Join-Path $dossier "rapport.pdf"
+    [IO.File]::WriteAllBytes($source, $html)
+    $url = ([Uri]$source).AbsoluteUri
+    $arguments = @("--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync",
+      "`"--user-data-dir=$(Join-Path $dossier 'profil')`"", "--no-pdf-header-footer", "`"--print-to-pdf=$sortie`"", $url)
+    $p = Start-Process -FilePath $nav -ArgumentList $arguments -WindowStyle Hidden -PassThru
+    if (-not $p.WaitForExit(180000)) { try { $p.Kill() } catch {} }
+    Start-Sleep -Milliseconds 200
+    if (-not (Test-Path -LiteralPath $sortie)) { return ,([byte[]]@()) }
+    $pdf = [IO.File]::ReadAllBytes($sortie)
+    if ($pdf.Length -gt 4 -and [Text.Encoding]::ASCII.GetString($pdf, 0, 4) -eq "%PDF") { return ,$pdf }
+    return ,([byte[]]@())
+  } finally {
+    Remove-Item -LiteralPath $dossier -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
 function Ecrire-Atomique([string]$fichier, [byte[]]$contenu) {
   $tmp = "$fichier.tmp-$PID"
   [IO.File]::WriteAllBytes($tmp, $contenu)
@@ -124,6 +159,20 @@ function Traiter-Api($ctx, [string]$chemin) {
       return Json $ctx 200 $config
     }
     return Json $ctx 405 @{ erreur = "méthode non autorisée" }
+  }
+  if ($chemin -eq "/api/pdf") {
+    if ($m -eq "GET") { return Json $ctx 200 @{ disponible = [bool](Trouver-NavigateurPdf) } }
+    if ($m -ne "POST") { return Json $ctx 405 @{ erreur = "méthode non autorisée" } }
+    if (-not (Ecriture-Autorisee $req)) { return Json $ctx 403 @{ erreur = "requête refusée" } }
+    try { $html = Lire-Corps $req } catch { return Json $ctx 413 @{ erreur = "document trop volumineux" } }
+    $debut = $Utf8.GetString($html, 0, [Math]::Min(200, $html.Length))
+    if ($debut -notmatch '^\s*<!DOCTYPE html>') { return Json $ctx 400 @{ erreur = "document HTML attendu" } }
+    if ($Utf8.GetString($html) -match '(?i)<script') { return Json $ctx 400 @{ erreur = "document avec script refusé" } }
+    $pdf = Produire-Pdf $html
+    if ($null -eq $pdf) { return Json $ctx 501 @{ erreur = "ni Edge ni Chrome sur ce poste" } }
+    if ($pdf.Length -eq 0) { return Json $ctx 500 @{ erreur = "conversion en PDF impossible" } }
+    $ctx.Response.Headers["Content-Disposition"] = 'attachment; filename="rapport.pdf"'
+    return Envoyer $ctx 200 $pdf "application/pdf" "no-store"
   }
   if ($chemin -eq "/api/diagnostic" -and $m -eq "GET") { return Envoyer-Donnee $ctx "diagnostic.json" }
   if ($chemin -match '^/api/donnees/([^/]+)$') {

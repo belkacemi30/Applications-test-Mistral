@@ -16,10 +16,14 @@
  *   GET  /api/config  | PUT /api/config → autorisation de l’IA externe
  *   GET  /api/diagnostic               → donnees/diagnostic.json
  *   GET|PUT|DELETE /api/donnees/<nom>  → fichiers de données (PUT/DELETE : en-tête X-Kit: 1)
+ *   GET  /api/pdf | POST /api/pdf      → conversion du rapport HTML en PDF par Edge / Chrome
+ *                                         installé sur le poste (mode sans interface, tout script refusé)
  */
 const http = require("http");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const { execFile } = require("child_process");
 
 const PORT = Number(process.env.KIT_PORT || 3030);
 const RACINE = path.resolve(__dirname, "..");
@@ -135,6 +139,51 @@ function lireCorps(req) {
   });
 }
 
+/** Navigateur Chromium (Edge, Chrome, Chromium) présent sur le poste, pour produire les PDF. */
+function navigateurPDF() {
+  const env = process.env;
+  const candidats =
+    process.platform === "win32"
+      ? [env["ProgramFiles(x86)"], env.ProgramFiles, env.LOCALAPPDATA]
+          .filter(Boolean)
+          .flatMap((b) => [path.join(b, "Microsoft", "Edge", "Application", "msedge.exe"), path.join(b, "Google", "Chrome", "Application", "chrome.exe")])
+      : process.platform === "darwin"
+        ? ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"]
+        : ["/usr/bin/microsoft-edge", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium"];
+  if (env.KIT_NAVIGATEUR_PDF) candidats.unshift(env.KIT_NAVIGATEUR_PDF);
+  return candidats.find((c) => {
+    try {
+      return fs.statSync(c).isFile();
+    } catch (e) {
+      return false;
+    }
+  });
+}
+/** HTML → PDF : fichier temporaire, navigateur sans interface, profil jetable, tout script refusé. */
+function produirePDF(html) {
+  return new Promise((resoudre, rejeter) => {
+    const nav = navigateurPDF();
+    if (!nav) return rejeter(Object.assign(new Error("ni Edge ni Chrome sur ce poste"), { code: 501 }));
+    const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "kit-pdf-"));
+    const source = path.join(dossier, "rapport.html");
+    const sortie = path.join(dossier, "rapport.pdf");
+    fs.writeFileSync(source, html);
+    const args = ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync",
+      "--user-data-dir=" + path.join(dossier, "profil"), "--no-pdf-header-footer", "--print-to-pdf=" + sortie, require("url").pathToFileURL(source).href];
+    execFile(nav, args, { timeout: 180000, windowsHide: true }, () => {
+      let pdf = null;
+      try {
+        pdf = fs.readFileSync(sortie);
+      } catch (e) {
+        /* absent */
+      }
+      fs.rm(dossier, { recursive: true, force: true }, () => {});
+      if (pdf && pdf.length > 4 && pdf.slice(0, 4).toString() === "%PDF") resoudre(pdf);
+      else rejeter(new Error("conversion en PDF impossible"));
+    });
+  });
+}
+
 function ecrireAtomique(fichier, contenu) {
   const tmp = fichier + ".tmp-" + process.pid;
   fs.writeFileSync(tmp, contenu);
@@ -162,6 +211,26 @@ async function api(req, res, chemin) {
       return json(res, 200, config);
     }
     return json(res, 405, { erreur: "méthode non autorisée" });
+  }
+  if (chemin === "/api/pdf") {
+    if (req.method === "GET") return json(res, 200, { disponible: Boolean(navigateurPDF()) });
+    if (req.method !== "POST") return json(res, 405, { erreur: "méthode non autorisée" });
+    if (!ecritureAutorisee(req)) return json(res, 403, { erreur: "requête refusée" });
+    let corps;
+    try {
+      corps = await lireCorps(req);
+    } catch (e) {
+      return json(res, 413, { erreur: "document trop volumineux" });
+    }
+    if (!/^\s*<!DOCTYPE html>/i.test(corps.slice(0, 200).toString("utf8"))) return json(res, 400, { erreur: "document HTML attendu" });
+    if (/<script/i.test(corps.toString("utf8"))) return json(res, 400, { erreur: "document avec script refusé" });
+    try {
+      const pdf = await produirePDF(corps);
+      res.writeHead(200, entetes("application/pdf", { "Cache-Control": "no-store", "Content-Length": pdf.length, "Content-Disposition": 'attachment; filename="rapport.pdf"' }));
+      return res.end(pdf);
+    } catch (e) {
+      return json(res, e.code === 501 ? 501 : 500, { erreur: e.message });
+    }
   }
   if (chemin === "/api/diagnostic" && req.method === "GET") {
     return envoyerDonnee(res, "diagnostic.json");

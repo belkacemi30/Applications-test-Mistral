@@ -9,7 +9,10 @@ hors du poste sauf IA externe explicitement autorisée, aucune requête sortante
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -60,6 +63,43 @@ def politique():
         "media-src 'self' blob:", "font-src 'self'", "connect-src " + " ".join(connect), "object-src 'none'",
         "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
     ])
+
+
+def navigateur_pdf():
+    """Navigateur Chromium (Edge, Chrome, Chromium) présent sur le poste, pour produire les PDF."""
+    if os.environ.get("KIT_NAVIGATEUR_PDF"):
+        candidats = [os.environ["KIT_NAVIGATEUR_PDF"]]
+    else:
+        candidats = []
+    if os.name == "nt":
+        for b in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA")):
+            if b:
+                candidats += [os.path.join(b, "Microsoft", "Edge", "Application", "msedge.exe"), os.path.join(b, "Google", "Chrome", "Application", "chrome.exe")]
+    elif sys.platform == "darwin":
+        candidats += ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"]
+    else:
+        candidats += [shutil.which(n) or "" for n in ("microsoft-edge", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser")]
+    return next((c for c in candidats if c and os.path.isfile(c)), None)
+
+
+def produire_pdf(html):
+    """HTML → PDF : fichier temporaire, navigateur sans interface, profil jetable, tout script refusé."""
+    nav = navigateur_pdf()
+    if not nav:
+        return None
+    with tempfile.TemporaryDirectory(prefix="kit-pdf-") as dossier:
+        source = Path(dossier) / "rapport.html"
+        sortie = Path(dossier) / "rapport.pdf"
+        source.write_bytes(html)
+        args = [nav, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+                "--disable-background-networking", "--disable-component-update", "--disable-sync",
+                "--user-data-dir=" + str(Path(dossier) / "profil"), "--no-pdf-header-footer", "--print-to-pdf=" + str(sortie), source.as_uri()]
+        try:
+            subprocess.run(args, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        pdf = sortie.read_bytes() if sortie.is_file() else b""
+    return pdf if pdf.startswith(b"%PDF") else b""
 
 
 def ecrire_atomique(fichier, contenu):
@@ -162,6 +202,27 @@ class Gestionnaire(BaseHTTPRequestHandler):
                 ecrire_atomique(DONNEES / "config.json", json.dumps(config, indent=2).encode("utf-8"))
                 return self.json(200, config)
             return self.json(405, {"erreur": "méthode non autorisée"})
+        if chemin == "/api/pdf":
+            if self.command == "GET":
+                return self.json(200, {"disponible": navigateur_pdf() is not None})
+            if self.command != "POST":
+                return self.json(405, {"erreur": "méthode non autorisée"})
+            if not self.ecriture_ok():
+                return self.json(403, {"erreur": "requête refusée"})
+            try:
+                html = self.corps()
+            except ValueError:
+                return self.json(413, {"erreur": "document trop volumineux"})
+            if not re.match(rb"^\s*<!DOCTYPE html>", html[:200], re.I):
+                return self.json(400, {"erreur": "document HTML attendu"})
+            if re.search(rb"<script", html, re.I):
+                return self.json(400, {"erreur": "document avec script refusé"})
+            pdf = produire_pdf(html)
+            if pdf is None:
+                return self.json(501, {"erreur": "ni Edge ni Chrome sur ce poste"})
+            if not pdf:
+                return self.json(500, {"erreur": "conversion en PDF impossible"})
+            return self.envoyer(200, pdf, "application/pdf", {"Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="rapport.pdf"'})
         if chemin == "/api/diagnostic" and self.command == "GET":
             return self.donnee("diagnostic.json")
         m = re.match(r"^/api/donnees/([^/]+)$", chemin)

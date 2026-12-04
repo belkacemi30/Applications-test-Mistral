@@ -89,7 +89,7 @@ def controler(fichiers):
         if source.suffix == ".js" and rel != "kit/serveur.js":
             for url in RE_URL.findall(texte):
                 hote = re.sub(r"^https?://([^/:]+).*$", r"\1", url)
-                if hote in ("localhost", "127.0.0.1") or hote in DOMAINES_IA_EXTERNE or url.startswith(URL_MISE_A_JOUR) or hote.endswith(("openxmlformats.org", "w3.org")):
+                if hote in ("localhost", "127.0.0.1") or hote in DOMAINES_IA_EXTERNE or url.startswith(URL_MISE_A_JOUR) or hote.endswith(("openxmlformats.org", "w3.org", "purl.org", "schemas.microsoft.com")):  # espaces de noms XML (jamais consultés)
                     continue
                 if "/library/" in url or rel == "js/markdown.js":
                     continue
