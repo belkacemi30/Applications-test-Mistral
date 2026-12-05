@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.6.1",
- "date": "2026-12-04",
- "nouveautes": "- « Synthèse globale impossible : Expected ',' or ']' after array element in JSON… » : la réponse de l’IA (modèle local ou copier-coller depuis un abonnement) contenait un défaut de format. Le kit répare désormais automatiquement les défauts courants — virgule manquante entre deux éléments, virgule en trop, guillemets non échappés dans un texte, retour à la ligne dans un texte, réponse coupée avant la fin — pour la synthèse comme pour les analyses. Si la réparation échoue, le message invite à relancer (un nouvel essai suffit en général).",
+ "version": "3.6.2",
+ "date": "2026-12-05",
+ "nouveautes": "- Au démarrage, le kit cherche ses fichiers de travail (diagnostic, synthèses globales) ; tant qu’ils n’existent pas, le serveur répondait « 404 – introuvable », affiché en rouge dans la console du navigateur. Il répond désormais « pas encore créé » (204), sans message d’erreur. Aucun changement pour l’utilisateur ; serveurs Node, Python et PowerShell.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,13 +38,13 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "d5a1c57e6368e1b1c70339f2c7ce342e24d144ac266b93d7766d3a6e3610201f",
-   "taille": 16877
+   "sha256": "a911db2d92acd9763c5bc391e08e4db5c3eaf642de32be54fc195f38a33d6a12",
+   "taille": 17332
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "de58d841bd709aa85a66ecc500dfbb48e7c207e84c399e30e751e8ccad6e8c9b",
+   "sha256": "bb8408e7188bc6e00f87159c1898e6bfee03926fb2c65b5af3f372a7abfbc7fb",
    "taille": 6
   },
   {
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "de58d841bd709aa85a66ecc500dfbb48e7c207e84c399e30e751e8ccad6e8c9b",
+   "sha256": "bb8408e7188bc6e00f87159c1898e6bfee03926fb2c65b5af3f372a7abfbc7fb",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "d5a1c57e6368e1b1c70339f2c7ce342e24d144ac266b93d7766d3a6e3610201f",
-   "taille": 16877
+   "sha256": "a911db2d92acd9763c5bc391e08e4db5c3eaf642de32be54fc195f38a33d6a12",
+   "taille": 17332
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -128,8 +128,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "179750ae91a8db9b15a1a2c05ca7a8b45d2bbe428fe378cc6a4feb9e6b8a4fa4",
-   "taille": 125023
+   "sha256": "4d8004e879daf3cc7202ff04e47f2572bedb0c0244f128fe81cb067088633d1b",
+   "taille": 125195
   },
   {
    "source": "js/markdown.js",
@@ -152,7 +152,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "df36f18ced0112b626e0018a4fb80a5f2135ccca76519f696a6204040047ad4d",
+   "sha256": "9c23d914c902b925bc0e4e43c311117353a31ae6c0f80960f83d78ae5535f677",
    "taille": 271
   },
   {
@@ -242,20 +242,20 @@
   {
    "source": "kit/serveur.js",
    "cible": "application/kit/serveur.js",
-   "sha256": "76599a4df4084297abf4aa7e1b9fabcb2affaf0364e7051d094fe317fdb850d1",
-   "taille": 17167
+   "sha256": "0bfefe0bea76b7a73a0e7725d50f041bebd52c9212b00480b311fa9a4649a49d",
+   "taille": 17453
   },
   {
    "source": "kit/serveur.ps1",
    "cible": "application/kit/serveur.ps1",
-   "sha256": "b536947085457c3d5ae10b5e35244b896f671b969ee320f24fc20cb46ff7b204",
-   "taille": 16932
+   "sha256": "f29c71b4eb294d09d0ecb6442f0e88ef245aa91547f144078a8695586093f611",
+   "taille": 17173
   },
   {
    "source": "kit/serveur.py",
    "cible": "application/kit/serveur.py",
-   "sha256": "36510a977ae110225151bd60c4df3d797b800a261535402694b6fd70f2fa1271",
-   "taille": 17823
+   "sha256": "f8b8771611ae9f4d0242bc0d1dc7d04279e82490bd9a9a5cc5da971b6f2d9e87",
+   "taille": 18114
   },
   {
    "source": "kit/verifier.ps1",
@@ -266,7 +266,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "0396e426018afea9a55c9acf9b7dc6f68436253231d65aa4542c37c88045c072",
+   "sha256": "c2701061f5c07453ee539bd2e3a98ca8cf54506f65a2417f9d774f72c80ecc74",
    "taille": 488732
   },
   {
@@ -278,7 +278,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "702a7487666ab164d640c24af672fd92c68df5715288b5e2819ce2ca0fa00387",
+   "sha256": "196b5a880c0f8908f137f56810d7f8261caf17f27e8d0a0a69c7a92395f9e94f",
    "taille": 517340
   },
   {
@@ -290,13 +290,13 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "6606415567bf88c96e0723e6598d31f492c4f52b1930b8931714467eed7aab9e",
+   "sha256": "a9a6e865d4b07105ea82700fb13474fc0fd9442b224b6cdd1cb9a8361272aa6d",
    "taille": 529648
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "62ca023832723a59e84e82e955192c9c3cc9547852530b3dd16752c7463e6d54",
+   "sha256": "b2650d805b0549cbfd6a8f1caab53ea806d28aef354fdfb44fedf99a4145f88b",
    "taille": 27380
   },
   {
@@ -350,7 +350,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "3b5858245c76473caf3143aef62ed53f74de9ff0aeb090fa8b2696af69991aba",
+   "sha256": "13f25ec1488a9f65adbc64ef5d3ea457c0857f65c4bcee335efcda491bae2ca9",
    "taille": 490916
   },
   {

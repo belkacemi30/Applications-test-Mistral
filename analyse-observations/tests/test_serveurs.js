@@ -128,6 +128,10 @@ async function tester(nom, port) {
       assert.strictEqual((await requete(port, "GET", "/api/donnees/essai.json")).corps, contenu);
       assert.strictEqual((await requete(port, "DELETE", "/api/donnees/essai.json", { entetes: { "X-Kit": "1" } })).statut, 200);
       assert.strictEqual((await requete(port, "GET", "/api/donnees/essai.json")).statut, 404);
+      // fichier pas encore créé, demandé par l'application : 204 sans contenu (pas d'erreur dans la console)
+      const vide = await requete(port, "GET", "/api/donnees/essai.json", { entetes: { "X-Kit-Absent": "vide" } });
+      assert.strictEqual(vide.statut, 204);
+      assert.strictEqual(vide.corps, "");
     });
     await verifier("écritures concurrentes : aucune erreur, fichier jamais tronqué, temporaires nettoyés", async () => {
       assert.ok(!fs.existsSync(path.join(donnees, "analyses.json.tmp-1234-ab12cd34")), "temporaire ancien non supprimé");

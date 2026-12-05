@@ -115,8 +115,9 @@
   const Stockage = {
     async lire(nom) {
       if (kit.actif) {
-        const r = await fetch("api/donnees/" + encodeURIComponent(nom), { cache: "no-store" });
-        if (r.status === 404) return null;
+        // « X-Kit-Absent: vide » : un fichier pas encore créé répond 204 (pas d'erreur 404 dans la console).
+        const r = await fetch("api/donnees/" + encodeURIComponent(nom), { cache: "no-store", headers: { "X-Kit-Absent": "vide" } });
+        if (r.status === 404 || r.status === 204) return null;
         if (!r.ok) throw new Error("lecture impossible (" + r.status + ")");
         const t = await r.text();
         return /\.json$|\.enc$/.test(nom) ? JSON.parse(t) : t;

@@ -274,7 +274,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
             if not NOM_DONNEE.match(nom) or nom == "config.json":
                 return self.json(400, {"erreur": "nom de fichier refusé"})
             if self.command == "GET":
-                return self.donnee(nom)
+                return self.donnee(nom, self.headers.get("X-Kit-Absent") == "vide")
             if not self.ecriture_ok():
                 return self.json(403, {"erreur": "écriture refusée"})
             fichier = DONNEES / nom
@@ -294,10 +294,13 @@ class Gestionnaire(BaseHTTPRequestHandler):
             return self.json(405, {"erreur": "méthode non autorisée"})
         return self.json(404, {"erreur": "inconnu"})
 
-    def donnee(self, nom):
+    def donnee(self, nom, absent_vide=False):
+        # Fichier absent : 404, ou 204 (« pas encore créé ») si l'application le demande.
         try:
             contenu = (DONNEES / nom).read_bytes()
         except OSError:
+            if absent_vide:
+                return self.envoyer(204, b"", "text/plain; charset=utf-8", {"Cache-Control": "no-store"})
             return self.json(404, {"erreur": "absent"})
         type_ = "text/plain; charset=utf-8" if nom.endswith(".log") else "application/json; charset=utf-8"
         return self.envoyer(200, contenu, type_, {"Cache-Control": "no-store"})

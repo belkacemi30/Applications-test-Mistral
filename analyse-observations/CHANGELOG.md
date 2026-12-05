@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.6.2 — 05/12/2026 — Plus de fausses erreurs « 404 » au démarrage
+
+- Au démarrage, le kit cherche ses fichiers de travail (diagnostic, synthèses globales) ; tant qu’ils n’existent pas, le serveur répondait « 404 – introuvable », affiché en rouge dans la console du navigateur. Il répond désormais « pas encore créé » (204), sans message d’erreur. Aucun changement pour l’utilisateur ; serveurs Node, Python et PowerShell.
+
 ## 3.6.1 — 04/12/2026 — Synthèse globale : réponse de l’IA mal formée réparée
 
 - « Synthèse globale impossible : Expected ',' or ']' after array element in JSON… » : la réponse de l’IA (modèle local ou copier-coller depuis un abonnement) contenait un défaut de format. Le kit répare désormais automatiquement les défauts courants — virgule manquante entre deux éléments, virgule en trop, guillemets non échappés dans un texte, retour à la ligne dans un texte, réponse coupée avant la fin — pour la synthèse comme pour les analyses. Si la réparation échoue, le message invite à relancer (un nouvel essai suffit en général).

@@ -144,7 +144,11 @@ function Ecrire-Atomique([string]$fichier, [byte[]]$contenu) {
 
 function Envoyer-Donnee($ctx, [string]$nom) {
   $f = Join-Path $Donnees $nom
-  if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return Json $ctx 404 @{ erreur = "absent" } }
+  if (-not (Test-Path -LiteralPath $f -PathType Leaf)) {
+    # Fichier absent : 204 (« pas encore créé ») si l'application le demande, sinon 404.
+    if ($ctx.Request.Headers["X-Kit-Absent"] -eq "vide") { return Envoyer $ctx 204 ([byte[]]@()) "text/plain; charset=utf-8" "no-store" }
+    return Json $ctx 404 @{ erreur = "absent" }
+  }
   $type = if ($nom.EndsWith(".log")) { "text/plain; charset=utf-8" } else { "application/json; charset=utf-8" }
   Envoyer $ctx 200 ([IO.File]::ReadAllBytes($f)) $type "no-store"
 }

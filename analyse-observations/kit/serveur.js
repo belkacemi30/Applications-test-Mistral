@@ -288,7 +288,7 @@ async function api(req, res, chemin) {
     const nom = decodeURIComponent(m[1]);
     if (!NOM_DONNEE.test(nom) || nom === "config.json") return json(res, 400, { erreur: "nom de fichier refusé" });
     const fichier = path.join(DONNEES, nom);
-    if (req.method === "GET") return envoyerDonnee(res, nom);
+    if (req.method === "GET") return envoyerDonnee(res, nom, req.headers["x-kit-absent"] === "vide");
     if (!ecritureAutorisee(req)) return json(res, 403, { erreur: "écriture refusée" });
     if (req.method === "PUT") {
       let corps;
@@ -317,8 +317,13 @@ async function api(req, res, chemin) {
   return json(res, 404, { erreur: "inconnu" });
 }
 
-function envoyerDonnee(res, nom) {
+// Fichier absent : 404, ou 204 (« pas encore créé », sans erreur dans la console) si l'application le demande.
+function envoyerDonnee(res, nom, absentVide) {
   fs.readFile(path.join(DONNEES, nom), (err, contenu) => {
+    if (err && absentVide) {
+      res.writeHead(204, { "Cache-Control": "no-store" });
+      return res.end();
+    }
     if (err) return json(res, 404, { erreur: "absent" });
     res.writeHead(200, entetes(nom.endsWith(".log") ? "text/plain; charset=utf-8" : "application/json; charset=utf-8", { "Cache-Control": "no-store" }));
     res.end(contenu);

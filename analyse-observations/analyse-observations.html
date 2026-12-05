@@ -2467,7 +2467,7 @@ dialog .etapes {
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.6.1", date: "2026-12-04" };
+var VERSION_KIT = { numero: "3.6.2", date: "2026-12-05" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -11218,8 +11218,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   const Stockage = {
     async lire(nom) {
       if (kit.actif) {
-        const r = await fetch("api/donnees/" + encodeURIComponent(nom), { cache: "no-store" });
-        if (r.status === 404) return null;
+        // « X-Kit-Absent: vide » : un fichier pas encore créé répond 204 (pas d'erreur 404 dans la console).
+        const r = await fetch("api/donnees/" + encodeURIComponent(nom), { cache: "no-store", headers: { "X-Kit-Absent": "vide" } });
+        if (r.status === 404 || r.status === 204) return null;
         if (!r.ok) throw new Error("lecture impossible (" + r.status + ")");
         const t = await r.text();
         return /\.json$|\.enc$/.test(nom) ? JSON.parse(t) : t;
