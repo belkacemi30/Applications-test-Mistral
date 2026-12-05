@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.7.0 — 05/12/2026 — Tout réanalyser avec le moteur choisi (Mistral…)
+
+- Onglet Dépouillement par l’IA, nouveau bouton **« ↻ Tout réanalyser avec le moteur choisi »** : reprend l’ensemble des contributions avec le moteur sélectionné dans « Paramètres IA » — typiquement l’API Mistral après un premier passage avec l’IA locale, pour des fiches mieux analysées et mieux formulées. Les analyses actuelles restent en place jusqu’à leur remplacement ; après une interruption, un nouveau clic ne reprend que les contributions pas encore traitées par ce moteur. Confirmation préalable (nombre de contributions, moteur, coût possible) et invitation à relancer la synthèse globale à la fin.
+- IA externe : les contributions non anonymisées ou non validées sont écartées d’emblée (et signalées) au lieu d’interrompre tout le lot.
+
 ## 3.6.2 — 05/12/2026 — Plus de fausses erreurs « 404 » au démarrage
 
 - Au démarrage, le kit cherche ses fichiers de travail (diagnostic, synthèses globales) ; tant qu’ils n’existent pas, le serveur répondait « 404 – introuvable », affiché en rouge dans la console du navigateur. Il répond désormais « pas encore créé » (204), sans message d’erreur. Aucun changement pour l’utilisateur ; serveurs Node, Python et PowerShell.

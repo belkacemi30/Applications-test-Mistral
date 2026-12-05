@@ -2093,7 +2093,13 @@ if (typeof document !== "undefined") {
     return "Temps restant estimé : environ " + Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0") + ".";
   }
 
-  $("btn-lot").addEventListener("click", async () => {
+  /** Libellé du moteur courant, tel qu’il est enregistré dans chaque analyse (champ « modele »). */
+  function libelleModeleActif() {
+    if (fournisseurActif() === "abonnement") return NOMS_FOURNISSEURS.abonnement;
+    return (estLocal() || estExterne() ? NOMS_FOURNISSEURS[fournisseurActif()] + " · " : "") + modeleActif();
+  }
+
+  $("btn-lot").addEventListener("click", () => {
     if (etat.lotEnCours || !exigerIA()) return;
     const source = $("lot-filtre").checked ? entreesFiltrees : entrees;
     const aFaire = source.filter((e) => !analyseValide(e.id));
@@ -2101,7 +2107,51 @@ if (typeof document !== "undefined") {
       toast(source === entrees ? "Toutes les observations sont déjà analysées" : "Toutes les observations filtrées sont déjà analysées");
       return;
     }
+    lancerLot(aFaire, false);
+  });
+
+  // Tout réanalyser avec le moteur choisi (ex. Mistral après un premier passage avec l’IA locale).
+  // Ne reprend que les contributions qui ne sont pas encore analysées PAR CE MOTEUR : après une
+  // interruption, un nouveau clic continue là où l’on s’était arrêté.
+  $("btn-lot-tout").addEventListener("click", async () => {
+    if (etat.lotEnCours || !exigerIA()) return;
+    const moteur = libelleModeleActif();
+    const source = $("lot-filtre").checked ? entreesFiltrees : entrees;
+    const aFaire = source.filter((e) => !analyseValide(e.id) || etat.analyses[e.id].modele !== moteur);
+    if (!aFaire.length) {
+      toast("Toutes les observations sont déjà analysées avec " + moteur);
+      return;
+    }
+    const deja = aFaire.filter((e) => analyseValide(e.id)).length;
+    const texte =
+      aFaire.length + " contribution" + (aFaire.length > 1 ? "s" : "") + " seront analysées avec « " + moteur + " »" +
+      (deja ? ", dont " + deja + " déjà analysée" + (deja > 1 ? "s" : "") + " avec un autre moteur" : "") + ". " +
+      "Chaque analyse actuelle reste en place jusqu’à ce que la nouvelle la remplace ; vous pouvez interrompre et reprendre plus tard. " +
+      (estExterne() ? "IA externe : seules les contributions anonymisées de façon irréversible et validées sont envoyées ; les autres gardent leur analyse actuelle. Le service peut être payant à l’usage. " : "") +
+      "Relancez ensuite la synthèse globale.";
+    const ok = window.Kit && window.Kit.confirmer
+      ? await window.Kit.confirmer({ titre: "Tout réanalyser avec le moteur choisi", texte, bouton: "Réanalyser" })
+      : window.confirm(texte);
+    if (ok) lancerLot(aFaire, true);
+  });
+
+  async function lancerLot(aFaireDemande, refaire) {
+    let aFaire = aFaireDemande;
+    let ignorees = 0;
+    if (estExterne() && sourceCourante === "dossier") {
+      // IA externe : on écarte d’emblée ce qui serait refusé (au lieu d’interrompre le lot).
+      aFaire = aFaireDemande.filter((e) => e.modeTraitement === "anonymisation" && e.statutTraitement === "validee");
+      ignorees = aFaireDemande.length - aFaire.length;
+      if (!aFaire.length) {
+        afficherMessage(
+          "Aucune contribution ne peut être confiée à l’IA externe : seules les contributions anonymisées de façon irréversible ET validées par relecture le peuvent (" +
+            ignorees + " concernée" + (ignorees > 1 ? "s" : "") + "). Validez-les dans l’onglet « Anonymiser / Pseudonymiser », ou choisissez l’IA locale."
+        );
+        return;
+      }
+    }
     etat.lotEnCours = true;
+    $("btn-lot-tout").disabled = true;
     etat.lotStop = false;
     controleurLot = new AbortController();
     $("btn-lot").disabled = true;
@@ -2188,16 +2238,27 @@ if (typeof document !== "undefined") {
       " / " +
       entrees.length +
       " au total.";
+    const noteIgnorees = ignorees
+      ? ignorees + " contribution" + (ignorees > 1 ? "s" : "") + " non anonymisée" + (ignorees > 1 ? "s" : "") + " ou non validée" + (ignorees > 1 ? "s" : "") + " n’" + (ignorees > 1 ? "ont" : "a") + " pas été envoyée" + (ignorees > 1 ? "s" : "") + " à l’IA externe (analyse actuelle conservée)."
+      : "";
     if (erreurs.length) {
-      afficherMessage("Erreurs pendant l’analyse en lot — " + erreurs.slice(0, 3).join(" · ") + (erreurs.length > 3 ? " …" : ""));
+      afficherMessage("Erreurs pendant l’analyse en lot — " + erreurs.slice(0, 3).join(" · ") + (erreurs.length > 3 ? " …" : "") + (noteIgnorees ? " " + noteIgnorees : ""));
+    } else if (refaire && ok > 0 && !interrompu) {
+      afficherMessage((noteIgnorees ? noteIgnorees + " " : "") + "Réanalyse terminée : relancez la synthèse globale pour qu’elle s’appuie sur les nouvelles analyses.", {
+        libelle: "✦ Synthèse globale",
+        faire: () => $("btn-synthese").click()
+      });
+    } else if (noteIgnorees) {
+      afficherMessage(noteIgnorees);
     }
     etat.lotEnCours = false;
     $("btn-lot").disabled = false;
+    $("btn-lot-tout").disabled = false;
     $("btn-synthese").disabled = false;
     $("btn-synthese").title = "";
     $("btn-lot-stop").hidden = true;
     appliquerFiltre();
-  });
+  }
 
   $("btn-lot-stop").addEventListener("click", () => {
     etat.lotStop = true;

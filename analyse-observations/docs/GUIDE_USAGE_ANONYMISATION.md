@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.6.2 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.7.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -151,7 +151,8 @@ Désactivée par défaut. Pour l’utiliser :
 2. *Paramètres IA* → choisissez l’API Mistral, une API compatible OpenAI, l’API Anthropic, ou « Abonnement » (Le Chat, ChatGPT, Claude… sans API).
 3. **Autorisez l’IA externe sur ce poste** (confirmation en deux étapes). Le kit élargit alors sa politique de sécurité **aux seuls domaines** de ces services.
 4. Onglet *Dépouillement par l’IA* → « Observations à analyser » → **Mon dossier** : seules les contributions anonymisées et validées sont acceptées.
-5. **Abonnement** : le kit prépare le texte à coller dans votre service (8 contributions par envoi en lot), vous collez la réponse ; aucune connexion directe n’est établie par le kit.
+5. **Reprendre tout le dépouillement avec l’IA externe** (par exemple **Mistral**, modèle `mistral-large-latest`, plus précis que l’IA locale) : bouton **« ↻ Tout réanalyser avec le moteur choisi »**. Toutes les contributions sont analysées de nouveau ; chaque analyse actuelle reste en place jusqu’à ce que la nouvelle la remplace. Après une interruption (coupure, limite de requêtes), un nouveau clic reprend là où l’on s’était arrêté. Les contributions non anonymisées ou non validées ne sont pas envoyées et gardent leur analyse. Relancez ensuite la **synthèse globale**, puis établissez le rapport. Faites d’abord un essai sur quelques contributions (case « Limiter l’analyse en lot aux observations affichées par le filtre »).
+6. **Abonnement** : le kit prépare le texte à coller dans votre service (8 contributions par envoi en lot), vous collez la réponse ; aucune connexion directe n’est établie par le kit.
 
 Avant usage, vérifiez les **conditions du fournisseur** : durée de conservation, réutilisation pour l’entraînement, localisation des serveurs, accord de traitement des données. Désactivez l’IA externe dès que vous n’en avez plus besoin.
 
