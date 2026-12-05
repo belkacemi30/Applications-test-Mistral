@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.7.1 — 05/12/2026 — Confirmations : plus de « ne pourra pas être annulée » à tort
+
+- La confirmation « Autoriser l’IA externe » indiquait « Cette action ne pourra pas être annulée », alors que l’autorisation se retire à tout moment (« Paramètres IA » › « Désactiver l’IA externe »). Le texte le dit désormais, en rappelant que les textes déjà envoyés restent soumis aux conditions du fournisseur. Même correction pour l’export de données nominatives. La mention reste pour les actions réellement définitives (anonymisation irréversible, destruction du tableau de correspondance, purge du dossier).
+
 ## 3.7.0 — 05/12/2026 — Tout réanalyser avec le moteur choisi (Mistral…)
 
 - Onglet Dépouillement par l’IA, nouveau bouton **« ↻ Tout réanalyser avec le moteur choisi »** : reprend l’ensemble des contributions avec le moteur sélectionné dans « Paramètres IA » — typiquement l’API Mistral après un premier passage avec l’IA locale, pour des fiches mieux analysées et mieux formulées. Les analyses actuelles restent en place jusqu’à leur remplacement ; après une interruption, un nouveau clic ne reprend que les contributions pas encore traitées par ce moteur. Confirmation préalable (nombre de contributions, moteur, coût possible) et invitation à relancer la synthèse globale à la fin.

@@ -236,12 +236,16 @@
     }).then(Boolean);
   }
 
-  /** Confirmation en deux étapes : explication + case à cocher, puis saisie d’un mot de confirmation. */
+  /**
+   * Confirmation en deux étapes : explication + case à cocher, puis saisie d’un mot de confirmation.
+   * o.noteEtape2 : phrase propre à l’action (par défaut : « Cette action ne pourra pas être annulée. »,
+   * à n’utiliser que pour une action réellement définitive).
+   */
   async function confirmer2Etapes(o) {
     const etape1 = await confirmer({ titre: o.titre + " — étape 1 sur 2", texte: o.etape1, caseACocher: o.caseACocher, bouton: "Continuer" });
     if (!etape1) return false;
     return ouvrirDialogue(o.titre + " — étape 2 sur 2", (corps, boutons, fermer) => {
-      corps.appendChild(el("p", { texte: "Pour confirmer, saisissez le mot « " + o.motConfirmation + " » puis validez. Cette action ne pourra pas être annulée." }));
+      corps.appendChild(el("p", { texte: "Pour confirmer, saisissez le mot « " + o.motConfirmation + " » puis validez. " + (o.noteEtape2 || "Cette action ne pourra pas être annulée.") }));
       const champ = el("input", { type: "text", id: "dialogue-mot", autocomplete: "off", "aria-label": "Mot de confirmation" });
       corps.appendChild(champ);
       const ok = boutonDialogue(o.bouton || "Confirmer", "danger", () => fermer(true));
@@ -1500,6 +1504,7 @@
       if (d.nominatif) {
         const ok = await confirmer2Etapes({
           titre: "Export de données nominatives",
+          noteEtape2: "Une fois enregistré, le fichier échappe au contrôle du kit : c’est à vous d’en assurer la protection et la suppression.",
           etape1: "Le fichier contiendra des données personnelles (noms ou textes non anonymisés). Il ne doit être ni diffusé, ni chargé dans un service en ligne, et doit être conservé dans un espace sécurisé.",
           caseACocher: "Cet export est nécessaire et sera conservé de façon sécurisée.",
           motConfirmation: "NOMINATIF",

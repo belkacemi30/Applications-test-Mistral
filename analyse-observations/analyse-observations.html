@@ -2468,7 +2468,7 @@ dialog .etapes {
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.7.0", date: "2026-12-05" };
+var VERSION_KIT = { numero: "3.7.1", date: "2026-12-05" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -7627,6 +7627,7 @@ if (typeof document !== "undefined") {
                 "Vous allez permettre au navigateur de se connecter aux services d’IA en ligne (Mistral, OpenAI ou compatible, Anthropic). Le kit n’enverra que des observations anonymisées de façon irréversible et validées, ou le registre de démonstration. Vérifiez les conditions de traitement du fournisseur (conservation, entraînement, localisation des serveurs) avant usage.",
               caseACocher: "J’ai compris que les textes envoyés quittent mon poste et sont soumis aux conditions du fournisseur.",
               motConfirmation: "AUTORISER",
+              noteEtape2: "Vous pourrez retirer cette autorisation à tout moment : « Paramètres IA » › « Désactiver l’IA externe ». En revanche, les textes déjà envoyés restent soumis aux conditions du fournisseur.",
               bouton: "Autoriser"
             })
           : window.confirm("Autoriser l’IA externe sur ce poste ?") && window.confirm("Confirmez une seconde fois.");
@@ -11401,12 +11402,16 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }).then(Boolean);
   }
 
-  /** Confirmation en deux étapes : explication + case à cocher, puis saisie d’un mot de confirmation. */
+  /**
+   * Confirmation en deux étapes : explication + case à cocher, puis saisie d’un mot de confirmation.
+   * o.noteEtape2 : phrase propre à l’action (par défaut : « Cette action ne pourra pas être annulée. »,
+   * à n’utiliser que pour une action réellement définitive).
+   */
   async function confirmer2Etapes(o) {
     const etape1 = await confirmer({ titre: o.titre + " — étape 1 sur 2", texte: o.etape1, caseACocher: o.caseACocher, bouton: "Continuer" });
     if (!etape1) return false;
     return ouvrirDialogue(o.titre + " — étape 2 sur 2", (corps, boutons, fermer) => {
-      corps.appendChild(el("p", { texte: "Pour confirmer, saisissez le mot « " + o.motConfirmation + " » puis validez. Cette action ne pourra pas être annulée." }));
+      corps.appendChild(el("p", { texte: "Pour confirmer, saisissez le mot « " + o.motConfirmation + " » puis validez. " + (o.noteEtape2 || "Cette action ne pourra pas être annulée.") }));
       const champ = el("input", { type: "text", id: "dialogue-mot", autocomplete: "off", "aria-label": "Mot de confirmation" });
       corps.appendChild(champ);
       const ok = boutonDialogue(o.bouton || "Confirmer", "danger", () => fermer(true));
@@ -12665,6 +12670,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       if (d.nominatif) {
         const ok = await confirmer2Etapes({
           titre: "Export de données nominatives",
+          noteEtape2: "Une fois enregistré, le fichier échappe au contrôle du kit : c’est à vous d’en assurer la protection et la suppression.",
           etape1: "Le fichier contiendra des données personnelles (noms ou textes non anonymisés). Il ne doit être ni diffusé, ni chargé dans un service en ligne, et doit être conservé dans un espace sécurisé.",
           caseACocher: "Cet export est nécessaire et sera conservé de façon sécurisée.",
           motConfirmation: "NOMINATIF",

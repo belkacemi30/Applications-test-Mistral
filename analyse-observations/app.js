@@ -1506,6 +1506,7 @@ if (typeof document !== "undefined") {
                 "Vous allez permettre au navigateur de se connecter aux services d’IA en ligne (Mistral, OpenAI ou compatible, Anthropic). Le kit n’enverra que des observations anonymisées de façon irréversible et validées, ou le registre de démonstration. Vérifiez les conditions de traitement du fournisseur (conservation, entraînement, localisation des serveurs) avant usage.",
               caseACocher: "J’ai compris que les textes envoyés quittent mon poste et sont soumis aux conditions du fournisseur.",
               motConfirmation: "AUTORISER",
+              noteEtape2: "Vous pourrez retirer cette autorisation à tout moment : « Paramètres IA » › « Désactiver l’IA externe ». En revanche, les textes déjà envoyés restent soumis aux conditions du fournisseur.",
               bouton: "Autoriser"
             })
           : window.confirm("Autoriser l’IA externe sur ce poste ?") && window.confirm("Confirmez une seconde fois.");
