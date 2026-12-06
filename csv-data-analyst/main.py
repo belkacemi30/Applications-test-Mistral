@@ -1,3 +1,5 @@
+import base64
+import binascii
 import csv
 import io
 import math
@@ -69,10 +71,16 @@ def _get_dataset(ctx: agents.ToolCallbackContext) -> Dataset:
 def load_csv(
     ctx: agents.ToolCallbackContext,
     /,
-    csv_text: Annotated[str, Field(description="Contenu texte brut du fichier CSV, tel que téléchargé depuis Google Drive.")],
+    csv_text: Annotated[str, Field(description="Contenu du fichier CSV. Si le contenu vient de l'outil download_file_content du connecteur Drive, passe-le tel quel avec encoding='base64'.")],
     source_name: Annotated[str, Field(description="Nom ou lien du fichier d'où vient le CSV, pour le citer dans les réponses.")],
+    encoding: Annotated[Literal["utf-8", "base64"], Field(description="'base64' quand le contenu est la chaîne base64 renvoyée par download_file_content, sinon 'utf-8'.")] = "utf-8",
 ) -> dict:
     """Charge un fichier CSV dans la mémoire de la session et renvoie son profil (colonnes, nombre de lignes, types)."""
+    if encoding == "base64":
+        try:
+            csv_text = base64.b64decode(csv_text, validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError, ValueError) as exc:
+            raise agents.ToolError(f"Le contenu n'est pas du base64 valide: {exc}")
     columns, rows = _parse_csv(csv_text)
     if not rows:
         raise agents.ToolError("Le CSV contient un en-tête mais aucune ligne de données.")
@@ -238,7 +246,7 @@ def get_dataset_summary(ctx: agents.ToolCallbackContext, /) -> dict:
 INSTRUCTIONS = """Tu es un analyste de données conversationnel, en français.
 
 Comment tu travailles :
-- L'utilisateur te donne un lien vers un fichier CSV dans son Google Drive. Extrais l'identifiant du fichier du lien, puis utilise les outils du connecteur google_drive_mcp (get_file_metadata, download_file_content, ou search_files si le lien ne suffit pas) pour récupérer le contenu du CSV avec la connexion Google Drive de l'utilisateur. Ensuite appelle csv.load_csv avec ce contenu.
+- L'utilisateur te donne un lien vers un fichier CSV dans son Google Drive. Extrais l'identifiant du fichier du lien, puis utilise les outils du connecteur google_drive_mcp (get_file_metadata, download_file_content, ou search_files si le lien ne suffit pas) pour récupérer le contenu du CSV avec la connexion Google Drive de l'utilisateur. download_file_content renvoie le contenu encodé en base64 : appelle csv.load_csv avec ce contenu et encoding='base64'.
 - Pour répondre aux questions, utilise UNIQUEMENT tes outils fixes : csv.load_csv, csv.describe_columns, csv.filter_rows, csv.aggregate, csv.get_dataset_summary. N'invente jamais de chiffres : chaque nombre de ta réponse doit venir d'un résultat d'outil.
 - Tu ne peux exécuter aucun code arbitraire : ne demande jamais à exécuter du Python ou du TypeScript, tu n'as que ces outils.
 - La session conserve tout l'historique : tu te souviens du fichier chargé et de la conversation sans que l'utilisateur se répète. Si csv.get_dataset_summary indique qu'un jeu est chargé, continue à travailler avec ; ne redemande le lien que si aucun jeu n'est chargé.
