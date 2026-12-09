@@ -54,6 +54,7 @@
         <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
+        <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Aide</span>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
@@ -232,6 +233,26 @@
             <p id="conseil-du-jour">La voix est une donnée personnelle : l’enregistrement d’une réunion publique ne se met jamais en ligne.</p>
           </aside>
         </div>
+      </div>
+
+      <div class="accueil-infos">
+        <section class="carte carte-info" aria-labelledby="titre-echeances">
+          <h2 id="titre-echeances" class="titre-discret">Prochaines échéances</h2>
+          <ul class="echeances" id="accueil-echeances"></ul>
+          <button type="button" class="lien-bouton" data-aller="export">Fiche de l’enquête →</button>
+        </section>
+        <section class="carte carte-info" aria-labelledby="titre-outils">
+          <h2 id="titre-outils" class="titre-discret">Outils du commissaire</h2>
+          <ul class="liste-outils">
+            <li><button type="button" class="lien-bouton" data-aller="reunions">Réunions publiques</button> : enregistrer, transcrire sur le poste, verser les interventions au dossier.</li>
+            <li><button type="button" class="lien-bouton" data-aller="juridique">Questions juridiques</button> : textes de référence, cas vécus, première analyse par l’IA locale.</li>
+          </ul>
+        </section>
+        <section class="carte carte-info" aria-labelledby="titre-nouveautes">
+          <h2 id="titre-nouveautes" class="titre-discret">Nouveautés</h2>
+          <p id="accueil-nouveautes">—</p>
+          <button type="button" class="lien-bouton" data-aller="maj">Mise à jour →</button>
+        </section>
       </div>
 
       <div class="encadre-alerte" role="note">
@@ -874,6 +895,53 @@
       </section>
     </section>
 
+    <section id="panneau-juridique" role="tabpanel" aria-labelledby="onglet-juridique" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-juridique">
+        <h2 id="titre-juridique">Questions juridiques</h2>
+        <p>
+          Posez une question de procédure ou de droit : l’IA <strong>locale</strong> propose une première analyse avec les textes à consulter,
+          et le kit prépare les recherches sur <strong>Légifrance</strong> et dans la <strong>jurisprudence administrative</strong>.
+          Retrouvez aussi les textes de référence et les <strong>cas vécus</strong> de la compagnie.
+        </p>
+        <div class="encadre-alerte" role="note">
+          <strong>Une IA peut se tromper, y compris sur un numéro d’article ou une décision.</strong> Sa réponse est une piste de recherche,
+          jamais un avis juridique : vérifiez chaque texte sur Légifrance avant de vous en servir. Ne mettez <strong>aucun nom de personne</strong>
+          dans la question : décrivez la situation de façon générale.
+        </div>
+        <div class="champ">
+          <label for="jur-question">Votre question</label>
+          <textarea id="jur-question" rows="5" placeholder="Ex. : Pendant une consultation menée selon l’article L.181-10-1, un participant demande le fichier audio de la réunion publique. Dois-je le lui communiquer ?"></textarea>
+        </div>
+        <div class="boutons">
+          <button type="button" class="principal" id="jur-demander">Analyser avec l’IA locale</button>
+          <button type="button" class="doux" id="jur-legifrance">Chercher sur Légifrance ↗</button>
+          <button type="button" class="doux" id="jur-jurisprudence">Jurisprudence administrative ↗</button>
+        </div>
+        <p class="retour" id="jur-etat" role="status"></p>
+        <div id="jur-reponse"></div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-jur-historique">
+        <h2 id="titre-jur-historique">Vos questions précédentes</h2>
+        <div id="jur-historique"></div>
+        <div class="boutons">
+          <button type="button" class="doux" id="jur-exporter">Exporter les questions et réponses (.md)</button>
+        </div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-jur-textes">
+        <h2 id="titre-jur-textes">Textes de référence</h2>
+        <p class="aide">Chaque lien ouvre Légifrance (ou EUR-Lex) dans un nouvel onglet : vérifiez toujours la version en vigueur à la date de votre enquête.</p>
+        <div id="jur-textes" class="jur-textes"></div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-jur-cas">
+        <h2 id="titre-jur-cas">Cas vécus de la compagnie</h2>
+        <p class="aide">Réponses de référence préparées pour la compagnie, à faire valider avant diffusion.</p>
+        <div id="jur-cas"></div>
+      </section>
+    </section>
+
     <section id="panneau-guide" role="tabpanel" aria-labelledby="onglet-guide" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-video">
         <h2 id="titre-video">Vidéo de sensibilisation</h2>
@@ -962,5 +1030,6 @@
   <script src="js/classeur.js"></script>
   <script src="js/kit.js"></script>
   <script src="js/reunions.js"></script>
+  <script src="js/juridique.js"></script>
 </body>
 </html>

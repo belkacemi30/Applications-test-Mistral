@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.9.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.10.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -9,12 +9,13 @@ Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, s
 
 | Onglet | À quoi il sert | Quand l’utiliser |
 |---|---|---|
-| **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), accès rapides, conseil du jour, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
+| **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), **prochaines échéances** (procès-verbal de synthèse, remise du rapport, calculées d’après la fiche de l’enquête), accès rapides, conseil du jour, nouveautés, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
 | **1 Anonymiser** (ou pseudonymiser) | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
 | **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
 | **3 Rapport et exports** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **rapport de synthèse** (PDF, Word, HTML) avec ses annexes. | À la fin, ou à tout moment pour un état d’avancement. |
 | **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
 | **Réunions publiques** (outils du commissaire) | Enregistrer une réunion publique **sur ce poste**, la **transcrire sur ce poste**, découper la transcription en interventions et **verser** celles du public au dossier, pour qu’elles soient anonymisées et dépouillées comme les observations écrites. Voir § 11. | Avant, pendant et après chaque réunion publique. |
+| **Questions juridiques** (outils du commissaire) | Poser une question de procédure : première analyse par l’IA **locale**, recherches préparées sur Légifrance et dans la jurisprudence administrative, textes de référence, **cas vécus** de la compagnie. Voir § 12. | Quand un point de droit se pose pendant l’enquête. |
 | **Guide d’usage** | Ce guide et la vidéo de sensibilisation. | Pour se former ou retrouver une règle. |
 | **Mise à jour** | Vérifier s’il existe une nouvelle version et l’installer (la nouvelle version s’installe dans un nouveau dossier, l’ancienne est conservée). | De temps en temps (connexion Internet nécessaire pour la vérification). |
 
@@ -228,3 +229,16 @@ Un moteur « compatible OpenAI » installé sur ce poste (faster-whisper, Speach
 > Durée indicative : sur un ordinateur portable récent sans carte graphique, comptez de l’ordre de la durée de la réunion pour la transcrire avec le modèle « large-v3-turbo », moins avec « small ».
 
 **Après la réunion :** conservez le fichier audio en lieu sûr, remettez-le à l’autorité organisatrice avec votre rapport, et ne le détruisez pas sans son accord (archives publiques). Les comptes rendus ne doivent pas désigner les personnes qui ne se sont pas présentées.
+
+## 12. Questions juridiques
+
+> **Une IA peut se tromper**, y compris en citant un article ou une décision qui n’existe pas ou qui ne dit pas ce qu’elle prétend (cela s’est produit lors des essais). Sa réponse est une **piste de recherche**, jamais un avis juridique : vérifiez chaque texte sur Légifrance.
+
+1. **Décrivez la situation** de façon générale, **sans nom de personne** ni coordonnées (le kit refuse une question qui en contient visiblement).
+2. **« Analyser avec l’IA locale »** : le modèle installé sur ce poste (Ollama) propose une réponse brève, une analyse, les textes et la jurisprudence à consulter, les points à vérifier et des recherches. La question ne quitte pas le poste.
+3. Chaque texte cité est un **lien de recherche Légifrance** ; la jurisprudence ouvre la recherche dans la jurisprudence administrative. **« Chercher sur Légifrance »** lance directement une recherche avec les mots de votre question (ils sont alors envoyés à Légifrance).
+4. Les questions et réponses sont conservées sur ce poste (« Vos questions précédentes ») et s’exportent en Markdown.
+5. **Textes de référence** : enquête publique, participation du public, consultation L.181-10-1, accès aux documents (CRPA), RGPD, archives — avec liens vers Légifrance et EUR-Lex.
+6. **Cas vécus de la compagnie** : réponses de référence à des questions réelles, à faire valider avant diffusion (n° 1 : enregistrement audio d’une réunion publique).
+
+> **Échéances de l’Accueil** : calculées à partir des dates de la fiche de l’enquête — procès-verbal de synthèse dans les **8 jours** après la clôture (art. R.123-18 du code de l’environnement), rapport et conclusions dans les **30 jours** (art. L.123-15). Vérifiez les délais propres à votre procédure (arrêté d’ouverture, autre code applicable).

@@ -309,7 +309,7 @@
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "guide", "installation", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -326,6 +326,7 @@
     document.documentElement.classList.toggle("page-accueil", nom === "accueil");
     if (nom === "accueil") majAvancement();
     if (nom === "reunions" && window.Reunions) window.Reunions.afficher();
+    if (nom === "juridique" && window.Juridique) window.Juridique.afficher();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
@@ -399,6 +400,68 @@
     else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
     else [libelle, cibleReprendre] = ["Établir le rapport de synthèse", "export"];
     $("btn-reprendre").textContent = libelle + " →";
+    majEcheances();
+    majNouveautes();
+  }
+
+  /* Échéances calculées d’après la fiche de l’enquête (dates de début et de fin). */
+  function majEcheances() {
+    const ul = $("accueil-echeances");
+    ul.textContent = "";
+    let inf = null;
+    try {
+      inf = infosRapport;
+    } catch (e) {
+      return; // fiche pas encore chargée
+    }
+    const ds = RS() ? RS().dateSaisie : (x) => x;
+    const debut = ds(inf.dateDebut);
+    const fin = ds(inf.dateFin);
+    const jour = (iso) => new Date(iso + "T12:00:00Z");
+    const plus = (iso, n) => new Date(jour(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
+    const auj = new Date().toISOString().slice(0, 10);
+    const ecart = (iso) => Math.round((jour(iso) - jour(auj)) / 864e5);
+    const lisible = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
+    const ligne = (libelle, iso, note) => {
+      const n = ecart(iso);
+      const li = document.createElement("li");
+      li.className = n < 0 ? "passee" : n <= 7 ? "proche" : "";
+      const quand = n === 0 ? "aujourd’hui" : n > 0 ? "dans " + n + " jour" + (n > 1 ? "s" : "") : "il y a " + -n + " jour" + (n < -1 ? "s" : "");
+      li.innerHTML = "<strong></strong> <span></span>";
+      li.firstChild.textContent = libelle;
+      li.lastChild.textContent = lisible(iso) + " — " + quand + (note ? " · " + note : "");
+      ul.appendChild(li);
+    };
+    if (!fin) {
+      const li = document.createElement("li");
+      li.textContent = "Renseignez les dates de l’enquête dans la fiche de l’enquête pour voir vos échéances.";
+      ul.appendChild(li);
+      return;
+    }
+    if (ecart(plus(fin, 30)) < 0) {
+      const li = document.createElement("li");
+      li.className = "passee";
+      li.textContent = "Enquête close le " + lisible(fin) + " (rapport attendu au plus tard le " + lisible(plus(fin, 30)) + "). Nouvelle enquête ? Mettez à jour la fiche de l’enquête.";
+      ul.appendChild(li);
+      return;
+    }
+    if (debut && ecart(debut) > 0) ligne("Ouverture de l’enquête", debut);
+    if (ecart(fin) >= 0) ligne("Clôture de l’enquête", fin);
+    ligne("Procès-verbal de synthèse au maître d’ouvrage", plus(fin, 8), "8 jours après la clôture (R.123-18)");
+    ligne("Remise du rapport et des conclusions", plus(fin, 30), "30 jours après la clôture (L.123-15)");
+  }
+  let nouveautesLues = false;
+  async function majNouveautes() {
+    if (nouveautesLues) return;
+    nouveautesLues = true;
+    try {
+      const r = await fetch("CHANGELOG.md", { cache: "no-cache" });
+      const titre = ((await r.text()).match(/^## (.+)$/m) || [])[1] || "";
+      const m = titre.match(/^([\d.]+)\s+—\s+[\d/]+\s+—\s+(.+)$/);
+      $("accueil-nouveautes").textContent = m ? "Version " + m[1] + " : " + m[2] + "." : titre;
+    } catch (e) {
+      $("accueil-nouveautes").textContent = "Consultez l’onglet « Mise à jour ».";
+    }
   }
   $("btn-reprendre").addEventListener("click", () => {
     if (cibleReprendre === "analyse") {

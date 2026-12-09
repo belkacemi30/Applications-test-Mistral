@@ -1786,6 +1786,32 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
 @keyframes reu-clignote { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { #onglet-reunions.enregistre .onglet-libelle::after { animation: none; } }
 
+/* ---------- 3.10.0 — Accueil : échéances, outils, nouveautés ; Questions juridiques ---------- */
+.accueil-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 22px; }
+.accueil-infos .carte { margin-bottom: 0; padding: 18px; display: flex; flex-direction: column; }
+.accueil-infos .carte > button { margin-top: auto; align-self: flex-start; }
+button.lien-bouton { background: none; border: none; box-shadow: none; padding: 0; color: var(--primaire-fonce); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primaire); }
+.echeances, .liste-outils { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 0.92rem; }
+.echeances li { padding-left: 12px; border-left: 3px solid var(--bord); }
+.echeances li strong { display: block; }
+.echeances li span { color: var(--texte-doux); }
+.echeances li.proche { border-left-color: var(--alerte-bord); }
+.echeances li.proche span { color: var(--alerte-texte); font-weight: 600; }
+.echeances li.passee { opacity: 0.6; }
+#accueil-nouveautes { margin: 0 0 12px; font-size: 0.92rem; }
+.jur-reponse { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--bord); border-radius: 12px; background: var(--fond); }
+.jur-reponse h3 { font-size: 1rem; margin: 14px 0 6px; color: var(--primaire-fonce); }
+.jur-avertissement { margin: 0; font-size: 0.85rem; color: var(--alerte-texte); background: var(--alerte-fond); border: 1px solid var(--alerte-bord); border-radius: 8px; padding: 6px 10px; }
+.jur-bref { font-weight: 600; }
+.jur-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+.jur-recherches { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+.jur-textes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 24px; }
+.jur-groupe h3 { font-size: 0.98rem; margin: 10px 0 6px; }
+.jur-ancienne, .jur-cas { border: 1px solid var(--bord); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.jur-ancienne summary, .jur-cas summary { cursor: pointer; font-weight: 600; }
+.jur-question-rappel { font-style: italic; color: var(--texte-doux); }
+
 </style>
   <script>
 "use strict";
@@ -1893,6 +1919,7 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
         <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
+        <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Aide</span>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
@@ -2071,6 +2098,26 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
             <p id="conseil-du-jour">La voix est une donnée personnelle : l’enregistrement d’une réunion publique ne se met jamais en ligne.</p>
           </aside>
         </div>
+      </div>
+
+      <div class="accueil-infos">
+        <section class="carte carte-info" aria-labelledby="titre-echeances">
+          <h2 id="titre-echeances" class="titre-discret">Prochaines échéances</h2>
+          <ul class="echeances" id="accueil-echeances"></ul>
+          <button type="button" class="lien-bouton" data-aller="export">Fiche de l’enquête →</button>
+        </section>
+        <section class="carte carte-info" aria-labelledby="titre-outils">
+          <h2 id="titre-outils" class="titre-discret">Outils du commissaire</h2>
+          <ul class="liste-outils">
+            <li><button type="button" class="lien-bouton" data-aller="reunions">Réunions publiques</button> : enregistrer, transcrire sur le poste, verser les interventions au dossier.</li>
+            <li><button type="button" class="lien-bouton" data-aller="juridique">Questions juridiques</button> : textes de référence, cas vécus, première analyse par l’IA locale.</li>
+          </ul>
+        </section>
+        <section class="carte carte-info" aria-labelledby="titre-nouveautes">
+          <h2 id="titre-nouveautes" class="titre-discret">Nouveautés</h2>
+          <p id="accueil-nouveautes">—</p>
+          <button type="button" class="lien-bouton" data-aller="maj">Mise à jour →</button>
+        </section>
       </div>
 
       <div class="encadre-alerte" role="note">
@@ -2713,6 +2760,53 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
       </section>
     </section>
 
+    <section id="panneau-juridique" role="tabpanel" aria-labelledby="onglet-juridique" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-juridique">
+        <h2 id="titre-juridique">Questions juridiques</h2>
+        <p>
+          Posez une question de procédure ou de droit : l’IA <strong>locale</strong> propose une première analyse avec les textes à consulter,
+          et le kit prépare les recherches sur <strong>Légifrance</strong> et dans la <strong>jurisprudence administrative</strong>.
+          Retrouvez aussi les textes de référence et les <strong>cas vécus</strong> de la compagnie.
+        </p>
+        <div class="encadre-alerte" role="note">
+          <strong>Une IA peut se tromper, y compris sur un numéro d’article ou une décision.</strong> Sa réponse est une piste de recherche,
+          jamais un avis juridique : vérifiez chaque texte sur Légifrance avant de vous en servir. Ne mettez <strong>aucun nom de personne</strong>
+          dans la question : décrivez la situation de façon générale.
+        </div>
+        <div class="champ">
+          <label for="jur-question">Votre question</label>
+          <textarea id="jur-question" rows="5" placeholder="Ex. : Pendant une consultation menée selon l’article L.181-10-1, un participant demande le fichier audio de la réunion publique. Dois-je le lui communiquer ?"></textarea>
+        </div>
+        <div class="boutons">
+          <button type="button" class="principal" id="jur-demander">Analyser avec l’IA locale</button>
+          <button type="button" class="doux" id="jur-legifrance">Chercher sur Légifrance ↗</button>
+          <button type="button" class="doux" id="jur-jurisprudence">Jurisprudence administrative ↗</button>
+        </div>
+        <p class="retour" id="jur-etat" role="status"></p>
+        <div id="jur-reponse"></div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-jur-historique">
+        <h2 id="titre-jur-historique">Vos questions précédentes</h2>
+        <div id="jur-historique"></div>
+        <div class="boutons">
+          <button type="button" class="doux" id="jur-exporter">Exporter les questions et réponses (.md)</button>
+        </div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-jur-textes">
+        <h2 id="titre-jur-textes">Textes de référence</h2>
+        <p class="aide">Chaque lien ouvre Légifrance (ou EUR-Lex) dans un nouvel onglet : vérifiez toujours la version en vigueur à la date de votre enquête.</p>
+        <div id="jur-textes" class="jur-textes"></div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-jur-cas">
+        <h2 id="titre-jur-cas">Cas vécus de la compagnie</h2>
+        <p class="aide">Réponses de référence préparées pour la compagnie, à faire valider avant diffusion.</p>
+        <div id="jur-cas"></div>
+      </section>
+    </section>
+
     <section id="panneau-guide" role="tabpanel" aria-labelledby="onglet-guide" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-video">
         <h2 id="titre-video">Vidéo de sensibilisation</h2>
@@ -2792,7 +2886,7 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.9.0", date: "2026-12-09" };
+var VERSION_KIT = { numero: "3.10.0", date: "2026-12-09" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -11799,7 +11893,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "guide", "installation", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -11816,6 +11910,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     document.documentElement.classList.toggle("page-accueil", nom === "accueil");
     if (nom === "accueil") majAvancement();
     if (nom === "reunions" && window.Reunions) window.Reunions.afficher();
+    if (nom === "juridique" && window.Juridique) window.Juridique.afficher();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
@@ -11889,6 +11984,68 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
     else [libelle, cibleReprendre] = ["Établir le rapport de synthèse", "export"];
     $("btn-reprendre").textContent = libelle + " →";
+    majEcheances();
+    majNouveautes();
+  }
+
+  /* Échéances calculées d’après la fiche de l’enquête (dates de début et de fin). */
+  function majEcheances() {
+    const ul = $("accueil-echeances");
+    ul.textContent = "";
+    let inf = null;
+    try {
+      inf = infosRapport;
+    } catch (e) {
+      return; // fiche pas encore chargée
+    }
+    const ds = RS() ? RS().dateSaisie : (x) => x;
+    const debut = ds(inf.dateDebut);
+    const fin = ds(inf.dateFin);
+    const jour = (iso) => new Date(iso + "T12:00:00Z");
+    const plus = (iso, n) => new Date(jour(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
+    const auj = new Date().toISOString().slice(0, 10);
+    const ecart = (iso) => Math.round((jour(iso) - jour(auj)) / 864e5);
+    const lisible = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
+    const ligne = (libelle, iso, note) => {
+      const n = ecart(iso);
+      const li = document.createElement("li");
+      li.className = n < 0 ? "passee" : n <= 7 ? "proche" : "";
+      const quand = n === 0 ? "aujourd’hui" : n > 0 ? "dans " + n + " jour" + (n > 1 ? "s" : "") : "il y a " + -n + " jour" + (n < -1 ? "s" : "");
+      li.innerHTML = "<strong></strong> <span></span>";
+      li.firstChild.textContent = libelle;
+      li.lastChild.textContent = lisible(iso) + " — " + quand + (note ? " · " + note : "");
+      ul.appendChild(li);
+    };
+    if (!fin) {
+      const li = document.createElement("li");
+      li.textContent = "Renseignez les dates de l’enquête dans la fiche de l’enquête pour voir vos échéances.";
+      ul.appendChild(li);
+      return;
+    }
+    if (ecart(plus(fin, 30)) < 0) {
+      const li = document.createElement("li");
+      li.className = "passee";
+      li.textContent = "Enquête close le " + lisible(fin) + " (rapport attendu au plus tard le " + lisible(plus(fin, 30)) + "). Nouvelle enquête ? Mettez à jour la fiche de l’enquête.";
+      ul.appendChild(li);
+      return;
+    }
+    if (debut && ecart(debut) > 0) ligne("Ouverture de l’enquête", debut);
+    if (ecart(fin) >= 0) ligne("Clôture de l’enquête", fin);
+    ligne("Procès-verbal de synthèse au maître d’ouvrage", plus(fin, 8), "8 jours après la clôture (R.123-18)");
+    ligne("Remise du rapport et des conclusions", plus(fin, 30), "30 jours après la clôture (L.123-15)");
+  }
+  let nouveautesLues = false;
+  async function majNouveautes() {
+    if (nouveautesLues) return;
+    nouveautesLues = true;
+    try {
+      const r = await fetch("CHANGELOG.md", { cache: "no-cache" });
+      const titre = ((await r.text()).match(/^## (.+)$/m) || [])[1] || "";
+      const m = titre.match(/^([\d.]+)\s+—\s+[\d/]+\s+—\s+(.+)$/);
+      $("accueil-nouveautes").textContent = m ? "Version " + m[1] + " : " + m[2] + "." : titre;
+    } catch (e) {
+      $("accueil-nouveautes").textContent = "Consultez l’onglet « Mise à jour ».";
+    }
   }
   $("btn-reprendre").addEventListener("click", () => {
     if (cibleReprendre === "analyse") {
@@ -14862,6 +15019,349 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
 
   window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage } };
+})();
+
+</script>
+  <script>
+"use strict";
+/* =========================================================================
+ * Questions juridiques : première analyse par l'IA LOCALE (Ollama), recherches
+ * préparées sur Légifrance, textes de référence, cas vécus de la compagnie.
+ * La question reste sur ce poste (l'IA externe n'est pas utilisée ici) ; les
+ * liens Légifrance ne s'ouvrent que sur un clic du commissaire enquêteur.
+ * ========================================================================= */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const K = () => window.Kit;
+  const FICHIER = "questions-juridiques.json";
+  const LEGIFRANCE = "https://www.legifrance.gouv.fr/search/all?tab_selection=all&searchField=ALL&query=";
+  const JURISPRUDENCE = "https://www.legifrance.gouv.fr/search/cetat?tab_selection=cetat&searchField=ALL&query=";
+  const CODE = (id) => "https://www.legifrance.gouv.fr/codes/texte_lc/" + id + "/";
+  const ENV = "LEGITEXT000006074220";
+  const CRPA = "LEGITEXT000031366350";
+  const PATRIMOINE = "LEGITEXT000006074236";
+  const EXPRO = "LEGITEXT000006074224";
+  const URBA = "LEGITEXT000006074075";
+
+  const TEXTES = [
+    {
+      theme: "Enquête publique environnementale",
+      liens: [
+        ["Code de l’environnement (texte intégral)", CODE(ENV)],
+        ["Art. L.123-1 à L.123-18 : champ, déroulement, rapport et conclusions", "art L123-1 code de l'environnement"],
+        ["Art. R.123-1 à R.123-27 : procédure de l’enquête", "art R123-1 code de l'environnement"],
+        ["Art. R.123-17 : réunion d’information et d’échange avec le public", "article R123-17 code de l'environnement"],
+        ["Art. R.123-18 et R.123-19 : clôture, procès-verbal de synthèse, rapport", "article R123-19 code de l'environnement"]
+      ]
+    },
+    {
+      theme: "Autres procédures de participation",
+      liens: [
+        ["Art. L.123-19 : participation du public par voie électronique", "article L123-19 code de l'environnement"],
+        ["Art. L.181-10-1 : consultation parallélisée (autorisation environnementale)", "article L181-10-1 code de l'environnement"],
+        ["Art. R.181-35 à R.181-38-1 : déroulement de la consultation", "article R181-36 code de l'environnement"],
+        ["Code de l’expropriation (enquête préalable à la DUP)", CODE(EXPRO)],
+        ["Code de l’urbanisme (documents d’urbanisme)", CODE(URBA)]
+      ]
+    },
+    {
+      theme: "Accès aux documents et données personnelles",
+      liens: [
+        ["Code des relations entre le public et l’administration (texte intégral)", CODE(CRPA)],
+        ["Art. L.311-1 à L.311-9 CRPA : droit d’accès aux documents administratifs", "article L311-1 code des relations entre le public et l'administration"],
+        ["Art. L.312-1-2 CRPA : publication de documents comportant des données personnelles", "article L312-1-2 code des relations entre le public et l'administration"],
+        ["RGPD (règlement (UE) 2016/679), EUR-Lex", "https://eur-lex.europa.eu/eli/reg/2016/679/oj"],
+        ["CADA : fiche « Enquête publique »", "https://www.cada.fr/administration/enquete-publique"]
+      ]
+    },
+    {
+      theme: "Archives",
+      liens: [
+        ["Code du patrimoine (texte intégral)", CODE(PATRIMOINE)],
+        ["Art. L.211-1 et L.211-4 : archives publiques", "article L211-4 code du patrimoine"],
+        ["Art. L.212-2 : élimination des archives publiques", "article L212-2 code du patrimoine"]
+      ]
+    }
+  ];
+  const CAS = [{ fichier: "docs/cas-vecus/CAS_01_ENREGISTREMENT_AUDIO_REUNION_PUBLIQUE.md", titre: "Cas n° 1 — Enregistrement audio d’une réunion publique (consultation L.181-10-1) : communication, mise en ligne, effet du compte rendu" }];
+
+  const CONSIGNE =
+    "Tu es un assistant de recherche juridique pour des commissaires enquêteurs en France (enquêtes publiques, consultations du public, " +
+    "code de l'environnement, code de l'expropriation, code de l'urbanisme, CRPA, RGPD, code du patrimoine). " +
+    "Réponds en français, avec prudence. Ne cite un article ou une décision que si tu en es sûr ; sinon, dis-le dans « points_a_verifier ». " +
+    "N'invente jamais de numéro de décision ni de date. Distingue ce que disent les textes de ce qui relève de l'interprétation ou des bonnes pratiques. " +
+    "Réponds UNIQUEMENT par un objet JSON de la forme : " +
+    '{"reponse_courte":"2 à 4 phrases","analyse":["paragraphe",...],"textes":[{"reference":"art. L.123-13 du code de l\'environnement","objet":"ce que prévoit ce texte, en une phrase"}],' +
+    '"jurisprudence":[{"reference":"juridiction, date, numéro (seulement si certain)","apport":"..."}],"points_a_verifier":["..."],"recherches":["requête courte pour Légifrance",...]}';
+
+  let historique = [];
+  let charge = false;
+  let enCours = null;
+
+  const el = (balise, classe, texte) => {
+    const e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte != null) e.textContent = texte;
+    return e;
+  };
+  /** Paragraphe avec le gras « **…** » des réponses de l'IA rendu sans HTML brut. */
+  function riche(balise, classe, s) {
+    const e = el(balise, classe);
+    String(s)
+      .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1$2")
+      .split(/\*\*(.+?)\*\*/)
+      .forEach((morceau, i) => e.appendChild(i % 2 ? el("strong", "", morceau) : document.createTextNode(morceau)));
+    return e;
+  }
+  function lien(texte, cible) {
+    const a = el("a", "", texte);
+    a.href = /^https?:/.test(cible) ? cible : LEGIFRANCE + encodeURIComponent(cible);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+  function etatMsg(t, c) {
+    $("jur-etat").textContent = t;
+    $("jur-etat").className = "retour " + (c || "");
+  }
+  /** Données personnelles visibles dans la question (contrôle simple, non exhaustif). */
+  function donneesPersonnelles(q) {
+    const motifs = [];
+    if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(q)) motifs.push("une adresse électronique");
+    if (/(?:\+33|0)\s?[1-9](?:[\s.-]?\d{2}){4}/.test(q)) motifs.push("un numéro de téléphone");
+    if (/\b(M\.|Mme|Monsieur|Madame)\s+[A-ZÉÈ][a-zéèëï-]+/.test(q)) motifs.push("un nom de personne");
+    return motifs;
+  }
+  function liste(arr) {
+    return (Array.isArray(arr) ? arr : []).filter((x) => x != null && String(typeof x === "object" ? x.reference || "" : x).trim());
+  }
+
+  function rendreReponse(entree, zone) {
+    zone.textContent = "";
+    const r = entree.reponse || {};
+    const bloc = el("div", "jur-reponse");
+    bloc.appendChild(el("p", "jur-avertissement", "Réponse proposée par l’IA locale (" + (entree.modele || "modèle local") + ") le " + new Date(entree.date).toLocaleString("fr-FR") + " — à vérifier sur Légifrance avant tout usage."));
+    if (r.reponse_courte) {
+      bloc.appendChild(el("h3", "", "En bref"));
+      bloc.appendChild(riche("p", "jur-bref", r.reponse_courte));
+    }
+    const analyse = liste(r.analyse);
+    if (analyse.length) {
+      bloc.appendChild(el("h3", "", "Analyse"));
+      analyse.forEach((p) => bloc.appendChild(riche("p", "", p)));
+    }
+    const textes = liste(r.textes);
+    if (textes.length) {
+      bloc.appendChild(el("h3", "", "Textes cités — à vérifier"));
+      const ul = el("ul", "jur-liste");
+      for (const t of textes) {
+        const li = el("li");
+        li.appendChild(lien(String(t.reference), String(t.reference)));
+        if (t.objet) li.appendChild(riche("span", "", " — " + t.objet));
+        ul.appendChild(li);
+      }
+      bloc.appendChild(ul);
+    }
+    const juris = liste(r.jurisprudence);
+    if (juris.length) {
+      bloc.appendChild(el("h3", "", "Jurisprudence citée — à vérifier"));
+      const ul = el("ul", "jur-liste");
+      for (const j of juris) {
+        const li = el("li");
+        const a = lien(String(j.reference), String(j.reference));
+        a.href = JURISPRUDENCE + encodeURIComponent(String(j.reference));
+        li.appendChild(a);
+        if (j.apport) li.appendChild(riche("span", "", " — " + j.apport));
+        ul.appendChild(li);
+      }
+      bloc.appendChild(ul);
+    }
+    const points = liste(r.points_a_verifier);
+    if (points.length) {
+      bloc.appendChild(el("h3", "", "Points à vérifier"));
+      const ul = el("ul", "jur-liste");
+      points.forEach((p) => ul.appendChild(riche("li", "", p)));
+      bloc.appendChild(ul);
+    }
+    const recherches = liste(r.recherches);
+    if (recherches.length) {
+      bloc.appendChild(el("h3", "", "Recherches proposées sur Légifrance"));
+      const p = el("p", "jur-recherches");
+      recherches.forEach((q) => p.appendChild(lien(String(q) + " ↗", String(q))));
+      bloc.appendChild(p);
+    }
+    zone.appendChild(bloc);
+  }
+
+  function rendreHistorique() {
+    const zone = $("jur-historique");
+    zone.textContent = "";
+    if (!historique.length) {
+      zone.appendChild(el("p", "aide", "Aucune question pour l’instant. Elles sont conservées sur ce poste."));
+      $("jur-exporter").disabled = true;
+      return;
+    }
+    $("jur-exporter").disabled = false;
+    historique
+      .slice()
+      .reverse()
+      .forEach((h) => {
+        const d = el("details", "jur-ancienne");
+        const s = el("summary", "", new Date(h.date).toLocaleDateString("fr-FR") + " — " + (h.question.length > 140 ? h.question.slice(0, 140) + "…" : h.question));
+        d.appendChild(s);
+        const q = el("p", "jur-question-rappel", h.question);
+        d.appendChild(q);
+        const z = el("div");
+        rendreReponse(h, z);
+        d.appendChild(z);
+        const suppr = el("button", "doux", "Supprimer cette question");
+        suppr.type = "button";
+        suppr.addEventListener("click", async () => {
+          historique = historique.filter((x) => x !== h);
+          await sauver();
+          rendreHistorique();
+        });
+        d.appendChild(suppr);
+        zone.appendChild(d);
+      });
+  }
+  async function sauver() {
+    try {
+      await K().Stockage.ecrire(FICHIER, { questions: historique });
+    } catch (e) {
+      K().toast("Questions juridiques : " + e.message);
+    }
+  }
+
+  function rendreTextes() {
+    const zone = $("jur-textes");
+    zone.textContent = "";
+    for (const g of TEXTES) {
+      const b = el("div", "jur-groupe");
+      b.appendChild(el("h3", "", g.theme));
+      const ul = el("ul", "jur-liste");
+      for (const [t, c] of g.liens) {
+        const li = el("li");
+        li.appendChild(lien(t + " ↗", c));
+        ul.appendChild(li);
+      }
+      b.appendChild(ul);
+      zone.appendChild(b);
+    }
+  }
+  function rendreCas() {
+    const zone = $("jur-cas");
+    zone.textContent = "";
+    for (const c of CAS) {
+      const d = el("details", "jur-cas");
+      d.appendChild(el("summary", "", c.titre));
+      const corps = el("div", "guide-contenu");
+      d.appendChild(corps);
+      d.addEventListener("toggle", async () => {
+        if (!d.open || corps.childNodes.length) return;
+        try {
+          const r = await fetch(c.fichier, { cache: "no-cache" });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          window.Markdown.rendre(await r.text(), corps, { decalageTitres: 2 });
+          corps.querySelectorAll("a[href^='http']").forEach((a) => {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          });
+        } catch (e) {
+          corps.textContent = "Cas introuvable : " + e.message;
+        }
+      });
+      zone.appendChild(d);
+    }
+  }
+
+  $("jur-legifrance").addEventListener("click", () => ouvrirRecherche(LEGIFRANCE));
+  $("jur-jurisprudence").addEventListener("click", () => ouvrirRecherche(JURISPRUDENCE));
+  function ouvrirRecherche(base) {
+    const q = $("jur-question").value.trim();
+    if (!q) return K().toast("Saisissez d’abord quelques mots");
+    const motifs = donneesPersonnelles(q);
+    if (motifs.length) return etatMsg("La question semble contenir " + motifs.join(", ") + " : retirez-les avant de chercher sur Internet.", "retour-erreur");
+    // Requête courte : les mots significatifs suffisent au moteur de Légifrance.
+    const mots = q
+      .replace(/[«»"“”?!.,;:()]/g, " ")
+      .split(/\s+/)
+      .filter((m) => m.length > 3 || /^[LRD]\.?\d/.test(m))
+      .slice(0, 12)
+      .join(" ");
+    window.open(base + encodeURIComponent(mots), "_blank", "noopener,noreferrer");
+  }
+
+  $("jur-demander").addEventListener("click", async () => {
+    if (enCours) {
+      enCours.abort();
+      return;
+    }
+    const q = $("jur-question").value.trim();
+    if (q.length < 15) return K().toast("Décrivez la situation en une ou deux phrases");
+    const motifs = donneesPersonnelles(q);
+    if (motifs.length) return etatMsg("La question semble contenir " + motifs.join(", ") + " : décrivez la situation sans identifier personne, puis relancez.", "retour-erreur");
+    const IA = window.AnalyseIA;
+    if (!IA || !IA.ollamaPret || !IA.ollamaPret()) return etatMsg("L’IA locale n’est pas prête : vérifiez « Votre IA locale » sur l’Accueil (Ollama et un modèle).", "retour-erreur");
+    enCours = new AbortController();
+    $("jur-demander").textContent = "Interrompre";
+    etatMsg("Analyse en cours par l’IA locale… (une à quelques minutes selon l’ordinateur)");
+    $("jur-reponse").textContent = "";
+    try {
+      const reponse = await IA.appelLocal(
+        [
+          { role: "system", content: CONSIGNE },
+          { role: "user", content: "Question du commissaire enquêteur :\n" + q }
+        ],
+        { maxTokens: 2000, signal: enCours.signal }
+      );
+      const entree = { date: new Date().toISOString(), question: q, modele: IA.etat && IA.etat.ollama ? IA.etat.ollama.modele : "", reponse };
+      historique.push(entree);
+      if (historique.length > 200) historique = historique.slice(-200);
+      await sauver();
+      rendreReponse(entree, $("jur-reponse"));
+      rendreHistorique();
+      etatMsg("✓ Analyse terminée. Vérifiez chaque texte cité sur Légifrance.", "retour-ok");
+    } catch (e) {
+      etatMsg(e.name === "AbortError" ? "Analyse interrompue." : "✗ Analyse impossible : " + e.message, "retour-erreur");
+    } finally {
+      enCours = null;
+      $("jur-demander").textContent = "Analyser avec l’IA locale";
+    }
+  });
+
+  $("jur-exporter").addEventListener("click", () => {
+    const lignes = ["# Questions juridiques — kit du commissaire enquêteur", "", "> Réponses proposées par une IA locale : pistes de recherche à vérifier sur Légifrance, pas des avis juridiques.", ""];
+    for (const h of historique) {
+      const r = h.reponse || {};
+      lignes.push("## " + new Date(h.date).toLocaleDateString("fr-FR") + " — question", "", h.question, "");
+      if (r.reponse_courte) lignes.push("**En bref.** " + r.reponse_courte, "");
+      liste(r.analyse).forEach((p) => lignes.push(String(p), ""));
+      const t = liste(r.textes);
+      if (t.length) lignes.push("**Textes cités (à vérifier)**", "", ...t.map((x) => "- " + x.reference + (x.objet ? " — " + x.objet : "")), "");
+      const j = liste(r.jurisprudence);
+      if (j.length) lignes.push("**Jurisprudence citée (à vérifier)**", "", ...j.map((x) => "- " + x.reference + (x.apport ? " — " + x.apport : "")), "");
+      const p = liste(r.points_a_verifier);
+      if (p.length) lignes.push("**Points à vérifier**", "", ...p.map((x) => "- " + x), "");
+    }
+    K().telecharger("questions-juridiques.md", lignes.join("\n"), "text/markdown;charset=utf-8");
+  });
+
+  async function afficher() {
+    if (charge) return;
+    charge = true;
+    rendreTextes();
+    rendreCas();
+    try {
+      const lu = await K().Stockage.lire(FICHIER);
+      if (lu && Array.isArray(lu.questions)) historique = lu.questions;
+    } catch (e) {
+      /* historique absent */
+    }
+    rendreHistorique();
+  }
+
+  window.Juridique = { afficher, _test: { donneesPersonnelles } };
 })();
 
 </script>

@@ -1,5 +1,17 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.10.0 — 09/12/2026 — Questions juridiques, échéances de l’enquête sur l’accueil
+
+- Nouvel onglet **« Questions juridiques »** (« Outils du commissaire ») :
+  - première analyse d’une question par l’**IA locale** (réponse brève, analyse, textes et jurisprudence cités, points à vérifier, recherches proposées), avec un avertissement constant : **à vérifier sur Légifrance** ;
+  - refus d’une question qui contient visiblement un nom, un téléphone ou un courriel ;
+  - liens de recherche **Légifrance** et **jurisprudence administrative** ;
+  - **textes de référence** (enquête publique, participation du public, L.181-10-1, CRPA, RGPD, archives) ;
+  - **cas vécus** de la compagnie lisibles dans le kit ;
+  - questions conservées sur le poste, export en Markdown.
+- **Accueil** : nouvelles cartes **« Prochaines échéances »** (procès-verbal de synthèse à 8 jours, rapport à 30 jours après la clôture, d’après la fiche de l’enquête), **« Outils du commissaire »** et **« Nouveautés »**.
+- Guide d’usage : nouveau § 12.
+
 ## 3.9.0 — 09/12/2026 — Réunions publiques : enregistrer, transcrire sur le poste, analyser
 
 - Nouvel onglet **« Réunions publiques »** (barre de gauche, « Outils du commissaire »), en quatre étapes :

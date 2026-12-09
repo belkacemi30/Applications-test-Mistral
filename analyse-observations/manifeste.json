@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.9.0",
+ "version": "3.10.0",
  "date": "2026-12-09",
- "nouveautes": "- Nouvel onglet **« Réunions publiques »** (barre de gauche, « Outils du commissaire »), en quatre étapes :\n  1. **Préparer** : date, lieu, participants, texte d’**annonce** à lire au public (modèle issu du cas vécu n° 1), case « annonce lue » ;\n  2. **Enregistrer** sur le poste (compteur, niveau du micro, pause, mention **● REC** dans la barre de gauche, écran maintenu allumé), ou **ouvrir un fichier audio** de dictaphone ; enregistrement du fichier audio dans le dossier de votre choix ;\n  3. **Transcrire sur le poste** avec Whisper (whisper.cpp, ou moteur local compatible OpenAI), par parties de 5 minutes, avec jauge et **reprise** après interruption ; phrases parasites de Whisper filtrées ; import possible d’une transcription .txt, .srt ou .vtt ;\n  4. **Découper** en interventions (qui parle, nom déclaré, à verser ou non) et **verser au dossier** : les interventions du public deviennent des observations (`RP-AAAAMMJJ-nn`, provenance « Réunion publique (oral) ») qui passent par l’anonymisation puis le dépouillement.\n- **Le son ne quitte jamais le poste** : il reste en mémoire jusqu’à ce que vous l’enregistriez ; toute adresse de moteur de transcription qui n’est pas sur ce poste est refusée, même si une IA externe est autorisée.\n- Guide d’usage : nouveau § 11 (déroulé et installation du moteur de transcription).",
+ "nouveautes": "- Nouvel onglet **« Questions juridiques »** (« Outils du commissaire ») :\n  - première analyse d’une question par l’**IA locale** (réponse brève, analyse, textes et jurisprudence cités, points à vérifier, recherches proposées), avec un avertissement constant : **à vérifier sur Légifrance** ;\n  - refus d’une question qui contient visiblement un nom, un téléphone ou un courriel ;\n  - liens de recherche **Légifrance** et **jurisprudence administrative** ;\n  - **textes de référence** (enquête publique, participation du public, L.181-10-1, CRPA, RGPD, archives) ;\n  - **cas vécus** de la compagnie lisibles dans le kit ;\n  - questions conservées sur le poste, export en Markdown.\n- **Accueil** : nouvelles cartes **« Prochaines échéances »** (procès-verbal de synthèse à 8 jours, rapport à 30 jours après la clôture, d’après la fiche de l’enquête), **« Outils du commissaire »** et **« Nouveautés »**.\n- Guide d’usage : nouveau § 12.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "0fae5c153f48e14ff5c31944ba4ce31413e0df14aa5966851f921ff5c2c97013",
-   "taille": 21965
+   "sha256": "2c51188ad66ebd883951c612aef0c5236aaed783418fe65fb6e49de8f35eed85",
+   "taille": 23050
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "5c0f9e710d6f59bb59980444f3dc58886fc564a0a2d8a1d534d3296be2c67da8",
-   "taille": 6
+   "sha256": "ac67a8a961ce1353733aeef7762757f3f3b28d1f4ef1bf97369f3b5a329b3b4b",
+   "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "57ee7a822204cd5598bcb9439e8699cb580dbd32dca3e5d63649223ed9d396e3",
-   "taille": 65849
+   "sha256": "0055ede2210440b102e6b50b4c2b64fb9258a966573bcdd63c557b3a1cb2aae6",
+   "taille": 70579
   },
   {
    "source": "styles.css",
@@ -62,8 +62,8 @@
   {
    "source": "styles-kit.css",
    "cible": "application/styles-kit.css",
-   "sha256": "ea3743084d24d00573433140ef8e84e9fc2962e4fc1bf3ad190839273bc980cc",
-   "taille": 25619
+   "sha256": "04daaefee6d53bbbc1762fe23d2259e3e884a1f194be6c87847a8dc1c6f850e6",
+   "taille": 27923
   },
   {
    "source": "app.js",
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "5c0f9e710d6f59bb59980444f3dc58886fc564a0a2d8a1d534d3296be2c67da8",
-   "taille": 6
+   "sha256": "ac67a8a961ce1353733aeef7762757f3f3b28d1f4ef1bf97369f3b5a329b3b4b",
+   "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "0fae5c153f48e14ff5c31944ba4ce31413e0df14aa5966851f921ff5c2c97013",
-   "taille": 21965
+   "sha256": "2c51188ad66ebd883951c612aef0c5236aaed783418fe65fb6e49de8f35eed85",
+   "taille": 23050
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -126,10 +126,16 @@
    "taille": 28449
   },
   {
+   "source": "js/juridique.js",
+   "cible": "application/js/juridique.js",
+   "sha256": "901223cfd309375e93ad610ec562a70cd8b2803224fb01c849630eff9c5204d2",
+   "taille": 15889
+  },
+  {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "9ad2f11f80f6800354a30f37a9c2dab150abe322b58751e9820413b2378bfb56",
-   "taille": 130994
+   "sha256": "64aa53708c5057ab1b90d987e5a86ccbc5df6f9aafc07ceb19e2ff7853b1aed5",
+   "taille": 134010
   },
   {
    "source": "js/markdown.js",
@@ -158,8 +164,8 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "d3d124c3e0acbcd615937d63ca0da8820e3b25bae75bce23056021f522e33d9e",
-   "taille": 271
+   "sha256": "ea7eacda72c18516ca185899dfeef434465d8dbd6784153c806f9aa4f7b2490b",
+   "taille": 272
   },
   {
    "source": "registre/observations.js",
@@ -278,8 +284,8 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "9e92ec541188b2d754b845c7f4d5603cf535018e19aa619fa08cb00d5b8efab2",
-   "taille": 488732
+   "sha256": "a60cb695b15ab9dfad279ae1a1e57791a727492161f235355c7064e3b626867d",
+   "taille": 488736
   },
   {
    "source": "docs/GRILLE_MODELES.md",
@@ -290,8 +296,8 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "f4b42a8750587477db35567c2f50fc182b8555469b218cc6ce2a0133c6a9b743",
-   "taille": 517340
+   "sha256": "4121599ab478e5837c8a45ee1c1c00628185fc077f0ef34dd5863ba6f09a086b",
+   "taille": 517344
   },
   {
    "source": "docs/GUIDE_INSTALLATION.md",
@@ -302,14 +308,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "4cb2d23d7c78c0d6046294dd5ea2d4155879d0327e93a6f8a08efe3031eb20db",
-   "taille": 536278
+   "sha256": "bf1bed2ca5052faa219f659f286ccade0eeb7ea685c5d9c42903bef8740e9435",
+   "taille": 539124
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "9037fbc84612e9e957b49ec26a91a68266659835dd718edc15bd11b867ed7930",
-   "taille": 33032
+   "sha256": "8eb782d6afbef6795715147ee4c7b9fe72ecef2a111b3ac0222faaa6622872fa",
+   "taille": 35374
   },
   {
    "source": "docs/imprimer.js",
@@ -362,8 +368,8 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "72f413b7364c70f9f403dfdeeb8163fc56ca1f33ea3153bf048aa81cedff0212",
-   "taille": 490916
+   "sha256": "2cc9481225969e222d444aa9c25f6208c5ea6f669121c12957ccbf28a65c960b",
+   "taille": 490920
   },
   {
    "source": "docs/RAPPORT_ANONYMISATION.md",
