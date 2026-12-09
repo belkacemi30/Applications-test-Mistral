@@ -75,7 +75,8 @@
       texte: "",
       progression: null,
       interventions: [],
-      versees: []
+      versees: [],
+      compteRendu: ""
     };
     etat.reunions.push(r);
     etat.courante = r.id;
@@ -119,6 +120,8 @@
     $("reu-annonce").value = r.annonce || "";
     $("reu-annonce-lue").checked = Boolean(r.annonceLue);
     $("reu-texte").value = r.texte || "";
+    $("reu-cr").value = r.compteRendu || "";
+    etatCR("");
     rendreInterventions();
     if (r.progression && r.progression.fait < r.progression.total)
       etatTranscription("Transcription interrompue à " + r.progression.fait + " / " + r.progression.total + " parties : rouvrez le même son et relancez, elle reprendra là.", "retour-erreur");
@@ -754,6 +757,147 @@
     }
   });
 
+  /* ---------- Projet de compte rendu (IA locale, par tranches) ---------- */
+  const CONSIGNE_CR =
+    "Tu aides un commissaire enquêteur à rédiger le compte rendu d'une réunion publique, à partir d'un extrait de transcription. " +
+    "Chaque ligne indique l'horodatage, le rôle de l'intervenant et, s'il s'est présenté, son nom déclaré. " +
+    "Règles : style neutre et factuel, au passé ; résume, ne cite pas mot à mot ; ne nomme une personne QUE si son nom figure comme « nom déclaré » " +
+    "(sinon écris « un participant ») ; n'invente rien ; ignore les échanges sans rapport avec le projet. " +
+    "Mets dans « echanges » CHAQUE intervention du public (question, avis ou demande), même restée sans réponse (« reponse » vide). " +
+    'Réponds UNIQUEMENT par un objet JSON : {"sujets":[{"theme":"thème court","resume":"une ou deux phrases"}],' +
+    '"echanges":[{"horodatage":"hh:mm:ss","intervenant":"un participant ou nom déclaré","question":"intervention du public résumée",' +
+    '"reponse":"réponse du maître d\'ouvrage ou du commissaire enquêteur, résumée, ou chaîne vide"}],"autres":["autre point notable"]}';
+  let crEnCours = null;
+  function lignesPourCR(r) {
+    const its = r.interventions.length ? r.interventions : decouper(r.texte || "");
+    const libelle = Object.fromEntries(ROLES.map((x) => [x.id, x.libelle]));
+    return its.map((it) => "[" + horodatage(it.debut || 0) + "] " + libelle[it.role] + (it.auteur ? " — nom déclaré : " + it.auteur : "") + " : " + it.texte);
+  }
+  function tranches(lignes, max) {
+    const res = [];
+    let cour = "";
+    for (const l of lignes) {
+      if (cour && cour.length + l.length > max) {
+        res.push(cour);
+        cour = "";
+      }
+      cour += (cour ? "\n" : "") + l.slice(0, max);
+    }
+    if (cour) res.push(cour);
+    return res;
+  }
+  function assemblerCR(r, parts) {
+    const quand = dateLisible(r.date) || "[date]";
+    const L = ["# Compte rendu de la réunion publique du " + quand + (r.lieu ? " — " + r.lieu : ""), ""];
+    L.push("> Projet établi à partir de l’enregistrement sonore de la réunion, avec l’aide d’une IA locale. À relire et compléter par le commissaire enquêteur.", "");
+    L.push("## 1. Organisation de la réunion", "");
+    L.push("- Date et lieu : " + quand + (r.heure ? " à " + r.heure.replace(":", " h ") : "") + (r.lieu ? ", " + r.lieu : "") + ".");
+    if (r.participants) L.push("- Participants : environ " + r.participants + " personnes.");
+    if (r.duree) L.push("- Durée enregistrée : " + horodatage(r.duree) + ".");
+    L.push("- Présents pour le maître d’ouvrage et les services : [à compléter].");
+    if (r.annonceLue)
+      L.push("- En ouverture, le commissaire enquêteur a annoncé l’enregistrement sonore de la réunion, dans le seul but d’en établir un compte rendu fidèle, et indiqué que les personnes qui le souhaitaient n’étaient pas tenues de se présenter avant de prendre la parole.");
+    L.push("");
+    const themes = new Map();
+    for (const p of parts) for (const s of p.sujets || []) {
+      const cle = String(s.theme || "").trim();
+      if (!cle) continue;
+      const k = cle.toLowerCase();
+      if (!themes.has(k)) themes.set(k, { theme: cle, resumes: [] });
+      if (s.resume) themes.get(k).resumes.push(String(s.resume).trim());
+    }
+    L.push("## 2. Thèmes abordés", "");
+    if (themes.size) for (const t of themes.values()) L.push("- **" + t.theme + "** : " + t.resumes.join(" "));
+    else L.push("- [à compléter]");
+    L.push("");
+    L.push("## 3. Questions et observations du public, réponses apportées", "");
+    const echanges = parts.flatMap((p) => p.echanges || []).filter((e) => e && e.question);
+    if (echanges.length)
+      echanges.forEach((e, i) => {
+        L.push((i + 1) + ". " + (e.horodatage ? "(" + e.horodatage + ") " : "") + (e.intervenant && !/^un participant$/i.test(e.intervenant) ? e.intervenant : "Un participant") + " : " + String(e.question).trim());
+        if (e.reponse) L.push("   - Réponse : " + String(e.reponse).trim());
+      });
+    else L.push("[à compléter]");
+    L.push("");
+    const autres = parts.flatMap((p) => p.autres || []).filter(Boolean);
+    if (autres.length) {
+      L.push("## 4. Autres points", "");
+      autres.forEach((a) => L.push("- " + a));
+      L.push("");
+    }
+    L.push("## " + (autres.length ? "5" : "4") + ". Clôture", "");
+    L.push("Le commissaire enquêteur a clos la réunion à [heure] et annoncé la fin de l’enregistrement.", "");
+    L.push("Fait à [lieu], le [date]. Le commissaire enquêteur, [nom].");
+    return L.join("\n");
+  }
+  $("reu-cr").addEventListener("input", () => {
+    courante().compteRendu = $("reu-cr").value;
+    sauver();
+    majBoutons();
+  });
+  function etatCR(t, c) {
+    $("reu-cr-etat").textContent = t;
+    $("reu-cr-etat").className = "retour " + (c || "");
+  }
+  $("reu-cr-rediger").addEventListener("click", async () => {
+    if (crEnCours) return crEnCours.abort();
+    const r = courante();
+    if (!(r.texte || "").trim()) return K().toast("Pas encore de transcription (étape 3)");
+    const IA = window.AnalyseIA;
+    if (!IA || !IA.ollamaPret || !IA.ollamaPret()) return etatCR("L’IA locale n’est pas prête : vérifiez « Votre IA locale » sur l’Accueil.", "retour-erreur");
+    if ((r.compteRendu || "").trim()) {
+      const ok = await K().confirmer({ titre: "Remplacer le projet", texte: "Un projet de compte rendu existe déjà (avec vos corrections éventuelles). Le remplacer ?", bouton: "Remplacer" });
+      if (!ok) return;
+    }
+    const blocs = tranches(lignesPourCR(r), 7000);
+    crEnCours = new AbortController();
+    $("reu-cr-rediger").textContent = "Interrompre";
+    const parts = [];
+    try {
+      for (let i = 0; i < blocs.length; i++) {
+        etatCR("Rédaction par l’IA locale : partie " + (i + 1) + " / " + blocs.length + "… (une à quelques minutes par partie)");
+        parts.push(
+          await IA.appelLocal(
+            [
+              { role: "system", content: CONSIGNE_CR },
+              { role: "user", content: "Extrait " + (i + 1) + " / " + blocs.length + " de la transcription :\n" + blocs[i] }
+            ],
+            { maxTokens: 2500, signal: crEnCours.signal }
+          )
+        );
+      }
+      r.compteRendu = assemblerCR(r, parts);
+      $("reu-cr").value = r.compteRendu;
+      sauver();
+      etatCR("✓ Projet rédigé. Relisez-le : vérifiez les réponses attribuées au maître d’ouvrage et complétez les mentions [à compléter].", "retour-ok");
+    } catch (e) {
+      etatCR(e.name === "AbortError" ? "Rédaction interrompue." : "✗ Rédaction impossible : " + e.message, "retour-erreur");
+    } finally {
+      crEnCours = null;
+      $("reu-cr-rediger").textContent = "Rédiger un projet de compte rendu (IA locale)";
+      majBoutons();
+    }
+  });
+  function nomCR(ext) {
+    const r = courante();
+    return "compte-rendu-reunion-publique-" + (r.date || "sans-date") + "." + ext;
+  }
+  $("reu-cr-texte").addEventListener("click", () => K().telecharger(nomCR("md"), courante().compteRendu || "", "text/markdown;charset=utf-8"));
+  $("reu-cr-word").addEventListener("click", async () => {
+    try {
+      if (!window.ExportDOCX || !window.Markdown) throw new Error("module Word indisponible");
+      const div = document.createElement("div");
+      window.Markdown.rendre(courante().compteRendu || "", div, {});
+      const titre = (div.querySelector("h1") || {}).textContent || "Compte rendu de réunion publique";
+      const echap = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const html = "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>" + echap(titre) + "</title></head><body>" + div.innerHTML + "</body></html>";
+      const octets = await window.ExportDOCX.versDOCX(html, {});
+      K().telecharger(nomCR("docx"), new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+    } catch (e) {
+      K().toast("Export Word impossible : " + e.message);
+    }
+  });
+
   /* ---------- État des boutons ---------- */
   function majBoutons() {
     const local = K() && K().estLocal();
@@ -769,6 +913,9 @@
     $("reu-jauge-bloc").hidden = !transcriptionEnCours && !(courante() && courante().progression);
     const r = courante();
     $("reu-verser").disabled = !r || !r.interventions.some((it) => it.verser);
+    const cr = Boolean(r && (r.compteRendu || "").trim());
+    $("reu-cr-word").disabled = !cr;
+    $("reu-cr-texte").disabled = !cr;
   }
 
   async function afficher() {
@@ -792,5 +939,5 @@
     majBoutons();
   }
 
-  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage } };
+  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches } };
 })();

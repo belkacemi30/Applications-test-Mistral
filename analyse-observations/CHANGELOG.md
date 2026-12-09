@@ -1,5 +1,12 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.12.0 — 09/12/2026 — Réunions publiques : projet de compte rendu par l’IA locale
+
+- Onglet « Réunions publiques », nouvelle étape **5. Préparer le compte rendu** : l’IA **locale** lit la transcription corrigée (par tranches, quelle que soit la durée de la réunion) et rédige un **projet** structuré — organisation de la réunion (avec la mention de l’annonce d’enregistrement), thèmes abordés, questions et observations du public avec les réponses apportées, autres points, clôture.
+- Seules les personnes dont le commissaire enquêteur a noté le **nom déclaré** sont nommées ; les autres restent « un participant ».
+- Projet modifiable, conservé sur le poste, téléchargeable en **Word (.docx)** ou en texte (.md).
+- Guide d’usage, § 11 : étape 5.
+
 ## 3.11.0 — 09/12/2026 — Territoire du projet : cartes, urbanisme, risques, avis
 
 - Nouvel onglet **« Territoire »** (« Outils du commissaire ») : à partir de la commune (proposée d’après l’objet de l’enquête) et, si vous les avez, des coordonnées du site, ouverture en un clic de **cartes.gouv.fr** (photographie aérienne et parcelles, centrées sur le site ; le Géoportail a fermé), du **Géoportail de l’urbanisme** (PLU, servitudes, centré sur le site), de **projets-environnement.gouv.fr** (études d’impact et avis de l’autorité environnementale de la commune), de la **MRAe**, de **Géorisques**, de **cadastre.gouv.fr** et de **data.gouv.fr**.

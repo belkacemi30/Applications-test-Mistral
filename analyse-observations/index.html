@@ -895,6 +895,25 @@
           l’étape <strong>1 Anonymiser</strong> : les noms cités sont retirés comme dans les observations écrites.
         </p>
       </section>
+
+      <section class="carte" aria-labelledby="titre-reu-cr">
+        <h2 id="titre-reu-cr"><span class="numero-etape">5</span> Préparer le compte rendu</h2>
+        <p>
+          L’IA <strong>locale</strong> rédige un <strong>projet</strong> de compte rendu à partir de la transcription corrigée (et du découpage, s’il est fait) :
+          organisation de la réunion, thèmes abordés, questions du public et réponses apportées. Elle ne nomme que les personnes dont vous avez
+          noté le « nom déclaré » ; les autres restent « un participant ».
+        </p>
+        <div class="boutons">
+          <button type="button" class="principal" id="reu-cr-rediger">Rédiger un projet de compte rendu (IA locale)</button>
+          <button type="button" class="doux" id="reu-cr-word" disabled>Télécharger en Word (.docx)</button>
+          <button type="button" class="doux" id="reu-cr-texte" disabled>Télécharger le texte (.md)</button>
+        </div>
+        <p class="retour" id="reu-cr-etat" role="status"></p>
+        <div class="champ">
+          <label for="reu-cr">Projet de compte rendu <span class="aide">— relisez-le et complétez-le : vous en êtes l’auteur</span></label>
+          <textarea id="reu-cr" rows="14"></textarea>
+        </div>
+      </section>
     </section>
 
     <section id="panneau-juridique" role="tabpanel" aria-labelledby="onglet-juridique" class="panneau" hidden>

@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.11.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.12.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -202,7 +202,7 @@ Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donn
 
 > **La voix est une donnée personnelle.** Le son reste sur votre ordinateur : pas de messagerie, pas de service en ligne, pas d’IA externe. Le kit **refuse** tout moteur de transcription qui n’est pas installé sur ce poste, même si une IA externe est autorisée pour l’analyse. L’enregistrement ne se met pas en ligne (voir le cas vécu n° 1, `docs/cas-vecus/`).
 
-**Le déroulé, en quatre étapes (onglet « Réunions publiques ») :**
+**Le déroulé, en cinq étapes (onglet « Réunions publiques ») :**
 
 1. **Préparer** : date, heure, lieu. Complétez le texte d’**annonce** (contact de l’autorité organisatrice), lisez-le en ouvrant la réunion et cochez « L’annonce a été lue ». Annoncez aussi la **fin** de l’enregistrement.
 2. **Enregistrer** : « ● Démarrer l’enregistrement ». Le navigateur demande l’accès au micro : acceptez. Un compteur et un indicateur de niveau s’affichent ; la mention **● REC** reste visible dans la barre de gauche, même si vous changez d’onglet. « Pause » n’enregistre pas la pause. Après « ■ Arrêter », cliquez **tout de suite** sur « Enregistrer le fichier audio sur ce poste… » : jusque-là, le son n’est qu’en mémoire.
@@ -210,6 +210,7 @@ Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donn
    - Conseils : micro près des intervenants ou relié à la sono, ordinateur sur secteur, un dictaphone en secours.
 3. **Transcrire** : « Transcrire l’enregistrement ». Le son est transcrit **par parties de 5 minutes** par le moteur installé sur ce poste ; une jauge suit l’avancement. Si la transcription s’interrompt, relancez-la : elle reprend là où elle s’est arrêtée. Le texte arrive par paragraphes horodatés (une pause de 2 secondes ou plus ouvre un nouveau paragraphe). **Relisez et corrigez** : une ligne vide sépare deux interventions. Vous pouvez aussi importer une transcription faite par un autre logiciel du poste (.txt, .srt, .vtt).
 4. **Verser au dossier** : « Découper la transcription en interventions ». Pour chacune, indiquez qui parle (public, maître d’ouvrage, commissaire enquêteur, autre), le nom déclaré si la personne s’est présentée, et cochez celles à verser (par défaut : les interventions du public). « Verser au dossier » les ajoute comme des observations (provenance « Réunion publique (oral) », références `RP-AAAAMMJJ-nn`). Elles passent ensuite par **1 Anonymiser**, puis **2 Dépouiller**, comme les observations écrites.
+5. **Préparer le compte rendu** : « Rédiger un projet de compte rendu (IA locale) ». L’IA de votre ordinateur lit la transcription corrigée par tranches et propose : organisation de la réunion, thèmes abordés, questions et observations du public avec les réponses apportées, autres points, clôture. Elle ne nomme que les personnes dont vous avez noté le **nom déclaré** ; les autres restent « un participant ». **Relisez** (en particulier les réponses attribuées au maître d’ouvrage), complétez les mentions [à compléter], puis téléchargez en **Word** ou en texte. Vous restez l’auteur du compte rendu.
 
 **Installer le moteur de transcription (Whisper, sur ce poste) :**
 
