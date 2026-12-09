@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.8.1",
+ "version": "3.9.0",
  "date": "2026-12-09",
- "nouveautes": "- Le grand bandeau (photo d’Alès, logo IAlès, titre) reste affiché sur **chaque onglet**, plus seulement sur l’Accueil : c’est plus agréable. Sur les pages de travail, il est un peu moins haut, car aucune carte n’y est posée.",
+ "nouveautes": "- Nouvel onglet **« Réunions publiques »** (barre de gauche, « Outils du commissaire »), en quatre étapes :\n  1. **Préparer** : date, lieu, participants, texte d’**annonce** à lire au public (modèle issu du cas vécu n° 1), case « annonce lue » ;\n  2. **Enregistrer** sur le poste (compteur, niveau du micro, pause, mention **● REC** dans la barre de gauche, écran maintenu allumé), ou **ouvrir un fichier audio** de dictaphone ; enregistrement du fichier audio dans le dossier de votre choix ;\n  3. **Transcrire sur le poste** avec Whisper (whisper.cpp, ou moteur local compatible OpenAI), par parties de 5 minutes, avec jauge et **reprise** après interruption ; phrases parasites de Whisper filtrées ; import possible d’une transcription .txt, .srt ou .vtt ;\n  4. **Découper** en interventions (qui parle, nom déclaré, à verser ou non) et **verser au dossier** : les interventions du public deviennent des observations (`RP-AAAAMMJJ-nn`, provenance « Réunion publique (oral) ») qui passent par l’anonymisation puis le dépouillement.\n- **Le son ne quitte jamais le poste** : il reste en mémoire jusqu’à ce que vous l’enregistriez ; toute adresse de moteur de transcription qui n’est pas sur ce poste est refusée, même si une IA externe est autorisée.\n- Guide d’usage : nouveau § 11 (déroulé et installation du moteur de transcription).",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "574c85bb9ff4618af53afb2b0d3e193e145ee966ee8156f281f188bdc27b3bf3",
-   "taille": 20481
+   "sha256": "0fae5c153f48e14ff5c31944ba4ce31413e0df14aa5966851f921ff5c2c97013",
+   "taille": 21965
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "8366b0a6a2bd18fbaf821765e4908b8408fbafe3ba962e7d6b32b8b9e0486254",
+   "sha256": "5c0f9e710d6f59bb59980444f3dc58886fc564a0a2d8a1d534d3296be2c67da8",
    "taille": 6
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "d6ea71c889cf019b6cae504128b3b72f56fab2a0c7551523acfc9029ac45a13c",
-   "taille": 57447
+   "sha256": "57ee7a822204cd5598bcb9439e8699cb580dbd32dca3e5d63649223ed9d396e3",
+   "taille": 65849
   },
   {
    "source": "styles.css",
@@ -62,8 +62,8 @@
   {
    "source": "styles-kit.css",
    "cible": "application/styles-kit.css",
-   "sha256": "3f0cead722ed2e1d684d74a1b35d525f5b8f575949d031c6ab6fdebc4b1aa306",
-   "taille": 23218
+   "sha256": "ea3743084d24d00573433140ef8e84e9fc2962e4fc1bf3ad190839273bc980cc",
+   "taille": 25619
   },
   {
    "source": "app.js",
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "8366b0a6a2bd18fbaf821765e4908b8408fbafe3ba962e7d6b32b8b9e0486254",
+   "sha256": "5c0f9e710d6f59bb59980444f3dc58886fc564a0a2d8a1d534d3296be2c67da8",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "574c85bb9ff4618af53afb2b0d3e193e145ee966ee8156f281f188bdc27b3bf3",
-   "taille": 20481
+   "sha256": "0fae5c153f48e14ff5c31944ba4ce31413e0df14aa5966851f921ff5c2c97013",
+   "taille": 21965
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -128,8 +128,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "87833372da08c3a659ea30429951de09f98c5393034fd8a6108fe4b8bd34a01b",
-   "taille": 129849
+   "sha256": "9ad2f11f80f6800354a30f37a9c2dab150abe322b58751e9820413b2378bfb56",
+   "taille": 130994
   },
   {
    "source": "js/markdown.js",
@@ -144,6 +144,12 @@
    "taille": 74858
   },
   {
+   "source": "js/reunions.js",
+   "cible": "application/js/reunions.js",
+   "sha256": "c945b44e2582812734e6da6d1dba8732356f7e06b8fefdff98d07bf457bc468a",
+   "taille": 34311
+  },
+  {
    "source": "js/theme.js",
    "cible": "application/js/theme.js",
    "sha256": "d9069e47a4024cb2e55c29cd7a5912182be178c77ba9634fb3da88b7a4308ba8",
@@ -152,7 +158,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "6feaa14f369e40425204a010a03136956ab1bfd559388e731e328be545bfcdb3",
+   "sha256": "d3d124c3e0acbcd615937d63ca0da8820e3b25bae75bce23056021f522e33d9e",
    "taille": 271
   },
   {
@@ -272,7 +278,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "aa3dce15e9be0de0cecb0a92442c1af50e5084c5c3e44f0a99575ddc454fa740",
+   "sha256": "9e92ec541188b2d754b845c7f4d5603cf535018e19aa619fa08cb00d5b8efab2",
    "taille": 488732
   },
   {
@@ -284,7 +290,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "6422d81c6a149c3b28f0c02f3fab05ec4700daca3cd58387bb4584e489423ab8",
+   "sha256": "f4b42a8750587477db35567c2f50fc182b8555469b218cc6ce2a0133c6a9b743",
    "taille": 517340
   },
   {
@@ -296,14 +302,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "8c93415871d60e52ac2a8ac6bc80ad185742435c3889246e2292de4b45fa81a8",
-   "taille": 530804
+   "sha256": "4cb2d23d7c78c0d6046294dd5ea2d4155879d0327e93a6f8a08efe3031eb20db",
+   "taille": 536278
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "c51f632f2b762fec3b9660185cb6a033a8e72ee4beacead958561289721e1f23",
-   "taille": 28429
+   "sha256": "9037fbc84612e9e957b49ec26a91a68266659835dd718edc15bd11b867ed7930",
+   "taille": 33032
   },
   {
    "source": "docs/imprimer.js",
@@ -356,7 +362,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "a964d9629638d8297bfdb47c1caba1dbb00867a00d36014801757a4421b81fb0",
+   "sha256": "72f413b7364c70f9f403dfdeeb8163fc56ca1f33ea3153bf048aa81cedff0212",
    "taille": 490916
   },
   {

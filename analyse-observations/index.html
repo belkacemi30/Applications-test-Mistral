@@ -52,6 +52,8 @@
         <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
         <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
         <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
+        <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
+        <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Aide</span>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
@@ -757,6 +759,121 @@
     </section>
 
     <!-- ============================ GUIDE D’USAGE ============================ -->
+    <section id="panneau-reunions" role="tabpanel" aria-labelledby="onglet-reunions" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-reunions">
+        <div class="carte-entete">
+          <h2 id="titre-reunions">Réunions publiques : enregistrer, transcrire, analyser</h2>
+          <span class="badge badge-neutre-clair" id="reu-indicateur" role="status">Son conservé sur ce poste</span>
+        </div>
+        <p>
+          Enregistrez la réunion <strong>sur cet ordinateur</strong>, transcrivez-la <strong>sur cet ordinateur</strong>, puis versez les interventions
+          du public dans votre dossier : elles sont <strong>anonymisées ou pseudonymisées</strong> et dépouillées comme les observations écrites.
+        </p>
+        <div class="encadre-alerte" role="note">
+          <strong>La voix est une donnée personnelle.</strong> Le fichier audio ne quitte jamais ce poste : pas de messagerie, pas de service en ligne,
+          pas d’IA externe (le kit refuse tout moteur de transcription qui n’est pas sur cet ordinateur). Il ne se met pas en ligne. Remettez-le à
+          l’autorité organisatrice avec votre rapport.
+        </div>
+        <div class="reu-barre">
+          <div class="champ">
+            <label for="reu-choix">Réunion</label>
+            <select id="reu-choix"></select>
+          </div>
+          <div class="boutons">
+            <button type="button" class="doux" id="reu-nouvelle">+ Nouvelle réunion</button>
+            <button type="button" class="doux danger" id="reu-supprimer">Supprimer cette réunion</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-reu-fiche">
+        <h2 id="titre-reu-fiche"><span class="numero-etape">1</span> Préparer la réunion</h2>
+        <div class="grille-champs">
+          <div class="champ"><label for="reu-date">Date</label><input type="date" id="reu-date"></div>
+          <div class="champ"><label for="reu-heure">Heure de début</label><input type="time" id="reu-heure"></div>
+          <div class="champ"><label for="reu-lieu">Lieu</label><input type="text" id="reu-lieu" placeholder="Ex. : salle des fêtes de …"></div>
+          <div class="champ"><label for="reu-participants">Participants (environ)</label><input type="number" id="reu-participants" min="0" step="1"></div>
+        </div>
+        <div class="champ">
+          <label for="reu-annonce">Annonce à lire en début de réunion</label>
+          <textarea id="reu-annonce" rows="4"></textarea>
+          <p class="aide">Complétez le contact de l’autorité organisatrice. Annoncez aussi la <strong>fin</strong> de l’enregistrement. Voir le cas vécu n° 1 (guide d’usage).</p>
+        </div>
+        <label class="case"><input type="checkbox" id="reu-annonce-lue"> L’annonce a été lue en début de réunion</label>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-reu-son">
+        <h2 id="titre-reu-son"><span class="numero-etape">2</span> Enregistrer (ou ouvrir un fichier audio)</h2>
+        <div class="reu-enregistreur">
+          <div class="reu-compteur" id="reu-compteur" aria-live="off">00:00:00</div>
+          <div class="reu-niveau" aria-hidden="true"><span id="reu-niveau"></span></div>
+          <div class="boutons">
+            <button type="button" class="principal" id="reu-demarrer">● Démarrer l’enregistrement</button>
+            <button type="button" class="doux" id="reu-pause" disabled>❚❚ Pause</button>
+            <button type="button" class="doux" id="reu-arreter" disabled>■ Arrêter</button>
+            <button type="button" class="doux" id="reu-ouvrir">Ouvrir un fichier audio…</button>
+            <input type="file" id="reu-fichier" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.opus" hidden>
+          </div>
+        </div>
+        <p class="retour" id="reu-etat-son" role="status"></p>
+        <div id="reu-lecteur-bloc" hidden>
+          <audio id="reu-lecteur" controls preload="metadata"></audio>
+          <div class="boutons">
+            <button type="button" class="doux" id="reu-sauver-audio">Enregistrer le fichier audio sur ce poste…</button>
+          </div>
+        </div>
+        <p class="aide">
+          Conseils : micro posé près des intervenants (ou relié à la sono), ordinateur branché sur secteur, et un dictaphone en secours.
+          Le fichier audio n’est conservé qu’en mémoire tant que vous ne l’avez pas enregistré sur le poste : faites-le dès la fin de la réunion.
+        </p>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-reu-transcription">
+        <h2 id="titre-reu-transcription"><span class="numero-etape">3</span> Transcrire sur ce poste</h2>
+        <details class="reu-reglages">
+          <summary>Moteur de transcription local (Whisper)</summary>
+          <div class="grille-champs">
+            <div class="champ">
+              <label for="reu-moteur-type">Type de moteur</label>
+              <select id="reu-moteur-type">
+                <option value="whispercpp">whisper.cpp (whisper-server)</option>
+                <option value="openai">Compatible OpenAI, local (faster-whisper, Speaches…)</option>
+              </select>
+            </div>
+            <div class="champ"><label for="reu-moteur-url">Adresse (sur ce poste uniquement)</label><input type="text" id="reu-moteur-url" spellcheck="false"></div>
+            <div class="champ"><label for="reu-moteur-modele">Modèle (moteur compatible OpenAI)</label><input type="text" id="reu-moteur-modele" spellcheck="false" placeholder="Systran/faster-whisper-large-v3"></div>
+          </div>
+          <div class="boutons"><button type="button" class="doux" id="reu-moteur-tester">Tester le moteur</button></div>
+          <p class="aide">Installation : voir le guide d’usage, § « Réunions publiques ». Sans moteur, vous pouvez importer une transcription faite par un autre logiciel installé sur ce poste.</p>
+        </details>
+        <div class="boutons">
+          <button type="button" class="principal" id="reu-transcrire" disabled>Transcrire l’enregistrement</button>
+          <button type="button" class="doux" id="reu-transcrire-stop" hidden>Interrompre</button>
+          <button type="button" class="doux" id="reu-importer-texte">Importer une transcription (.txt, .srt, .vtt)…</button>
+          <input type="file" id="reu-fichier-texte" accept=".txt,.srt,.vtt,text/plain" hidden>
+        </div>
+        <div class="jauge reu-jauge" id="reu-jauge-bloc" hidden><span class="jauge-remplie" id="reu-jauge"></span></div>
+        <p class="retour" id="reu-etat-transcription" role="status"></p>
+        <div class="champ">
+          <label for="reu-texte">Transcription <span class="aide">— une ligne vide sépare deux interventions ; corrigez librement</span></label>
+          <textarea id="reu-texte" rows="12" spellcheck="true"></textarea>
+        </div>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-reu-interventions">
+        <h2 id="titre-reu-interventions"><span class="numero-etape">4</span> Interventions à verser au dossier</h2>
+        <div class="boutons"><button type="button" class="doux" id="reu-decouper">Découper la transcription en interventions</button></div>
+        <div id="reu-interventions"></div>
+        <div class="boutons">
+          <button type="button" class="principal" id="reu-verser" disabled>Verser au dossier pour anonymisation →</button>
+        </div>
+        <p class="aide">
+          Seules les interventions cochées sont versées, comme des observations (provenance « Réunion publique (oral) »). Elles passent ensuite par
+          l’étape <strong>1 Anonymiser</strong> : les noms cités sont retirés comme dans les observations écrites.
+        </p>
+      </section>
+    </section>
+
     <section id="panneau-guide" role="tabpanel" aria-labelledby="onglet-guide" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-video">
         <h2 id="titre-video">Vidéo de sensibilisation</h2>
@@ -844,5 +961,6 @@
   <script src="js/docx.js"></script>
   <script src="js/classeur.js"></script>
   <script src="js/kit.js"></script>
+  <script src="js/reunions.js"></script>
 </body>
 </html>

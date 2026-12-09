@@ -1,5 +1,15 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.9.0 — 09/12/2026 — Réunions publiques : enregistrer, transcrire sur le poste, analyser
+
+- Nouvel onglet **« Réunions publiques »** (barre de gauche, « Outils du commissaire »), en quatre étapes :
+  1. **Préparer** : date, lieu, participants, texte d’**annonce** à lire au public (modèle issu du cas vécu n° 1), case « annonce lue » ;
+  2. **Enregistrer** sur le poste (compteur, niveau du micro, pause, mention **● REC** dans la barre de gauche, écran maintenu allumé), ou **ouvrir un fichier audio** de dictaphone ; enregistrement du fichier audio dans le dossier de votre choix ;
+  3. **Transcrire sur le poste** avec Whisper (whisper.cpp, ou moteur local compatible OpenAI), par parties de 5 minutes, avec jauge et **reprise** après interruption ; phrases parasites de Whisper filtrées ; import possible d’une transcription .txt, .srt ou .vtt ;
+  4. **Découper** en interventions (qui parle, nom déclaré, à verser ou non) et **verser au dossier** : les interventions du public deviennent des observations (`RP-AAAAMMJJ-nn`, provenance « Réunion publique (oral) ») qui passent par l’anonymisation puis le dépouillement.
+- **Le son ne quitte jamais le poste** : il reste en mémoire jusqu’à ce que vous l’enregistriez ; toute adresse de moteur de transcription qui n’est pas sur ce poste est refusée, même si une IA externe est autorisée.
+- Guide d’usage : nouveau § 11 (déroulé et installation du moteur de transcription).
+
 ## 3.8.1 — 09/12/2026 — Le bandeau photo sur tous les onglets
 
 - Le grand bandeau (photo d’Alès, logo IAlès, titre) reste affiché sur **chaque onglet**, plus seulement sur l’Accueil : c’est plus agréable. Sur les pages de travail, il est un peu moins haut, car aucune carte n’y est posée.

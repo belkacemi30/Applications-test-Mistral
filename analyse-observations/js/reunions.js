@@ -1,0 +1,796 @@
+"use strict";
+/* =========================================================================
+ * Réunions publiques : enregistrement audio, transcription LOCALE, découpage
+ * en interventions, versement au dossier pour anonymisation.
+ *
+ * Règles :
+ *  - le son ne quitte jamais ce poste : il reste en mémoire, puis est enregistré
+ *    par le commissaire enquêteur dans un dossier de son choix ;
+ *  - la transcription n'utilise qu'un moteur installé sur ce poste (localhost) :
+ *    toute autre adresse est refusée, même si une IA externe est autorisée ;
+ *  - les interventions versées au dossier passent par l'anonymisation ou la
+ *    pseudonymisation, comme les observations écrites.
+ * ========================================================================= */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const K = () => window.Kit;
+  const FICHIER = "reunions.json";
+  const DUREE_PARTIE = 300; // secondes : le son est transcrit par parties de 5 minutes
+  const TAUX = 16000; // fréquence attendue par Whisper
+  const ANNONCE =
+    "Cette réunion est enregistrée (son uniquement) dans le seul but d’établir un compte rendu fidèle. " +
+    "L’enregistrement ne sera pas diffusé ni mis en ligne. Il sera remis à l’autorité organisatrice avec mon rapport, " +
+    "qui en décidera la conservation. Vous n’êtes pas tenus de vous présenter avant de prendre la parole. " +
+    "Pour toute question sur vos données : [contact de l’autorité organisatrice / DPO].";
+  const ROLES = [
+    { id: "public", libelle: "Public" },
+    { id: "mo", libelle: "Maître d’ouvrage" },
+    { id: "ce", libelle: "Commissaire enquêteur" },
+    { id: "autre", libelle: "Autre (élu, service…)" }
+  ];
+  // Phrases que Whisper « invente » sur les silences ou la musique.
+  const HALLUCINATIONS = /^(sous-titr(es|age)|merci d['’]avoir regardé|abonnez-vous|amara\.org|\.\.\.$)/i;
+
+  let etat = { reunions: [], courante: null };
+  let charge = false;
+  let minuterieSauvegarde = null;
+  // Son de la réunion courante : en mémoire uniquement.
+  const son = { complet: null, parties: [], nom: "", sauve: true };
+  let enreg = null;
+  let transcriptionEnCours = null;
+
+  /* ---------- Outils ---------- */
+  const deuxChiffres = (n) => String(n).padStart(2, "0");
+  function horodatage(s) {
+    s = Math.max(0, Math.round(s || 0));
+    return deuxChiffres(Math.floor(s / 3600)) + ":" + deuxChiffres(Math.floor((s % 3600) / 60)) + ":" + deuxChiffres(s % 60);
+  }
+  function dateLisible(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
+  }
+  function estAdresseLocale(u) {
+    try {
+      const url = new URL(u);
+      const h = url.hostname.replace(/^\[|\]$/g, "");
+      return /^https?:$/.test(url.protocol) && (h === "localhost" || h === "127.0.0.1" || h === "::1");
+    } catch (e) {
+      return false;
+    }
+  }
+  function courante() {
+    return etat.reunions.find((r) => r.id === etat.courante) || null;
+  }
+  function nouvelleReunion() {
+    const r = {
+      id: "r" + Date.now().toString(36),
+      date: new Date().toISOString().slice(0, 10),
+      heure: "",
+      lieu: "",
+      participants: "",
+      annonce: ANNONCE,
+      annonceLue: false,
+      duree: 0,
+      segments: [],
+      texte: "",
+      progression: null,
+      interventions: [],
+      versees: []
+    };
+    etat.reunions.push(r);
+    etat.courante = r.id;
+    return r;
+  }
+  function sauver() {
+    clearTimeout(minuterieSauvegarde);
+    minuterieSauvegarde = setTimeout(() => {
+      K()
+        .Stockage.ecrire(FICHIER, etat)
+        .catch((e) => K().toast("Réunions : " + e.message));
+    }, 400);
+  }
+  function etatSon(texte, classe) {
+    $("reu-etat-son").textContent = texte;
+    $("reu-etat-son").className = "retour " + (classe || "");
+  }
+  function etatTranscription(texte, classe) {
+    $("reu-etat-transcription").textContent = texte;
+    $("reu-etat-transcription").className = "retour " + (classe || "");
+  }
+
+  /* ---------- Fiche de la réunion ---------- */
+  function remplirChoix() {
+    const s = $("reu-choix");
+    s.textContent = "";
+    for (const r of etat.reunions) {
+      const o = document.createElement("option");
+      o.value = r.id;
+      o.textContent = (dateLisible(r.date) || "Date à préciser") + (r.lieu ? " — " + r.lieu : "") + (r.versees.length ? " (versée au dossier)" : "");
+      s.appendChild(o);
+    }
+    s.value = etat.courante;
+  }
+  function remplirFiche() {
+    const r = courante();
+    $("reu-date").value = r.date || "";
+    $("reu-heure").value = r.heure || "";
+    $("reu-lieu").value = r.lieu || "";
+    $("reu-participants").value = r.participants || "";
+    $("reu-annonce").value = r.annonce || "";
+    $("reu-annonce-lue").checked = Boolean(r.annonceLue);
+    $("reu-texte").value = r.texte || "";
+    rendreInterventions();
+    if (r.progression && r.progression.fait < r.progression.total)
+      etatTranscription("Transcription interrompue à " + r.progression.fait + " / " + r.progression.total + " parties : rouvrez le même son et relancez, elle reprendra là.", "retour-erreur");
+    else etatTranscription(r.segments.length ? "Transcription disponible (" + r.segments.length + " segments)." : "");
+  }
+  const CHAMPS = { "reu-date": "date", "reu-heure": "heure", "reu-lieu": "lieu", "reu-participants": "participants", "reu-annonce": "annonce" };
+  for (const [id, cle] of Object.entries(CHAMPS)) {
+    $(id).addEventListener("input", () => {
+      courante()[cle] = $(id).value;
+      sauver();
+      if (cle === "date" || cle === "lieu") remplirChoix();
+    });
+  }
+  $("reu-annonce-lue").addEventListener("change", () => {
+    courante().annonceLue = $("reu-annonce-lue").checked;
+    sauver();
+  });
+  $("reu-texte").addEventListener("input", () => {
+    courante().texte = $("reu-texte").value;
+    sauver();
+  });
+  $("reu-choix").addEventListener("change", async () => {
+    if (!(await quitterSon())) {
+      $("reu-choix").value = etat.courante;
+      return;
+    }
+    etat.courante = $("reu-choix").value;
+    sauver();
+    remplirFiche();
+    majBoutons();
+  });
+  $("reu-nouvelle").addEventListener("click", async () => {
+    if (!(await quitterSon())) return;
+    nouvelleReunion();
+    sauver();
+    remplirChoix();
+    remplirFiche();
+    majBoutons();
+  });
+  $("reu-supprimer").addEventListener("click", async () => {
+    if (enreg) return K().toast("Arrêtez d’abord l’enregistrement");
+    const ok = await K().confirmer({
+      titre: "Supprimer cette réunion",
+      texte:
+        "La fiche, la transcription et le découpage de cette réunion seront supprimés du kit. Le fichier audio que vous avez enregistré sur le poste n’est pas touché, " +
+        "et les interventions déjà versées restent dans le dossier. Rappel : l’enregistrement est une archive publique, ne le détruisez pas sans l’accord de l’autorité organisatrice.",
+      bouton: "Supprimer"
+    });
+    if (!ok) return;
+    etat.reunions = etat.reunions.filter((r) => r.id !== etat.courante);
+    if (!etat.reunions.length) nouvelleReunion();
+    etat.courante = etat.reunions[etat.reunions.length - 1].id;
+    oublierSon();
+    sauver();
+    remplirChoix();
+    remplirFiche();
+    majBoutons();
+  });
+
+  /* ---------- Son en mémoire ---------- */
+  function oublierSon() {
+    if ($("reu-lecteur").src) URL.revokeObjectURL($("reu-lecteur").src);
+    $("reu-lecteur").removeAttribute("src");
+    son.complet = null;
+    son.parties = [];
+    son.nom = "";
+    son.sauve = true;
+    $("reu-lecteur-bloc").hidden = true;
+    etatSon("");
+  }
+  async function quitterSon() {
+    if (enreg) {
+      K().toast("Arrêtez d’abord l’enregistrement");
+      return false;
+    }
+    if (son.complet && !son.sauve) {
+      const ok = await K().confirmer({
+        titre: "Enregistrement non sauvegardé",
+        texte: "Le son de cette réunion n’a pas été enregistré sur le poste : il sera perdu. Continuer quand même ?",
+        bouton: "Continuer sans l’enregistrer"
+      });
+      if (!ok) return false;
+    }
+    oublierSon();
+    return true;
+  }
+  function presenterSon(blob, nom, sauve) {
+    if ($("reu-lecteur").src) URL.revokeObjectURL($("reu-lecteur").src);
+    son.complet = blob;
+    son.nom = nom;
+    son.sauve = sauve;
+    $("reu-lecteur").src = URL.createObjectURL(blob);
+    $("reu-lecteur-bloc").hidden = false;
+    majBoutons();
+  }
+  function nomFichierSon(ext) {
+    const r = courante();
+    const lieu = (r.lieu || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    return "reunion-publique-" + (r.date || "sans-date") + (lieu ? "-" + lieu : "") + "." + ext;
+  }
+  $("reu-sauver-audio").addEventListener("click", async () => {
+    if (!son.complet) return;
+    const ext = /ogg/.test(son.complet.type) ? "ogg" : /webm/.test(son.complet.type) ? "webm" : (son.nom.split(".").pop() || "webm");
+    const nom = son.nom || nomFichierSon(ext);
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: nom });
+        const w = await h.createWritable();
+        await w.write(son.complet);
+        await w.close();
+        son.sauve = true;
+        etatSon("✓ Fichier audio enregistré sur ce poste (« " + h.name + " »). Conservez-le en lieu sûr et remettez-le à l’autorité organisatrice avec le rapport.", "retour-ok");
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    K().telecharger(nom, son.complet);
+    son.sauve = true;
+    etatSon("✓ Fichier audio enregistré dans votre dossier « Téléchargements » (« " + nom + " »). Déplacez-le en lieu sûr.", "retour-ok");
+  });
+  $("reu-ouvrir").addEventListener("click", () => $("reu-fichier").click());
+  $("reu-fichier").addEventListener("change", async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!f || !(await quitterSon())) return;
+    presenterSon(f, f.name, true);
+    etatSon("Fichier ouvert : « " + f.name + " » (" + (f.size / 1048576).toFixed(1) + " Mo). Il reste sur ce poste.", "retour-ok");
+  });
+
+  /* ---------- Enregistrement ---------- */
+  function ecoule() {
+    if (!enreg) return 0;
+    return enreg.cumul + (enreg.enPause ? 0 : (performance.now() - enreg.depart) / 1000);
+  }
+  function typeAudio() {
+    const types = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"];
+    return types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+  }
+  function demarrerPartie() {
+    const debut = ecoule();
+    const opts = enreg.type ? { mimeType: enreg.type, audioBitsPerSecond: 32000 } : {};
+    const rec = new MediaRecorder(enreg.flux, opts);
+    const morceaux = [];
+    rec.ondataavailable = (e) => e.data && e.data.size && morceaux.push(e.data);
+    const fini = new Promise((ok) => (rec.onstop = ok)).then(() => {
+      if (morceaux.length) son.parties.push({ blob: new Blob(morceaux, { type: rec.mimeType || enreg.type }), debut });
+    });
+    rec.start();
+    enreg.partiel = rec;
+    enreg.partieDebut = debut;
+    enreg.finsParties.push(fini);
+  }
+  function avantDeQuitter(ev) {
+    ev.preventDefault();
+    ev.returnValue = "";
+  }
+  function surveillerNiveau() {
+    if (!enreg || !enreg.analyseur) return;
+    const t = new Float32Array(enreg.analyseur.fftSize);
+    enreg.analyseur.getFloatTimeDomainData(t);
+    let s = 0;
+    for (const x of t) s += x * x;
+    const niveau = Math.min(1, Math.sqrt(s / t.length) * 4);
+    $("reu-niveau").style.width = (enreg.enPause ? 0 : Math.round(niveau * 100)) + "%";
+    enreg.cadre = requestAnimationFrame(surveillerNiveau);
+  }
+  $("reu-demarrer").addEventListener("click", async () => {
+    if (!K().estLocal()) return K().toast("L’enregistrement n’est disponible que dans le kit local (sur votre ordinateur).");
+    if (!navigator.mediaDevices || !window.MediaRecorder) return K().toast("Ce navigateur ne permet pas d’enregistrer : utilisez Edge, Chrome ou Firefox récents.");
+    const r = courante();
+    if (!r.annonceLue) {
+      const ok = await K().confirmer({
+        titre: "Annonce d’enregistrement",
+        texte: "Avez-vous lu l’annonce au public (enregistrement du son, finalité, non-diffusion, possibilité de ne pas se présenter) ?",
+        bouton: "Oui, l’annonce est lue : démarrer"
+      });
+      if (!ok) return;
+      r.annonceLue = true;
+      $("reu-annonce-lue").checked = true;
+      sauver();
+    }
+    if (!(await quitterSon())) return;
+    let flux;
+    try {
+      flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    } catch (e) {
+      return etatSon("Micro inaccessible : " + (e.name === "NotAllowedError" ? "autorisez le micro pour cette page (icône à gauche de l’adresse)." : e.message), "retour-erreur");
+    }
+    const type = typeAudio();
+    enreg = { flux, type, cumul: 0, depart: performance.now(), enPause: false, finsParties: [], morceaux: [] };
+    enreg.continu = new MediaRecorder(flux, type ? { mimeType: type, audioBitsPerSecond: 48000 } : {});
+    enreg.continu.ondataavailable = (e) => e.data && e.data.size && enreg.morceaux.push(e.data);
+    enreg.finContinu = new Promise((ok) => (enreg.continu.onstop = ok));
+    enreg.continu.start(10000);
+    demarrerPartie();
+    try {
+      enreg.ctx = new AudioContext();
+      enreg.analyseur = enreg.ctx.createAnalyser();
+      enreg.analyseur.fftSize = 1024;
+      enreg.ctx.createMediaStreamSource(flux).connect(enreg.analyseur);
+      surveillerNiveau();
+    } catch (e) {
+      /* indicateur de niveau facultatif */
+    }
+    try {
+      if (navigator.wakeLock) enreg.veille = await navigator.wakeLock.request("screen");
+    } catch (e) {
+      /* mise en veille non bloquée : sans importance */
+    }
+    enreg.minuteur = setInterval(() => {
+      $("reu-compteur").textContent = horodatage(ecoule());
+      if (!enreg.enPause && ecoule() - enreg.partieDebut >= DUREE_PARTIE) {
+        const ancien = enreg.partiel;
+        demarrerPartie();
+        ancien.stop();
+      }
+    }, 500);
+    window.addEventListener("beforeunload", avantDeQuitter);
+    $("onglet-reunions").classList.add("enregistre");
+    etatSon("● Enregistrement en cours. Vous pouvez changer d’onglet : l’enregistrement continue. N’oubliez pas d’annoncer la fin.", "retour-ok");
+    majBoutons();
+  });
+  $("reu-pause").addEventListener("click", () => {
+    if (!enreg) return;
+    if (enreg.enPause) {
+      enreg.continu.resume();
+      enreg.partiel.resume();
+      enreg.depart = performance.now();
+      enreg.enPause = false;
+      etatSon("● Enregistrement repris.", "retour-ok");
+    } else {
+      enreg.continu.pause();
+      enreg.partiel.pause();
+      enreg.cumul = ecoule();
+      enreg.enPause = true;
+      etatSon("❚❚ Enregistrement en pause (la pause n’est pas enregistrée).");
+    }
+    majBoutons();
+  });
+  $("reu-arreter").addEventListener("click", async () => {
+    if (!enreg) return;
+    const e = enreg;
+    const duree = ecoule();
+    clearInterval(e.minuteur);
+    cancelAnimationFrame(e.cadre);
+    if (e.enPause) {
+      e.continu.resume();
+      e.partiel.resume();
+    }
+    e.continu.stop();
+    e.partiel.stop();
+    await Promise.all([e.finContinu].concat(e.finsParties));
+    e.flux.getTracks().forEach((t) => t.stop());
+    if (e.ctx) e.ctx.close().catch(() => {});
+    if (e.veille) e.veille.release().catch(() => {});
+    window.removeEventListener("beforeunload", avantDeQuitter);
+    $("onglet-reunions").classList.remove("enregistre");
+    $("reu-niveau").style.width = "0";
+    enreg = null;
+    son.parties.sort((a, b) => a.debut - b.debut);
+    const parties = son.parties;
+    const blob = new Blob(e.morceaux, { type: e.continu.mimeType || e.type || "audio/webm" });
+    presenterSon(blob, "", false);
+    son.parties = parties;
+    const r = courante();
+    r.duree = Math.round(duree);
+    r.progression = null;
+    sauver();
+    etatSon("■ Enregistrement terminé (" + horodatage(duree) + "). Enregistrez maintenant le fichier audio sur ce poste : il n’est pour l’instant qu’en mémoire.", "retour-erreur");
+    majBoutons();
+  });
+
+  /* ---------- Transcription locale ---------- */
+  const CLE_MOTEUR = "iales.transcription";
+  function lireMoteur() {
+    let c = {};
+    try {
+      c = JSON.parse(localStorage.getItem(CLE_MOTEUR) || "{}");
+    } catch (e) {
+      c = {};
+    }
+    return { type: c.type || "whispercpp", url: c.url || "http://127.0.0.1:8910", modele: c.modele || "" };
+  }
+  function ecrireMoteur() {
+    const c = { type: $("reu-moteur-type").value, url: $("reu-moteur-url").value.trim(), modele: $("reu-moteur-modele").value.trim() };
+    try {
+      localStorage.setItem(CLE_MOTEUR, JSON.stringify(c));
+    } catch (e) {
+      /* réglage non conservé */
+    }
+    return c;
+  }
+  ["reu-moteur-type", "reu-moteur-url", "reu-moteur-modele"].forEach((id) => $(id).addEventListener("change", ecrireMoteur));
+  function base(c) {
+    let u = c.url.replace(/\/+$/, "");
+    if (c.type === "openai") u = u.replace(/\/v1$/, "");
+    return u;
+  }
+  function verifierMoteur(c) {
+    if (!estAdresseLocale(c.url)) throw new Error("adresse refusée : le moteur de transcription doit être sur ce poste (http://127.0.0.1:… ou http://localhost:…). Le son ne doit jamais partir en ligne.");
+  }
+  $("reu-moteur-tester").addEventListener("click", async () => {
+    const c = ecrireMoteur();
+    try {
+      verifierMoteur(c);
+      const r = await fetch(base(c) + (c.type === "openai" ? "/v1/models" : "/"), { cache: "no-store" });
+      if (!r.ok) throw new Error("réponse " + r.status);
+      etatTranscription("✓ Moteur de transcription joignable à " + base(c) + ".", "retour-ok");
+    } catch (e) {
+      etatTranscription("✗ Moteur injoignable (" + e.message + "). Lancez-le sur ce poste : voir le guide d’usage, « Réunions publiques ».", "retour-erreur");
+    }
+  });
+
+  async function decoder(blob) {
+    const ctx = new AudioContext({ sampleRate: TAUX });
+    try {
+      const b = await ctx.decodeAudioData(await blob.arrayBuffer());
+      const mono = new Float32Array(b.length);
+      for (let c = 0; c < b.numberOfChannels; c++) {
+        const d = b.getChannelData(c);
+        for (let i = 0; i < d.length; i++) mono[i] += d[i] / b.numberOfChannels;
+      }
+      return mono;
+    } finally {
+      ctx.close().catch(() => {});
+    }
+  }
+  function enWav(pcm) {
+    const buf = new ArrayBuffer(44 + pcm.length * 2);
+    const v = new DataView(buf);
+    const ecrire = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    ecrire(0, "RIFF");
+    v.setUint32(4, 36 + pcm.length * 2, true);
+    ecrire(8, "WAVE");
+    ecrire(12, "fmt ");
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, TAUX, true);
+    v.setUint32(28, TAUX * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    ecrire(36, "data");
+    v.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) {
+      const s = Math.max(-1, Math.min(1, pcm[i]));
+      v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+  function silencieux(pcm) {
+    let s = 0;
+    for (let i = 0; i < pcm.length; i += 16) s += pcm[i] * pcm[i];
+    return Math.sqrt(s / Math.max(1, pcm.length / 16)) < 0.002;
+  }
+  async function envoyer(c, wav, signal) {
+    const fd = new FormData();
+    fd.append("file", wav, "partie.wav");
+    fd.append("language", "fr");
+    fd.append("response_format", "verbose_json");
+    fd.append("temperature", "0");
+    let url = base(c) + "/inference";
+    if (c.type === "openai") {
+      fd.append("model", c.modele || "Systran/faster-whisper-large-v3");
+      url = base(c) + "/v1/audio/transcriptions";
+    }
+    const r = await fetch(url, { method: "POST", body: fd, signal });
+    if (!r.ok) throw new Error("le moteur a répondu " + r.status);
+    const d = await r.json();
+    const segs = Array.isArray(d.segments) && d.segments.length
+      ? d.segments.map((s) => ({ debut: Number(s.start) || 0, fin: Number(s.end) || 0, texte: String(s.text || "").trim() }))
+      : [{ debut: 0, fin: 0, texte: String(d.text || "").trim() }];
+    return segs.filter((s) => s.texte && !HALLUCINATIONS.test(s.texte));
+  }
+  /** Texte de travail : un paragraphe par prise de parole présumée (pause de 2 s ou plus). */
+  function texteDepuisSegments(segs) {
+    const paras = [];
+    let cour = null;
+    let fin = -1;
+    for (const s of segs) {
+      if (!cour || s.debut - fin >= 2) {
+        cour = { debut: s.debut, mots: [] };
+        paras.push(cour);
+      }
+      cour.mots.push(s.texte);
+      fin = s.fin || s.debut;
+    }
+    return paras.map((p) => "[" + horodatage(p.debut) + "] " + p.mots.join(" ")).join("\n\n");
+  }
+  /** Parties à transcrire : celles de l'enregistrement, ou le fichier ouvert découpé en tranches de 5 minutes. */
+  async function* parties() {
+    if (son.parties.length) {
+      for (const p of son.parties) yield { charger: () => decoder(p.blob), debut: p.debut };
+      return;
+    }
+    const pcm = await decoder(son.complet);
+    const n = DUREE_PARTIE * TAUX;
+    for (let i = 0; i < pcm.length; i += n) yield { charger: async () => pcm.subarray(i, i + n), debut: i / TAUX };
+  }
+  async function nombreParties() {
+    if (son.parties.length) return son.parties.length;
+    return null; // connu après décodage
+  }
+  $("reu-transcrire").addEventListener("click", async () => {
+    const r = courante();
+    if (!son.complet) return K().toast("Enregistrez la réunion ou ouvrez un fichier audio d’abord");
+    const c = ecrireMoteur();
+    try {
+      verifierMoteur(c);
+    } catch (e) {
+      return etatTranscription("✗ " + e.message, "retour-erreur");
+    }
+    const cle = (son.nom || "enregistrement") + ":" + son.complet.size;
+    const reprise = r.progression && r.progression.cle === cle && r.progression.fait < r.progression.total ? r.progression.fait : 0;
+    if (!reprise && r.texte.trim()) {
+      const ok = await K().confirmer({ titre: "Remplacer la transcription", texte: "Une transcription existe déjà pour cette réunion (avec vos corrections éventuelles). La remplacer ?", bouton: "Remplacer" });
+      if (!ok) return;
+    }
+    if (!reprise) r.segments = [];
+    const ctrl = new AbortController();
+    transcriptionEnCours = ctrl;
+    majBoutons();
+    $("reu-jauge-bloc").hidden = false;
+    $("reu-texte").readOnly = true;
+    etatTranscription(son.parties.length ? "Transcription en cours…" : "Lecture du fichier audio…");
+    let k = 0;
+    try {
+      const total0 = await nombreParties();
+      const liste = [];
+      for await (const p of parties()) liste.push(p);
+      const total = total0 || liste.length;
+      r.progression = { cle, fait: reprise, total };
+      for (k = reprise; k < liste.length; k++) {
+        if (ctrl.signal.aborted) break;
+        etatTranscription("Transcription sur ce poste : partie " + (k + 1) + " / " + total + "…");
+        $("reu-jauge").style.width = Math.round((k / total) * 100) + "%";
+        const pcm = await liste[k].charger();
+        if (!silencieux(pcm)) {
+          const segs = await envoyer(c, enWav(pcm), ctrl.signal);
+          for (const s of segs) r.segments.push({ debut: s.debut + liste[k].debut, fin: s.fin + liste[k].debut, texte: s.texte });
+        }
+        r.progression.fait = k + 1;
+        r.texte = texteDepuisSegments(r.segments);
+        $("reu-texte").value = r.texte;
+        sauver();
+      }
+      $("reu-jauge").style.width = "100%";
+      if (r.progression.fait >= total) etatTranscription("✓ Transcription terminée (" + horodatage(r.duree || (liste.length * DUREE_PARTIE)) + " de son). Relisez-la, corrigez-la, puis découpez-la en interventions (étape 4).", "retour-ok");
+      else etatTranscription("Transcription interrompue à " + r.progression.fait + " / " + total + " parties. Relancez pour reprendre.", "retour-erreur");
+    } catch (e) {
+      if (e.name === "AbortError") etatTranscription("Transcription interrompue. Relancez pour reprendre.", "retour-erreur");
+      else if (e instanceof TypeError) etatTranscription("✗ Moteur de transcription injoignable à " + base(c) + ". Lancez-le sur ce poste (guide d’usage, « Réunions publiques »), puis relancez : la transcription reprendra là où elle s’est arrêtée.", "retour-erreur");
+      else if (/decode|EncodingError/i.test(e.name + e.message)) etatTranscription("✗ Fichier audio illisible ou trop long pour être lu en une fois. Découpez-le en parties d’une heure (par exemple avec Audacity) ou importez une transcription.", "retour-erreur");
+      else etatTranscription("✗ Transcription impossible : " + e.message, "retour-erreur");
+    } finally {
+      transcriptionEnCours = null;
+      $("reu-texte").readOnly = false;
+      sauver();
+      majBoutons();
+    }
+  });
+  $("reu-transcrire-stop").addEventListener("click", () => transcriptionEnCours && transcriptionEnCours.abort());
+
+  /* ---------- Import d'une transcription faite ailleurs (sur ce poste) ---------- */
+  function lireSousTitres(t) {
+    const segs = [];
+    const re = /(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})[^\n]*\n([\s\S]*?)(?=\n\s*\n|$)/g;
+    let m;
+    while ((m = re.exec(t))) {
+      const sec = (h, mi, s, ms) => +h * 3600 + +mi * 60 + +s + +ms / 1000;
+      const texte = m[9].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      if (texte) segs.push({ debut: sec(m[1], m[2], m[3], m[4]), fin: sec(m[5], m[6], m[7], m[8]), texte });
+    }
+    return segs;
+  }
+  $("reu-importer-texte").addEventListener("click", () => $("reu-fichier-texte").click());
+  $("reu-fichier-texte").addEventListener("change", async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!f) return;
+    const r = courante();
+    if (r.texte.trim()) {
+      const ok = await K().confirmer({ titre: "Remplacer la transcription", texte: "Une transcription existe déjà pour cette réunion. La remplacer par « " + f.name + " » ?", bouton: "Remplacer" });
+      if (!ok) return;
+    }
+    const t = (await f.text()).replace(/\r\n?/g, "\n");
+    const segs = /-->/.test(t) ? lireSousTitres(t) : [];
+    r.segments = segs;
+    r.progression = null;
+    r.texte = segs.length ? texteDepuisSegments(segs) : t.trim();
+    $("reu-texte").value = r.texte;
+    sauver();
+    etatTranscription("✓ Transcription importée (« " + f.name + " »). Relisez-la, puis découpez-la en interventions.", "retour-ok");
+    majBoutons();
+  });
+
+  /* ---------- Interventions ---------- */
+  function decouper(texte) {
+    return texte
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => {
+        const m = /^\[(\d{1,2}):(\d{2}):(\d{2})\]\s*/.exec(p);
+        const corps = m ? p.slice(m[0].length) : p;
+        const role = /^(MO|maître d['’]ouvrage)\s*[:—-]/i.test(corps) ? "mo" : /^(CE|commissaire)\s*[:—-]/i.test(corps) ? "ce" : "public";
+        return {
+          debut: m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null,
+          texte: corps.replace(/^(MO|CE|maître d['’]ouvrage|commissaire enquêteur|public)\s*[:—-]\s*/i, ""),
+          role,
+          auteur: "",
+          verser: role === "public" && corps.length >= 40
+        };
+      });
+  }
+  $("reu-decouper").addEventListener("click", async () => {
+    const r = courante();
+    if (!r.texte.trim()) return K().toast("Pas encore de transcription");
+    if (r.interventions.length) {
+      const ok = await K().confirmer({ titre: "Refaire le découpage", texte: "Le découpage actuel (rôles, noms, cases cochées) sera remplacé.", bouton: "Refaire" });
+      if (!ok) return;
+    }
+    r.interventions = decouper(r.texte);
+    sauver();
+    rendreInterventions();
+  });
+  function rendreInterventions() {
+    const r = courante();
+    const zone = $("reu-interventions");
+    zone.textContent = "";
+    if (!r.interventions.length) {
+      const p = document.createElement("p");
+      p.className = "aide";
+      p.textContent = "Aucune intervention pour l’instant : transcrivez la réunion, relisez le texte, puis cliquez sur « Découper ».";
+      zone.appendChild(p);
+      majBoutons();
+      return;
+    }
+    const liste = document.createElement("ol");
+    liste.className = "reu-liste";
+    r.interventions.forEach((it, i) => {
+      const li = document.createElement("li");
+      li.className = "reu-intervention" + (it.verser ? " a-verser" : "");
+      const tete = document.createElement("div");
+      tete.className = "reu-intervention-tete";
+      const num = document.createElement("strong");
+      num.textContent = "n° " + (i + 1) + (it.debut != null ? " · " + horodatage(it.debut) : "");
+      const role = document.createElement("select");
+      role.setAttribute("aria-label", "Qui parle (intervention " + (i + 1) + ")");
+      for (const ro of ROLES) {
+        const o = document.createElement("option");
+        o.value = ro.id;
+        o.textContent = ro.libelle;
+        role.appendChild(o);
+      }
+      role.value = it.role;
+      role.addEventListener("change", () => {
+        it.role = role.value;
+        it.verser = it.role === "public";
+        sauver();
+        rendreInterventions();
+      });
+      const auteur = document.createElement("input");
+      auteur.type = "text";
+      auteur.placeholder = "Nom déclaré (facultatif)";
+      auteur.value = it.auteur;
+      auteur.setAttribute("aria-label", "Nom déclaré par l’intervenant " + (i + 1));
+      auteur.addEventListener("input", () => {
+        it.auteur = auteur.value;
+        sauver();
+      });
+      const lab = document.createElement("label");
+      lab.className = "case";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = it.verser;
+      cb.addEventListener("change", () => {
+        it.verser = cb.checked;
+        li.classList.toggle("a-verser", cb.checked);
+        sauver();
+        majBoutons();
+      });
+      lab.append(cb, document.createTextNode(" Verser au dossier"));
+      tete.append(num, role, auteur, lab);
+      const texte = document.createElement("p");
+      texte.className = "reu-intervention-texte";
+      texte.textContent = it.texte;
+      li.append(tete, texte);
+      liste.appendChild(li);
+    });
+    zone.appendChild(liste);
+    majBoutons();
+  }
+  $("reu-verser").addEventListener("click", async () => {
+    const r = courante();
+    if (!r.date) return K().toast("Indiquez la date de la réunion (étape 1)");
+    const choisies = r.interventions.map((it, i) => ({ it, i })).filter((x) => x.it.verser && x.it.texte.trim());
+    if (!choisies.length) return K().toast("Aucune intervention cochée");
+    const quand = dateLisible(r.date);
+    const objet = "Intervention orale — réunion publique du " + quand + (r.lieu ? " (" + r.lieu + ")" : "");
+    const obs = choisies.map(({ it, i }) => ({
+      reference: "RP-" + r.date.replace(/-/g, "") + "-" + String(i + 1).padStart(2, "0"),
+      date: quand,
+      auteur: it.auteur.trim(),
+      objet,
+      lieu: "",
+      texte: it.texte.trim(),
+      canal: "Réunion publique (oral)"
+    }));
+    const ok = await K().confirmer({
+      titre: "Verser au dossier",
+      texte:
+        obs.length + " intervention" + (obs.length > 1 ? "s" : "") + " seront ajoutées au dossier de travail, comme des observations. " +
+        "Elles devront ensuite être anonymisées ou pseudonymisées (étape 1) avant le dépouillement.",
+      bouton: "Verser au dossier"
+    });
+    if (!ok) return;
+    try {
+      const res = await K().ajouterObservations(obs, "Réunion publique du " + quand);
+      r.versees = Array.from(new Set(r.versees.concat(obs.map((o) => o.reference))));
+      sauver();
+      remplirChoix();
+      K().toast("✓ " + res.ajoutees + " intervention(s) versée(s)" + (res.deja ? " — " + res.deja + " déjà présente(s), non dupliquée(s)" : ""));
+      const aller = await K().confirmer({
+        titre: "Interventions versées",
+        texte: "Les interventions sont dans le dossier. Passer maintenant à l’anonymisation ?",
+        bouton: "Aller à « 1 Anonymiser »"
+      });
+      if (aller) K().activerOnglet("anonymiser", true);
+    } catch (e) {
+      K().toast("Versement impossible : " + e.message);
+    }
+  });
+
+  /* ---------- État des boutons ---------- */
+  function majBoutons() {
+    const local = K() && K().estLocal();
+    const enCours = Boolean(enreg);
+    $("reu-indicateur").textContent = local ? "Son conservé sur ce poste" : "Kit local requis";
+    $("reu-demarrer").disabled = enCours || !local;
+    $("reu-pause").disabled = !enCours;
+    $("reu-pause").textContent = enreg && enreg.enPause ? "▶ Reprendre" : "❚❚ Pause";
+    $("reu-arreter").disabled = !enCours;
+    $("reu-ouvrir").disabled = enCours || Boolean(transcriptionEnCours);
+    $("reu-transcrire").disabled = enCours || !son.complet || Boolean(transcriptionEnCours);
+    $("reu-transcrire-stop").hidden = !transcriptionEnCours;
+    $("reu-jauge-bloc").hidden = !transcriptionEnCours && !(courante() && courante().progression);
+    const r = courante();
+    $("reu-verser").disabled = !r || !r.interventions.some((it) => it.verser);
+  }
+
+  async function afficher() {
+    if (!charge) {
+      charge = true;
+      try {
+        const lu = await K().Stockage.lire(FICHIER);
+        if (lu && Array.isArray(lu.reunions)) etat = lu;
+      } catch (e) {
+        K().toast("Réunions : lecture impossible (" + e.message + ")");
+      }
+      if (!etat.reunions.length) nouvelleReunion();
+      if (!courante()) etat.courante = etat.reunions[etat.reunions.length - 1].id;
+      const m = lireMoteur();
+      $("reu-moteur-type").value = m.type;
+      $("reu-moteur-url").value = m.url;
+      $("reu-moteur-modele").value = m.modele;
+      remplirChoix();
+      remplirFiche();
+    }
+    majBoutons();
+  }
+
+  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage } };
+})();

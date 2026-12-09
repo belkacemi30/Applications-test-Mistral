@@ -309,7 +309,7 @@
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "guide", "installation", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -325,6 +325,7 @@
     // Grand bandeau photo sur l’Accueil, bande fine sur les pages de travail.
     document.documentElement.classList.toggle("page-accueil", nom === "accueil");
     if (nom === "accueil") majAvancement();
+    if (nom === "reunions" && window.Reunions) window.Reunions.afficher();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
@@ -2374,7 +2375,26 @@
     })
   );
 
-  window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage };
+  /** Interventions orales (onglet « Réunions publiques ») ajoutées au dossier de travail, comme des observations
+      à traiter : elles passent par l’anonymisation ou la pseudonymisation avant toute analyse. */
+  async function ajouterObservations(obs, source) {
+    if (!dossier) {
+      dossier = { version: 1, cree: new Date().toISOString(), source, mode: modeChoisi(), options: {}, observations: [], resultats: {}, sondage: [], compteur: 0 };
+      table = new A.Correspondance();
+      phrasePasse = null;
+    }
+    const vues = new Set(dossier.observations.map((o) => o.reference));
+    const nouvelles = obs.filter((o) => !vues.has(o.reference));
+    dossier.observations.push(...nouvelles);
+    await sauverDossier();
+    journal("Réunion publique : " + nouvelles.length + " intervention(s) versée(s) au dossier");
+    majAvertissementMode();
+    afficherImport();
+    rendreRapport();
+    return { ajoutees: nouvelles.length, deja: obs.length - nouvelles.length };
+  }
+
+  window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, estLocal: () => kit.actif };
 
   (async () => {
     await detecterKit();

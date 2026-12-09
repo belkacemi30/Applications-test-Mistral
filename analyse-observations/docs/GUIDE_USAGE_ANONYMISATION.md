@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.8.1 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.9.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -14,6 +14,7 @@ Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, s
 | **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
 | **3 Rapport et exports** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **rapport de synthèse** (PDF, Word, HTML) avec ses annexes. | À la fin, ou à tout moment pour un état d’avancement. |
 | **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
+| **Réunions publiques** (outils du commissaire) | Enregistrer une réunion publique **sur ce poste**, la **transcrire sur ce poste**, découper la transcription en interventions et **verser** celles du public au dossier, pour qu’elles soient anonymisées et dépouillées comme les observations écrites. Voir § 11. | Avant, pendant et après chaque réunion publique. |
 | **Guide d’usage** | Ce guide et la vidéo de sensibilisation. | Pour se former ou retrouver une règle. |
 | **Mise à jour** | Vérifier s’il existe une nouvelle version et l’installer (la nouvelle version s’installe dans un nouveau dossier, l’ancienne est conservée). | De temps en temps (connexion Internet nécessaire pour la vérification). |
 
@@ -194,3 +195,36 @@ Onglet **Export des contributions** › carte **Classeur Excel d’analyse** (ou
 | **Méthode** | Source, date, version du kit, empreinte des données, rappel de la protection des données. |
 
 Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donnée nominative ; comme le rapport, il reste un **document de travail** sous la responsabilité du commissaire enquêteur.
+
+## 11. Réunions publiques : enregistrer, transcrire, analyser
+
+> **La voix est une donnée personnelle.** Le son reste sur votre ordinateur : pas de messagerie, pas de service en ligne, pas d’IA externe. Le kit **refuse** tout moteur de transcription qui n’est pas installé sur ce poste, même si une IA externe est autorisée pour l’analyse. L’enregistrement ne se met pas en ligne (voir le cas vécu n° 1, `docs/cas-vecus/`).
+
+**Le déroulé, en quatre étapes (onglet « Réunions publiques ») :**
+
+1. **Préparer** : date, heure, lieu. Complétez le texte d’**annonce** (contact de l’autorité organisatrice), lisez-le en ouvrant la réunion et cochez « L’annonce a été lue ». Annoncez aussi la **fin** de l’enregistrement.
+2. **Enregistrer** : « ● Démarrer l’enregistrement ». Le navigateur demande l’accès au micro : acceptez. Un compteur et un indicateur de niveau s’affichent ; la mention **● REC** reste visible dans la barre de gauche, même si vous changez d’onglet. « Pause » n’enregistre pas la pause. Après « ■ Arrêter », cliquez **tout de suite** sur « Enregistrer le fichier audio sur ce poste… » : jusque-là, le son n’est qu’en mémoire.
+   - Vous avez enregistré avec un dictaphone ? « Ouvrir un fichier audio… » (MP3, M4A, WAV, OGG…). Au-delà d’environ une heure, découpez le fichier (par exemple avec Audacity).
+   - Conseils : micro près des intervenants ou relié à la sono, ordinateur sur secteur, un dictaphone en secours.
+3. **Transcrire** : « Transcrire l’enregistrement ». Le son est transcrit **par parties de 5 minutes** par le moteur installé sur ce poste ; une jauge suit l’avancement. Si la transcription s’interrompt, relancez-la : elle reprend là où elle s’est arrêtée. Le texte arrive par paragraphes horodatés (une pause de 2 secondes ou plus ouvre un nouveau paragraphe). **Relisez et corrigez** : une ligne vide sépare deux interventions. Vous pouvez aussi importer une transcription faite par un autre logiciel du poste (.txt, .srt, .vtt).
+4. **Verser au dossier** : « Découper la transcription en interventions ». Pour chacune, indiquez qui parle (public, maître d’ouvrage, commissaire enquêteur, autre), le nom déclaré si la personne s’est présentée, et cochez celles à verser (par défaut : les interventions du public). « Verser au dossier » les ajoute comme des observations (provenance « Réunion publique (oral) », références `RP-AAAAMMJJ-nn`). Elles passent ensuite par **1 Anonymiser**, puis **2 Dépouiller**, comme les observations écrites.
+
+**Installer le moteur de transcription (Whisper, sur ce poste) :**
+
+Le kit fonctionne avec **whisper.cpp** (programme `whisper-server`), gratuit et hors ligne. Une fois installé, rien ne sort du poste.
+
+1. Téléchargez la version Windows de whisper.cpp (dépôt GitHub `ggml-org/whisper.cpp`, rubrique *Releases*, archive `whisper-bin-x64.zip`) et décompressez-la, par exemple dans `C:\whisper`.
+2. Téléchargez un modèle (fichier `.bin`, dépôt Hugging Face `ggerganov/whisper.cpp`) dans le même dossier. Pour le français : `ggml-large-v3-turbo-q5_0.bin` (bon compromis, environ 550 Mo) ; sur un ordinateur modeste, `ggml-small.bin`.
+3. Lancez le moteur dans une fenêtre PowerShell, et laissez-la ouverte :
+
+   ```powershell
+   C:\whisper\whisper-server.exe -m C:\whisper\ggml-large-v3-turbo-q5_0.bin -l fr --host 127.0.0.1 --port 8910
+   ```
+
+4. Dans le kit : « Réunions publiques » › « Moteur de transcription local (Whisper) » › « Tester le moteur ».
+
+Un moteur « compatible OpenAI » installé sur ce poste (faster-whisper, Speaches…) convient aussi : choisissez ce type et indiquez son adresse locale.
+
+> Durée indicative : sur un ordinateur portable récent sans carte graphique, comptez de l’ordre de la durée de la réunion pour la transcrire avec le modèle « large-v3-turbo », moins avec « small ».
+
+**Après la réunion :** conservez le fichier audio en lieu sûr, remettez-le à l’autorité organisatrice avec votre rapport, et ne le détruisez pas sans son accord (archives publiques). Les comptes rendus ne doivent pas désigner les personnes qui ne se sont pas présentées.
