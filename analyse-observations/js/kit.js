@@ -309,7 +309,7 @@
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "guide", "installation", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "territoire", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -327,6 +327,7 @@
     if (nom === "accueil") majAvancement();
     if (nom === "reunions" && window.Reunions) window.Reunions.afficher();
     if (nom === "juridique" && window.Juridique) window.Juridique.afficher();
+    if (nom === "territoire" && window.Territoire) window.Territoire.afficher();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();

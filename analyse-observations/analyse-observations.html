@@ -1811,6 +1811,13 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
 .jur-ancienne, .jur-cas { border: 1px solid var(--bord); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
 .jur-ancienne summary, .jur-cas summary { cursor: pointer; font-weight: 600; }
 .jur-question-rappel { font-style: italic; color: var(--texte-doux); }
+.ter-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-bottom: 22px; }
+.ter-carte { margin-bottom: 0; padding: 18px; display: flex; flex-direction: column; }
+.ter-carte h3 { margin: 0; font-size: 1.02rem; color: var(--primaire-fonce); }
+.ter-site { margin: 2px 0 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texte-doux); }
+.ter-carte p { font-size: 0.92rem; }
+a.bouton-lien { margin-top: auto; align-self: flex-start; display: inline-block; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--primaire); color: var(--primaire-fonce); font-weight: 600; text-decoration: none; }
+a.bouton-lien:hover { background: var(--primaire-trefond); }
 
 </style>
   <script>
@@ -1920,6 +1927,7 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
+        <button type="button" role="tab" id="onglet-territoire" aria-controls="panneau-territoire" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg><span class="onglet-libelle">Territoire <small>cartes, risques, projets</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Aide</span>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
@@ -2111,6 +2119,7 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
           <ul class="liste-outils">
             <li><button type="button" class="lien-bouton" data-aller="reunions">Réunions publiques</button> : enregistrer, transcrire sur le poste, verser les interventions au dossier.</li>
             <li><button type="button" class="lien-bouton" data-aller="juridique">Questions juridiques</button> : textes de référence, cas vécus, première analyse par l’IA locale.</li>
+            <li><button type="button" class="lien-bouton" data-aller="territoire">Territoire</button> : cartes, cadastre, urbanisme, risques, avis de l’autorité environnementale.</li>
           </ul>
         </section>
         <section class="carte carte-info" aria-labelledby="titre-nouveautes">
@@ -2807,6 +2816,33 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
       </section>
     </section>
 
+    <section id="panneau-territoire" role="tabpanel" aria-labelledby="onglet-territoire" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-territoire">
+        <h2 id="titre-territoire">Territoire du projet</h2>
+        <p>
+          Indiquez la commune et, si vous les avez, les coordonnées du site : le kit ouvre directement, dans votre navigateur, les cartes,
+          le cadastre, l’urbanisme, les risques, les avis de l’autorité environnementale et les données publiques utiles à votre enquête.
+        </p>
+        <p class="aide">
+          Le kit n’interroge lui-même aucun de ces sites : c’est votre clic qui les ouvre, avec la commune ou les coordonnées saisies ici.
+          N’y saisissez jamais le nom d’un propriétaire ou d’un contributeur.
+        </p>
+        <div class="grille-champs">
+          <div class="champ">
+            <label for="ter-commune">Commune(s) concernée(s)</label>
+            <input type="text" id="ter-commune" placeholder="Ex. : Saint-Julien-de-Briola">
+          </div>
+          <div class="champ">
+            <label for="ter-coordonnees">Coordonnées du site (latitude, longitude)</label>
+            <input type="text" id="ter-coordonnees" placeholder="Ex. : 43.1565, 2.0412" spellcheck="false">
+          </div>
+        </div>
+        <p class="retour" id="ter-etat" role="status"></p>
+      </section>
+
+      <div class="ter-grille" id="ter-liens"></div>
+    </section>
+
     <section id="panneau-guide" role="tabpanel" aria-labelledby="onglet-guide" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-video">
         <h2 id="titre-video">Vidéo de sensibilisation</h2>
@@ -2886,7 +2922,7 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.10.0", date: "2026-12-09" };
+var VERSION_KIT = { numero: "3.11.0", date: "2026-12-09" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -11893,7 +11929,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "guide", "installation", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "territoire", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -11911,6 +11947,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     if (nom === "accueil") majAvancement();
     if (nom === "reunions" && window.Reunions) window.Reunions.afficher();
     if (nom === "juridique" && window.Juridique) window.Juridique.afficher();
+    if (nom === "territoire" && window.Territoire) window.Territoire.afficher();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
@@ -15362,6 +15399,147 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
 
   window.Juridique = { afficher, _test: { donneesPersonnelles } };
+})();
+
+</script>
+  <script>
+"use strict";
+/* =========================================================================
+ * Territoire du projet : liens préparés vers les sites publics (cartes,
+ * cadastre, urbanisme, risques, autorité environnementale, données publiques).
+ * Le kit n'interroge aucun de ces sites : seul le clic du commissaire
+ * enquêteur les ouvre, avec la commune ou les coordonnées qu'il a saisies.
+ * Adresses vérifiées le 09/12/2026 (le Géoportail est devenu cartes.gouv.fr).
+ * ========================================================================= */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CLE = "iales.territoire";
+  let pret = false;
+
+  /** « 43.1565, 2.0412 » ou « 43,1565 2,0412 » → { lat, lon } (France métropolitaine et outre-mer). */
+  function lireCoordonnees(t) {
+    const n = String(t || "")
+      .replace(/(\d),(\d)/g, "$1.$2")
+      .match(/-?\d+(?:\.\d+)?/g);
+    if (!n || n.length < 2) return null;
+    const lat = Number(n[0]);
+    const lon = Number(n[1]);
+    if (!(lat >= -60 && lat <= 60 && lon >= -180 && lon <= 180)) return null;
+    return { lat, lon };
+  }
+
+  const SITES = [
+    {
+      titre: "Carte et parcelles cadastrales",
+      site: "cartes.gouv.fr (IGN)",
+      texte: "Photographie aérienne et parcelles, centrées sur le site si vous avez saisi ses coordonnées.",
+      url: (c, p) =>
+        "https://cartes.gouv.fr/explorer-les-cartes/?" +
+        (p ? "c=" + p.lon + "%2C" + p.lat + "&z=16&" : "") +
+        "l=ORTHOIMAGERY.ORTHOPHOTOS%24GEOPORTAIL%3AOGC%3AWMTS%281%3B1%3B1%3B0%29%2CCADASTRALPARCELS.PARCELLAIRE_EXPRESS%24GEOPORTAIL%3AOGC%3AWMTS%282%3B1%3B1%3B0%29&permalink=yes"
+    },
+    {
+      titre: "Urbanisme : PLU, PLUi, servitudes",
+      site: "Géoportail de l’urbanisme",
+      texte: "Zonage et règlement applicables, servitudes d’utilité publique, centrés sur le site si possible.",
+      url: (c, p) => "https://www.geoportail-urbanisme.gouv.fr/map/" + (p ? "#tile=1&lon=" + p.lon + "&lat=" + p.lat + "&zoom=15" : "")
+    },
+    {
+      titre: "Projets soumis à étude d’impact",
+      site: "projets-environnement.gouv.fr",
+      texte: "Études d’impact et avis de l’autorité environnementale des projets de la commune (et des projets voisins, pour les effets cumulés).",
+      besoinCommune: true,
+      url: (c) => "https://www.projets-environnement.gouv.fr/explore/dataset/projets-environnement-diffusion/table/?q=" + encodeURIComponent(c)
+    },
+    {
+      titre: "Avis de l’autorité environnementale",
+      site: "MRAe",
+      texte: "Avis rendus par la mission régionale d’autorité environnementale : choisissez votre région, puis cherchez le projet.",
+      url: () => "https://www.mrae.developpement-durable.gouv.fr/"
+    },
+    {
+      titre: "Risques naturels et technologiques",
+      site: "Géorisques",
+      texte: "Inondation, retrait-gonflement des argiles, installations classées, sites et sols pollués : saisissez la commune sur le site.",
+      url: () => "https://www.georisques.gouv.fr/"
+    },
+    {
+      titre: "Plan cadastral officiel",
+      site: "cadastre.gouv.fr",
+      texte: "Consultation et impression des feuilles cadastrales (recherche par commune, section, numéro).",
+      url: () => "https://www.cadastre.gouv.fr/scpc/accueil.do"
+    },
+    {
+      titre: "Données publiques",
+      site: "data.gouv.fr",
+      texte: "Jeux de données publiés sur la commune (environnement, eau, agriculture, énergie…).",
+      besoinCommune: true,
+      url: (c) => "https://www.data.gouv.fr/datasets/search?q=" + encodeURIComponent(c)
+    }
+  ];
+
+  function lireReglage() {
+    try {
+      return JSON.parse(localStorage.getItem(CLE) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function rendre() {
+    const commune = $("ter-commune").value.trim();
+    const brut = $("ter-coordonnees").value.trim();
+    const pos = lireCoordonnees(brut);
+    try {
+      localStorage.setItem(CLE, JSON.stringify({ commune, coordonnees: brut }));
+    } catch (e) {
+      /* réglage non conservé */
+    }
+    $("ter-etat").textContent = brut && !pos ? "Coordonnées non reconnues : saisissez « latitude, longitude » en degrés décimaux (ex. 43.1565, 2.0412)." : "";
+    $("ter-etat").className = "retour " + (brut && !pos ? "retour-erreur" : "");
+    const zone = $("ter-liens");
+    zone.textContent = "";
+    for (const s of SITES) {
+      const carte = document.createElement("section");
+      carte.className = "carte ter-carte";
+      const h = document.createElement("h3");
+      h.textContent = s.titre;
+      const site = document.createElement("p");
+      site.className = "ter-site";
+      site.textContent = s.site;
+      const p = document.createElement("p");
+      p.textContent = s.texte;
+      const a = document.createElement("a");
+      a.className = "bouton-lien";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      const manque = s.besoinCommune && !commune;
+      a.href = manque ? s.url("") : s.url(commune, pos);
+      a.textContent = manque ? "Ouvrir (saisissez la commune pour chercher) ↗" : "Ouvrir ↗";
+      carte.append(h, site, p, a);
+      zone.appendChild(carte);
+    }
+  }
+
+  function afficher() {
+    if (!pret) {
+      pret = true;
+      const r = lireReglage();
+      let commune = r.commune || "";
+      // Commune proposée d’après l’objet de l’enquête (« … (Aude) » ne suffit pas : on laisse vide sinon).
+      if (!commune) {
+        const st = document.querySelector(".entete .sous-titre");
+        const m = st && st.textContent.match(/,\s*([A-ZÉÈ][\wÀ-ÿ'’-]+(?:-[\wÀ-ÿ'’]+)*)\s*\(/);
+        if (m) commune = m[1];
+      }
+      $("ter-commune").value = commune;
+      $("ter-coordonnees").value = r.coordonnees || "";
+      $("ter-commune").addEventListener("input", rendre);
+      $("ter-coordonnees").addEventListener("input", rendre);
+    }
+    rendre();
+  }
+
+  window.Territoire = { afficher, _test: { lireCoordonnees } };
 })();
 
 </script>

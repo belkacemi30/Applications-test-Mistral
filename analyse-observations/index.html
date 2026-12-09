@@ -55,6 +55,7 @@
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
+        <button type="button" role="tab" id="onglet-territoire" aria-controls="panneau-territoire" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg><span class="onglet-libelle">Territoire <small>cartes, risques, projets</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Aide</span>
         <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
         <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
@@ -246,6 +247,7 @@
           <ul class="liste-outils">
             <li><button type="button" class="lien-bouton" data-aller="reunions">Réunions publiques</button> : enregistrer, transcrire sur le poste, verser les interventions au dossier.</li>
             <li><button type="button" class="lien-bouton" data-aller="juridique">Questions juridiques</button> : textes de référence, cas vécus, première analyse par l’IA locale.</li>
+            <li><button type="button" class="lien-bouton" data-aller="territoire">Territoire</button> : cartes, cadastre, urbanisme, risques, avis de l’autorité environnementale.</li>
           </ul>
         </section>
         <section class="carte carte-info" aria-labelledby="titre-nouveautes">
@@ -942,6 +944,33 @@
       </section>
     </section>
 
+    <section id="panneau-territoire" role="tabpanel" aria-labelledby="onglet-territoire" class="panneau" hidden>
+      <section class="carte" aria-labelledby="titre-territoire">
+        <h2 id="titre-territoire">Territoire du projet</h2>
+        <p>
+          Indiquez la commune et, si vous les avez, les coordonnées du site : le kit ouvre directement, dans votre navigateur, les cartes,
+          le cadastre, l’urbanisme, les risques, les avis de l’autorité environnementale et les données publiques utiles à votre enquête.
+        </p>
+        <p class="aide">
+          Le kit n’interroge lui-même aucun de ces sites : c’est votre clic qui les ouvre, avec la commune ou les coordonnées saisies ici.
+          N’y saisissez jamais le nom d’un propriétaire ou d’un contributeur.
+        </p>
+        <div class="grille-champs">
+          <div class="champ">
+            <label for="ter-commune">Commune(s) concernée(s)</label>
+            <input type="text" id="ter-commune" placeholder="Ex. : Saint-Julien-de-Briola">
+          </div>
+          <div class="champ">
+            <label for="ter-coordonnees">Coordonnées du site (latitude, longitude)</label>
+            <input type="text" id="ter-coordonnees" placeholder="Ex. : 43.1565, 2.0412" spellcheck="false">
+          </div>
+        </div>
+        <p class="retour" id="ter-etat" role="status"></p>
+      </section>
+
+      <div class="ter-grille" id="ter-liens"></div>
+    </section>
+
     <section id="panneau-guide" role="tabpanel" aria-labelledby="onglet-guide" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-video">
         <h2 id="titre-video">Vidéo de sensibilisation</h2>
@@ -1031,5 +1060,6 @@
   <script src="js/kit.js"></script>
   <script src="js/reunions.js"></script>
   <script src="js/juridique.js"></script>
+  <script src="js/territoire.js"></script>
 </body>
 </html>

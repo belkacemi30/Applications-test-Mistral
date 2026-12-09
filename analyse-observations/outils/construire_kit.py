@@ -77,7 +77,10 @@ RE_TEL = re.compile(r"(?<!\d)(?:(?:\+|00)33[\s.-]?[1-9]|0[1-9])(?:[\s.-]?\d{2}){
 URL_MISE_A_JOUR = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json"
 # Sites de consultation juridique : simples liens ouverts par un clic du commissaire enquêteur
 # (onglet « Questions juridiques »), jamais lus par le kit (la politique de sécurité l'interdit).
-LIENS_CONSULTATION = {"js/juridique.js": ("www.legifrance.gouv.fr", "eur-lex.europa.eu", "www.cada.fr")}
+LIENS_CONSULTATION = {
+    "js/juridique.js": ("www.legifrance.gouv.fr", "eur-lex.europa.eu", "www.cada.fr"),
+    "js/territoire.js": ("cartes.gouv.fr", "www.geoportail-urbanisme.gouv.fr", "www.projets-environnement.gouv.fr", "www.mrae.developpement-durable.gouv.fr", "www.georisques.gouv.fr", "www.cadastre.gouv.fr", "www.data.gouv.fr"),
+}
 
 
 def controler(fichiers):

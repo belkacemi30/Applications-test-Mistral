@@ -1,5 +1,11 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.11.0 — 09/12/2026 — Territoire du projet : cartes, urbanisme, risques, avis
+
+- Nouvel onglet **« Territoire »** (« Outils du commissaire ») : à partir de la commune (proposée d’après l’objet de l’enquête) et, si vous les avez, des coordonnées du site, ouverture en un clic de **cartes.gouv.fr** (photographie aérienne et parcelles, centrées sur le site ; le Géoportail a fermé), du **Géoportail de l’urbanisme** (PLU, servitudes, centré sur le site), de **projets-environnement.gouv.fr** (études d’impact et avis de l’autorité environnementale de la commune), de la **MRAe**, de **Géorisques**, de **cadastre.gouv.fr** et de **data.gouv.fr**.
+- Le kit n’interroge aucun de ces sites : seul le clic du commissaire enquêteur les ouvre. Adresses vérifiées le 09/12/2026.
+- Accueil : le Territoire rejoint la carte « Outils du commissaire ». Guide d’usage : nouveau § 13.
+
 ## 3.10.0 — 09/12/2026 — Questions juridiques, échéances de l’enquête sur l’accueil
 
 - Nouvel onglet **« Questions juridiques »** (« Outils du commissaire ») :

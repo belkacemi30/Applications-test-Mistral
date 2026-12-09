@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.10.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.11.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -16,6 +16,7 @@ Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, s
 | **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
 | **Réunions publiques** (outils du commissaire) | Enregistrer une réunion publique **sur ce poste**, la **transcrire sur ce poste**, découper la transcription en interventions et **verser** celles du public au dossier, pour qu’elles soient anonymisées et dépouillées comme les observations écrites. Voir § 11. | Avant, pendant et après chaque réunion publique. |
 | **Questions juridiques** (outils du commissaire) | Poser une question de procédure : première analyse par l’IA **locale**, recherches préparées sur Légifrance et dans la jurisprudence administrative, textes de référence, **cas vécus** de la compagnie. Voir § 12. | Quand un point de droit se pose pendant l’enquête. |
+| **Territoire** (outils du commissaire) | Ouvrir en un clic les sites publics utiles sur la commune ou le site du projet : carte et parcelles (cartes.gouv.fr), urbanisme, projets soumis à étude d’impact, avis de la MRAe, Géorisques, cadastre, data.gouv.fr. Voir § 13. | Pour préparer la visite des lieux et vérifier le contexte du dossier. |
 | **Guide d’usage** | Ce guide et la vidéo de sensibilisation. | Pour se former ou retrouver une règle. |
 | **Mise à jour** | Vérifier s’il existe une nouvelle version et l’installer (la nouvelle version s’installe dans un nouveau dossier, l’ancienne est conservée). | De temps en temps (connexion Internet nécessaire pour la vérification). |
 
@@ -242,3 +243,16 @@ Un moteur « compatible OpenAI » installé sur ce poste (faster-whisper, Speach
 6. **Cas vécus de la compagnie** : réponses de référence à des questions réelles, à faire valider avant diffusion (n° 1 : enregistrement audio d’une réunion publique).
 
 > **Échéances de l’Accueil** : calculées à partir des dates de la fiche de l’enquête — procès-verbal de synthèse dans les **8 jours** après la clôture (art. R.123-18 du code de l’environnement), rapport et conclusions dans les **30 jours** (art. L.123-15). Vérifiez les délais propres à votre procédure (arrêté d’ouverture, autre code applicable).
+
+## 13. Territoire du projet
+
+1. Saisissez la **commune** (elle est proposée d’après l’objet de l’enquête) et, si vous les avez, les **coordonnées du site** en degrés décimaux (« latitude, longitude », par exemple relevées sur cartes.gouv.fr).
+2. Chaque carte ouvre un site public dans un nouvel onglet du navigateur :
+   - **cartes.gouv.fr** (qui remplace le Géoportail) : photographie aérienne et parcelles cadastrales, centrées sur le site ;
+   - **Géoportail de l’urbanisme** : PLU, PLUi, servitudes d’utilité publique ;
+   - **projets-environnement.gouv.fr** : études d’impact et avis de l’autorité environnementale des projets de la commune, utiles aussi pour les **effets cumulés** ;
+   - **MRAe** : avis de la mission régionale d’autorité environnementale ;
+   - **Géorisques** : risques naturels et technologiques ;
+   - **cadastre.gouv.fr** : plan cadastral officiel ;
+   - **data.gouv.fr** : données publiques sur la commune.
+3. Le kit n’interroge aucun de ces sites : seul votre clic les ouvre, avec la commune ou les coordonnées saisies. **N’y saisissez jamais le nom d’un propriétaire ou d’un contributeur.**
