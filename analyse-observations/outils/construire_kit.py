@@ -75,6 +75,9 @@ RE_TEL = re.compile(r"(?<!\d)(?:(?:\+|00)33[\s.-]?[1-9]|0[1-9])(?:[\s.-]?\d{2}){
 
 # Manifeste de mise à jour publié avec le site (seule URL externe lue par le kit lui-même).
 URL_MISE_A_JOUR = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/manifeste.json"
+# Sites de consultation juridique : simples liens ouverts par un clic du commissaire enquêteur
+# (onglet « Questions juridiques »), jamais lus par le kit (la politique de sécurité l'interdit).
+LIENS_CONSULTATION = {"js/juridique.js": ("www.legifrance.gouv.fr", "eur-lex.europa.eu", "www.cada.fr")}
 
 
 def controler(fichiers):
@@ -91,6 +94,8 @@ def controler(fichiers):
             for url in RE_URL.findall(texte):
                 hote = re.sub(r"^https?://([^/:]+).*$", r"\1", url)
                 if hote in ("localhost", "127.0.0.1") or hote in DOMAINES_IA_EXTERNE or url.startswith(URL_MISE_A_JOUR) or hote.endswith(("openxmlformats.org", "w3.org", "purl.org", "schemas.microsoft.com")):  # espaces de noms XML (jamais consultés)
+                    continue
+                if hote in LIENS_CONSULTATION.get(rel, ()):
                     continue
                 if "/library/" in url or rel == "js/markdown.js":
                     continue
