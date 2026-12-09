@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.12.1 — 09/12/2026 — Échéance du mémoire en réponse ; découpage de l’enregistrement vérifié
+
+- Accueil, « Prochaines échéances » : ajout du **mémoire en réponse** du maître d’ouvrage (15 jours après le procès-verbal de synthèse, R.123-18).
+- Réunions publiques : le découpage automatique de l’enregistrement en parties (pour la transcription) a été vérifié avec une pause en cours d’enregistrement ; réglage de la durée des parties accessible aux tests.
+
 ## 3.12.0 — 09/12/2026 — Réunions publiques : projet de compte rendu par l’IA locale
 
 - Onglet « Réunions publiques », nouvelle étape **5. Préparer le compte rendu** : l’IA **locale** lit la transcription corrigée (par tranches, quelle que soit la durée de la réunion) et rédige un **projet** structuré — organisation de la réunion (avec la mention de l’annonce d’enregistrement), thèmes abordés, questions et observations du public avec les réponses apportées, autres points, clôture.

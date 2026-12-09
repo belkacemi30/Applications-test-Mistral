@@ -449,6 +449,7 @@
     if (debut && ecart(debut) > 0) ligne("Ouverture de l’enquête", debut);
     if (ecart(fin) >= 0) ligne("Clôture de l’enquête", fin);
     ligne("Procès-verbal de synthèse au maître d’ouvrage", plus(fin, 8), "8 jours après la clôture (R.123-18)");
+    ligne("Mémoire en réponse du maître d’ouvrage", plus(fin, 23), "15 jours après le procès-verbal, s’il est remis le 8e jour (R.123-18)");
     ligne("Remise du rapport et des conclusions", plus(fin, 30), "30 jours après la clôture (L.123-15)");
   }
   let nouveautesLues = false;

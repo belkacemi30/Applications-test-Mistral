@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.12.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.12.1 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -9,7 +9,7 @@ Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, s
 
 | Onglet | À quoi il sert | Quand l’utiliser |
 |---|---|---|
-| **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), **prochaines échéances** (procès-verbal de synthèse, remise du rapport, calculées d’après la fiche de l’enquête), accès rapides, conseil du jour, nouveautés, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
+| **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), **prochaines échéances** (procès-verbal de synthèse, mémoire en réponse, remise du rapport, calculées d’après la fiche de l’enquête), accès rapides, conseil du jour, nouveautés, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
 | **1 Anonymiser** (ou pseudonymiser) | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
 | **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
 | **3 Rapport et exports** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **rapport de synthèse** (PDF, Word, HTML) avec ses annexes. | À la fin, ou à tout moment pour un état d’avancement. |

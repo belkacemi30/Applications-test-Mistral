@@ -15,7 +15,7 @@
   const $ = (id) => document.getElementById(id);
   const K = () => window.Kit;
   const FICHIER = "reunions.json";
-  const DUREE_PARTIE = 300; // secondes : le son est transcrit par parties de 5 minutes
+  let DUREE_PARTIE = 300; // secondes : le son est transcrit par parties de 5 minutes (modifiable pour les tests)
   const TAUX = 16000; // fréquence attendue par Whisper
   const ANNONCE =
     "Cette réunion est enregistrée (son uniquement) dans le seul but d’établir un compte rendu fidèle. " +
@@ -939,5 +939,5 @@
     majBoutons();
   }
 
-  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches } };
+  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches, dureePartie: (s) => (DUREE_PARTIE = s) } };
 })();

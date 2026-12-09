@@ -2941,7 +2941,7 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.12.0", date: "2026-12-09" };
+var VERSION_KIT = { numero: "3.12.1", date: "2026-12-09" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -12088,6 +12088,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     if (debut && ecart(debut) > 0) ligne("Ouverture de l’enquête", debut);
     if (ecart(fin) >= 0) ligne("Clôture de l’enquête", fin);
     ligne("Procès-verbal de synthèse au maître d’ouvrage", plus(fin, 8), "8 jours après la clôture (R.123-18)");
+    ligne("Mémoire en réponse du maître d’ouvrage", plus(fin, 23), "15 jours après le procès-verbal, s’il est remis le 8e jour (R.123-18)");
     ligne("Remise du rapport et des conclusions", plus(fin, 30), "30 jours après la clôture (L.123-15)");
   }
   let nouveautesLues = false;
@@ -14297,7 +14298,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   const $ = (id) => document.getElementById(id);
   const K = () => window.Kit;
   const FICHIER = "reunions.json";
-  const DUREE_PARTIE = 300; // secondes : le son est transcrit par parties de 5 minutes
+  let DUREE_PARTIE = 300; // secondes : le son est transcrit par parties de 5 minutes (modifiable pour les tests)
   const TAUX = 16000; // fréquence attendue par Whisper
   const ANNONCE =
     "Cette réunion est enregistrée (son uniquement) dans le seul but d’établir un compte rendu fidèle. " +
@@ -15221,7 +15222,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     majBoutons();
   }
 
-  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches } };
+  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches, dureePartie: (s) => (DUREE_PARTIE = s) } };
 })();
 
 </script>
