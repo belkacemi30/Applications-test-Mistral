@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.8.1 — 09/12/2026 — Le bandeau photo sur tous les onglets
+
+- Le grand bandeau (photo d’Alès, logo IAlès, titre) reste affiché sur **chaque onglet**, plus seulement sur l’Accueil : c’est plus agréable. Sur les pages de travail, il est un peu moins haut, car aucune carte n’y est posée.
+
 ## 3.8.0 — 09/12/2026 — Nouvelle présentation : barre de navigation, accueil « Votre enquête en cours »
 
 - **Plus d’onglets qui débordent** : la navigation passe dans une **barre latérale gauche**, toujours visible, qui suit le parcours de l’enquête — **1 Anonymiser, 2 Dépouiller, 3 Rapport et exports** (étape terminée cochée en vert) —, puis l’aide (guide, installation, mise à jour). Sur tablette ou petite fenêtre, elle passe en haut de la page, sur plusieurs lignes, sans défilement.

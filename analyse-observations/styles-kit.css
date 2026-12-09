@@ -775,8 +775,8 @@ dialog .etapes {
 .entete .badge { font-size: 0.78rem; padding: 4px 11px; }
 button.bouton-entete, button.bouton-theme { padding: 6px 12px; font-size: 0.85rem; white-space: nowrap; }
 
-/* ---------- En-tête : grand bandeau (Accueil) ---------- */
-html.page-accueil .entete {
+/* ---------- En-tête : grand bandeau photo, sur tous les onglets (3.8.1) ---------- */
+html .entete {
   display: block;
   padding: 0 20px 96px;
   min-height: clamp(300px, 42vh, 440px);
@@ -785,19 +785,21 @@ html.page-accueil .entete {
     url("assets/ales-gardon.jpg") 20% 60% / cover no-repeat,
     #0b1f3d;
 }
-html.page-accueil .bandeau-iales { margin: 0 auto; padding: 34px 0 0; }
-html.page-accueil .bandeau-iales-texte { display: block; }
-html.page-accueil .credit-photo { display: block; position: absolute; right: 0; top: 10px; margin: 0; }
-html.page-accueil .logo-iales { height: 96px; padding: 12px 20px; border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
-html.page-accueil .bandeau-iales-titre { font-size: 2rem; }
-html.page-accueil .entete .entete-interieur {
+html .bandeau-iales { margin: 0 auto; padding: 34px 0 0; }
+html .bandeau-iales-texte { display: block; }
+html .credit-photo { display: block; position: absolute; right: 0; top: 10px; margin: 0; }
+html .logo-iales { height: 96px; padding: 12px 20px; border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+html .bandeau-iales-titre { font-size: 2rem; }
+html .entete .entete-interieur {
   max-width: var(--largeur-page); margin: 22px auto 0; padding: 16px 0 0;
   border-top: 1px solid rgba(255, 255, 255, 0.2); flex-wrap: wrap;
 }
-html.page-accueil .entete h1 { font-size: 1.5rem; white-space: normal; }
-html.page-accueil .entete .sous-titre { white-space: normal; font-size: 0.95rem; }
-html.page-accueil .entete .sur-titre { font-size: 0.78rem; }
-html.page-accueil .entete-actions { flex-wrap: wrap; }
+html .entete h1 { font-size: 1.5rem; white-space: normal; }
+html .entete .sous-titre { white-space: normal; font-size: 0.95rem; }
+html .entete .sur-titre { font-size: 0.78rem; }
+html .entete-actions { flex-wrap: wrap; }
+/* Pages de travail : même bandeau photo, un peu moins haut (pas de carte posée dessus). */
+html:not(.page-accueil) .entete { padding-bottom: 26px; min-height: 0; }
 
 /* ---------- Mise en page : barre latérale + contenu ---------- */
 .mise-en-page {
@@ -877,10 +879,6 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
 .carte-conseil .titre-discret { color: var(--alerte-texte) !important; }
 #panneau-accueil > .encadre-alerte { margin-bottom: 22px; }
 
-@media (max-width: 1240px) {
-  html:not(.page-accueil) .entete .sur-titre { display: none; }
-  html:not(.page-accueil) #badge-ia { display: none; }
-}
 /* ---------- Écrans moyens et petits : la barre passe au-dessus, sans défilement ---------- */
 @media (max-width: 980px) {
   .mise-en-page { grid-template-columns: 1fr; gap: 0; }
@@ -891,15 +889,15 @@ html.page-accueil .accueil-haut { margin-top: -78px; }
   .onglets [role="tab"] small { display: none; }
   .onglets [role="tab"][aria-selected="true"]::before { display: none; }
   .accueil-haut, html.page-accueil .accueil-haut { grid-template-columns: 1fr; margin-top: 14px; }
-  html.page-accueil .entete { padding-bottom: 28px; min-height: 0; }
+  html .entete { padding-bottom: 28px; min-height: 0; }
   .entete-actions .badge { display: none; }
 }
 @media (max-width: 640px) {
   .entete { flex-wrap: wrap; }
   .entete .entete-interieur { flex-wrap: wrap; }
   .entete h1 { white-space: normal; }
-  html.page-accueil .logo-iales { height: 70px; }
-  html.page-accueil .credit-photo { position: static; text-align: left; }
+  html .logo-iales { height: 70px; }
+  html .credit-photo { position: static; text-align: left; }
 }
 @media print {
   .onglets { display: none !important; }
