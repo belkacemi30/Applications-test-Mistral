@@ -1596,6 +1596,169 @@ dialog .etapes {
 .etapes-depouillement li + li { margin-top: 0.2em; }
 #bloc-arreter-kit { align-items: center; gap: 0.8em; }
 
+/* =====================================================================
+ * 3.8.0 — Nouvelle présentation : barre latérale + en-tête à deux tailles
+ * Accueil : grand bandeau photo, logo bien visible, carte d’avancement posée
+ * à cheval sur la photo. Pages de travail : bande photo fine (≈ 64 px).
+ * ===================================================================== */
+:root { --largeur-page: 1320px; --largeur-nav: 232px; }
+
+/* ---------- En-tête : bande fine (pages de travail) ---------- */
+.entete {
+  padding: 0 20px;
+  background:
+    linear-gradient(90deg, rgba(9, 26, 52, 0.94) 0%, rgba(9, 26, 52, 0.82) 45%, rgba(9, 26, 52, 0.55) 100%),
+    url("assets/ales-gardon.jpg") 20% 62% / cover no-repeat,
+    #0b1f3d;
+}
+.bandeau-iales { max-width: var(--largeur-page); padding: 0; }
+.bandeau-iales-texte, .credit-photo { display: none; }
+.entete { display: flex; align-items: center; gap: 18px; min-height: 68px; }
+.entete .bandeau-iales { margin: 0; flex: none; }
+.entete .entete-interieur {
+  flex: 1; max-width: none; margin: 0; padding: 10px 0; border-top: none;
+  flex-wrap: nowrap; min-width: 0;
+}
+.entete .entete-texte { min-width: 0; }
+.logo-iales { height: 50px; padding: 6px 12px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); display: block; }
+.entete h1 { font-size: 1.15rem; margin: 0; white-space: nowrap; }
+.entete .sur-titre { font-size: 0.7rem; margin: 0; letter-spacing: 0.06em; }
+.entete .sous-titre { font-size: 0.85rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entete-actions { flex-wrap: nowrap; }
+.entete .badge { font-size: 0.78rem; padding: 4px 11px; }
+button.bouton-entete, button.bouton-theme { padding: 6px 12px; font-size: 0.85rem; white-space: nowrap; }
+
+/* ---------- En-tête : grand bandeau (Accueil) ---------- */
+html.page-accueil .entete {
+  display: block;
+  padding: 0 20px 96px;
+  min-height: clamp(300px, 42vh, 440px);
+  background:
+    linear-gradient(180deg, rgba(9, 26, 52, 0.25) 0%, rgba(9, 26, 52, 0.30) 35%, rgba(9, 26, 52, 0.78) 75%, #0b1f3d 100%),
+    url("assets/ales-gardon.jpg") 20% 60% / cover no-repeat,
+    #0b1f3d;
+}
+html.page-accueil .bandeau-iales { margin: 0 auto; padding: 34px 0 0; }
+html.page-accueil .bandeau-iales-texte { display: block; }
+html.page-accueil .credit-photo { display: block; position: absolute; right: 0; top: 10px; margin: 0; }
+html.page-accueil .logo-iales { height: 96px; padding: 12px 20px; border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+html.page-accueil .bandeau-iales-titre { font-size: 2rem; }
+html.page-accueil .entete .entete-interieur {
+  max-width: var(--largeur-page); margin: 22px auto 0; padding: 16px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2); flex-wrap: wrap;
+}
+html.page-accueil .entete h1 { font-size: 1.5rem; white-space: normal; }
+html.page-accueil .entete .sous-titre { white-space: normal; font-size: 0.95rem; }
+html.page-accueil .entete .sur-titre { font-size: 0.78rem; }
+html.page-accueil .entete-actions { flex-wrap: wrap; }
+
+/* ---------- Mise en page : barre latérale + contenu ---------- */
+.mise-en-page {
+  max-width: var(--largeur-page);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: var(--largeur-nav) minmax(0, 1fr);
+  gap: 28px;
+  padding: 0 20px;
+}
+.mise-en-page main { max-width: 1060px; width: 100%; margin: 0; padding: 26px 0 56px; }
+
+.onglets {
+  max-width: none; margin: 0; overflow: visible;
+  position: sticky; top: 0; align-self: start;
+  max-height: 100vh; overflow-y: auto;
+  padding: 22px 0 24px;
+}
+html.page-accueil .onglets { padding-top: 26px; }
+.onglets-interieur { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.groupe-onglets {
+  margin: 16px 12px 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--texte-doux);
+}
+.onglets [role="tab"] {
+  display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+  background: transparent; color: var(--texte); border: 1px solid transparent; border-radius: 10px;
+  padding: 9px 12px; font-size: 0.95rem; font-weight: 600; box-shadow: none;
+}
+.onglets [role="tab"] small { display: block; font-weight: 400; font-size: 0.78rem; color: var(--texte-doux); line-height: 1.2; }
+.onglets [role="tab"]:hover:not(:disabled) { background: var(--primaire-trefond); }
+.onglets [role="tab"][aria-selected="true"] {
+  background: var(--carte); color: var(--primaire-fonce); border-color: var(--bord);
+  box-shadow: var(--ombre); position: relative;
+}
+.onglets [role="tab"][aria-selected="true"]::before {
+  content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--primaire);
+}
+.onglets [role="tab"]:focus-visible { outline: 3px solid var(--primaire); outline-offset: 1px; }
+.onglet-libelle { line-height: 1.25; min-width: 0; }
+.icone { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.numero-etape {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; border: 1.5px solid var(--bord); color: var(--texte-doux); background: var(--carte);
+}
+.onglets [aria-selected="true"] .numero-etape { border-color: var(--primaire); color: var(--sur-primaire); background: var(--primaire); }
+.numero-etape.fait, .avancement li.fait .numero-etape { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+.pastille-maj { margin-left: 0; margin-top: 2px; }
+
+/* ---------- Accueil ---------- */
+html.page-accueil .mise-en-page main { padding-top: 0; }
+.accueil-haut {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px;
+  margin-top: 18px; position: relative; margin-bottom: 22px;
+}
+html.page-accueil .accueil-haut { margin-top: -78px; }
+.accueil-haut .carte { margin-bottom: 0; }
+.accueil-cote { display: flex; flex-direction: column; gap: 20px; }
+.carte-enquete { box-shadow: 0 10px 30px rgba(9, 26, 52, 0.18); }
+.sur-titre-carte { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); }
+.carte-enquete h2 { margin-top: 2px; }
+.avancement { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.avancement-tete { display: flex; align-items: center; gap: 10px; }
+.avancement-nom { font-weight: 600; }
+.avancement-chiffre { margin-left: auto; color: var(--texte-doux); font-size: 0.88rem; text-align: right; }
+.jauge { display: block; height: 7px; border-radius: 4px; background: var(--primaire-trefond); margin: 7px 0 0 34px; overflow: hidden; }
+.jauge-remplie { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--primaire); transition: width 0.4s; }
+.avancement li.fait .jauge-remplie { background: var(--accent); }
+.titre-discret { font-size: 0.78rem !important; text-transform: uppercase; letter-spacing: 0.07em; color: var(--texte-doux) !important; margin: 0 0 10px !important; }
+.carte-rapide, .carte-conseil { padding: 18px; }
+.carte-rapide .grille-usages { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.carte-rapide .carte-usage { flex-direction: row; align-items: center; gap: 10px; padding: 12px; background: var(--primaire-trefond); border-color: transparent; box-shadow: none; }
+.carte-rapide .carte-usage:hover:not(:disabled) { border-color: var(--primaire); }
+.carte-rapide .carte-usage .icone { color: var(--primaire); }
+.carte-conseil { background: var(--alerte-fond); border-color: var(--alerte-bord); }
+.carte-conseil p { margin: 0; color: var(--alerte-texte); font-size: 0.95rem; }
+.carte-conseil .titre-discret { color: var(--alerte-texte) !important; }
+#panneau-accueil > .encadre-alerte { margin-bottom: 22px; }
+
+@media (max-width: 1240px) {
+  html:not(.page-accueil) .entete .sur-titre { display: none; }
+  html:not(.page-accueil) #badge-ia { display: none; }
+}
+/* ---------- Écrans moyens et petits : la barre passe au-dessus, sans défilement ---------- */
+@media (max-width: 980px) {
+  .mise-en-page { grid-template-columns: 1fr; gap: 0; }
+  .onglets { position: static; max-height: none; padding: 12px 0 0; }
+  .onglets-interieur { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .groupe-onglets { display: none; }
+  .onglets [role="tab"] { width: auto; padding: 7px 11px; border-color: var(--bord); background: var(--carte); }
+  .onglets [role="tab"] small { display: none; }
+  .onglets [role="tab"][aria-selected="true"]::before { display: none; }
+  .accueil-haut, html.page-accueil .accueil-haut { grid-template-columns: 1fr; margin-top: 14px; }
+  html.page-accueil .entete { padding-bottom: 28px; min-height: 0; }
+  .entete-actions .badge { display: none; }
+}
+@media (max-width: 640px) {
+  .entete { flex-wrap: wrap; }
+  .entete .entete-interieur { flex-wrap: wrap; }
+  .entete h1 { white-space: normal; }
+  html.page-accueil .logo-iales { height: 70px; }
+  html.page-accueil .credit-photo { position: static; text-align: left; }
+}
+@media print {
+  .onglets { display: none !important; }
+  .mise-en-page { display: block; padding: 0; }
+}
+
 </style>
   <script>
 "use strict";
@@ -1623,6 +1786,8 @@ dialog .etapes {
   const actuel = () => racine.getAttribute("data-theme") || systeme();
   const enregistre = lire();
   if (THEMES.some((t) => t.id === enregistre)) racine.setAttribute("data-theme", enregistre);
+  // Grand bandeau photo sur l’Accueil seulement (évite un affichage intermédiaire au chargement).
+  if (!location.hash || location.hash === "#accueil") racine.classList.add("page-accueil");
 
   function majBouton() {
     const b = document.getElementById("btn-theme");
@@ -1678,7 +1843,7 @@ dialog .etapes {
     </div>
     <div class="entete-interieur">
       <div class="entete-texte">
-        <p class="sur-titre">Poste de travail local du commissaire enquêteur · <span id="version-kit">version —</span></p>
+        <p class="sur-titre">Poste de travail du commissaire enquêteur · <span id="version-kit">version —</span></p>
         <h1>Analyse des observations</h1>
         <p class="sous-titre">Enquête publique — Projet agrivoltaïque du Pas de Mirepoix, Saint-Julien-de-Briola (Aude)</p>
       </div>
@@ -1689,18 +1854,22 @@ dialog .etapes {
         <button type="button" id="btn-parametres" class="bouton-entete" aria-controls="parametres-ia" aria-expanded="false">⚙ Paramètres IA</button>
       </div>
     </div>
-    <nav class="onglets" aria-label="Choix de l’usage">
-      <div class="onglets-interieur" role="tablist" id="liste-onglets">
-        <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true">Accueil</button>
-        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1">Anonymiser / Pseudonymiser</button>
-        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1">Dépouillement par l’IA</button>
-        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1">Export des contributions</button>
-        <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1">Installation</button>
-        <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1">Guide d’usage</button>
-        <button type="button" role="tab" id="onglet-maj" aria-controls="panneau-maj" aria-selected="false" tabindex="-1">Mise à jour <span id="pastille-maj" class="pastille-maj" hidden>nouvelle version</span></button>
+  </header>
+
+  <div class="mise-en-page">
+    <nav class="onglets" aria-label="Navigation du kit">
+      <div class="onglets-interieur" role="tablist" aria-orientation="vertical" id="liste-onglets">
+        <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="onglet-libelle">Accueil</span></button>
+        <span class="groupe-onglets" aria-hidden="true">Parcours de l’enquête</span>
+        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
+        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
+        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
+        <span class="groupe-onglets" aria-hidden="true">Aide</span>
+        <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
+        <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
+        <button type="button" role="tab" id="onglet-maj" aria-controls="panneau-maj" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 0-14.9-4"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 4"/><path d="M20 20v-4h-4"/></svg><span class="onglet-libelle">Mise à jour <span id="pastille-maj" class="pastille-maj" hidden>nouvelle version</span></span></button>
       </div>
     </nav>
-  </header>
 
   <main id="contenu">
     <!-- ===================== Paramètres IA (communs) ===================== -->
@@ -1847,29 +2016,39 @@ dialog .etapes {
 
     <!-- ============================ ACCUEIL ============================ -->
     <section id="panneau-accueil" role="tabpanel" aria-labelledby="onglet-accueil" class="panneau">
-      <section class="carte" aria-labelledby="titre-accueil">
-        <h2 id="titre-accueil">Bienvenue sur votre poste de travail local</h2>
-        <p>
-          Ce kit traite les observations du public <strong>sur votre ordinateur</strong>, dans votre navigateur, sans connexion à Internet :
-          pseudonymisation ou anonymisation avec un modèle d’IA local (Ollama), analyse des observations, export des contributions.
-        </p>
-        <div class="encadre-alerte" role="note">
-          <strong>Données personnelles.</strong> Les observations du public contiennent des données personnelles (noms, coordonnées,
-          parfois des informations de santé) : le RGPD s’applique. Ne chargez jamais d’observations nominatives dans un service en ligne,
-          et anonymisez avant toute diffusion.
+      <div class="accueil-haut">
+        <section class="carte carte-enquete" aria-labelledby="titre-enquete-cours">
+          <p class="sur-titre-carte">Votre enquête en cours</p>
+          <h2 id="titre-enquete-cours">Où en êtes-vous ?</h2>
+          <ol class="avancement" id="avancement-enquete">
+            <li id="avancement-1"><span class="avancement-tete"><span class="numero-etape">1</span><span class="avancement-nom">Anonymiser</span><span class="avancement-chiffre" id="avancement-1-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-1-jauge"></span></span></li>
+            <li id="avancement-2"><span class="avancement-tete"><span class="numero-etape">2</span><span class="avancement-nom">Dépouiller</span><span class="avancement-chiffre" id="avancement-2-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-2-jauge"></span></span></li>
+            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Rapport et exports</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
+          </ol>
+          <div class="boutons"><button type="button" class="principal" id="btn-reprendre">Commencer : importer les contributions →</button></div>
+        </section>
+        <div class="accueil-cote">
+          <section class="carte carte-rapide" aria-labelledby="titre-usages">
+            <h2 id="titre-usages" class="titre-discret">Accès rapides</h2>
+            <div class="grille-usages">
+              <button type="button" class="carte-usage" data-aller="anonymiser"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Importer</strong></button>
+              <button type="button" class="carte-usage" data-aller="analyse"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16"/><path d="M7 16V10"/><path d="M12 16V6"/><path d="M17 16v-4"/></svg><strong>Dépouiller</strong></button>
+              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Rapport</strong></button>
+              <button type="button" class="carte-usage" data-aller="guide"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><strong>Se former</strong></button>
+            </div>
+          </section>
+          <aside class="carte carte-conseil" aria-labelledby="titre-conseil">
+            <h2 id="titre-conseil" class="titre-discret">Le saviez-vous ?</h2>
+            <p id="conseil-du-jour">La voix est une donnée personnelle : l’enregistrement d’une réunion publique ne se met jamais en ligne.</p>
+          </aside>
         </div>
-      </section>
+      </div>
 
-      <section class="carte" aria-labelledby="titre-usages">
-        <h2 id="titre-usages">Que souhaitez-vous faire ?</h2>
-        <div class="grille-usages">
-          <button type="button" class="carte-usage" data-aller="anonymiser"><strong>Anonymiser ou pseudonymiser</strong><span>Importer les observations et retirer les données personnelles, en local.</span></button>
-          <button type="button" class="carte-usage" data-aller="analyse"><strong>Dépouillement par l’IA</strong><span>Position, thèmes, synthèse neutre, questions au maître d’ouvrage, rapport.</span></button>
-          <button type="button" class="carte-usage" data-aller="export"><strong>Exporter les contributions</strong><span>Rapport de synthèse et annexes, classeur Excel d’analyse, CSV, JSON, TXT.</span></button>
-          <button type="button" class="carte-usage" data-aller="installation"><strong>Installer ou vérifier le kit</strong><span>Ollama, modèle adapté à votre ordinateur, dépannage.</span></button>
-          <button type="button" class="carte-usage" data-aller="guide"><strong>Se former</strong><span>Pseudonymisation, anonymisation, pièges à éviter, vidéo.</span></button>
-        </div>
-      </section>
+      <div class="encadre-alerte" role="note">
+        <strong>Données personnelles.</strong> Les observations du public contiennent des données personnelles : le RGPD s’applique.
+        Tout se passe <strong>sur votre ordinateur</strong> ; ne chargez jamais d’observations nominatives dans un service en ligne,
+        et anonymisez avant toute diffusion.
+      </div>
 
       <section class="carte" aria-labelledby="titre-ia-locale">
         <div class="carte-entete">
@@ -2450,6 +2629,7 @@ dialog .etapes {
       </section>
     </section>
   </main>
+  </div>
 
   <dialog id="dialogue" aria-labelledby="dialogue-titre">
     <form method="dialog" id="dialogue-formulaire">
@@ -2468,7 +2648,7 @@ dialog .etapes {
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.7.1", date: "2026-12-05" };
+var VERSION_KIT = { numero: "3.8.0", date: "2026-12-09" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -11475,7 +11655,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "installation", "guide", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -11488,6 +11668,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       if (actif && onglet.scrollIntoView) onglet.scrollIntoView({ block: "nearest", inline: "nearest" }); // petits écrans
     }
     if (location.hash !== "#" + nom) history.replaceState(null, "", "#" + nom);
+    // Grand bandeau photo sur l’Accueil, bande fine sur les pages de travail.
+    document.documentElement.classList.toggle("page-accueil", nom === "accueil");
+    if (nom === "accueil") majAvancement();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
@@ -11506,8 +11689,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const i = ONGLETS.indexOf(document.activeElement.id.replace("onglet-", ""));
     if (i < 0) return;
     let j = null;
-    if (ev.key === "ArrowRight") j = (i + 1) % ONGLETS.length;
-    if (ev.key === "ArrowLeft") j = (i - 1 + ONGLETS.length) % ONGLETS.length;
+    if (ev.key === "ArrowRight" || ev.key === "ArrowDown") j = (i + 1) % ONGLETS.length;
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") j = (i - 1 + ONGLETS.length) % ONGLETS.length;
     if (ev.key === "Home") j = 0;
     if (ev.key === "End") j = ONGLETS.length - 1;
     if (j !== null) {
@@ -11516,6 +11699,62 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
   });
   document.querySelectorAll("[data-aller]").forEach((b) => b.addEventListener("click", () => activerOnglet(b.dataset.aller, true)));
+
+  /* ---------- Accueil : avancement de l’enquête, « Reprendre », conseil du jour ---------- */
+  const CONSEILS = [
+    "La voix est une donnée personnelle : l’enregistrement d’une réunion publique ne se met jamais en ligne.",
+    "Pseudonymiser n’est pas anonymiser : un texte pseudonymisé reste une donnée personnelle (RGPD).",
+    "Les avis des mairies et organismes publics peuvent être conservés tels quels : ce sont des personnes morales.",
+    "Avant toute diffusion, tirez 5 contributions au hasard et relisez-les en entier, même sans alerte.",
+    "Une IA externe (Mistral…) ne reçoit que des contributions anonymisées de façon irréversible et validées.",
+    "Les fiches de l’IA sont des propositions : le commissaire enquêteur reste seul responsable de son rapport.",
+    "Toutes les questions relevées par l’IA ne sont pas à poser : choisissez celles du procès-verbal de synthèse.",
+    "Gardez le rapport et son document annexe dans le même dossier : les références restent cliquables.",
+    "Le classeur Excel d’analyse contient des tableaux croisés dynamiques : cliquez dedans pour les réorganiser."
+  ];
+  $("conseil-du-jour").textContent = CONSEILS[Math.floor(Math.random() * CONSEILS.length)];
+
+  let cibleReprendre = "anonymiser";
+  function etapeAvancement(n, chiffre, part, fait) {
+    $("avancement-" + n + "-chiffre").textContent = chiffre;
+    $("avancement-" + n + "-jauge").style.width = Math.round(Math.max(0, Math.min(1, part)) * 100) + "%";
+    $("avancement-" + n).classList.toggle("fait", fait);
+    $("etape-" + n).classList.toggle("fait", fait);
+    $("etape-" + n).textContent = fait ? "✓" : String(n);
+  }
+  function majAvancement() {
+    const res = resultatsListe();
+    const n = dossier ? dossier.observations.length : 0;
+    const traitees = res.filter((r) => r.statut === "traitee" || r.statut === "validee").length;
+    const aVerifier = res.filter((r) => r.statut === "a_verifier").length;
+    const validees = res.filter((r) => r.statut === "validee").length;
+    const d = n && IA() && IA().donneesRapport ? IA().donneesRapport("dossier") : null;
+    const total = d ? d.entrees.length : 0;
+    const analysees = d ? Object.keys(d.analyses).length : 0;
+    const synthese = Boolean(d && d.synthese);
+    const fait1 = n > 0 && res.length === n && aVerifier === 0;
+    const fait2 = total > 0 && analysees >= total && synthese;
+    etapeAvancement(1, n ? res.length + " / " + n + " traitées" + (validees ? " · " + validees + " validées" : "") + (aVerifier ? " · " + aVerifier + " à vérifier" : "") : "aucun dossier", n ? (traitees + aVerifier * 0.5) / n : 0, fait1);
+    etapeAvancement(2, total ? analysees + " / " + total + " analysées" + (synthese ? " · synthèse faite" : "") : "après l’étape 1", total ? (analysees + (synthese ? 1 : 0)) / (total + 1) : 0, fait2);
+    etapeAvancement(3, fait2 ? "prêt à établir" : "après la synthèse", 0, false);
+    let libelle;
+    if (!n) [libelle, cibleReprendre] = ["Commencer : importer les contributions", "anonymiser"];
+    else if (!fait1) [libelle, cibleReprendre] = ["Reprendre : " + (aVerifier ? "relire " + aVerifier + " contribution" + (aVerifier > 1 ? "s" : "") + " à vérifier" : "terminer l’anonymisation"), "anonymiser"];
+    else if (analysees < total) [libelle, cibleReprendre] = ["Reprendre : analyser les " + (total - analysees) + " contributions restantes", "analyse"];
+    else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
+    else [libelle, cibleReprendre] = ["Établir le rapport de synthèse", "export"];
+    $("btn-reprendre").textContent = libelle + " →";
+  }
+  $("btn-reprendre").addEventListener("click", () => {
+    if (cibleReprendre === "analyse") {
+      const s = document.getElementById("source-analyse");
+      if (s && s.value !== "dossier" && dossier) {
+        s.value = "dossier";
+        s.dispatchEvent(new Event("change"));
+      }
+    }
+    activerOnglet(cibleReprendre, true);
+  });
 
   /* =========================================================================
    * Accueil : état du poste

@@ -31,7 +31,7 @@
     </div>
     <div class="entete-interieur">
       <div class="entete-texte">
-        <p class="sur-titre">Poste de travail local du commissaire enquêteur · <span id="version-kit">version —</span></p>
+        <p class="sur-titre">Poste de travail du commissaire enquêteur · <span id="version-kit">version —</span></p>
         <h1>Analyse des observations</h1>
         <p class="sous-titre">Enquête publique — Projet agrivoltaïque du Pas de Mirepoix, Saint-Julien-de-Briola (Aude)</p>
       </div>
@@ -42,18 +42,22 @@
         <button type="button" id="btn-parametres" class="bouton-entete" aria-controls="parametres-ia" aria-expanded="false">⚙ Paramètres IA</button>
       </div>
     </div>
-    <nav class="onglets" aria-label="Choix de l’usage">
-      <div class="onglets-interieur" role="tablist" id="liste-onglets">
-        <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true">Accueil</button>
-        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1">Anonymiser / Pseudonymiser</button>
-        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1">Dépouillement par l’IA</button>
-        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1">Export des contributions</button>
-        <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1">Installation</button>
-        <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1">Guide d’usage</button>
-        <button type="button" role="tab" id="onglet-maj" aria-controls="panneau-maj" aria-selected="false" tabindex="-1">Mise à jour <span id="pastille-maj" class="pastille-maj" hidden>nouvelle version</span></button>
+  </header>
+
+  <div class="mise-en-page">
+    <nav class="onglets" aria-label="Navigation du kit">
+      <div class="onglets-interieur" role="tablist" aria-orientation="vertical" id="liste-onglets">
+        <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="onglet-libelle">Accueil</span></button>
+        <span class="groupe-onglets" aria-hidden="true">Parcours de l’enquête</span>
+        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
+        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
+        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
+        <span class="groupe-onglets" aria-hidden="true">Aide</span>
+        <button type="button" role="tab" id="onglet-guide" aria-controls="panneau-guide" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><span class="onglet-libelle">Guide d’usage</span></button>
+        <button type="button" role="tab" id="onglet-installation" aria-controls="panneau-installation" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="onglet-libelle">Installation</span></button>
+        <button type="button" role="tab" id="onglet-maj" aria-controls="panneau-maj" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 0-14.9-4"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 4"/><path d="M20 20v-4h-4"/></svg><span class="onglet-libelle">Mise à jour <span id="pastille-maj" class="pastille-maj" hidden>nouvelle version</span></span></button>
       </div>
     </nav>
-  </header>
 
   <main id="contenu">
     <!-- ===================== Paramètres IA (communs) ===================== -->
@@ -200,29 +204,39 @@
 
     <!-- ============================ ACCUEIL ============================ -->
     <section id="panneau-accueil" role="tabpanel" aria-labelledby="onglet-accueil" class="panneau">
-      <section class="carte" aria-labelledby="titre-accueil">
-        <h2 id="titre-accueil">Bienvenue sur votre poste de travail local</h2>
-        <p>
-          Ce kit traite les observations du public <strong>sur votre ordinateur</strong>, dans votre navigateur, sans connexion à Internet :
-          pseudonymisation ou anonymisation avec un modèle d’IA local (Ollama), analyse des observations, export des contributions.
-        </p>
-        <div class="encadre-alerte" role="note">
-          <strong>Données personnelles.</strong> Les observations du public contiennent des données personnelles (noms, coordonnées,
-          parfois des informations de santé) : le RGPD s’applique. Ne chargez jamais d’observations nominatives dans un service en ligne,
-          et anonymisez avant toute diffusion.
+      <div class="accueil-haut">
+        <section class="carte carte-enquete" aria-labelledby="titre-enquete-cours">
+          <p class="sur-titre-carte">Votre enquête en cours</p>
+          <h2 id="titre-enquete-cours">Où en êtes-vous ?</h2>
+          <ol class="avancement" id="avancement-enquete">
+            <li id="avancement-1"><span class="avancement-tete"><span class="numero-etape">1</span><span class="avancement-nom">Anonymiser</span><span class="avancement-chiffre" id="avancement-1-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-1-jauge"></span></span></li>
+            <li id="avancement-2"><span class="avancement-tete"><span class="numero-etape">2</span><span class="avancement-nom">Dépouiller</span><span class="avancement-chiffre" id="avancement-2-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-2-jauge"></span></span></li>
+            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Rapport et exports</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
+          </ol>
+          <div class="boutons"><button type="button" class="principal" id="btn-reprendre">Commencer : importer les contributions →</button></div>
+        </section>
+        <div class="accueil-cote">
+          <section class="carte carte-rapide" aria-labelledby="titre-usages">
+            <h2 id="titre-usages" class="titre-discret">Accès rapides</h2>
+            <div class="grille-usages">
+              <button type="button" class="carte-usage" data-aller="anonymiser"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Importer</strong></button>
+              <button type="button" class="carte-usage" data-aller="analyse"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16"/><path d="M7 16V10"/><path d="M12 16V6"/><path d="M17 16v-4"/></svg><strong>Dépouiller</strong></button>
+              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Rapport</strong></button>
+              <button type="button" class="carte-usage" data-aller="guide"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><strong>Se former</strong></button>
+            </div>
+          </section>
+          <aside class="carte carte-conseil" aria-labelledby="titre-conseil">
+            <h2 id="titre-conseil" class="titre-discret">Le saviez-vous ?</h2>
+            <p id="conseil-du-jour">La voix est une donnée personnelle : l’enregistrement d’une réunion publique ne se met jamais en ligne.</p>
+          </aside>
         </div>
-      </section>
+      </div>
 
-      <section class="carte" aria-labelledby="titre-usages">
-        <h2 id="titre-usages">Que souhaitez-vous faire ?</h2>
-        <div class="grille-usages">
-          <button type="button" class="carte-usage" data-aller="anonymiser"><strong>Anonymiser ou pseudonymiser</strong><span>Importer les observations et retirer les données personnelles, en local.</span></button>
-          <button type="button" class="carte-usage" data-aller="analyse"><strong>Dépouillement par l’IA</strong><span>Position, thèmes, synthèse neutre, questions au maître d’ouvrage, rapport.</span></button>
-          <button type="button" class="carte-usage" data-aller="export"><strong>Exporter les contributions</strong><span>Rapport de synthèse et annexes, classeur Excel d’analyse, CSV, JSON, TXT.</span></button>
-          <button type="button" class="carte-usage" data-aller="installation"><strong>Installer ou vérifier le kit</strong><span>Ollama, modèle adapté à votre ordinateur, dépannage.</span></button>
-          <button type="button" class="carte-usage" data-aller="guide"><strong>Se former</strong><span>Pseudonymisation, anonymisation, pièges à éviter, vidéo.</span></button>
-        </div>
-      </section>
+      <div class="encadre-alerte" role="note">
+        <strong>Données personnelles.</strong> Les observations du public contiennent des données personnelles : le RGPD s’applique.
+        Tout se passe <strong>sur votre ordinateur</strong> ; ne chargez jamais d’observations nominatives dans un service en ligne,
+        et anonymisez avant toute diffusion.
+      </div>
 
       <section class="carte" aria-labelledby="titre-ia-locale">
         <div class="carte-entete">
@@ -803,6 +817,7 @@
       </section>
     </section>
   </main>
+  </div>
 
   <dialog id="dialogue" aria-labelledby="dialogue-titre">
     <form method="dialog" id="dialogue-formulaire">

@@ -23,6 +23,8 @@
   const actuel = () => racine.getAttribute("data-theme") || systeme();
   const enregistre = lire();
   if (THEMES.some((t) => t.id === enregistre)) racine.setAttribute("data-theme", enregistre);
+  // Grand bandeau photo sur l’Accueil seulement (évite un affichage intermédiaire au chargement).
+  if (!location.hash || location.hash === "#accueil") racine.classList.add("page-accueil");
 
   function majBouton() {
     const b = document.getElementById("btn-theme");

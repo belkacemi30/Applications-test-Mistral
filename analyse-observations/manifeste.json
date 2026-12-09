@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.7.1",
- "date": "2026-12-05",
- "nouveautes": "- La confirmation « Autoriser l’IA externe » indiquait « Cette action ne pourra pas être annulée », alors que l’autorisation se retire à tout moment (« Paramètres IA » › « Désactiver l’IA externe »). Le texte le dit désormais, en rappelant que les textes déjà envoyés restent soumis aux conditions du fournisseur. Même correction pour l’export de données nominatives. La mention reste pour les actions réellement définitives (anonymisation irréversible, destruction du tableau de correspondance, purge du dossier).",
+ "version": "3.8.0",
+ "date": "2026-12-09",
+ "nouveautes": "- **Plus d’onglets qui débordent** : la navigation passe dans une **barre latérale gauche**, toujours visible, qui suit le parcours de l’enquête — **1 Anonymiser, 2 Dépouiller, 3 Rapport et exports** (étape terminée cochée en vert) —, puis l’aide (guide, installation, mise à jour). Sur tablette ou petite fenêtre, elle passe en haut de la page, sur plusieurs lignes, sans défilement.\n- **Accueil** : grand bandeau photo (Alès, le Gardon et son vieux pont) avec le **logo IAlès bien visible** ; carte **« Votre enquête en cours »** posée sur la photo, avec l’avancement des trois étapes et un bouton **« Reprendre »** qui mène à ce qui reste à faire ; accès rapides ; **conseil du jour** (« Le saviez-vous ? »).\n- **Pages de travail** : bandeau réduit à une bande fine (logo, nom de l’enquête, état de l’IA, réglages) pour laisser la place au contenu.\n- Guide d’usage mis à jour (nouveaux noms de la navigation).\n- Documentation : premier **cas vécu** pour la compagnie — enregistrement audio d’une réunion publique (consultation L.181-10-1) : communication, mise en ligne, effet du compte rendu (`docs/cas-vecus/`), projet de réponse à faire valider.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "10406b176f5576ca97fdaaa54e9da01480d36ffcbd6015acfbebbbf61b4ba774",
-   "taille": 18851
+   "sha256": "7bca8a006f49c445feb787db7fd6de4038312f8d36d4f257b9fdc9d246f7eabc",
+   "taille": 20174
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "4e99e7eac21c2b71a97139cacca695d98c93fbd7dd26505f04f5271809ac4b94",
+   "sha256": "88206afd2d9b56ca71466c85d1ed1421b1db0e78fa00072697918fb8a9ac54ef",
    "taille": 6
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "ebed38daebefdd1f7a35dbd5222e4a994ce8a0ea3a685c410659766e50b100d9",
-   "taille": 54600
+   "sha256": "d6ea71c889cf019b6cae504128b3b72f56fab2a0c7551523acfc9029ac45a13c",
+   "taille": 57447
   },
   {
    "source": "styles.css",
@@ -62,8 +62,8 @@
   {
    "source": "styles-kit.css",
    "cible": "application/styles-kit.css",
-   "sha256": "3f755d854d6ae26ffdee6970263bf80cb59ad9954c1e974786e74eea276fdbe0",
-   "taille": 14129
+   "sha256": "289c4686dc69ad168e186be7b915cf8441104c4f5b6ce710a5edf357c363277f",
+   "taille": 23357
   },
   {
    "source": "app.js",
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "4e99e7eac21c2b71a97139cacca695d98c93fbd7dd26505f04f5271809ac4b94",
+   "sha256": "88206afd2d9b56ca71466c85d1ed1421b1db0e78fa00072697918fb8a9ac54ef",
    "taille": 6
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "10406b176f5576ca97fdaaa54e9da01480d36ffcbd6015acfbebbbf61b4ba774",
-   "taille": 18851
+   "sha256": "7bca8a006f49c445feb787db7fd6de4038312f8d36d4f257b9fdc9d246f7eabc",
+   "taille": 20174
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -128,8 +128,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "0246f51e52cbf1b8db5625acb956a4570ee6eca0fda4a32fa6872ea5d30db140",
-   "taille": 125559
+   "sha256": "87833372da08c3a659ea30429951de09f98c5393034fd8a6108fe4b8bd34a01b",
+   "taille": 129849
   },
   {
    "source": "js/markdown.js",
@@ -146,13 +146,13 @@
   {
    "source": "js/theme.js",
    "cible": "application/js/theme.js",
-   "sha256": "6169bd121346056fc26e4bc8e0aa2375458b8924e27ec2ec323fd2d8de4558de",
-   "taille": 2346
+   "sha256": "d9069e47a4024cb2e55c29cd7a5912182be178c77ba9634fb3da88b7a4308ba8",
+   "taille": 2541
   },
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "cacdcfe8f24cfda3f47ab1aebb98e3ead1f93db703effec66cb7c66764be4e54",
+   "sha256": "fe25076a85a3e92ec9819e8d81c9eb75b511d8cc457c17a4725d484ec859ad2c",
    "taille": 271
   },
   {
@@ -264,9 +264,15 @@
    "taille": 1623
   },
   {
+   "source": "docs/cas-vecus/CAS_01_ENREGISTREMENT_AUDIO_REUNION_PUBLIQUE.md",
+   "cible": "application/docs/cas-vecus/CAS_01_ENREGISTREMENT_AUDIO_REUNION_PUBLIQUE.md",
+   "sha256": "a594c0bbf7e167a6f824423fc3278776b5e11f8cd978144117202a6d439de645",
+   "taille": 14119
+  },
+  {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "0bf4efe8a80a92276ae054b0dc664729d4fbd00f78eee74c4338a2add6f7e5a5",
+   "sha256": "6433df95fbda618603a80ee44fa9fc8f907610452b13522ae2c64a8810201013",
    "taille": 488732
   },
   {
@@ -278,7 +284,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "b723f4e760b937fe6a0e668b3f20c8d1700de2408f96480a9cfafe694f4a14c7",
+   "sha256": "6b1fb43bf46fc043f3451af30eb9052f739216e5b39fba48960467fe1e97b0de",
    "taille": 517340
   },
   {
@@ -290,14 +296,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "8d2b8bd30fe00ff26ff38b8fbb86b5cbd0316ae1ea7a6324fbf10f5a247458c8",
-   "taille": 530488
+   "sha256": "5dd1a87a564fa62dd7143d8b5e04b60c65380588cf109778816bd549d5551a04",
+   "taille": 530804
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "eb2c102335590af949be26fb6e5f9061c9549d00ace7bb8c38f4bd0ec2075c40",
-   "taille": 28152
+   "sha256": "c7662d7a85f5b6ad73a618709f2defb29c32b27ed7fbfe07c9b1b69b759f49ed",
+   "taille": 28429
   },
   {
    "source": "docs/imprimer.js",
@@ -350,7 +356,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "3edbae5a276dc4125a128b65def0e94a8d95e3f93fd31b58c6d70ddd0da1018d",
+   "sha256": "0546bf4a846f5f3be1959f332621b6d9cb2fc63598589be724d6c3e69e112d37",
    "taille": 490916
   },
   {

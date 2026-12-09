@@ -1,29 +1,29 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.7.1 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.8.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
 
-Le kit s’ouvre dans votre navigateur. Les onglets, en haut de la page, suivent l’ordre du travail : **on traite d’abord les données personnelles, puis on dépouille, puis on exporte**. Tout se passe sur votre ordinateur.
+Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, suit l’ordre du travail : **1 Anonymiser, 2 Dépouiller, 3 Rapport et exports** ; une étape terminée est cochée en vert. En bas de la barre : l’aide (guide, installation, mise à jour). Sur une tablette ou une petite fenêtre, la barre passe en haut de la page. Tout se passe sur votre ordinateur.
 
 | Onglet | À quoi il sert | Quand l’utiliser |
 |---|---|---|
-| **Accueil** | Point de départ : état de l’IA locale (prête ou non), modèle utilisé, raccourcis vers les autres onglets, bouton « Arrêter le kit ». | À chaque ouverture, pour vérifier que l’IA est prête. |
-| **Anonymiser / Pseudonymiser** | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
-| **Dépouillement par l’IA** | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
-| **Export des contributions** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **rapport de synthèse** (PDF, Word, HTML) avec ses annexes. | À la fin, ou à tout moment pour un état d’avancement. |
+| **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), accès rapides, conseil du jour, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
+| **1 Anonymiser** (ou pseudonymiser) | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
+| **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
+| **3 Rapport et exports** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **rapport de synthèse** (PDF, Word, HTML) avec ses annexes. | À la fin, ou à tout moment pour un état d’avancement. |
 | **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
 | **Guide d’usage** | Ce guide et la vidéo de sensibilisation. | Pour se former ou retrouver une règle. |
 | **Mise à jour** | Vérifier s’il existe une nouvelle version et l’installer (la nouvelle version s’installe dans un nouveau dossier, l’ancienne est conservée). | De temps en temps (connexion Internet nécessaire pour la vérification). |
 
 **Le parcours type, en cinq étapes :**
 
-1. **Accueil** : vérifiez que « Votre IA locale » est prête.
-2. **Anonymiser / Pseudonymiser** : choisissez le traitement (1), importez le fichier (2), lancez le traitement par lots (3), relisez les observations « À vérifier » et validez (4), regroupez les contributions d’une même personne (5).
-3. **Dépouillement par l’IA** : choisissez « Mon dossier », cliquez « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale**.
-4. **Export des contributions › Rapport de synthèse** : remplissez la fiche de l’enquête, choisissez les **questions à retenir** pour le maître d’ouvrage, puis téléchargez le **rapport** et son **document annexe**.
-5. **Export des contributions** : téléchargez le **classeur Excel d’analyse** pour votre travail personnel et le **CSV** pour l’archivage.
+1. **Accueil** : vérifiez que « Votre IA locale » est prête ; ensuite, « Reprendre » vous guide d’étape en étape.
+2. **1 Anonymiser** : choisissez le traitement (1), importez le fichier (2), lancez le traitement par lots (3), relisez les observations « À vérifier » et validez (4), regroupez les contributions d’une même personne (5).
+3. **2 Dépouiller** : choisissez « Mon dossier », cliquez « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale**.
+4. **3 Rapport et exports › Rapport de synthèse** : remplissez la fiche de l’enquête, choisissez les **questions à retenir** pour le maître d’ouvrage, puis téléchargez le **rapport** et son **document annexe**.
+5. **3 Rapport et exports** : téléchargez le **classeur Excel d’analyse** pour votre travail personnel et le **CSV** pour l’archivage.
 
 > Le bouton **⚙ Paramètres IA** (en haut de la page) ouvre les **paramètres de l’IA** : moteur local utilisé et, seulement pour des contributions déjà anonymisées et validées, une IA externe.
 > Vos travaux sont enregistrés au fur et à mesure : vous pouvez fermer le kit et reprendre plus tard là où vous en étiez.

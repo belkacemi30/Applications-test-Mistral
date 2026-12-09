@@ -1,5 +1,13 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.8.0 — 09/12/2026 — Nouvelle présentation : barre de navigation, accueil « Votre enquête en cours »
+
+- **Plus d’onglets qui débordent** : la navigation passe dans une **barre latérale gauche**, toujours visible, qui suit le parcours de l’enquête — **1 Anonymiser, 2 Dépouiller, 3 Rapport et exports** (étape terminée cochée en vert) —, puis l’aide (guide, installation, mise à jour). Sur tablette ou petite fenêtre, elle passe en haut de la page, sur plusieurs lignes, sans défilement.
+- **Accueil** : grand bandeau photo (Alès, le Gardon et son vieux pont) avec le **logo IAlès bien visible** ; carte **« Votre enquête en cours »** posée sur la photo, avec l’avancement des trois étapes et un bouton **« Reprendre »** qui mène à ce qui reste à faire ; accès rapides ; **conseil du jour** (« Le saviez-vous ? »).
+- **Pages de travail** : bandeau réduit à une bande fine (logo, nom de l’enquête, état de l’IA, réglages) pour laisser la place au contenu.
+- Guide d’usage mis à jour (nouveaux noms de la navigation).
+- Documentation : premier **cas vécu** pour la compagnie — enregistrement audio d’une réunion publique (consultation L.181-10-1) : communication, mise en ligne, effet du compte rendu (`docs/cas-vecus/`), projet de réponse à faire valider.
+
 ## 3.7.1 — 05/12/2026 — Confirmations : plus de « ne pourra pas être annulée » à tort
 
 - La confirmation « Autoriser l’IA externe » indiquait « Cette action ne pourra pas être annulée », alors que l’autorisation se retire à tout moment (« Paramètres IA » › « Désactiver l’IA externe »). Le texte le dit désormais, en rappelant que les textes déjà envoyés restent soumis aux conditions du fournisseur. Même correction pour l’export de données nominatives. La mention reste pour les actions réellement définitives (anonymisation irréversible, destruction du tableau de correspondance, purge du dossier).

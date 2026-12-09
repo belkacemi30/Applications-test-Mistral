@@ -309,7 +309,7 @@
   /* =========================================================================
    * Onglets
    * ========================================================================= */
-  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "installation", "guide", "maj"];
+  const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "guide", "installation", "maj"];
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
     for (const n of ONGLETS) {
@@ -322,6 +322,9 @@
       if (actif && onglet.scrollIntoView) onglet.scrollIntoView({ block: "nearest", inline: "nearest" }); // petits écrans
     }
     if (location.hash !== "#" + nom) history.replaceState(null, "", "#" + nom);
+    // Grand bandeau photo sur l’Accueil, bande fine sur les pages de travail.
+    document.documentElement.classList.toggle("page-accueil", nom === "accueil");
+    if (nom === "accueil") majAvancement();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
     if (nom === "maj") afficherMiseAJour();
@@ -340,8 +343,8 @@
     const i = ONGLETS.indexOf(document.activeElement.id.replace("onglet-", ""));
     if (i < 0) return;
     let j = null;
-    if (ev.key === "ArrowRight") j = (i + 1) % ONGLETS.length;
-    if (ev.key === "ArrowLeft") j = (i - 1 + ONGLETS.length) % ONGLETS.length;
+    if (ev.key === "ArrowRight" || ev.key === "ArrowDown") j = (i + 1) % ONGLETS.length;
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") j = (i - 1 + ONGLETS.length) % ONGLETS.length;
     if (ev.key === "Home") j = 0;
     if (ev.key === "End") j = ONGLETS.length - 1;
     if (j !== null) {
@@ -350,6 +353,62 @@
     }
   });
   document.querySelectorAll("[data-aller]").forEach((b) => b.addEventListener("click", () => activerOnglet(b.dataset.aller, true)));
+
+  /* ---------- Accueil : avancement de l’enquête, « Reprendre », conseil du jour ---------- */
+  const CONSEILS = [
+    "La voix est une donnée personnelle : l’enregistrement d’une réunion publique ne se met jamais en ligne.",
+    "Pseudonymiser n’est pas anonymiser : un texte pseudonymisé reste une donnée personnelle (RGPD).",
+    "Les avis des mairies et organismes publics peuvent être conservés tels quels : ce sont des personnes morales.",
+    "Avant toute diffusion, tirez 5 contributions au hasard et relisez-les en entier, même sans alerte.",
+    "Une IA externe (Mistral…) ne reçoit que des contributions anonymisées de façon irréversible et validées.",
+    "Les fiches de l’IA sont des propositions : le commissaire enquêteur reste seul responsable de son rapport.",
+    "Toutes les questions relevées par l’IA ne sont pas à poser : choisissez celles du procès-verbal de synthèse.",
+    "Gardez le rapport et son document annexe dans le même dossier : les références restent cliquables.",
+    "Le classeur Excel d’analyse contient des tableaux croisés dynamiques : cliquez dedans pour les réorganiser."
+  ];
+  $("conseil-du-jour").textContent = CONSEILS[Math.floor(Math.random() * CONSEILS.length)];
+
+  let cibleReprendre = "anonymiser";
+  function etapeAvancement(n, chiffre, part, fait) {
+    $("avancement-" + n + "-chiffre").textContent = chiffre;
+    $("avancement-" + n + "-jauge").style.width = Math.round(Math.max(0, Math.min(1, part)) * 100) + "%";
+    $("avancement-" + n).classList.toggle("fait", fait);
+    $("etape-" + n).classList.toggle("fait", fait);
+    $("etape-" + n).textContent = fait ? "✓" : String(n);
+  }
+  function majAvancement() {
+    const res = resultatsListe();
+    const n = dossier ? dossier.observations.length : 0;
+    const traitees = res.filter((r) => r.statut === "traitee" || r.statut === "validee").length;
+    const aVerifier = res.filter((r) => r.statut === "a_verifier").length;
+    const validees = res.filter((r) => r.statut === "validee").length;
+    const d = n && IA() && IA().donneesRapport ? IA().donneesRapport("dossier") : null;
+    const total = d ? d.entrees.length : 0;
+    const analysees = d ? Object.keys(d.analyses).length : 0;
+    const synthese = Boolean(d && d.synthese);
+    const fait1 = n > 0 && res.length === n && aVerifier === 0;
+    const fait2 = total > 0 && analysees >= total && synthese;
+    etapeAvancement(1, n ? res.length + " / " + n + " traitées" + (validees ? " · " + validees + " validées" : "") + (aVerifier ? " · " + aVerifier + " à vérifier" : "") : "aucun dossier", n ? (traitees + aVerifier * 0.5) / n : 0, fait1);
+    etapeAvancement(2, total ? analysees + " / " + total + " analysées" + (synthese ? " · synthèse faite" : "") : "après l’étape 1", total ? (analysees + (synthese ? 1 : 0)) / (total + 1) : 0, fait2);
+    etapeAvancement(3, fait2 ? "prêt à établir" : "après la synthèse", 0, false);
+    let libelle;
+    if (!n) [libelle, cibleReprendre] = ["Commencer : importer les contributions", "anonymiser"];
+    else if (!fait1) [libelle, cibleReprendre] = ["Reprendre : " + (aVerifier ? "relire " + aVerifier + " contribution" + (aVerifier > 1 ? "s" : "") + " à vérifier" : "terminer l’anonymisation"), "anonymiser"];
+    else if (analysees < total) [libelle, cibleReprendre] = ["Reprendre : analyser les " + (total - analysees) + " contributions restantes", "analyse"];
+    else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
+    else [libelle, cibleReprendre] = ["Établir le rapport de synthèse", "export"];
+    $("btn-reprendre").textContent = libelle + " →";
+  }
+  $("btn-reprendre").addEventListener("click", () => {
+    if (cibleReprendre === "analyse") {
+      const s = document.getElementById("source-analyse");
+      if (s && s.value !== "dossier" && dossier) {
+        s.value = "dossier";
+        s.dispatchEvent(new Event("change"));
+      }
+    }
+    activerOnglet(cibleReprendre, true);
+  });
 
   /* =========================================================================
    * Accueil : état du poste
