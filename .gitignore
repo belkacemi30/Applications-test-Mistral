@@ -1,3 +1,4 @@
 # Données locales et artefacts de construction (jamais versionnés)
 /donnees/
 /dist/
+/outils-integres/

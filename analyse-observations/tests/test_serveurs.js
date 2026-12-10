@@ -121,6 +121,14 @@ async function tester(nom, port) {
       const r = await requete(port, "PUT", "/api/donnees/essai.json", { corps: "{}", entetes: { "X-Kit": "1", Origin: "https://attaquant.example" } });
       assert.strictEqual(r.statut, 403);
     });
+    await verifier("transcription intégrée : état lisible, installation refusée sans X-Kit ou depuis une origine étrangère", async () => {
+      const e = JSON.parse((await requete(port, "GET", "/api/transcription")).corps);
+      assert.strictEqual(typeof e.possible, "boolean");
+      assert.strictEqual(e.port, 8910, "transcription sur le port local dédié");
+      assert.strictEqual((await requete(port, "POST", "/api/transcription/installer", { corps: "" })).statut, 403);
+      const r = await requete(port, "POST", "/api/transcription/installer", { corps: "", entetes: { "X-Kit": "1", Origin: "https://attaquant.example" } });
+      assert.strictEqual(r.statut, 403);
+    });
     await verifier("cycle écriture / lecture / suppression dans donnees/", async () => {
       const contenu = JSON.stringify({ a: "é€ observation", n: 1 });
       assert.strictEqual((await requete(port, "PUT", "/api/donnees/essai.json", { corps: contenu, entetes: { "X-Kit": "1", Origin: "http://localhost:" + port } })).statut, 200);

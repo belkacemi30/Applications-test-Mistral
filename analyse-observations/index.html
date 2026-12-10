@@ -853,8 +853,16 @@
 
       <section class="carte" aria-labelledby="titre-reu-transcription">
         <h2 id="titre-reu-transcription"><span class="numero-etape">3</span> Transcrire sur ce poste</h2>
+        <div class="reu-integre" id="reu-integre" hidden>
+          <p class="retour" id="reu-integre-texte" role="status"></p>
+          <div class="jauge reu-jauge" id="reu-integre-jauge-bloc" hidden><span class="jauge-remplie" id="reu-integre-jauge"></span></div>
+          <div class="boutons">
+            <button type="button" class="principal" id="reu-integre-installer" hidden>Installer la transcription sur ce poste</button>
+            <button type="button" class="doux" id="reu-integre-demarrer" hidden>Démarrer la transcription</button>
+          </div>
+        </div>
         <details class="reu-reglages">
-          <summary>Moteur de transcription local (Whisper)</summary>
+          <summary>Réglages avancés du moteur de transcription</summary>
           <div class="grille-champs">
             <div class="champ">
               <label for="reu-moteur-type">Type de moteur</label>
@@ -867,7 +875,7 @@
             <div class="champ"><label for="reu-moteur-modele">Modèle (moteur compatible OpenAI)</label><input type="text" id="reu-moteur-modele" spellcheck="false" placeholder="Systran/faster-whisper-large-v3"></div>
           </div>
           <div class="boutons"><button type="button" class="doux" id="reu-moteur-tester">Tester le moteur</button></div>
-          <p class="aide">Installation : voir le guide d’usage, § « Réunions publiques ». Sans moteur, vous pouvez importer une transcription faite par un autre logiciel installé sur ce poste.</p>
+          <p class="aide">Par défaut, le kit utilise la transcription installée par le bouton ci-dessus. Ces réglages ne servent que pour un autre moteur installé sur ce poste (guide d’usage, § « Réunions publiques »). Sans moteur, vous pouvez importer une transcription faite par un autre logiciel installé sur ce poste.</p>
         </details>
         <div class="boutons">
           <button type="button" class="principal" id="reu-transcrire" disabled>Transcrire l’enregistrement</button>

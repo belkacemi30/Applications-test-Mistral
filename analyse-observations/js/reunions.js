@@ -432,7 +432,7 @@
       if (!r.ok) throw new Error("réponse " + r.status);
       etatTranscription("✓ Moteur de transcription joignable à " + base(c) + ".", "retour-ok");
     } catch (e) {
-      etatTranscription("✗ Moteur injoignable (" + e.message + "). Lancez-le sur ce poste : voir le guide d’usage, « Réunions publiques ».", "retour-erreur");
+      etatTranscription("✗ Moteur injoignable (" + e.message + "). Installez ou démarrez la transcription avec le bouton ci-dessus (ou voir le guide d’usage, « Réunions publiques »).", "retour-erreur");
     }
   });
 
@@ -493,7 +493,13 @@
     if (!r.ok) throw new Error("le moteur a répondu " + r.status);
     const d = await r.json();
     const segs = Array.isArray(d.segments) && d.segments.length
-      ? d.segments.map((s) => ({ debut: Number(s.start) || 0, fin: Number(s.end) || 0, texte: String(s.text || "").trim() }))
+      ? d.segments.map((s) => {
+          const brut = String(s.text || "");
+          // Segment commencé au milieu d’un mot (pas d’espace initial) : il est recollé au précédent.
+          const seg = { debut: Number(s.start) || 0, fin: Number(s.end) || 0, texte: brut.trim() };
+          if (c.type === "whispercpp" && brut && !/^\s/.test(brut)) seg.colle = true;
+          return seg;
+        })
       : [{ debut: 0, fin: 0, texte: String(d.text || "").trim() }];
     return segs.filter((s) => s.texte && !HALLUCINATIONS.test(s.texte));
   }
@@ -507,7 +513,8 @@
         cour = { debut: s.debut, mots: [] };
         paras.push(cour);
       }
-      cour.mots.push(s.texte);
+      if (s.colle && cour.mots.length) cour.mots[cour.mots.length - 1] += s.texte;
+      else cour.mots.push(s.texte);
       fin = s.fin || s.debut;
     }
     return paras.map((p) => "[" + horodatage(p.debut) + "] " + p.mots.join(" ")).join("\n\n");
@@ -549,6 +556,7 @@
     $("reu-texte").readOnly = true;
     etatTranscription(son.parties.length ? "Transcription en cours…" : "Lecture du fichier audio…");
     let k = 0;
+    let dureeSon = 0;
     try {
       const total0 = await nombreParties();
       const liste = [];
@@ -560,9 +568,10 @@
         etatTranscription("Transcription sur ce poste : partie " + (k + 1) + " / " + total + "…");
         $("reu-jauge").style.width = Math.round((k / total) * 100) + "%";
         const pcm = await liste[k].charger();
+        dureeSon = Math.max(dureeSon, liste[k].debut + pcm.length / TAUX);
         if (!silencieux(pcm)) {
           const segs = await envoyer(c, enWav(pcm), ctrl.signal);
-          for (const s of segs) r.segments.push({ debut: s.debut + liste[k].debut, fin: s.fin + liste[k].debut, texte: s.texte });
+          for (const s of segs) r.segments.push(Object.assign({}, s, { debut: s.debut + liste[k].debut, fin: s.fin + liste[k].debut }));
         }
         r.progression.fait = k + 1;
         r.texte = texteDepuisSegments(r.segments);
@@ -570,11 +579,11 @@
         sauver();
       }
       $("reu-jauge").style.width = "100%";
-      if (r.progression.fait >= total) etatTranscription("✓ Transcription terminée (" + horodatage(r.duree || (liste.length * DUREE_PARTIE)) + " de son). Relisez-la, corrigez-la, puis découpez-la en interventions (étape 4).", "retour-ok");
+      if (r.progression.fait >= total) etatTranscription("✓ Transcription terminée (" + horodatage(r.duree || dureeSon || liste.length * DUREE_PARTIE) + " de son). Relisez-la, corrigez-la, puis découpez-la en interventions (étape 4).", "retour-ok");
       else etatTranscription("Transcription interrompue à " + r.progression.fait + " / " + total + " parties. Relancez pour reprendre.", "retour-erreur");
     } catch (e) {
       if (e.name === "AbortError") etatTranscription("Transcription interrompue. Relancez pour reprendre.", "retour-erreur");
-      else if (e instanceof TypeError) etatTranscription("✗ Moteur de transcription injoignable à " + base(c) + ". Lancez-le sur ce poste (guide d’usage, « Réunions publiques »), puis relancez : la transcription reprendra là où elle s’est arrêtée.", "retour-erreur");
+      else if (e instanceof TypeError) etatTranscription("✗ Moteur de transcription injoignable à " + base(c) + ". Installez ou démarrez la transcription avec le bouton en haut de cette étape, puis relancez : la transcription reprendra là où elle s’est arrêtée.", "retour-erreur");
       else if (/decode|EncodingError/i.test(e.name + e.message)) etatTranscription("✗ Fichier audio illisible ou trop long pour être lu en une fois. Découpez-le en parties d’une heure (par exemple avec Audacity) ou importez une transcription.", "retour-erreur");
       else etatTranscription("✗ Transcription impossible : " + e.message, "retour-erreur");
     } finally {
@@ -898,6 +907,94 @@
     }
   });
 
+  /* ---------- Transcription intégrée au kit (Whisper installé en un clic, Windows) ---------- */
+  let suiviIntegre = null;
+  function enMo(o) {
+    return Math.round((o || 0) / 1048576).toLocaleString("fr-FR") + " Mo";
+  }
+  async function majIntegre() {
+    clearTimeout(suiviIntegre);
+    const bloc = $("reu-integre");
+    if (!(K() && K().estLocal())) return (bloc.hidden = true);
+    let e;
+    try {
+      const r = await fetch("api/transcription", { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      e = await r.json();
+    } catch (err) {
+      return (bloc.hidden = true); // serveur d’une version antérieure : réglage manuel seulement
+    }
+    const texte = $("reu-integre-texte");
+    const installer = $("reu-integre-installer");
+    const demarrer = $("reu-integre-demarrer");
+    const inst = e.installation;
+    const enCours = inst && !["termine", "erreur"].includes(inst.etat);
+    bloc.hidden = !e.possible && !e.actif;
+    installer.hidden = true;
+    demarrer.hidden = true;
+    $("reu-integre-jauge-bloc").hidden = !enCours;
+    if (e.actif) {
+      texte.className = "retour retour-ok";
+      texte.textContent = "✓ Transcription prête, sur ce poste (Whisper). Le son ne quitte pas l’ordinateur.";
+    } else if (enCours) {
+      texte.className = "retour";
+      const pc = inst.total ? Math.floor((100 * inst.fait) / inst.total) : 0;
+      $("reu-integre-jauge").style.width = pc + "%";
+      texte.textContent =
+        inst.message + (inst.etat === "telechargement" ? " " + enMo(inst.fait) + " sur " + enMo(inst.total) + " (" + pc + " %)." : "") +
+        " Vous pouvez continuer à utiliser le kit pendant ce temps.";
+      suiviIntegre = setTimeout(majIntegre, 1500);
+    } else if (e.installe) {
+      texte.className = "retour";
+      texte.textContent = "Transcription installée, en cours de démarrage (chargement du modèle, jusqu’à une minute)…";
+      demarrer.hidden = false;
+      suiviIntegre = setTimeout(majIntegre, 3000);
+    } else if (e.possible) {
+      const erreur = inst && inst.etat === "erreur";
+      texte.className = "retour" + (erreur ? " retour-erreur" : "");
+      texte.textContent = erreur
+        ? "✗ " + inst.message
+        : "Pour transcrire, installez une fois pour toutes le moteur de transcription Whisper sur ce poste : un clic, environ 600 Mo à télécharger (10 à 20 minutes selon la connexion). Aucune commande à saisir.";
+      installer.textContent = erreur ? "Reprendre l’installation" : "Installer la transcription sur ce poste";
+      installer.hidden = false;
+    }
+    if (e.actif && !transcriptionEnCours) {
+      // Le moteur intégré est le réglage par défaut : on y revient si l’adresse enregistrée ne répond pas.
+      const m = lireMoteur();
+      if (m.type !== "whispercpp" || m.url.replace(/\/+$/, "") !== "http://127.0.0.1:" + e.port) {
+        try {
+          await fetch(base(m) + (m.type === "openai" ? "/v1/models" : "/"), { cache: "no-store" });
+        } catch (err) {
+          $("reu-moteur-type").value = "whispercpp";
+          $("reu-moteur-url").value = "http://127.0.0.1:" + e.port;
+          ecrireMoteur();
+        }
+      }
+    }
+  }
+  async function lancerIntegre(action) {
+    try {
+      const r = await fetch("api/transcription/" + action, { method: "POST", headers: { "X-Kit": "1" } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erreur || "HTTP " + r.status);
+    } catch (e) {
+      K().toast("Transcription : " + e.message);
+    }
+    setTimeout(majIntegre, 800);
+  }
+  $("reu-integre-installer").addEventListener("click", async () => {
+    const ok = await K().confirmer({
+      titre: "Installer la transcription sur ce poste",
+      texte:
+        "Le kit va télécharger le programme officiel whisper.cpp (GitHub, 21 Mo) et son modèle de reconnaissance vocale (Hugging Face, 547 Mo), " +
+        "contrôler chaque fichier, puis les installer dans le dossier du kit. Seuls ces deux fichiers publics sont téléchargés : aucune donnée n’est envoyée. " +
+        "Ensuite, la transcription fonctionnera sans Internet et démarrera avec le kit.",
+      bouton: "Installer"
+    });
+    if (ok) lancerIntegre("installer");
+  });
+  $("reu-integre-demarrer").addEventListener("click", () => lancerIntegre("demarrer"));
+
   /* ---------- État des boutons ---------- */
   function majBoutons() {
     const local = K() && K().estLocal();
@@ -936,6 +1033,7 @@
       remplirChoix();
       remplirFiche();
     }
+    majIntegre();
     majBoutons();
   }
 

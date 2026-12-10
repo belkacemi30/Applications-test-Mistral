@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.12.1 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.13.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -212,23 +212,17 @@ Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donn
 4. **Verser au dossier** : « Découper la transcription en interventions ». Pour chacune, indiquez qui parle (public, maître d’ouvrage, commissaire enquêteur, autre), le nom déclaré si la personne s’est présentée, et cochez celles à verser (par défaut : les interventions du public). « Verser au dossier » les ajoute comme des observations (provenance « Réunion publique (oral) », références `RP-AAAAMMJJ-nn`). Elles passent ensuite par **1 Anonymiser**, puis **2 Dépouiller**, comme les observations écrites.
 5. **Préparer le compte rendu** : « Rédiger un projet de compte rendu (IA locale) ». L’IA de votre ordinateur lit la transcription corrigée par tranches et propose : organisation de la réunion, thèmes abordés, questions et observations du public avec les réponses apportées, autres points, clôture. Elle ne nomme que les personnes dont vous avez noté le **nom déclaré** ; les autres restent « un participant ». **Relisez** (en particulier les réponses attribuées au maître d’ouvrage), complétez les mentions [à compléter], puis téléchargez en **Word** ou en texte. Vous restez l’auteur du compte rendu.
 
-**Installer le moteur de transcription (Whisper, sur ce poste) :**
+**Installer la transcription (Whisper, sur ce poste) — un clic, sous Windows :**
 
-Le kit fonctionne avec **whisper.cpp** (programme `whisper-server`), gratuit et hors ligne. Une fois installé, rien ne sort du poste.
+1. Onglet « Réunions publiques », étape 3 : cliquez sur **« Installer la transcription sur ce poste »**, puis sur « Installer ».
+2. Le kit télécharge le programme officiel **whisper.cpp** (GitHub `ggml-org/whisper.cpp`, 21 Mo) et le modèle de reconnaissance vocale `large-v3-turbo` (Hugging Face `ggerganov/whisper.cpp`, 547 Mo), **contrôle chaque fichier** (somme SHA-256 : un fichier différent est refusé), puis les installe dans le dossier du kit (`outils-integres\whisper`). Comptez 10 à 20 minutes selon la connexion ; une jauge suit l’avancement et vous pouvez continuer à travailler. Seuls ces deux fichiers publics sont téléchargés : aucune donnée n’est envoyée.
+3. Quand « ✓ Transcription prête » s’affiche, c’est terminé. Ensuite, la transcription **démarre avec le kit**, fonctionne **sans Internet**, n’écoute que sur ce poste (127.0.0.1, port 8910) et s’arrête avec le kit. Les mises à jour du kit la conservent.
 
-1. Téléchargez la version Windows de whisper.cpp (dépôt GitHub `ggml-org/whisper.cpp`, rubrique *Releases*, archive `whisper-bin-x64.zip`) et décompressez-la, par exemple dans `C:\whisper`.
-2. Téléchargez un modèle (fichier `.bin`, dépôt Hugging Face `ggerganov/whisper.cpp`) dans le même dossier. Pour le français : `ggml-large-v3-turbo-q5_0.bin` (bon compromis, environ 550 Mo) ; sur un ordinateur modeste, `ggml-small.bin`.
-3. Lancez le moteur dans une fenêtre PowerShell, et laissez-la ouverte :
+Si l’installation est interrompue (coupure, arrêt du poste), cliquez sur « Reprendre l’installation » : les fichiers déjà téléchargés et contrôlés sont conservés. Si « Transcription installée, en cours de démarrage… » reste affiché plus d’une minute, cliquez sur « Démarrer la transcription » ; en dernier recours, redémarrez le kit. En cas de souci, le fichier `donnees\transcription-installation.json` indique la dernière étape atteinte.
 
-   ```powershell
-   C:\whisper\whisper-server.exe -m C:\whisper\ggml-large-v3-turbo-q5_0.bin -l fr --host 127.0.0.1 --port 8910
-   ```
+> Durée indicative : mesurée sur un ordinateur portable sans carte graphique, environ **3 fois plus rapide que la durée du son** (une réunion de 2 heures se transcrit en 40 minutes environ).
 
-4. Dans le kit : « Réunions publiques » › « Moteur de transcription local (Whisper) » › « Tester le moteur ».
-
-Un moteur « compatible OpenAI » installé sur ce poste (faster-whisper, Speaches…) convient aussi : choisissez ce type et indiquez son adresse locale.
-
-> Durée indicative : sur un ordinateur portable récent sans carte graphique, comptez de l’ordre de la durée de la réunion pour la transcrire avec le modèle « large-v3-turbo », moins avec « small ».
+**Installation manuelle (macOS, Linux, ou autre moteur) :** dans « Réglages avancés du moteur de transcription », indiquez un moteur installé par vos soins **sur ce poste** : `whisper-server` de whisper.cpp lancé avec `-l fr --host 127.0.0.1 --port 8910`, ou un moteur « compatible OpenAI » local (faster-whisper, Speaches…), puis « Tester le moteur ».
 
 **Après la réunion :** conservez le fichier audio en lieu sûr, remettez-le à l’autorité organisatrice avec votre rapport, et ne le détruisez pas sans son accord (archives publiques). Les comptes rendus ne doivent pas désigner les personnes qui ne se sont pas présentées.
 

@@ -163,6 +163,40 @@ function Arreter-OutilsIntegres {
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 
+# Transcription locale des réunions (Whisper intégré au kit) : uniquement sur ce poste, port 8910.
+$Whisper = [IO.Path]::GetFullPath((Join-Path $Racine "..\outils-integres\whisper"))
+$PortTranscription = 8910
+
+function Port-Ouvert([int]$p) {
+  $c = New-Object Net.Sockets.TcpClient
+  try {
+    $a = $c.BeginConnect("127.0.0.1", $p, $null, $null)
+    if (-not $a.AsyncWaitHandle.WaitOne(400)) { return $false }
+    $c.EndConnect($a)
+    return $true
+  } catch { return $false } finally { $c.Close() }
+}
+
+function Etat-Transcription {
+  $installe = (Test-Path -LiteralPath (Join-Path $Whisper "bin\whisper-server.exe")) -and (Test-Path -LiteralPath (Join-Path $Whisper "modeles\ggml-large-v3-turbo-q5_0.bin"))
+  $installation = $null
+  $f = Join-Path $Donnees "transcription-installation.json"
+  if (Test-Path -LiteralPath $f) {
+    try {
+      $installation = [IO.File]::ReadAllText($f) | ConvertFrom-Json
+      if ($installation.etat -notin @("termine", "erreur") -and -not (Get-Process -Id ([int]$installation.pid) -ErrorAction SilentlyContinue)) {
+        $installation.etat = "erreur"
+        $installation.message = "Installation interrompue (kit ou ordinateur arrêté). Relancez-la : les fichiers déjà téléchargés et contrôlés sont conservés."
+      }
+    } catch { $installation = $null }
+  }
+  return @{ possible = $true; installe = $installe; actif = (Port-Ouvert $PortTranscription); port = $PortTranscription; installation = $installation }
+}
+
+function Lancer-Script([string]$nom) {
+  Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot $nom)`"") -WindowStyle Hidden
+}
+
 function Traiter-Api($ctx, [string]$chemin) {
   $req = $ctx.Request
   $m = $req.HttpMethod
@@ -204,6 +238,19 @@ function Traiter-Api($ctx, [string]$chemin) {
     if ($pdf.Length -eq 0) { return Json $ctx 500 @{ erreur = "conversion en PDF impossible" } }
     $ctx.Response.Headers["Content-Disposition"] = 'attachment; filename="rapport.pdf"'
     return Envoyer $ctx 200 $pdf "application/pdf" "no-store"
+  }
+  if ($chemin -eq "/api/transcription" -and $m -eq "GET") { return Json $ctx 200 (Etat-Transcription) }
+  if ($chemin -eq "/api/transcription/installer" -or $chemin -eq "/api/transcription/demarrer") {
+    if ($m -ne "POST") { return Json $ctx 405 @{ erreur = "méthode non autorisée" } }
+    if (-not (Ecriture-Autorisee $req)) { return Json $ctx 403 @{ erreur = "requête refusée" } }
+    $e = Etat-Transcription
+    if ($e.installation -and $e.installation.etat -notin @("termine", "erreur")) { return Json $ctx 409 @{ erreur = "installation déjà en cours" } }
+    if ($chemin.EndsWith("/installer")) { Lancer-Script "installer-transcription.ps1" }
+    else {
+      if (-not $e.installe) { return Json $ctx 409 @{ erreur = "transcription non installée" } }
+      Lancer-Script "demarrer-transcription.ps1"
+    }
+    return Json $ctx 202 @{ lance = $true }
   }
   if ($chemin -eq "/api/diagnostic" -and $m -eq "GET") { return Envoyer-Donnee $ctx "diagnostic.json" }
   if ($chemin -match '^/api/donnees/([^/]+)$') {

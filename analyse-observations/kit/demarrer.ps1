@@ -4,6 +4,7 @@
   1. si le kit est déjà ouvert : ouvre simplement le navigateur ;
   2. démarre l'Ollama INTÉGRÉ au kit sur le port dédié 11435 (n'interfère pas avec un Ollama déjà
      installé sur le poste), avec les modèles du kit ; à défaut, utilise un Ollama installé (port 11434) ;
+  2 bis. démarre la transcription locale (Whisper) si elle a été installée depuis l'application ;
   3. diagnostic de l'ordinateur (donnees\diagnostic.json) ;
   4. lance le serveur local (PowerShell intégré à Windows) et ouvre le navigateur.
   Aucune commande à saisir. Aucune connexion à Internet.
@@ -103,6 +104,13 @@ if (Test-Path -LiteralPath $OllamaKit) {
   } else {
     Write-Host "Aucune IA locale disponible : l'application s'ouvre quand même (démonstration, export, guides)." -ForegroundColor Yellow
   }
+}
+
+# 2 bis. Transcription locale des réunions (Whisper intégré au kit, si installé) : démarrée en arrière-plan,
+# uniquement sur ce poste (127.0.0.1:8910). Le chargement du modèle se poursuit pendant l'ouverture du kit.
+if (Test-Path -LiteralPath (Join-Path $Outils "whisper\bin\whisper-server.exe")) {
+  Write-Host "Démarrage de la transcription locale (Whisper)…"
+  Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot "demarrer-transcription.ps1")`"") -WindowStyle Hidden
 }
 
 # 3. Diagnostic

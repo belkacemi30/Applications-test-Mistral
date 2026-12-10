@@ -19,12 +19,16 @@
  *   GET  /api/pdf | POST /api/pdf      → conversion du rapport HTML en PDF par Edge / Chrome
  *                                         installé sur le poste (mode sans interface, tout script refusé)
  *   POST /api/arreter                  → arrêt du kit depuis l’application (serveur + IA intégrée au kit)
+ *   GET  /api/transcription            → état de la transcription locale (Whisper intégré au kit)
+ *   POST /api/transcription/installer  → installation de Whisper dans outils-integres (Windows)
+ *   POST /api/transcription/demarrer   → démarrage de Whisper intégré (127.0.0.1:8910)
  */
 const http = require("http");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFile, spawnSync } = require("child_process");
+const net = require("net");
+const { execFile, spawn, spawnSync } = require("child_process");
 
 const PORT = Number(process.env.KIT_PORT || 3030);
 const RACINE = path.resolve(__dirname, "..");
@@ -214,6 +218,60 @@ async function ecrireAtomique(fichier, contenu) {
   }
 }
 
+// Transcription locale des réunions (Whisper intégré au kit) : uniquement sur ce poste, port 8910.
+const WHISPER = path.resolve(RACINE, "..", "outils-integres", "whisper");
+const PORT_TRANSCRIPTION = 8910;
+
+function portOuvert(port) {
+  return new Promise((resoudre) => {
+    const s = net.connect({ host: "127.0.0.1", port });
+    const fin = (ok) => {
+      s.destroy();
+      resoudre(ok);
+    };
+    s.setTimeout(400, () => fin(false));
+    s.once("connect", () => fin(true));
+    s.once("error", () => fin(false));
+  });
+}
+
+function processusVivant(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+}
+
+async function etatTranscription() {
+  const installe =
+    fs.existsSync(path.join(WHISPER, "bin", "whisper-server.exe")) && fs.existsSync(path.join(WHISPER, "modeles", "ggml-large-v3-turbo-q5_0.bin"));
+  let installation = null;
+  try {
+    installation = JSON.parse(fs.readFileSync(path.join(DONNEES, "transcription-installation.json"), "utf8"));
+    const enCours = !["termine", "erreur"].includes(installation.etat);
+    if (enCours && !(Number.isInteger(installation.pid) && processusVivant(installation.pid))) {
+      installation.etat = "erreur";
+      installation.message = "Installation interrompue (kit ou ordinateur arrêté). Relancez-la : les fichiers déjà téléchargés et contrôlés sont conservés.";
+    }
+  } catch (e) {}
+  return { possible: process.platform === "win32", installe, actif: await portOuvert(PORT_TRANSCRIPTION), port: PORT_TRANSCRIPTION, installation };
+}
+
+function lancerScript(nom) {
+  // Messages du script conservés dans donnees/transcription.log (diagnostic en cas d’échec).
+  const journal = fs.openSync(path.join(DONNEES, "transcription.log"), "a");
+  const p = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(__dirname, nom)], {
+    detached: false,
+    stdio: ["ignore", journal, journal],
+    windowsHide: true
+  });
+  p.on("error", (e) => fs.appendFileSync(path.join(DONNEES, "transcription.log"), "Lancement impossible : " + e.message + "\n"));
+  p.unref();
+  fs.closeSync(journal);
+}
+
 /** Arrête l’IA intégrée (programmes lancés depuis le dossier outils-integres de CE kit uniquement). */
 function arreterOutilsIntegres() {
   const outils = path.resolve(RACINE, "..", "outils-integres");
@@ -279,6 +337,23 @@ async function api(req, res, chemin) {
     } catch (e) {
       return json(res, e.code === 501 ? 501 : 500, { erreur: e.message });
     }
+  }
+  if (chemin === "/api/transcription" && req.method === "GET") {
+    return json(res, 200, await etatTranscription());
+  }
+  if (chemin === "/api/transcription/installer" || chemin === "/api/transcription/demarrer") {
+    if (req.method !== "POST") return json(res, 405, { erreur: "méthode non autorisée" });
+    if (!ecritureAutorisee(req)) return json(res, 403, { erreur: "requête refusée" });
+    if (process.platform !== "win32") return json(res, 501, { erreur: "installation automatique disponible sous Windows uniquement" });
+    const e = await etatTranscription();
+    if (e.installation && !["termine", "erreur"].includes(e.installation.etat)) return json(res, 409, { erreur: "installation déjà en cours" });
+    if (chemin.endsWith("/installer")) {
+      lancerScript("installer-transcription.ps1");
+    } else {
+      if (!e.installe) return json(res, 409, { erreur: "transcription non installée" });
+      lancerScript("demarrer-transcription.ps1");
+    }
+    return json(res, 202, { lance: true });
   }
   if (chemin === "/api/diagnostic" && req.method === "GET") {
     return envoyerDonnee(res, "diagnostic.json");

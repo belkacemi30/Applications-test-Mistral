@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.12.1",
- "date": "2026-12-09",
- "nouveautes": "- Accueil, « Prochaines échéances » : ajout du **mémoire en réponse** du maître d’ouvrage (15 jours après le procès-verbal de synthèse, R.123-18).\n- Réunions publiques : le découpage automatique de l’enregistrement en parties (pour la transcription) a été vérifié avec une pause en cours d’enregistrement ; réglage de la durée des parties accessible aux tests.",
+ "version": "3.13.0",
+ "date": "2026-12-10",
+ "nouveautes": "- Réunions publiques : bouton **« Installer la transcription sur ce poste »** (Windows). Le kit télécharge le programme officiel whisper.cpp et le modèle `large-v3-turbo`, contrôle leur somme SHA-256, les installe dans `outils-integres\\whisper` et démarre la transcription. Aucune commande ni adresse à saisir ; jauge d’avancement, reprise après interruption.\n- La transcription démarre ensuite **avec le kit** (comme l’IA locale), n’écoute que sur ce poste (127.0.0.1:8910) et s’arrête avec lui ; les mises à jour la conservent.\n- Transcription : les mots coupés entre deux segments sont recollés ; la durée affichée pour un fichier audio ouvert est la durée réelle.\n- Les réglages manuels du moteur restent disponibles (« Réglages avancés »), pour macOS, Linux ou un autre moteur local.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "8a63119fd7ef8b500eb16c8fb284c91bc32cb457a9b702cb258040c74371b09b",
-   "taille": 25260
+   "sha256": "94411c1dc0464c7c32f7794cacc8f7c65c6d1b3d1d5d17e8fb2e92bd2ae6c4d1",
+   "taille": 26163
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "c8c2a4fcdcd5ec75f9eb086a77f24fef63084a6c3d3d39e9b94341da2319bdf6",
+   "sha256": "3713acffd953d571bccbe163951aeef988a75f945c049b7fba53f080311267fa",
    "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "266c219dad18cce2b3bb09753d1bbd295bc928ef86b0e4a7d19dacbad1c896fb",
-   "taille": 73971
+   "sha256": "2c3f16b90a21b3693175d451af59fe40122d13330b1e5460934a3f206f23604a",
+   "taille": 74692
   },
   {
    "source": "styles.css",
@@ -62,8 +62,8 @@
   {
    "source": "styles-kit.css",
    "cible": "application/styles-kit.css",
-   "sha256": "151e36775454f2e176471992f7c0ddf9e9edab32b149e6ecc3500a968b60183f",
-   "taille": 28690
+   "sha256": "f584d49d523f904acf0a7d5372252c98a557e7bcd11f0ee71f2574a20c91702a",
+   "taille": 28991
   },
   {
    "source": "app.js",
@@ -74,14 +74,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "c8c2a4fcdcd5ec75f9eb086a77f24fef63084a6c3d3d39e9b94341da2319bdf6",
+   "sha256": "3713acffd953d571bccbe163951aeef988a75f945c049b7fba53f080311267fa",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "8a63119fd7ef8b500eb16c8fb284c91bc32cb457a9b702cb258040c74371b09b",
-   "taille": 25260
+   "sha256": "94411c1dc0464c7c32f7794cacc8f7c65c6d1b3d1d5d17e8fb2e92bd2ae6c4d1",
+   "taille": 26163
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -152,8 +152,8 @@
   {
    "source": "js/reunions.js",
    "cible": "application/js/reunions.js",
-   "sha256": "f57b4147b6b80cbe9be131d61470bfc47d085826050fe5ba9a8967006f001964",
-   "taille": 42730
+   "sha256": "d04604b77fa4d39a1a03d5458e37c25c72b46e8aca14b8e9d234d3174a39f418",
+   "taille": 47630
   },
   {
    "source": "js/territoire.js",
@@ -170,7 +170,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "dc8d84e51797c893035d23614af3576ff44f59e6355995763e8d91ab34e2549b",
+   "sha256": "777a4cd5901f8b9d44d13a1eaf14fb16160833610118167308af3025f734dcd2",
    "taille": 272
   },
   {
@@ -186,6 +186,12 @@
    "taille": 1618
   },
   {
+   "source": "kit/demarrer-transcription.ps1",
+   "cible": "application/kit/demarrer-transcription.ps1",
+   "sha256": "b8afbc8c042ed002ede53cc7cd4ffc18481e92a9c2e90f9c872857a181684f1a",
+   "taille": 1727
+  },
+  {
    "source": "kit/demarrer-unix.sh",
    "cible": "application/kit/demarrer-unix.sh",
    "sha256": "0fbd0deb10db3f7db24da77be60dfdd57188ab64ea09183094c9d6fae7072d83",
@@ -194,8 +200,8 @@
   {
    "source": "kit/demarrer.ps1",
    "cible": "application/kit/demarrer.ps1",
-   "sha256": "ebe0e40ecaddaad6c9b4e491888187870a2165bfa3649386152df0a7928d50b2",
-   "taille": 6796
+   "sha256": "eebba8bb2a8ad6b0e092b18488fcfc64b1a0a3daca7b530f9e5c5e112832e538",
+   "taille": 7497
   },
   {
    "source": "kit/diagnostic.ps1",
@@ -208,6 +214,12 @@
    "cible": "application/kit/diagnostic.sh",
    "sha256": "4b1413e319e128c317376631e2e3a4a37f71e111b25940bf1cab1839756369c9",
    "taille": 5336
+  },
+  {
+   "source": "kit/installer-transcription.ps1",
+   "cible": "application/kit/installer-transcription.ps1",
+   "sha256": "08e61f21a442c9fb866c7a1d4994fb764fd5a5a47b686dbd0018a1c7eeea3f94",
+   "taille": 6621
   },
   {
    "source": "kit/mettre-a-jour.ps1",
@@ -260,20 +272,20 @@
   {
    "source": "kit/serveur.js",
    "cible": "application/kit/serveur.js",
-   "sha256": "0bfefe0bea76b7a73a0e7725d50f041bebd52c9212b00480b311fa9a4649a49d",
-   "taille": 17453
+   "sha256": "13072c298626881a41fb3806f3f67c09152ebe1d6b073d63f4846f441101efe1",
+   "taille": 20978
   },
   {
    "source": "kit/serveur.ps1",
    "cible": "application/kit/serveur.ps1",
-   "sha256": "f29c71b4eb294d09d0ecb6442f0e88ef245aa91547f144078a8695586093f611",
-   "taille": 17173
+   "sha256": "0d82e3cc1340da0914c764bfad49848d2f2486fecb933c0def900f2854f268dd",
+   "taille": 19786
   },
   {
    "source": "kit/serveur.py",
    "cible": "application/kit/serveur.py",
-   "sha256": "f8b8771611ae9f4d0242bc0d1dc7d04279e82490bd9a9a5cc5da971b6f2d9e87",
-   "taille": 18114
+   "sha256": "56b8da539a2949e96a813d6341330963ec8c37942e6219a2091dab4906b9d037",
+   "taille": 18837
   },
   {
    "source": "kit/verifier.ps1",
@@ -290,7 +302,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "cc256b3c1832f673305aba3318e2dfb5b6f6db5d064d74fc3f1378373a522992",
+   "sha256": "0cab343b1d648b531c2344f5d1da99f726927a2c030ec9f570128b909cfa8595",
    "taille": 488736
   },
   {
@@ -302,7 +314,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "361c026ad5356f18de34c4f330c5c3cd9f003c6f50e868bccbc2d54c4dde7c68",
+   "sha256": "58edfe838ff0b1cee2afd3562f0379fef5bbcd9c18c254dc83d18511cde34e9c",
    "taille": 517344
   },
   {
@@ -314,14 +326,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "6e85465ccc3d8c21e749963c69f96aa3e0b664bee45813407db4ba75b984f52e",
-   "taille": 541748
+   "sha256": "a96cfe4eccd5c17a9a4a630815d61ee44fd9aaa73489e38fa60c2064e03adf6f",
+   "taille": 542544
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "496e3a5ac529955a9328ecfc755ccb5abb60dff5f414fa1ac84ed0d13e89c8b3",
-   "taille": 37548
+   "sha256": "485c7a3cb7c325d7bdbef2a31bbf06319d14b7b00d003b3bb106ae310b260475",
+   "taille": 38293
   },
   {
    "source": "docs/imprimer.js",
@@ -374,7 +386,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "8df9cf6001b94b4a822ef8937b0df4883be5d0a13eabef30718fd24dbe9260c6",
+   "sha256": "b1ea122fe58fd0206208bd44d06a54381385eb22839358b33232311b89c65932",
    "taille": 490920
   },
   {

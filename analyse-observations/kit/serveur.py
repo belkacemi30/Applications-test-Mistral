@@ -245,6 +245,12 @@ class Gestionnaire(BaseHTTPRequestHandler):
             print("Arrêt demandé depuis l'application.", flush=True)
             threading.Timer(0.3, arreter_kit).start()
             return None
+        if chemin in ("/api/transcription/installer", "/api/transcription/demarrer"):
+            if self.command != "POST":
+                return self.json(405, {"erreur": "méthode non autorisée"})
+            if not self.ecriture_ok():
+                return self.json(403, {"erreur": "requête refusée"})
+            return self.json(501, {"erreur": "installation automatique disponible sous Windows uniquement"})
         if chemin == "/api/pdf":
             if self.command == "GET":
                 return self.json(200, {"disponible": navigateur_pdf() is not None})
@@ -266,6 +272,9 @@ class Gestionnaire(BaseHTTPRequestHandler):
             if not pdf:
                 return self.json(500, {"erreur": "conversion en PDF impossible"})
             return self.envoyer(200, pdf, "application/pdf", {"Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="rapport.pdf"'})
+        if chemin == "/api/transcription" and self.command == "GET":
+            # Installation automatique de Whisper : Windows uniquement (voir le guide pour macOS / Linux).
+            return self.json(200, {"possible": False, "installe": False, "actif": False, "port": 8910, "installation": None})
         if chemin == "/api/diagnostic" and self.command == "GET":
             return self.donnee("diagnostic.json")
         m = re.match(r"^/api/donnees/([^/]+)$", chemin)

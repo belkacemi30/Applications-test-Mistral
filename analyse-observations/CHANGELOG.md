@@ -1,5 +1,12 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.13.0 — 10/12/2026 — Transcription des réunions installée en un clic
+
+- Réunions publiques : bouton **« Installer la transcription sur ce poste »** (Windows). Le kit télécharge le programme officiel whisper.cpp et le modèle `large-v3-turbo`, contrôle leur somme SHA-256, les installe dans `outils-integres\whisper` et démarre la transcription. Aucune commande ni adresse à saisir ; jauge d’avancement, reprise après interruption.
+- La transcription démarre ensuite **avec le kit** (comme l’IA locale), n’écoute que sur ce poste (127.0.0.1:8910) et s’arrête avec lui ; les mises à jour la conservent.
+- Transcription : les mots coupés entre deux segments sont recollés ; la durée affichée pour un fichier audio ouvert est la durée réelle.
+- Les réglages manuels du moteur restent disponibles (« Réglages avancés »), pour macOS, Linux ou un autre moteur local.
+
 ## 3.12.1 — 09/12/2026 — Échéance du mémoire en réponse ; découpage de l’enregistrement vérifié
 
 - Accueil, « Prochaines échéances » : ajout du **mémoire en réponse** du maître d’ouvrage (15 jours après le procès-verbal de synthèse, R.123-18).
