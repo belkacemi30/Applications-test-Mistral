@@ -323,8 +323,12 @@
    * Onglets
    * ========================================================================= */
   const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "territoire", "guide", "installation", "maj"];
+  let ongletCourant = null;
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
+    // Nouvel onglet : on repart du haut de la page.
+    if (ongletCourant !== null && ongletCourant !== nom) window.scrollTo({ top: 0, behavior: "auto" });
+    ongletCourant = nom;
     for (const n of ONGLETS) {
       const actif = n === nom;
       const onglet = $("onglet-" + n);
@@ -350,6 +354,7 @@
     }
     if (nom === "anonymiser") majIndicateurLocal();
     if (nom === "accueil") majEtat();
+    document.dispatchEvent(new CustomEvent("kit:onglet", { detail: nom }));
   }
   $("liste-onglets").addEventListener("click", (ev) => {
     const b = ev.target.closest("[role=tab]");

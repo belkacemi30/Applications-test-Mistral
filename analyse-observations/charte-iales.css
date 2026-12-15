@@ -519,3 +519,79 @@ html body .tableau td:first-child, html body table.tableau-donnees td:first-chil
 html body .champ label.case { justify-content: flex-start; gap: 10px; }
 /* Étape faite : pastille verte, numéro conservé */
 html body .onglets #etape-1.fait, html body .onglets #etape-2.fait, html body .onglets #etape-3.fait { background: var(--vert); }
+
+/* =====================================================================
+ * 3.15.0 — Sommaire des chapitres sur les pages de travail (même design que le Guide)
+ * ===================================================================== */
+html body .panneau.avec-sommaire { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; row-gap: 0; align-items: start; }
+html body .panneau.avec-sommaire > * { grid-column: 2; min-width: 0; }
+html body .panneau.avec-sommaire > nav.sommaire-page {
+  grid-column: 1; grid-row: 1 / span 60; align-self: start; position: sticky; top: 116px;
+  max-height: calc(100vh - 140px); overflow-y: auto; margin: 0 0 16px;
+  padding: 10px 8px; background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; box-shadow: var(--ombre); font-size: 0.86rem;
+}
+html body nav.sommaire-page summary { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.74rem; color: var(--texte-doux); cursor: pointer; list-style: none; padding: 4px 6px; }
+html body nav.sommaire-page summary::-webkit-details-marker { display: none; }
+html body nav.sommaire-page summary::before { content: "▸ "; }
+html body nav.sommaire-page details[open] summary::before { content: "▾ "; }
+html body nav.sommaire-page ul { list-style: none; margin: 6px 0 0; padding: 0; }
+html body nav.sommaire-page li { margin: 0 0 3px; }
+html body nav.sommaire-page a { display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 8px; color: var(--texte); text-decoration: none; line-height: 1.3; }
+html body nav.sommaire-page a:hover { background: var(--ligne-paire); }
+html body nav.sommaire-page a.actif { background: var(--primaire-trefond); color: var(--bleu); font-weight: 600; }
+html body nav.sommaire-page .num { flex: none; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 700; color: #fff; background: var(--bleu); }
+html body nav.sommaire-page li:nth-child(6n+1) .num { background: var(--rouge); }
+html body nav.sommaire-page li:nth-child(6n+2) .num { background: var(--orange); }
+html body nav.sommaire-page li:nth-child(6n+3) .num { background: var(--bleu); }
+html body nav.sommaire-page li:nth-child(6n+4) .num { background: var(--sarcelle); }
+html body nav.sommaire-page li:nth-child(6n+5) .num { background: var(--violet); }
+html body nav.sommaire-page li:nth-child(6n+6) .num { background: var(--vert); }
+html body nav.sommaire-page a.actif .num { box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--bleu); }
+
+/* Titres de chapitre (cartes des pages de travail) : pastille numérotée, comme les parties du Guide */
+html body main .carte h2.titre-chapitre { display: flex; align-items: center; gap: 12px; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.3rem; font-weight: 600; scroll-margin-top: 120px; }
+html body main .carte h2.titre-chapitre::before {
+  content: attr(data-num); flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--bleu);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; color: #fff;
+}
+html body main .carte h2.titre-chapitre[data-couleur="0"]::before { background: var(--rouge); }
+html body main .carte h2.titre-chapitre[data-couleur="1"]::before { background: var(--orange); }
+html body main .carte h2.titre-chapitre[data-couleur="2"]::before { background: var(--bleu); }
+html body main .carte h2.titre-chapitre[data-couleur="3"]::before { background: var(--sarcelle); }
+html body main .carte h2.titre-chapitre[data-couleur="4"]::before { background: var(--violet); }
+html body main .carte h2.titre-chapitre[data-couleur="5"]::before { background: var(--vert); }
+html body main .carte h2.titre-chapitre .num-masque { display: none; }
+/* Le liseré haut de la carte reprend la couleur de sa pastille */
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="0"]) { border-top-color: var(--rouge); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="1"]) { border-top-color: var(--orange); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="2"]) { border-top-color: var(--bleu); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="3"]) { border-top-color: var(--sarcelle); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="4"]) { border-top-color: var(--violet); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="5"]) { border-top-color: var(--vert); }
+@media (max-width: 1100px) {
+  html body .panneau.avec-sommaire { display: block; }
+  html body .panneau.avec-sommaire > nav.sommaire-page { position: static; max-height: none; }
+}
+@media (max-width: 560px) {
+  html body main .carte h2.titre-chapitre { font-size: 1.1rem; gap: 10px; }
+  html body main .carte h2.titre-chapitre::before { width: 28px; height: 28px; font-size: 0.9rem; }
+}
+
+/* =====================================================================
+ * Page Mise à jour : tuiles d’état façon indicateurs GMAO, étapes numérotées
+ * ===================================================================== */
+html body .etat-maj { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 6px 0 16px; }
+html body .etat-maj .tuile-maj { background: var(--carte); border: 1px solid var(--bord); border-top: 3px solid var(--bleu); border-radius: 8px; padding: 12px 14px; box-shadow: var(--ombre); }
+html body .etat-maj .tuile-publiee { border-top-color: var(--sarcelle); }
+html body .etat-maj .tuile-date { border-top-color: var(--orange); }
+html body .etat-maj dt { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-doux); }
+html body .etat-maj dd { margin: 6px 0 0; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.5rem; font-weight: 600; color: var(--texte); }
+html body .etat-maj .tuile-date dd { font-size: 1.05rem; }
+html body #maj-nouveautes:not([hidden]) ~ .maj-vide { display: none; }
+html body .etapes-maj { list-style: none; counter-reset: etape; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; padding: 0; margin: 10px 0 14px; }
+html body .etapes-maj li { counter-increment: etape; position: relative; background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--bleu); border-radius: 8px; padding: 14px 14px 14px 58px; box-shadow: var(--ombre); line-height: 1.45; }
+html body .etapes-maj li::before { content: counter(etape); position: absolute; left: 14px; top: 14px; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; background: var(--bleu); }
+html body .etapes-maj li:nth-child(1) { border-left-color: var(--rouge); } html body .etapes-maj li:nth-child(1)::before { background: var(--rouge); }
+html body .etapes-maj li:nth-child(2) { border-left-color: var(--orange); } html body .etapes-maj li:nth-child(2)::before { background: var(--orange); }
+html body .etapes-maj li:nth-child(3) { border-left-color: var(--sarcelle); } html body .etapes-maj li:nth-child(3)::before { background: var(--sarcelle); }
+html body .etapes-maj li:nth-child(4) { border-left-color: var(--vert); } html body .etapes-maj li:nth-child(4)::before { background: var(--vert); }

@@ -1067,19 +1067,26 @@
     <section id="panneau-maj" role="tabpanel" aria-labelledby="onglet-maj" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-maj">
         <div class="carte-entete">
-          <h2 id="titre-maj">Mise à jour du kit</h2>
-          <button type="button" id="btn-verifier-maj">Vérifier maintenant</button>
+          <h2 id="titre-maj">État de votre kit</h2>
+          <button type="button" id="btn-verifier-maj" class="principal">Vérifier maintenant</button>
         </div>
         <dl class="etat-maj">
-          <dt>Version installée</dt><dd id="maj-installee">—</dd>
-          <dt>Dernière version publiée</dt><dd id="maj-publiee">non vérifiée</dd>
-          <dt>Dernière vérification</dt><dd id="maj-date">jamais</dd>
+          <div class="tuile-maj tuile-installee"><dt>Version installée</dt><dd id="maj-installee">—</dd></div>
+          <div class="tuile-maj tuile-publiee"><dt>Dernière version publiée</dt><dd id="maj-publiee">non vérifiée</dd></div>
+          <div class="tuile-maj tuile-date"><dt>Dernière vérification</dt><dd id="maj-date">jamais</dd></div>
         </dl>
         <p id="maj-message" class="encadre-conseil" role="status">Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).</p>
+      </section>
+      <section class="carte" aria-labelledby="titre-maj-nouveautes">
+        <h2 id="titre-maj-nouveautes">Nouveautés de la version publiée</h2>
         <div id="maj-nouveautes" class="contenu-guide" hidden></div>
-        <div id="maj-procedure" class="encadre-alerte" hidden>
-          <h3>Installer la mise à jour (2 minutes)</h3>
-          <ol>
+        <p class="aide maj-vide">Les nouveautés de la dernière version s’affichent ici après « Vérifier maintenant ».</p>
+      </section>
+      <section class="carte" aria-labelledby="titre-maj-installer">
+        <h2 id="titre-maj-installer">Installer une mise à jour (2 minutes)</h2>
+        <p id="maj-procedure" class="encadre-alerte" hidden><strong>Une nouvelle version est disponible.</strong> Suivez les quatre étapes ci-dessous.</p>
+        <div class="procedure-maj">
+          <ol class="etapes-maj">
             <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
             <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>
               (dans les kits antérieurs à la version 3.5.0, ce fichier est à la racine du kit), puis répondez « O ».</li>
@@ -1089,6 +1096,9 @@
           </ol>
           <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256. En cas d’échec, rien n’est modifié : l’ancienne version reste utilisable.</p>
         </div>
+      </section>
+      <section class="carte" aria-labelledby="titre-maj-reglages">
+        <h2 id="titre-maj-reglages">Réglages</h2>
         <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
         <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>
       </section>

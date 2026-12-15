@@ -2356,6 +2356,82 @@ html body .champ label.case { justify-content: flex-start; gap: 10px; }
 /* Étape faite : pastille verte, numéro conservé */
 html body .onglets #etape-1.fait, html body .onglets #etape-2.fait, html body .onglets #etape-3.fait { background: var(--vert); }
 
+/* =====================================================================
+ * 3.15.0 — Sommaire des chapitres sur les pages de travail (même design que le Guide)
+ * ===================================================================== */
+html body .panneau.avec-sommaire { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; row-gap: 0; align-items: start; }
+html body .panneau.avec-sommaire > * { grid-column: 2; min-width: 0; }
+html body .panneau.avec-sommaire > nav.sommaire-page {
+  grid-column: 1; grid-row: 1 / span 60; align-self: start; position: sticky; top: 116px;
+  max-height: calc(100vh - 140px); overflow-y: auto; margin: 0 0 16px;
+  padding: 10px 8px; background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; box-shadow: var(--ombre); font-size: 0.86rem;
+}
+html body nav.sommaire-page summary { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.74rem; color: var(--texte-doux); cursor: pointer; list-style: none; padding: 4px 6px; }
+html body nav.sommaire-page summary::-webkit-details-marker { display: none; }
+html body nav.sommaire-page summary::before { content: "▸ "; }
+html body nav.sommaire-page details[open] summary::before { content: "▾ "; }
+html body nav.sommaire-page ul { list-style: none; margin: 6px 0 0; padding: 0; }
+html body nav.sommaire-page li { margin: 0 0 3px; }
+html body nav.sommaire-page a { display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 8px; color: var(--texte); text-decoration: none; line-height: 1.3; }
+html body nav.sommaire-page a:hover { background: var(--ligne-paire); }
+html body nav.sommaire-page a.actif { background: var(--primaire-trefond); color: var(--bleu); font-weight: 600; }
+html body nav.sommaire-page .num { flex: none; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 700; color: #fff; background: var(--bleu); }
+html body nav.sommaire-page li:nth-child(6n+1) .num { background: var(--rouge); }
+html body nav.sommaire-page li:nth-child(6n+2) .num { background: var(--orange); }
+html body nav.sommaire-page li:nth-child(6n+3) .num { background: var(--bleu); }
+html body nav.sommaire-page li:nth-child(6n+4) .num { background: var(--sarcelle); }
+html body nav.sommaire-page li:nth-child(6n+5) .num { background: var(--violet); }
+html body nav.sommaire-page li:nth-child(6n+6) .num { background: var(--vert); }
+html body nav.sommaire-page a.actif .num { box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--bleu); }
+
+/* Titres de chapitre (cartes des pages de travail) : pastille numérotée, comme les parties du Guide */
+html body main .carte h2.titre-chapitre { display: flex; align-items: center; gap: 12px; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.3rem; font-weight: 600; scroll-margin-top: 120px; }
+html body main .carte h2.titre-chapitre::before {
+  content: attr(data-num); flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--bleu);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; color: #fff;
+}
+html body main .carte h2.titre-chapitre[data-couleur="0"]::before { background: var(--rouge); }
+html body main .carte h2.titre-chapitre[data-couleur="1"]::before { background: var(--orange); }
+html body main .carte h2.titre-chapitre[data-couleur="2"]::before { background: var(--bleu); }
+html body main .carte h2.titre-chapitre[data-couleur="3"]::before { background: var(--sarcelle); }
+html body main .carte h2.titre-chapitre[data-couleur="4"]::before { background: var(--violet); }
+html body main .carte h2.titre-chapitre[data-couleur="5"]::before { background: var(--vert); }
+html body main .carte h2.titre-chapitre .num-masque { display: none; }
+/* Le liseré haut de la carte reprend la couleur de sa pastille */
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="0"]) { border-top-color: var(--rouge); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="1"]) { border-top-color: var(--orange); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="2"]) { border-top-color: var(--bleu); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="3"]) { border-top-color: var(--sarcelle); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="4"]) { border-top-color: var(--violet); }
+html body main .panneau.avec-sommaire > .carte:has(h2.titre-chapitre[data-couleur="5"]) { border-top-color: var(--vert); }
+@media (max-width: 1100px) {
+  html body .panneau.avec-sommaire { display: block; }
+  html body .panneau.avec-sommaire > nav.sommaire-page { position: static; max-height: none; }
+}
+@media (max-width: 560px) {
+  html body main .carte h2.titre-chapitre { font-size: 1.1rem; gap: 10px; }
+  html body main .carte h2.titre-chapitre::before { width: 28px; height: 28px; font-size: 0.9rem; }
+}
+
+/* =====================================================================
+ * Page Mise à jour : tuiles d’état façon indicateurs GMAO, étapes numérotées
+ * ===================================================================== */
+html body .etat-maj { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 6px 0 16px; }
+html body .etat-maj .tuile-maj { background: var(--carte); border: 1px solid var(--bord); border-top: 3px solid var(--bleu); border-radius: 8px; padding: 12px 14px; box-shadow: var(--ombre); }
+html body .etat-maj .tuile-publiee { border-top-color: var(--sarcelle); }
+html body .etat-maj .tuile-date { border-top-color: var(--orange); }
+html body .etat-maj dt { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-doux); }
+html body .etat-maj dd { margin: 6px 0 0; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.5rem; font-weight: 600; color: var(--texte); }
+html body .etat-maj .tuile-date dd { font-size: 1.05rem; }
+html body #maj-nouveautes:not([hidden]) ~ .maj-vide { display: none; }
+html body .etapes-maj { list-style: none; counter-reset: etape; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; padding: 0; margin: 10px 0 14px; }
+html body .etapes-maj li { counter-increment: etape; position: relative; background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--bleu); border-radius: 8px; padding: 14px 14px 14px 58px; box-shadow: var(--ombre); line-height: 1.45; }
+html body .etapes-maj li::before { content: counter(etape); position: absolute; left: 14px; top: 14px; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; background: var(--bleu); }
+html body .etapes-maj li:nth-child(1) { border-left-color: var(--rouge); } html body .etapes-maj li:nth-child(1)::before { background: var(--rouge); }
+html body .etapes-maj li:nth-child(2) { border-left-color: var(--orange); } html body .etapes-maj li:nth-child(2)::before { background: var(--orange); }
+html body .etapes-maj li:nth-child(3) { border-left-color: var(--sarcelle); } html body .etapes-maj li:nth-child(3)::before { background: var(--sarcelle); }
+html body .etapes-maj li:nth-child(4) { border-left-color: var(--vert); } html body .etapes-maj li:nth-child(4)::before { background: var(--vert); }
+
 </style>
   <script>
 "use strict";
@@ -3475,19 +3551,26 @@ html body .onglets #etape-1.fait, html body .onglets #etape-2.fait, html body .o
     <section id="panneau-maj" role="tabpanel" aria-labelledby="onglet-maj" class="panneau" hidden>
       <section class="carte" aria-labelledby="titre-maj">
         <div class="carte-entete">
-          <h2 id="titre-maj">Mise à jour du kit</h2>
-          <button type="button" id="btn-verifier-maj">Vérifier maintenant</button>
+          <h2 id="titre-maj">État de votre kit</h2>
+          <button type="button" id="btn-verifier-maj" class="principal">Vérifier maintenant</button>
         </div>
         <dl class="etat-maj">
-          <dt>Version installée</dt><dd id="maj-installee">—</dd>
-          <dt>Dernière version publiée</dt><dd id="maj-publiee">non vérifiée</dd>
-          <dt>Dernière vérification</dt><dd id="maj-date">jamais</dd>
+          <div class="tuile-maj tuile-installee"><dt>Version installée</dt><dd id="maj-installee">—</dd></div>
+          <div class="tuile-maj tuile-publiee"><dt>Dernière version publiée</dt><dd id="maj-publiee">non vérifiée</dd></div>
+          <div class="tuile-maj tuile-date"><dt>Dernière vérification</dt><dd id="maj-date">jamais</dd></div>
         </dl>
         <p id="maj-message" class="encadre-conseil" role="status">Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).</p>
+      </section>
+      <section class="carte" aria-labelledby="titre-maj-nouveautes">
+        <h2 id="titre-maj-nouveautes">Nouveautés de la version publiée</h2>
         <div id="maj-nouveautes" class="contenu-guide" hidden></div>
-        <div id="maj-procedure" class="encadre-alerte" hidden>
-          <h3>Installer la mise à jour (2 minutes)</h3>
-          <ol>
+        <p class="aide maj-vide">Les nouveautés de la dernière version s’affichent ici après « Vérifier maintenant ».</p>
+      </section>
+      <section class="carte" aria-labelledby="titre-maj-installer">
+        <h2 id="titre-maj-installer">Installer une mise à jour (2 minutes)</h2>
+        <p id="maj-procedure" class="encadre-alerte" hidden><strong>Une nouvelle version est disponible.</strong> Suivez les quatre étapes ci-dessous.</p>
+        <div class="procedure-maj">
+          <ol class="etapes-maj">
             <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
             <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>
               (dans les kits antérieurs à la version 3.5.0, ce fichier est à la racine du kit), puis répondez « O ».</li>
@@ -3497,6 +3580,9 @@ html body .onglets #etape-1.fait, html body .onglets #etape-2.fait, html body .o
           </ol>
           <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256. En cas d’échec, rien n’est modifié : l’ancienne version reste utilisable.</p>
         </div>
+      </section>
+      <section class="carte" aria-labelledby="titre-maj-reglages">
+        <h2 id="titre-maj-reglages">Réglages</h2>
         <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
         <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>
       </section>
@@ -12609,8 +12695,12 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
    * Onglets
    * ========================================================================= */
   const ONGLETS = ["accueil", "anonymiser", "analyse", "export", "reunions", "juridique", "territoire", "guide", "installation", "maj"];
+  let ongletCourant = null;
   function activerOnglet(nom, focus) {
     if (!ONGLETS.includes(nom)) nom = "accueil";
+    // Nouvel onglet : on repart du haut de la page.
+    if (ongletCourant !== null && ongletCourant !== nom) window.scrollTo({ top: 0, behavior: "auto" });
+    ongletCourant = nom;
     for (const n of ONGLETS) {
       const actif = n === nom;
       const onglet = $("onglet-" + n);
@@ -12636,6 +12726,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
     if (nom === "anonymiser") majIndicateurLocal();
     if (nom === "accueil") majEtat();
+    document.dispatchEvent(new CustomEvent("kit:onglet", { detail: nom }));
   }
   $("liste-onglets").addEventListener("click", (ev) => {
     const b = ev.target.closest("[role=tab]");
@@ -16650,6 +16741,117 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   const obs = new MutationObserver(ouvrir);
   for (const n of document.querySelectorAll(".carte.document > .sommaire")) obs.observe(n, { childList: true, subtree: true });
   ouvrir();
+})();
+
+/* Pages de travail : sommaire des chapitres à gauche (comme dans le Guide d’usage).
+   Chaque carte devient un chapitre numéroté ; un clic amène au titre, juste sous le bandeau. */
+(function () {
+  const PAGES = ["anonymiser", "analyse", "export", "reunions", "juridique", "territoire", "maj"];
+  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function chapitres(panneau) {
+    return [...panneau.querySelectorAll(".carte")].filter(
+      (c) => !c.parentElement.closest(".carte") && c.querySelector("h2") && !c.closest(".details-technique")
+    );
+  }
+
+  function aller(h) {
+    const entete = document.querySelector(".entete");
+    const bas = entete ? entete.getBoundingClientRect().bottom : 0;
+    if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: reduit() ? "auto" : "smooth" });
+    h.focus({ preventScroll: true });
+  }
+
+  function construire(nom) {
+    const panneau = document.getElementById("panneau-" + nom);
+    if (!panneau) return;
+    const cartes = chapitres(panneau);
+    let nav = panneau.querySelector(":scope > nav.sommaire-page");
+    if (cartes.filter((c) => !c.hidden).length < 2) {
+      if (nav) nav.hidden = true;
+      panneau.classList.remove("avec-sommaire");
+      return;
+    }
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.className = "sommaire-page";
+      nav.setAttribute("aria-label", "Chapitres de la page");
+      const d = document.createElement("details");
+      d.open = innerWidth > 1100;
+      const s = document.createElement("summary");
+      s.textContent = "Chapitres";
+      d.append(s, document.createElement("ul"));
+      nav.append(d);
+      panneau.prepend(nav);
+    }
+    nav.hidden = false;
+    if (innerWidth <= 1100 && !nav.dataset.vu) nav.querySelector("details").open = false;
+    nav.dataset.vu = "1";
+    panneau.classList.add("avec-sommaire");
+    const ul = nav.querySelector("ul");
+    ul.textContent = "";
+    let n = 0;
+    cartes.forEach((carte, i) => {
+      const h = carte.querySelector("h2");
+      if (!h.id) h.id = "chap-" + nom + "-" + i;
+      // Titre de chapitre : pastille numérotée (le numéro écrit dans le titre est masqué).
+      for (const x of h.querySelectorAll(":scope > .numero-etape")) x.classList.add("num-masque");
+      const tn = [...h.childNodes].find((x) => x.nodeType === 3 && x.nodeValue.trim());
+      if (tn && /^\s*\d+\.\s+/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/^\s*\d+\.\s+/, "");
+      if (carte.hidden) return;
+      n += 1;
+      h.classList.add("titre-chapitre");
+      h.dataset.num = String(n);
+      h.dataset.couleur = String((n - 1) % 6);
+      const a = document.createElement("a");
+      a.href = "#" + h.id;
+      const p = document.createElement("span");
+      p.className = "num";
+      p.setAttribute("aria-hidden", "true");
+      p.textContent = String(n);
+      const t = document.createElement("span");
+      t.textContent = [...h.childNodes].filter((x) => !(x.classList && x.classList.contains("num-masque"))).map((x) => x.textContent).join("").trim();
+      a.append(p, t);
+      a.cible = h; // référence directe (certains identifiants existent aussi sur l’Accueil)
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        aller(h);
+        ul.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === a));
+        if (innerWidth <= 1100) nav.querySelector("details").open = false;
+      });
+      const li = document.createElement("li");
+      li.append(a);
+      ul.append(li);
+    });
+  }
+
+  // Partie en cours de lecture : surlignée dans le sommaire.
+  function suivre() {
+    const nav = document.querySelector(".panneau:not([hidden]) > nav.sommaire-page:not([hidden])");
+    if (!nav) return;
+    const entete = document.querySelector(".entete");
+    const bas = (entete ? entete.getBoundingClientRect().bottom : 0) + 40;
+    let actif = null;
+    for (const a of nav.querySelectorAll("a")) {
+      const h = a.cible;
+      if (h && h.getBoundingClientRect().top <= bas) actif = a;
+    }
+    actif = actif || nav.querySelector("a");
+    nav.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === actif));
+  }
+  let attente = false;
+  window.addEventListener("scroll", () => {
+    if (attente) return;
+    attente = true;
+    requestAnimationFrame(() => { attente = false; suivre(); });
+  }, { passive: true });
+
+  document.addEventListener("kit:onglet", (e) => {
+    if (PAGES.includes(e.detail)) setTimeout(() => { construire(e.detail); suivre(); }, 60);
+  });
+  const initial = (location.hash || "").slice(1);
+  if (PAGES.includes(initial)) setTimeout(() => { construire(initial); suivre(); }, 300);
 })();
 
 </script>

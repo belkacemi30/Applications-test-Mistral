@@ -87,3 +87,114 @@
   for (const n of document.querySelectorAll(".carte.document > .sommaire")) obs.observe(n, { childList: true, subtree: true });
   ouvrir();
 })();
+
+/* Pages de travail : sommaire des chapitres à gauche (comme dans le Guide d’usage).
+   Chaque carte devient un chapitre numéroté ; un clic amène au titre, juste sous le bandeau. */
+(function () {
+  const PAGES = ["anonymiser", "analyse", "export", "reunions", "juridique", "territoire", "maj"];
+  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function chapitres(panneau) {
+    return [...panneau.querySelectorAll(".carte")].filter(
+      (c) => !c.parentElement.closest(".carte") && c.querySelector("h2") && !c.closest(".details-technique")
+    );
+  }
+
+  function aller(h) {
+    const entete = document.querySelector(".entete");
+    const bas = entete ? entete.getBoundingClientRect().bottom : 0;
+    if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: reduit() ? "auto" : "smooth" });
+    h.focus({ preventScroll: true });
+  }
+
+  function construire(nom) {
+    const panneau = document.getElementById("panneau-" + nom);
+    if (!panneau) return;
+    const cartes = chapitres(panneau);
+    let nav = panneau.querySelector(":scope > nav.sommaire-page");
+    if (cartes.filter((c) => !c.hidden).length < 2) {
+      if (nav) nav.hidden = true;
+      panneau.classList.remove("avec-sommaire");
+      return;
+    }
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.className = "sommaire-page";
+      nav.setAttribute("aria-label", "Chapitres de la page");
+      const d = document.createElement("details");
+      d.open = innerWidth > 1100;
+      const s = document.createElement("summary");
+      s.textContent = "Chapitres";
+      d.append(s, document.createElement("ul"));
+      nav.append(d);
+      panneau.prepend(nav);
+    }
+    nav.hidden = false;
+    if (innerWidth <= 1100 && !nav.dataset.vu) nav.querySelector("details").open = false;
+    nav.dataset.vu = "1";
+    panneau.classList.add("avec-sommaire");
+    const ul = nav.querySelector("ul");
+    ul.textContent = "";
+    let n = 0;
+    cartes.forEach((carte, i) => {
+      const h = carte.querySelector("h2");
+      if (!h.id) h.id = "chap-" + nom + "-" + i;
+      // Titre de chapitre : pastille numérotée (le numéro écrit dans le titre est masqué).
+      for (const x of h.querySelectorAll(":scope > .numero-etape")) x.classList.add("num-masque");
+      const tn = [...h.childNodes].find((x) => x.nodeType === 3 && x.nodeValue.trim());
+      if (tn && /^\s*\d+\.\s+/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/^\s*\d+\.\s+/, "");
+      if (carte.hidden) return;
+      n += 1;
+      h.classList.add("titre-chapitre");
+      h.dataset.num = String(n);
+      h.dataset.couleur = String((n - 1) % 6);
+      const a = document.createElement("a");
+      a.href = "#" + h.id;
+      const p = document.createElement("span");
+      p.className = "num";
+      p.setAttribute("aria-hidden", "true");
+      p.textContent = String(n);
+      const t = document.createElement("span");
+      t.textContent = [...h.childNodes].filter((x) => !(x.classList && x.classList.contains("num-masque"))).map((x) => x.textContent).join("").trim();
+      a.append(p, t);
+      a.cible = h; // référence directe (certains identifiants existent aussi sur l’Accueil)
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        aller(h);
+        ul.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === a));
+        if (innerWidth <= 1100) nav.querySelector("details").open = false;
+      });
+      const li = document.createElement("li");
+      li.append(a);
+      ul.append(li);
+    });
+  }
+
+  // Partie en cours de lecture : surlignée dans le sommaire.
+  function suivre() {
+    const nav = document.querySelector(".panneau:not([hidden]) > nav.sommaire-page:not([hidden])");
+    if (!nav) return;
+    const entete = document.querySelector(".entete");
+    const bas = (entete ? entete.getBoundingClientRect().bottom : 0) + 40;
+    let actif = null;
+    for (const a of nav.querySelectorAll("a")) {
+      const h = a.cible;
+      if (h && h.getBoundingClientRect().top <= bas) actif = a;
+    }
+    actif = actif || nav.querySelector("a");
+    nav.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === actif));
+  }
+  let attente = false;
+  window.addEventListener("scroll", () => {
+    if (attente) return;
+    attente = true;
+    requestAnimationFrame(() => { attente = false; suivre(); });
+  }, { passive: true });
+
+  document.addEventListener("kit:onglet", (e) => {
+    if (PAGES.includes(e.detail)) setTimeout(() => { construire(e.detail); suivre(); }, 60);
+  });
+  const initial = (location.hash || "").slice(1);
+  if (PAGES.includes(initial)) setTimeout(() => { construire(initial); suivre(); }, 300);
+})();
