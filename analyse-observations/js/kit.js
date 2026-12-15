@@ -2108,7 +2108,7 @@
       liens.forEach((a) => a.classList.toggle("actif", a === actif));
     });
     // Titres du plan détaillé : même présentation que les chapitres du guide.
-    [...plan.querySelectorAll("h2, h3")].forEach((h, i) => {
+    [...plan.querySelectorAll("h3")].forEach((h, i) => {
       if (h.querySelector(".num")) return;
       h.classList.add("titre-partie", "couleur-" + (i % 6));
       h.prepend(el("span", { classe: "num", "aria-hidden": "true", texte: String(i + 1) }));

@@ -9,6 +9,7 @@
 - **Menu « Chapitres » du Guide et de l’Installation** : même carte que sur les autres pages, sous-chapitres toujours affichés sous leur chapitre (Installation : dépannage 7.1 à 7.6, mise à jour 8.1 et 8.2) ; un clic sur un sous-chapitre amène exactement à son titre, même pendant le chargement des illustrations.
 - **Sous-chapitres repliables** dans tous les menus « Chapitres » (bouton ▾ / ▸), numéros de sous-chapitre à la couleur de leur chapitre.
 - **Chapitres de la vidéo de sensibilisation** sous le lecteur : 8 séquences numérotées avec leur minutage ; un clic place la vidéo au début de la séquence, la séquence en cours est surlignée.
+- **Plan détaillé de la vidéo** : bandeau dépliable bien visible ; ses parties (Séquences, Lien avec le kit…) numérotées comme les chapitres du guide.
 - Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\mettre-a-jour.bat ».
 
 ## 3.15.0 — 15/12/2026 — Charte graphique commune Campus IAlès

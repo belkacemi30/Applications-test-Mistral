@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.16.0",
  "date": "2026-12-15",
- "nouveautes": "- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.\n- **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.\n- **Bandeau photo d’Alès** préservé en haut de toutes les pages (le Gardon, le vieux pont et la ville bien visibles), au-dessus de la bande bleu nuit qui reste fixée en haut ; photo plus présente sur l’écran de lancement.\n- **Vidéo de sensibilisation** à la taille de l’écran : pleine largeur, sans dépasser la hauteur de la fenêtre (grand écran comme téléphone).\n- **Menu « Chapitres » du Guide et de l’Installation** : même carte que sur les autres pages, sous-chapitres toujours affichés sous leur chapitre (Installation : dépannage 7.1 à 7.6, mise à jour 8.1 et 8.2) ; un clic sur un sous-chapitre amène exactement à son titre, même pendant le chargement des illustrations.\n- **Sous-chapitres repliables** dans tous les menus « Chapitres » (bouton ▾ / ▸), numéros de sous-chapitre à la couleur de leur chapitre.\n- **Chapitres de la vidéo de sensibilisation** sous le lecteur : 8 séquences numérotées avec leur minutage ; un clic place la vidéo au début de la séquence, la séquence en cours est surlignée.\n- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\\mettre-a-jour.bat ».",
+ "nouveautes": "- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.\n- **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.\n- **Bandeau photo d’Alès** préservé en haut de toutes les pages (le Gardon, le vieux pont et la ville bien visibles), au-dessus de la bande bleu nuit qui reste fixée en haut ; photo plus présente sur l’écran de lancement.\n- **Vidéo de sensibilisation** à la taille de l’écran : pleine largeur, sans dépasser la hauteur de la fenêtre (grand écran comme téléphone).\n- **Menu « Chapitres » du Guide et de l’Installation** : même carte que sur les autres pages, sous-chapitres toujours affichés sous leur chapitre (Installation : dépannage 7.1 à 7.6, mise à jour 8.1 et 8.2) ; un clic sur un sous-chapitre amène exactement à son titre, même pendant le chargement des illustrations.\n- **Sous-chapitres repliables** dans tous les menus « Chapitres » (bouton ▾ / ▸), numéros de sous-chapitre à la couleur de leur chapitre.\n- **Chapitres de la vidéo de sensibilisation** sous le lecteur : 8 séquences numérotées avec leur minutage ; un clic place la vidéo au début de la séquence, la séquence en cours est surlignée.\n- **Plan détaillé de la vidéo** : bandeau dépliable bien visible ; ses parties (Séquences, Lien avec le kit…) numérotées comme les chapitres du guide.\n- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\\mettre-a-jour.bat ».",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "db9402861d00cc51c5f275f2eb2e55d3ab247368ef2f7847ac983d88f0c7ab0f",
-   "taille": 36839
+   "sha256": "ae90a1556a9e8497395299b44a3af087d3205546ae18849e75f19fc8e18a620c",
+   "taille": 36999
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "585b03de359b7484abc9331829fd8efad49cd949c1bfe7ad96b5a5290ff8a5dc",
-   "taille": 80532
+   "sha256": "9c959952cd812dc165ee6aca71cdab6b5a28346b76bd6b1790d73c53812351fb",
+   "taille": 80670
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "acf74d57eae2dcc49ec0b9ff8d7fdc67e33a87599f73867103cfdb21e8048e41",
-   "taille": 72221
+   "sha256": "7f28fe32d01af44f4316f153671ed34cdb4fb94acec040860d4bf4d0ea088754",
+   "taille": 73416
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "db9402861d00cc51c5f275f2eb2e55d3ab247368ef2f7847ac983d88f0c7ab0f",
-   "taille": 36839
+   "sha256": "ae90a1556a9e8497395299b44a3af087d3205546ae18849e75f19fc8e18a620c",
+   "taille": 36999
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -152,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "ea61e421aae7c07a4b02432a997665668731536e48855c9deef110be88330ee6",
-   "taille": 150432
+   "sha256": "0523ab7ce2ce492550ecff72a6bcd41ea837e41861b48b5e547b4f13a4572a5b",
+   "taille": 150428
   },
   {
    "source": "js/markdown.js",
