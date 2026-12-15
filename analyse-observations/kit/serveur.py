@@ -59,6 +59,22 @@ TYPES = {
 }
 
 DONNEES.mkdir(parents=True, exist_ok=True)
+
+
+def service_synchronisation(dossier):
+    """Dossier synchronisé avec un service en ligne (OneDrive, Dropbox, iCloud Drive, Google Drive…) :
+    les données y seraient copiées dans le cloud, et la synchronisation verrouille les fichiers."""
+    d = str(dossier).lower()
+    m = re.search(r"[\\/](onedrive|dropbox|google ?drive|mon drive|my drive|icloud ?drive|mobile documents|nextcloud|pcloud)( - [^\\/]+)?[\\/]", d)
+    if not m:
+        return ""
+    return {"onedrive": "OneDrive", "dropbox": "Dropbox", "nextcloud": "Nextcloud", "pcloud": "pCloud", "mobile documents": "iCloud Drive"}.get(
+        m.group(1), "iCloud Drive" if "icloud" in m.group(1) else "Google Drive")
+
+
+DOSSIER_SYNCHRONISE = service_synchronisation(DONNEES)
+if DOSSIER_SYNCHRONISE:
+    print("ATTENTION : le kit est dans un dossier synchronisé (" + DOSSIER_SYNCHRONISE + ") : déplacez-le hors de ce dossier.", flush=True)
 # Fichiers temporaires laissés par une écriture interrompue (arrêt brutal) : supprimés au démarrage.
 for _f in DONNEES.iterdir():
     if re.search(r"\.tmp-\d+(-[0-9a-z]+)?$", _f.name):
@@ -137,8 +153,16 @@ def ecrire_atomique(fichier, contenu):
             return
         except PermissionError:
             if essai == 40:
-                tmp.unlink(missing_ok=True)
-                raise
+                # Dernier recours (lecture seule, fichier verrouillé par une synchronisation) : écriture sur place.
+                try:
+                    if fichier.exists():
+                        os.chmod(fichier, 0o666)
+                    fichier.write_bytes(contenu)
+                    tmp.unlink(missing_ok=True)
+                    return
+                except OSError:
+                    tmp.unlink(missing_ok=True)
+                    raise
             time.sleep(0.025 + essai * 0.01)
 
 
@@ -219,7 +243,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def api(self, chemin):
         if chemin == "/api/etat" and self.command == "GET":
             c = lire_config()
-            return self.json(200, {"kit": True, "version": VERSION, "serveur": "Python " + sys.version.split()[0], "ollama_url": OLLAMA_URL, **c})
+            return self.json(200, {"kit": True, "version": VERSION, "serveur": "Python " + sys.version.split()[0], "ollama_url": OLLAMA_URL, "dossier_synchronise": DOSSIER_SYNCHRONISE, "dossier_kit": str(DONNEES.parent), **c})
         if chemin == "/api/config":
             if self.command == "GET":
                 return self.json(200, lire_config())
@@ -292,7 +316,13 @@ class Gestionnaire(BaseHTTPRequestHandler):
                     contenu = self.corps()
                 except ValueError:
                     return self.json(413, {"erreur": "fichier trop volumineux"})
-                ecrire_atomique(fichier, contenu)
+                try:
+                    ecrire_atomique(fichier, contenu)
+                except OSError:
+                    msg = "fichier " + nom + " verrouillé par un autre programme"
+                    if DOSSIER_SYNCHRONISE:
+                        msg += " — le kit est dans un dossier synchronisé (" + DOSSIER_SYNCHRONISE + ")"
+                    return self.json(503, {"erreur": msg})
                 return self.json(200, {"ok": True, "taille": len(contenu)})
             if self.command == "DELETE":
                 try:

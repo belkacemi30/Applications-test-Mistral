@@ -746,18 +746,28 @@
       "a"
     );
 
-    /* Annexe B */
+    /* Annexe B — rubriques vides omises (pas de « Demandes : — ») ; sans résumé neutre, un extrait du texte. */
+    const plein = (x) => Array.isArray(x) && x.some((v) => String(v || "").trim());
+    const ficheAnalyse = (l) => {
+      const a = l.a;
+      const extrait = String(l.e.texte || "").replace(/\s+/g, " ").trim();
+      const resume = a.synthese
+        ? `<p><strong>Résumé neutre :</strong> ${esc(a.synthese)}</p>`
+        : extrait
+          ? `<p><strong>Extrait :</strong> ${esc(extrait.slice(0, 400))}${extrait.length > 400 ? "…" : ""}</p>`
+          : "";
+      const cols = [
+        plein(a.demandes) ? `<div><p class="sous-titre-liste">Demandes</p>${liste(a.demandes)}</div>` : "",
+        plein(a.questions) ? `<div><p class="sous-titre-liste">Questions au maître d’ouvrage</p>${liste(a.questions)}</div>` : ""
+      ].filter(Boolean);
+      return resume + (cols.length ? `<div class="colonnes">${cols.join("")}</div>` : "") + (plein(a.points) ? `<p class="sous-titre-liste">Points à vérifier</p>${liste(a.points)}` : "");
+    };
     const fiches = s.lignes
       .map(
         (l) => `<article class="fiche-contribution" id="${ancre(l.e.id)}">
         <header><span class="ref">${esc(l.e.id)}</span><span>${esc(l.canal)}</span><span>${l.date ? dateCourte(l.date) : esc(l.e.date || "")}</span>${pastille(l.position)}</header>
         ${l.e.objet ? `<p><strong>Objet :</strong> ${esc(l.e.objet)}</p>` : ""}
-        ${l.a ? `<p><strong>Résumé neutre :</strong> ${esc(l.a.synthese || "—")}</p>
-          <div class="colonnes">
-            <div><p class="sous-titre-liste">Demandes</p>${liste(l.a.demandes)}</div>
-            <div><p class="sous-titre-liste">Questions au maître d’ouvrage</p>${liste(l.a.questions)}</div>
-          </div>
-          <p class="sous-titre-liste">Points à vérifier</p>${liste(l.a.points)}` : '<p class="non-analyse">Contribution non encore analysée.</p>'}
+        ${l.a ? ficheAnalyse(l) : '<p class="non-analyse">Contribution non encore analysée.</p>'}
         <p><strong>Thèmes (grille) :</strong> ${esc(l.themes.join(" ; ") || "—")}${l.a && (l.a.themes || []).length ? ` — <strong>thèmes relevés par l’analyse :</strong> ${esc(l.a.themes.join(" ; "))}` : ""}</p>
         ${options.textesIntegraux ? `<details open><summary>Texte intégral (version ${d.source === "dossier" ? "traitée" : "anonymisée"})</summary><div class="texte-integral">${esc(l.e.texte || "").replace(/\n/g, "<br>")}</div></details>` : ""}
         ${l.e.pieces && !/pas de pi[eè]ce/i.test(l.e.pieces) ? `<p class="pieces"><strong>Pièces jointes :</strong> ${esc(l.e.pieces)}</p>` : ""}

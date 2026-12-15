@@ -216,3 +216,25 @@ test("classeur Excel d’analyse : feuilles, graphiques, tableaux, tableaux croi
   assert.strictEqual(C.serieExcel("12/11/2024"), 45608);
   assert.strictEqual(C.serieExcel("2024-11-12"), 45608);
 });
+
+test("fiches : rubriques vides omises, extrait du texte si le résumé neutre manque (3.14.0)", () => {
+  const [e1, e2] = entrees;
+  const html = rapport({
+    analyses: {
+      [e1.id]: exemple(e1.id, "favorable", { synthese: "", demandes: [], questions: [], points: [] }),
+      [e2.id]: exemple(e2.id, "defavorable")
+    }
+  });
+  const fiche = (id) => {
+    const i = html.indexOf('<article class="fiche-contribution" id="');
+    const debut = html.indexOf(">" + id + "<", i);
+    return html.slice(debut, html.indexOf("</article>", debut));
+  };
+  const f1 = fiche(e1.id);
+  assert.ok(!/Résumé neutre/.test(f1), "pas de « Résumé neutre : — »");
+  assert.ok(!/Demandes|Points à vérifier|Questions au maître/.test(f1), "rubriques vides omises");
+  assert.match(f1, /Extrait :/);
+  const f2 = fiche(e2.id);
+  assert.match(f2, /Résumé neutre :<\/strong> Résumé de/);
+  assert.match(f2, /Demandes/);
+});

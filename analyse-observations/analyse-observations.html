@@ -1823,6 +1823,15 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
 a.bouton-lien { margin-top: auto; align-self: flex-start; display: inline-block; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--primaire); color: var(--primaire-fonce); font-weight: 600; text-decoration: none; }
 a.bouton-lien:hover { background: var(--primaire-trefond); }
 
+/* 3.14.0 — Installation : informations techniques repliées ; options de traitement verrouillées */
+.details-technique { margin: 0 0 18px; }
+.details-technique > summary { cursor: pointer; font-weight: 600; color: var(--primaire-fonce); padding: 10px 2px; }
+.details-technique[open] > summary { margin-bottom: 8px; }
+.options-verrouillees { margin: 6px 0 10px; }
+.alerte-synchro { margin-bottom: 16px; }
+html.page-accueil .alerte-synchro:not([hidden]) { margin-top: -78px; position: relative; z-index: 3; }
+html.page-accueil .alerte-synchro:not([hidden]) + .accueil-haut { margin-top: 0; }
+
 </style>
   <script>
 "use strict";
@@ -2084,6 +2093,7 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
 
     <!-- ============================ ACCUEIL ============================ -->
     <section id="panneau-accueil" role="tabpanel" aria-labelledby="onglet-accueil" class="panneau">
+      <div class="avertissement-rgpd irreversible alerte-synchro" id="alerte-synchro" role="alert" hidden></div>
       <div class="accueil-haut">
         <section class="carte carte-enquete" aria-labelledby="titre-enquete-cours">
           <p class="sur-titre-carte">Votre enquête en cours</p>
@@ -2211,9 +2221,10 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
             <p class="aide large">La phrase de passe n’est enregistrée nulle part : si vous la perdez, le tableau est inutilisable.</p>
           </div>
         </div>
+        <p class="aide options-verrouillees" id="options-verrouillees" hidden>🔒 Ces choix sont fixés depuis le traitement des premières observations, pour que toutes soient traitées de la même façon. Pour les changer : « Purger le dossier de travail… » (bas de cette page), puis réimportez et relancez le traitement.</p>
         <div id="options-communes">
           <label class="case">
-            <input type="checkbox" id="conserver-personnes-morales">
+            <input type="checkbox" id="conserver-personnes-morales" checked>
             <span><strong>Garder le nom des organismes</strong> (mairies, associations, entreprises).
               <span class="precision">Le RGPD ne protège que les personnes. Attention : un nom comme « EARL Dupont » désigne en fait une personne.</span></span>
           </label>
@@ -2607,28 +2618,16 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
 
     <!-- ============================ INSTALLATION ============================ -->
     <section id="panneau-installation" role="tabpanel" aria-labelledby="onglet-installation" class="panneau" hidden>
-      <section class="carte" aria-labelledby="titre-etat">
+      <section class="carte document" aria-labelledby="titre-guide-installation">
         <div class="carte-entete">
-          <h2 id="titre-etat">État du poste</h2>
-          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
+          <h2 id="titre-guide-installation">Guide d’installation</h2>
+          <div class="boutons-inline">
+            <button type="button" class="petit" data-imprimer="guide-installation">Imprimer / PDF (mise en page)</button>
+            <a class="bouton-lien petit" href="docs/GUIDE_INSTALLATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
+          </div>
         </div>
-        <dl class="grille-etat">
-          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
-          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
-          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
-          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
-          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
-          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
-          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
-        </dl>
-      </section>
-
-      <section class="carte" aria-labelledby="titre-diagnostic">
-        <div class="carte-entete">
-          <h2 id="titre-diagnostic">Diagnostic de votre ordinateur</h2>
-          <button type="button" class="petit" id="btn-tester-ollama">Tester Ollama</button>
-        </div>
-        <div id="diag-contenu" class="rapport"><p class="note-normale">Diagnostic non disponible.</p></div>
+        <nav class="sommaire" id="sommaire-installation" aria-label="Sommaire du guide d’installation"></nav>
+        <article id="guide-installation" class="contenu-guide"><p class="note-normale">Chargement du guide…</p></article>
       </section>
       <section class="carte" aria-labelledby="titre-modeles">
         <div class="carte-entete">
@@ -2644,17 +2643,31 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
         <div id="catalogue-modeles" class="catalogue-modeles"></div>
         <p class="aide">Le téléchargement d’un modèle nécessite Internet une seule fois ; il est enregistré dans le dossier « outils-integres » du kit, puis fonctionne hors ligne. Aucune observation n’est envoyée.</p>
       </section>
-      <section class="carte document" aria-labelledby="titre-guide-installation">
+      <details class="details-technique">
+        <summary>Informations techniques sur ce poste (état du kit, diagnostic de l’ordinateur)</summary>
+      <section class="carte" aria-labelledby="titre-etat">
         <div class="carte-entete">
-          <h2 id="titre-guide-installation">Guide d’installation</h2>
-          <div class="boutons-inline">
-            <button type="button" class="petit" data-imprimer="guide-installation">Imprimer / PDF (mise en page)</button>
-            <a class="bouton-lien petit" href="docs/GUIDE_INSTALLATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
-          </div>
+          <h2 id="titre-etat">État du poste</h2>
+          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
         </div>
-        <nav class="sommaire" id="sommaire-installation" aria-label="Sommaire du guide d’installation"></nav>
-        <article id="guide-installation" class="contenu-guide"><p class="note-normale">Chargement du guide…</p></article>
+        <dl class="grille-etat">
+          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
+          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
+          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
+          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
+          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
+          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
+          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
+        </dl>
       </section>
+      <section class="carte" aria-labelledby="titre-diagnostic">
+        <div class="carte-entete">
+          <h2 id="titre-diagnostic">Diagnostic de votre ordinateur</h2>
+          <button type="button" class="petit" id="btn-tester-ollama">Tester Ollama</button>
+        </div>
+        <div id="diag-contenu" class="rapport"><p class="note-normale">Diagnostic non disponible.</p></div>
+      </section>
+      </details>
     </section>
 
     <!-- ============================ GUIDE D’USAGE ============================ -->
@@ -2953,7 +2966,7 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.13.0", date: "2026-12-10" };
+var VERSION_KIT = { numero: "3.14.0", date: "2026-12-15" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -7821,6 +7834,21 @@ if (typeof document !== "undefined") {
       brut = await appelIA(construireMessagesAnalyse(reference, texte), opts);
     }
     const a = normaliserAnalyse(brut, reference);
+    if (!a.synthese && fournisseurActif() !== "serveur" && !(opts.signal && opts.signal.aborted)) {
+      // Les petits modèles omettent parfois le résumé : on le redemande seul (réponse courte, quelques secondes).
+      try {
+        const r = await appelIA(
+          [
+            { role: "system", content: 'Tu résumes une observation déposée lors d’une enquête publique. Réponds uniquement en JSON : {"synthese": "1 à 3 phrases, ton neutre et factuel, à la troisième personne"}. N’ajoute aucun nom de personne.' },
+            { role: "user", content: String(texte).slice(0, 6000) }
+          ],
+          opts
+        );
+        a.synthese = texteLibre(harmoniserCles(r).synthese);
+      } catch (e) {
+        if (opts.signal && opts.signal.aborted) throw e;
+      }
+    }
     a.modele = (estLocal() || estExterne() ? NOMS_FOURNISSEURS[fournisseurActif()] + " · " : "") + modeleActif();
     a.date = horodatage();
     a.empreinte = empreinte(texte);
@@ -9933,18 +9961,28 @@ if (typeof document !== "undefined") {
       "a"
     );
 
-    /* Annexe B */
+    /* Annexe B — rubriques vides omises (pas de « Demandes : — ») ; sans résumé neutre, un extrait du texte. */
+    const plein = (x) => Array.isArray(x) && x.some((v) => String(v || "").trim());
+    const ficheAnalyse = (l) => {
+      const a = l.a;
+      const extrait = String(l.e.texte || "").replace(/\s+/g, " ").trim();
+      const resume = a.synthese
+        ? `<p><strong>Résumé neutre :</strong> ${esc(a.synthese)}</p>`
+        : extrait
+          ? `<p><strong>Extrait :</strong> ${esc(extrait.slice(0, 400))}${extrait.length > 400 ? "…" : ""}</p>`
+          : "";
+      const cols = [
+        plein(a.demandes) ? `<div><p class="sous-titre-liste">Demandes</p>${liste(a.demandes)}</div>` : "",
+        plein(a.questions) ? `<div><p class="sous-titre-liste">Questions au maître d’ouvrage</p>${liste(a.questions)}</div>` : ""
+      ].filter(Boolean);
+      return resume + (cols.length ? `<div class="colonnes">${cols.join("")}</div>` : "") + (plein(a.points) ? `<p class="sous-titre-liste">Points à vérifier</p>${liste(a.points)}` : "");
+    };
     const fiches = s.lignes
       .map(
         (l) => `<article class="fiche-contribution" id="${ancre(l.e.id)}">
         <header><span class="ref">${esc(l.e.id)}</span><span>${esc(l.canal)}</span><span>${l.date ? dateCourte(l.date) : esc(l.e.date || "")}</span>${pastille(l.position)}</header>
         ${l.e.objet ? `<p><strong>Objet :</strong> ${esc(l.e.objet)}</p>` : ""}
-        ${l.a ? `<p><strong>Résumé neutre :</strong> ${esc(l.a.synthese || "—")}</p>
-          <div class="colonnes">
-            <div><p class="sous-titre-liste">Demandes</p>${liste(l.a.demandes)}</div>
-            <div><p class="sous-titre-liste">Questions au maître d’ouvrage</p>${liste(l.a.questions)}</div>
-          </div>
-          <p class="sous-titre-liste">Points à vérifier</p>${liste(l.a.points)}` : '<p class="non-analyse">Contribution non encore analysée.</p>'}
+        ${l.a ? ficheAnalyse(l) : '<p class="non-analyse">Contribution non encore analysée.</p>'}
         <p><strong>Thèmes (grille) :</strong> ${esc(l.themes.join(" ; ") || "—")}${l.a && (l.a.themes || []).length ? ` — <strong>thèmes relevés par l’analyse :</strong> ${esc(l.a.themes.join(" ; "))}` : ""}</p>
         ${options.textesIntegraux ? `<details open><summary>Texte intégral (version ${d.source === "dossier" ? "traitée" : "anonymisée"})</summary><div class="texte-integral">${esc(l.e.texte || "").replace(/\n/g, "<br>")}</div></details>` : ""}
         ${l.e.pieces && !/pas de pi[eè]ce/i.test(l.e.pieces) ? `<p class="pieces"><strong>Pièces jointes :</strong> ${esc(l.e.pieces)}</p>` : ""}
@@ -11388,14 +11426,33 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const ct = Feuille("Contributions", "2F7D5A");
     ct.paysage = true;
     const aDes = (cle) => s.lignes.some((l) => l.e[cle] && String(l.e[cle]).trim());
+    // Déposant (pseudonyme ou nom en enquête parcellaire) : rapproche les contributions d’une même personne
+    // déposées sur plusieurs canaux. Colonne omise si les auteurs ne sont pas distinguables (anonymisation).
+    const deposant = (l) => {
+      const a = String(l.e.auteur || "").trim();
+      const p = a.match(/\[PSEUDO-\d+\]/g);
+      return p ? p.join(", ") : /^\[[A-ZÉ_ -]+\]$|^anonyme$/i.test(a) ? "" : a;
+    };
+    const parDeposant = new Map();
+    for (const l of s.lignes) {
+      const d = deposant(l);
+      if (d) parDeposant.set(d, (parDeposant.get(d) || 0) + 1);
+    }
+    const avecDeposant = parDeposant.size > 1;
     const colonnes = [
       { titre: "Réf.", l: 9, v: (l) => String(l.e.id), s: S.court },
       { titre: "Date", l: 11, v: (l) => serieExcel(l.date || l.e.date) || String(l.e.date || ""), s: S.date },
       { titre: "Canal", l: 16, v: (l) => l.canal, s: S.court },
+      avecDeposant ? { titre: "Déposant", l: 16, v: (l) => deposant(l), s: S.court } : null,
+      avecDeposant ? { titre: "Contributions du déposant", l: 12, v: (l) => (deposant(l) ? parDeposant.get(deposant(l)) : ""), s: S.court } : null,
       aDes("typologie") ? { titre: "Typologie", l: 16, v: (l) => l.e.typologie || "", s: S.court } : null,
       aDes("organisme") ? { titre: "Organisme", l: 22, v: (l) => l.e.organisme || "", s: S.texte } : null,
       { titre: "Objet", l: 28, v: (l) => l.e.objet || "", s: S.texte },
       aDes("themeDeclare") ? { titre: "Thème déclaré", l: 20, v: (l) => l.e.themeDeclare || "", s: S.texte } : null,
+      aDes("lieu") ? { titre: "Localisation du déposant", l: 22, v: (l) => l.e.lieu || "", s: S.texte } : null,
+      aDes("emplacement") ? { titre: "Emplacement concerné", l: 22, v: (l) => l.e.emplacement || "", s: S.texte } : null,
+      aDes("parcelle") ? { titre: "Référence parcellaire", l: 18, v: (l) => l.e.parcelle || "", s: S.court } : null,
+      aDes("pieces") ? { titre: "Pièces jointes", l: 18, v: (l) => l.e.pieces || "", s: S.texte } : null,
       { titre: "Position", l: 22, v: (l) => libellePosition(l.position), s: S.court },
       { titre: "Thème principal", l: 30, v: (l) => l.themes[0] || "Sans thème", s: S.court },
       { titre: "Thèmes (grille)", l: 28, v: (l) => l.themes.join(" ; "), s: S.texte },
@@ -11729,7 +11786,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  const dateFichier = () => new Date().toISOString().slice(0, 10);
+  const dateFichier = () => horodatageLocal().slice(0, 10);
   const horodatage = () => new Date().toLocaleString("fr-FR");
   function el(balise, proprietes, enfants) {
     const e = document.createElement(balise);
@@ -11796,9 +11853,15 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
             } catch (e) { dernier = "serveur injoignable"; continue; }
             if (r.ok) return;
             dernier = String(r.status);
+            try {
+              const j = await r.json();
+              if (j && j.erreur) dernier = j.erreur;
+            } catch (e) {
+              /* réponse sans détail */
+            }
             if (r.status !== 503 && r.status !== 500) break;
           }
-          throw new Error("écriture impossible dans le dossier « donnees » (" + dernier + ")");
+          throw new Error("écriture impossible dans le dossier « donnees » : " + dernier + ". Vos dernières modifications ne sont PAS enregistrées" + (kit.info && kit.info.dossier_synchronise ? " : déplacez le dossier du kit (voir l’accueil)." : " : fermez les programmes qui pourraient utiliser ce dossier (Excel, explorateur, sauvegarde) puis réessayez."));
         });
         Stockage.files[nom] = tache;
         try { await tache; } finally { if (Stockage.files[nom] === tache) delete Stockage.files[nom]; }
@@ -11828,8 +11891,15 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
 
   /* Journal local horodaté (sans aucune valeur personnelle), purgeable. */
   let lignesJournal = [];
+  /** Date et heure de l’ordinateur (et non l’heure universelle UTC), avec le décalage : 2026-12-15T14:05:09+01:00. */
+  function horodatageLocal(d = new Date()) {
+    const z = (n) => String(n).padStart(2, "0");
+    const o = -d.getTimezoneOffset();
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()) +
+      (o >= 0 ? "+" : "-") + z(Math.floor(Math.abs(o) / 60)) + ":" + z(Math.abs(o) % 60);
+  }
   function journal(message) {
-    const ligne = new Date().toISOString() + "  " + message;
+    const ligne = horodatageLocal() + "  " + message;
     lignesJournal.push(ligne);
     if (lignesJournal.length > 3000) lignesJournal = lignesJournal.slice(-3000);
     $("journal-anon").textContent = lignesJournal.slice(-200).join("\n");
@@ -12071,7 +12141,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const fin = ds(inf.dateFin);
     const jour = (iso) => new Date(iso + "T12:00:00Z");
     const plus = (iso, n) => new Date(jour(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
-    const auj = new Date().toISOString().slice(0, 10);
+    const auj = horodatageLocal().slice(0, 10);
     const ecart = (iso) => Math.round((jour(iso) - jour(auj)) / 864e5);
     const lisible = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
     const ligne = (libelle, iso, note) => {
@@ -12230,6 +12300,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     $("conserver-personnes-morales").disabled = verrou;
     $("localisation-rue").disabled = verrou;
     $("conserver-avis-institutionnels").disabled = verrou;
+    $("options-verrouillees").hidden = !verrou;
     if (verrou) {
       $("conserver-personnes-morales").checked = Boolean(dossier.options.conserverPersonnesMorales);
       $("localisation-rue").checked = Boolean(dossier.options.localisationRue);
@@ -12491,10 +12562,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       boutons.append(
         boutonDialogue("Annuler", "doux", () => fermer(null)),
         boutonDialogue("Détection automatique", "doux", () => appliquer(auto)),
-        boutonDialogue("Modèle Publilégal" + (publilegal ? " ✓" : ""), "doux", () => {
-          appliquer(MODELE_PUBLILEGAL);
-          if (!publilegal) toast("Les en-têtes Publilégal n’ont pas tous été trouvés dans ce fichier");
-        }),
+        // « Modèle Publilégal » : proposé seulement pour un export Publilégal reconnu.
+        publilegal ? boutonDialogue("Modèle Publilégal ✓", "doux", () => appliquer(MODELE_PUBLILEGAL)) : "",
         boutonDialogue("Importer", "principal", () => {
           const corr = lire();
           if (!corr.texte) {
@@ -13169,6 +13238,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       canal: r.canal || "",
       organisme: r.organisme || "",
       typologie: r.typologie || "",
+      emplacement: r.emplacement || "",
+      parcelle: r.parcelle || "",
+      pieces: r.pieces || "",
       texte: r.texte,
       modeTraitement: r.mode,
       statutTraitement: r.statut
@@ -14115,6 +14187,17 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   (async () => {
     await detecterKit();
     $("bandeau-vitrine").hidden = kit.actif;
+    if (kit.actif && kit.info && kit.info.dossier_synchronise) {
+      const s = kit.info.dossier_synchronise;
+      const a = $("alerte-synchro");
+      a.hidden = false;
+      a.append(
+        el("strong", { texte: "Le kit est installé dans un dossier synchronisé avec " + s + "." }),
+        " Les observations, y compris les noms et adresses avant traitement, sont alors copiées sur les serveurs de " + s +
+          ", et la synchronisation bloque les enregistrements (erreur « 503 », modifications perdues). Quittez le kit, déplacez le dossier « " +
+          (kit.info.dossier_kit || "du kit") + " » vers un dossier non synchronisé, par exemple C:\\Kit Campus IAles, puis relancez demarrer.bat."
+      );
+    }
     if (kit.actif) {
       try {
         diagnostic = await Stockage.lire("diagnostic.json");

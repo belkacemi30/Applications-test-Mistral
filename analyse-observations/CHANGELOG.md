@@ -1,5 +1,18 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.14.0 — 15/12/2026 — Retours des commissaires enquêteurs : enregistrements fiabilisés et corrections
+
+- **Erreur « Impossible d’écrire le dossier données (503) » et données perdues** : quand un autre programme verrouille un fichier (synchronisation OneDrive, antivirus), le kit l’écrit désormais sur place au bout d’une demi-seconde au lieu d’échouer. Le message indique la cause et précise que les dernières modifications ne sont pas enregistrées.
+- **Kit placé dans un dossier synchronisé** (OneDrive, Dropbox, Google Drive, iCloud) : avertissement sur l’accueil et dans la fenêtre du kit. Les observations nominatives y seraient copiées dans le cloud. Le guide d’installation conseille désormais `C:\Kit Campus IAles` au lieu de « Documents ».
+- Journal des actions : heure de l’ordinateur (et non plus l’heure universelle, en retard d’une heure en hiver).
+- Anonymiser : « Garder le nom des organismes » est coché par défaut (le RGPD ne protège que les personnes physiques). Quand ces choix sont verrouillés après le premier traitement, un message l’explique et indique comment les changer.
+- Import : le bouton « Modèle Publilégal » n’apparaît que pour un export Publilégal reconnu.
+- Rapport et Word : les rubriques vides des fiches (résumé neutre, demandes, questions, points à vérifier) ne sont plus affichées ; sans résumé neutre, un extrait du texte est donné.
+- Dépouillement : si le modèle n’a pas produit de résumé neutre, il lui est redemandé aussitôt (requête courte).
+- Classeur Excel : colonnes « Déposant » (pseudonyme) et « Contributions du déposant », pour rapprocher les contributions d’une même personne déposées sur plusieurs canaux ; colonnes « Localisation du déposant », « Emplacement concerné », « Référence parcellaire » et « Pièces jointes » quand elles sont renseignées.
+- Onglet Installation : le guide d’installation passe en tête ; l’état du poste et le diagnostic sont repliés dans « Informations techniques ».
+- La fenêtre noire du kit démarre réduite dans la barre des tâches.
+
 ## 3.13.0 — 10/12/2026 — Transcription des réunions installée en un clic
 
 - Réunions publiques : bouton **« Installer la transcription sur ce poste »** (Windows). Le kit télécharge le programme officiel whisper.cpp et le modèle `large-v3-turbo`, contrôle leur somme SHA-256, les installe dans `outils-integres\whisper` et démarre la transcription. Aucune commande ni adresse à saisir ; jauge d’avancement, reprise après interruption.

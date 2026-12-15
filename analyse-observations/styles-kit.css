@@ -969,3 +969,12 @@ button.lien-bouton:hover:not(:disabled) { background: none; color: var(--primair
 .ter-carte p { font-size: 0.92rem; }
 a.bouton-lien { margin-top: auto; align-self: flex-start; display: inline-block; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--primaire); color: var(--primaire-fonce); font-weight: 600; text-decoration: none; }
 a.bouton-lien:hover { background: var(--primaire-trefond); }
+
+/* 3.14.0 — Installation : informations techniques repliées ; options de traitement verrouillées */
+.details-technique { margin: 0 0 18px; }
+.details-technique > summary { cursor: pointer; font-weight: 600; color: var(--primaire-fonce); padding: 10px 2px; }
+.details-technique[open] > summary { margin-bottom: 8px; }
+.options-verrouillees { margin: 6px 0 10px; }
+.alerte-synchro { margin-bottom: 16px; }
+html.page-accueil .alerte-synchro:not([hidden]) { margin-top: -78px; position: relative; z-index: 3; }
+html.page-accueil .alerte-synchro:not([hidden]) + .accueil-haut { margin-top: 0; }

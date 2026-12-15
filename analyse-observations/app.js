@@ -1215,6 +1215,21 @@ if (typeof document !== "undefined") {
       brut = await appelIA(construireMessagesAnalyse(reference, texte), opts);
     }
     const a = normaliserAnalyse(brut, reference);
+    if (!a.synthese && fournisseurActif() !== "serveur" && !(opts.signal && opts.signal.aborted)) {
+      // Les petits modèles omettent parfois le résumé : on le redemande seul (réponse courte, quelques secondes).
+      try {
+        const r = await appelIA(
+          [
+            { role: "system", content: 'Tu résumes une observation déposée lors d’une enquête publique. Réponds uniquement en JSON : {"synthese": "1 à 3 phrases, ton neutre et factuel, à la troisième personne"}. N’ajoute aucun nom de personne.' },
+            { role: "user", content: String(texte).slice(0, 6000) }
+          ],
+          opts
+        );
+        a.synthese = texteLibre(harmoniserCles(r).synthese);
+      } catch (e) {
+        if (opts.signal && opts.signal.aborted) throw e;
+      }
+    }
     a.modele = (estLocal() || estExterne() ? NOMS_FOURNISSEURS[fournisseurActif()] + " · " : "") + modeleActif();
     a.date = horodatage();
     a.empreinte = empreinte(texte);

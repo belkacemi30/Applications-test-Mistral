@@ -489,14 +489,33 @@
     const ct = Feuille("Contributions", "2F7D5A");
     ct.paysage = true;
     const aDes = (cle) => s.lignes.some((l) => l.e[cle] && String(l.e[cle]).trim());
+    // Déposant (pseudonyme ou nom en enquête parcellaire) : rapproche les contributions d’une même personne
+    // déposées sur plusieurs canaux. Colonne omise si les auteurs ne sont pas distinguables (anonymisation).
+    const deposant = (l) => {
+      const a = String(l.e.auteur || "").trim();
+      const p = a.match(/\[PSEUDO-\d+\]/g);
+      return p ? p.join(", ") : /^\[[A-ZÉ_ -]+\]$|^anonyme$/i.test(a) ? "" : a;
+    };
+    const parDeposant = new Map();
+    for (const l of s.lignes) {
+      const d = deposant(l);
+      if (d) parDeposant.set(d, (parDeposant.get(d) || 0) + 1);
+    }
+    const avecDeposant = parDeposant.size > 1;
     const colonnes = [
       { titre: "Réf.", l: 9, v: (l) => String(l.e.id), s: S.court },
       { titre: "Date", l: 11, v: (l) => serieExcel(l.date || l.e.date) || String(l.e.date || ""), s: S.date },
       { titre: "Canal", l: 16, v: (l) => l.canal, s: S.court },
+      avecDeposant ? { titre: "Déposant", l: 16, v: (l) => deposant(l), s: S.court } : null,
+      avecDeposant ? { titre: "Contributions du déposant", l: 12, v: (l) => (deposant(l) ? parDeposant.get(deposant(l)) : ""), s: S.court } : null,
       aDes("typologie") ? { titre: "Typologie", l: 16, v: (l) => l.e.typologie || "", s: S.court } : null,
       aDes("organisme") ? { titre: "Organisme", l: 22, v: (l) => l.e.organisme || "", s: S.texte } : null,
       { titre: "Objet", l: 28, v: (l) => l.e.objet || "", s: S.texte },
       aDes("themeDeclare") ? { titre: "Thème déclaré", l: 20, v: (l) => l.e.themeDeclare || "", s: S.texte } : null,
+      aDes("lieu") ? { titre: "Localisation du déposant", l: 22, v: (l) => l.e.lieu || "", s: S.texte } : null,
+      aDes("emplacement") ? { titre: "Emplacement concerné", l: 22, v: (l) => l.e.emplacement || "", s: S.texte } : null,
+      aDes("parcelle") ? { titre: "Référence parcellaire", l: 18, v: (l) => l.e.parcelle || "", s: S.court } : null,
+      aDes("pieces") ? { titre: "Pièces jointes", l: 18, v: (l) => l.e.pieces || "", s: S.texte } : null,
       { titre: "Position", l: 22, v: (l) => libellePosition(l.position), s: S.court },
       { titre: "Thème principal", l: 30, v: (l) => l.themes[0] || "Sans thème", s: S.court },
       { titre: "Thèmes (grille)", l: 28, v: (l) => l.themes.join(" ; "), s: S.texte },

@@ -18,6 +18,17 @@ $ErrorActionPreference = "Stop"
 $Racine = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 if (-not $Donnees) { $Donnees = if ($env:KIT_DONNEES) { $env:KIT_DONNEES } else { Join-Path $Racine "..\donnees" } }
 $Donnees = [IO.Path]::GetFullPath($Donnees)
+# Dossier synchronisé avec un service en ligne (OneDrive, Dropbox, Google Drive…) : données copiées dans le cloud,
+# fichiers verrouillés pendant la synchronisation.
+$DossierSynchronise = ""
+foreach ($v in @($env:OneDrive, $env:OneDriveCommercial, $env:OneDriveConsumer)) {
+  if ($v -and ($Donnees + "\").StartsWith(([IO.Path]::GetFullPath($v)).TrimEnd("\") + "\", [StringComparison]::OrdinalIgnoreCase)) { $DossierSynchronise = "OneDrive" }
+}
+if (-not $DossierSynchronise -and $Donnees -match '(?i)\\(onedrive|dropbox|google ?drive|mon drive|my drive|icloud ?drive|nextcloud|pcloud)( - [^\\]+)?\\') {
+  $DossierSynchronise = @{ onedrive = "OneDrive"; dropbox = "Dropbox"; nextcloud = "Nextcloud"; pcloud = "pCloud" }[$Matches[1].ToLower()]
+  if (-not $DossierSynchronise) { $DossierSynchronise = if ($Matches[1] -match '(?i)icloud') { "iCloud Drive" } else { "Google Drive" } }
+}
+if ($DossierSynchronise) { Write-Host "ATTENTION : le kit est dans un dossier synchronisé ($DossierSynchronise) : déplacez-le, par exemple vers C:\Kit Campus IAles." -ForegroundColor Yellow }
 New-Item -ItemType Directory -Force -Path $Donnees | Out-Null
 # Fichiers temporaires laissés par une écriture interrompue : supprimés au démarrage.
 Get-ChildItem -LiteralPath $Donnees -File | Where-Object { $_.Name -match '\.tmp-\d+(-[0-9a-z]+)?$' } | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -136,6 +147,16 @@ function Ecrire-Atomique([string]$fichier, [byte[]]$contenu) {
   for ($essai = 0; ; $essai++) {
     try { Move-Item -LiteralPath $tmp -Destination $fichier -Force -ErrorAction Stop; return }
     catch {
+      if ($essai -ge 8) {
+        # Remplacement refusé avec insistance (lecture seule, fichier verrouillé par OneDrive ou un antivirus) : écriture sur place.
+        try {
+          if (Test-Path -LiteralPath $fichier) { (Get-Item -LiteralPath $fichier).IsReadOnly = $false }
+          [IO.File]::WriteAllBytes($fichier, $contenu)
+          Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+          Write-Host "Écriture de $([IO.Path]::GetFileName($fichier)) : remplacement refusé, écrit sur place."
+          return
+        } catch { }
+      }
       if ($essai -ge 40) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue; throw }
       Start-Sleep -Milliseconds (25 + $essai * 10)
     }
@@ -209,7 +230,7 @@ function Traiter-Api($ctx, [string]$chemin) {
   }
   if ($chemin -eq "/api/etat" -and $m -eq "GET") {
     $c = Lire-Config
-    return Json $ctx 200 @{ kit = $true; version = $Version; serveur = "PowerShell " + $PSVersionTable.PSVersion.ToString(); ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes); ollama_url = $OllamaUrl }
+    return Json $ctx 200 @{ kit = $true; version = $Version; serveur = "PowerShell " + $PSVersionTable.PSVersion.ToString(); ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes); ollama_url = $OllamaUrl; dossier_synchronise = $DossierSynchronise; dossier_kit = [IO.Path]::GetDirectoryName($Donnees) }
   }
   if ($chemin -eq "/api/config") {
     if ($m -eq "GET") { $c = Lire-Config; return Json $ctx 200 @{ ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes) } }
@@ -261,7 +282,12 @@ function Traiter-Api($ctx, [string]$chemin) {
     $f = Join-Path $Donnees $nom
     if ($m -eq "PUT") {
       try { $contenu = Lire-Corps $req } catch { return Json $ctx 413 @{ erreur = "fichier trop volumineux" } }
-      Ecrire-Atomique $f $contenu
+      try { Ecrire-Atomique $f $contenu }
+      catch {
+        $msg = "fichier $nom verrouillé par un autre programme"
+        if ($DossierSynchronise) { $msg += " — le kit est dans un dossier synchronisé ($DossierSynchronise)" }
+        return Json $ctx 503 @{ erreur = $msg }
+      }
       return Json $ctx 200 @{ ok = $true; taille = $contenu.Length }
     }
     if ($m -eq "DELETE") {

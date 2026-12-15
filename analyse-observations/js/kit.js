@@ -78,7 +78,7 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-  const dateFichier = () => new Date().toISOString().slice(0, 10);
+  const dateFichier = () => horodatageLocal().slice(0, 10);
   const horodatage = () => new Date().toLocaleString("fr-FR");
   function el(balise, proprietes, enfants) {
     const e = document.createElement(balise);
@@ -145,9 +145,15 @@
             } catch (e) { dernier = "serveur injoignable"; continue; }
             if (r.ok) return;
             dernier = String(r.status);
+            try {
+              const j = await r.json();
+              if (j && j.erreur) dernier = j.erreur;
+            } catch (e) {
+              /* réponse sans détail */
+            }
             if (r.status !== 503 && r.status !== 500) break;
           }
-          throw new Error("écriture impossible dans le dossier « donnees » (" + dernier + ")");
+          throw new Error("écriture impossible dans le dossier « donnees » : " + dernier + ". Vos dernières modifications ne sont PAS enregistrées" + (kit.info && kit.info.dossier_synchronise ? " : déplacez le dossier du kit (voir l’accueil)." : " : fermez les programmes qui pourraient utiliser ce dossier (Excel, explorateur, sauvegarde) puis réessayez."));
         });
         Stockage.files[nom] = tache;
         try { await tache; } finally { if (Stockage.files[nom] === tache) delete Stockage.files[nom]; }
@@ -177,8 +183,15 @@
 
   /* Journal local horodaté (sans aucune valeur personnelle), purgeable. */
   let lignesJournal = [];
+  /** Date et heure de l’ordinateur (et non l’heure universelle UTC), avec le décalage : 2026-12-15T14:05:09+01:00. */
+  function horodatageLocal(d = new Date()) {
+    const z = (n) => String(n).padStart(2, "0");
+    const o = -d.getTimezoneOffset();
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()) +
+      (o >= 0 ? "+" : "-") + z(Math.floor(Math.abs(o) / 60)) + ":" + z(Math.abs(o) % 60);
+  }
   function journal(message) {
-    const ligne = new Date().toISOString() + "  " + message;
+    const ligne = horodatageLocal() + "  " + message;
     lignesJournal.push(ligne);
     if (lignesJournal.length > 3000) lignesJournal = lignesJournal.slice(-3000);
     $("journal-anon").textContent = lignesJournal.slice(-200).join("\n");
@@ -420,7 +433,7 @@
     const fin = ds(inf.dateFin);
     const jour = (iso) => new Date(iso + "T12:00:00Z");
     const plus = (iso, n) => new Date(jour(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
-    const auj = new Date().toISOString().slice(0, 10);
+    const auj = horodatageLocal().slice(0, 10);
     const ecart = (iso) => Math.round((jour(iso) - jour(auj)) / 864e5);
     const lisible = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
     const ligne = (libelle, iso, note) => {
@@ -579,6 +592,7 @@
     $("conserver-personnes-morales").disabled = verrou;
     $("localisation-rue").disabled = verrou;
     $("conserver-avis-institutionnels").disabled = verrou;
+    $("options-verrouillees").hidden = !verrou;
     if (verrou) {
       $("conserver-personnes-morales").checked = Boolean(dossier.options.conserverPersonnesMorales);
       $("localisation-rue").checked = Boolean(dossier.options.localisationRue);
@@ -840,10 +854,8 @@
       boutons.append(
         boutonDialogue("Annuler", "doux", () => fermer(null)),
         boutonDialogue("Détection automatique", "doux", () => appliquer(auto)),
-        boutonDialogue("Modèle Publilégal" + (publilegal ? " ✓" : ""), "doux", () => {
-          appliquer(MODELE_PUBLILEGAL);
-          if (!publilegal) toast("Les en-têtes Publilégal n’ont pas tous été trouvés dans ce fichier");
-        }),
+        // « Modèle Publilégal » : proposé seulement pour un export Publilégal reconnu.
+        publilegal ? boutonDialogue("Modèle Publilégal ✓", "doux", () => appliquer(MODELE_PUBLILEGAL)) : "",
         boutonDialogue("Importer", "principal", () => {
           const corr = lire();
           if (!corr.texte) {
@@ -1518,6 +1530,9 @@
       canal: r.canal || "",
       organisme: r.organisme || "",
       typologie: r.typologie || "",
+      emplacement: r.emplacement || "",
+      parcelle: r.parcelle || "",
+      pieces: r.pieces || "",
       texte: r.texte,
       modeTraitement: r.mode,
       statutTraitement: r.statut
@@ -2464,6 +2479,17 @@
   (async () => {
     await detecterKit();
     $("bandeau-vitrine").hidden = kit.actif;
+    if (kit.actif && kit.info && kit.info.dossier_synchronise) {
+      const s = kit.info.dossier_synchronise;
+      const a = $("alerte-synchro");
+      a.hidden = false;
+      a.append(
+        el("strong", { texte: "Le kit est installé dans un dossier synchronisé avec " + s + "." }),
+        " Les observations, y compris les noms et adresses avant traitement, sont alors copiées sur les serveurs de " + s +
+          ", et la synchronisation bloque les enregistrements (erreur « 503 », modifications perdues). Quittez le kit, déplacez le dossier « " +
+          (kit.info.dossier_kit || "du kit") + " » vers un dossier non synchronisé, par exemple C:\\Kit Campus IAles, puis relancez demarrer.bat."
+      );
+    }
     if (kit.actif) {
       try {
         diagnostic = await Stockage.lire("diagnostic.json");

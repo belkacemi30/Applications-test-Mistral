@@ -42,6 +42,18 @@ const VERSION = (() => {
 })();
 // Adresse de l’Ollama intégré au kit (fournie par le script de démarrage), uniquement si locale.
 const OLLAMA_URL = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(process.env.KIT_OLLAMA_URL || "") ? process.env.KIT_OLLAMA_URL : "";
+// Dossier synchronisé avec un service en ligne (OneDrive, Dropbox, Google Drive…) : les données personnelles
+// y seraient copiées dans le cloud, et la synchronisation verrouille les fichiers (écritures refusées).
+function serviceSynchronisation(dossier) {
+  const d = path.resolve(dossier).toLowerCase();
+  for (const v of ["OneDrive", "OneDriveCommercial", "OneDriveConsumer"]) {
+    const r = process.env[v];
+    if (r && (d + path.sep).startsWith(path.resolve(r).toLowerCase() + path.sep)) return "OneDrive";
+  }
+  const m = d.match(/[\\/](onedrive|dropbox|google ?drive|mon drive|my drive|icloud ?drive|nextcloud|pcloud)( - [^\\/]+)?[\\/]/);
+  const noms = { onedrive: "OneDrive", dropbox: "Dropbox", "icloud drive": "iCloud Drive", icloudrive: "iCloud Drive", nextcloud: "Nextcloud", pcloud: "pCloud" };
+  return m ? noms[m[1]] || "Google Drive" : "";
+}
 const NOM_DONNEE = /^[a-z0-9][a-z0-9_-]{0,63}\.(json|log|enc)$/;
 const HOTE_EXTERNE = /^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/;
 const TAILLE_MAX = 50 * 1024 * 1024;
@@ -64,6 +76,8 @@ const TYPES = {
 };
 
 fs.mkdirSync(DONNEES, { recursive: true });
+const DOSSIER_SYNCHRONISE = serviceSynchronisation(DONNEES);
+if (DOSSIER_SYNCHRONISE) console.log("ATTENTION : le kit est dans un dossier synchronisé (" + DOSSIER_SYNCHRONISE + ") : déplacez-le, par exemple vers C:\\Kit Campus IAles.");
 // Fichiers temporaires laissés par une écriture interrompue (arrêt brutal) : supprimés au démarrage.
 for (const f of fs.readdirSync(DONNEES)) if (/\.tmp-\d+(-[0-9a-z]+)?$/.test(f)) fs.rmSync(path.join(DONNEES, f), { force: true });
 
@@ -200,12 +214,26 @@ let compteurTmp = 0;
 async function ecrireAtomique(fichier, contenu) {
   const tmp = fichier + ".tmp-" + process.pid + "-" + ++compteurTmp;
   fs.writeFileSync(tmp, contenu);
+  const verrou = (e) => ["EPERM", "EBUSY", "EACCES"].includes(e.code);
   for (let essai = 0; ; essai++) {
     try {
       fs.renameSync(tmp, fichier);
       return;
     } catch (e) {
-      if (!["EPERM", "EBUSY", "EACCES"].includes(e.code) || essai >= 40) {
+      if (verrou(e) && essai >= 8) {
+        // Remplacement refusé avec insistance (fichier en lecture seule, ou verrouillé contre le remplacement
+        // mais pas contre l’écriture : synchronisation OneDrive, antivirus) : lecture seule retirée, écriture sur place.
+        try {
+          fs.chmodSync(fichier, 0o666);
+          fs.copyFileSync(tmp, fichier);
+          fs.unlinkSync(tmp);
+          console.log("Écriture de " + path.basename(fichier) + " : remplacement refusé (" + e.code + "), écrit sur place.");
+          return;
+        } catch (e3) {
+          /* toujours verrouillé : nouvelle tentative */
+        }
+      }
+      if (!verrou(e) || essai >= 40) {
         try {
           fs.unlinkSync(tmp);
         } catch (e2) {
@@ -217,6 +245,7 @@ async function ecrireAtomique(fichier, contenu) {
     }
   }
 }
+
 
 // Transcription locale des réunions (Whisper intégré au kit) : uniquement sur ce poste, port 8910.
 const WHISPER = path.resolve(RACINE, "..", "outils-integres", "whisper");
@@ -299,7 +328,7 @@ async function api(req, res, chemin) {
   }
   if (chemin === "/api/etat" && req.method === "GET") {
     const c = lireConfig();
-    return json(res, 200, { kit: true, version: VERSION, serveur: "Node.js " + process.version, ia_externe: c.ia_externe, hotes_externes: c.hotes_externes, ollama_url: OLLAMA_URL });
+    return json(res, 200, { kit: true, version: VERSION, serveur: "Node.js " + process.version, ia_externe: c.ia_externe, hotes_externes: c.hotes_externes, ollama_url: OLLAMA_URL, dossier_synchronise: DOSSIER_SYNCHRONISE, dossier_kit: path.dirname(DONNEES) });
   }
   if (chemin === "/api/config") {
     if (req.method === "GET") return json(res, 200, lireConfig());
@@ -375,7 +404,8 @@ async function api(req, res, chemin) {
       try {
         await ecrireAtomique(fichier, corps);
       } catch (e) {
-        return json(res, 503, { erreur: "fichier momentanément verrouillé (" + e.code + "), réessayez" });
+        console.log("Écriture impossible de " + nom + " : " + e.code + " (" + e.message + ")");
+        return json(res, 503, { erreur: "fichier " + nom + " verrouillé par un autre programme (" + e.code + ")" + (DOSSIER_SYNCHRONISE ? " — le kit est dans un dossier synchronisé (" + DOSSIER_SYNCHRONISE + ")" : "") });
       }
       return json(res, 200, { ok: true, taille: corps.length });
     }

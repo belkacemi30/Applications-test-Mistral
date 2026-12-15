@@ -36,7 +36,7 @@ Il vous faut seulement :
 
 <!-- infographie: installation-etapes | Mettre le kit en place en quatre étapes -->
 
-1. Copiez le dossier `kit-campus-iales-v<version>` reçu (clé USB ou disque externe) vers un emplacement de votre ordinateur, par exemple `Documents\Kit Campus IAles\`. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
+1. Copiez le dossier `kit-campus-iales-v<version>` reçu (clé USB ou disque externe) vers un dossier de votre ordinateur **qui n’est pas synchronisé** avec OneDrive, Dropbox ou Google Drive : par exemple `C:\Kit Campus IAles\`. Évitez « Documents » et « Bureau », souvent sauvegardés automatiquement par OneDrive : les observations (noms et adresses compris) seraient copiées dans le cloud, et la synchronisation bloque les enregistrements du kit (message « Impossible d’écrire… (503) »). Le kit vous prévient s’il détecte un tel dossier. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
    - Évitez les dossiers synchronisés avec un service en ligne (OneDrive, Dropbox…) : le dossier `donnees/` contiendra des données personnelles.
 2. **Vérifiez la copie** (recommandé, 5 à 10 minutes) : dans `autres-outils`, double-cliquez sur `verifier-integrite.bat`. Le message « Kit intègre » doit s’afficher.
 3. **Démarrez** : double-cliquez sur `demarrer.bat`.

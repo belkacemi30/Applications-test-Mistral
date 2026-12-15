@@ -8,9 +8,15 @@ RIEN À INSTALLER
   aucune connexion à Internet n'est utilisée (sauf, si vous le souhaitez, pour vérifier les mises à jour
   ou télécharger un modèle d'IA plus puissant adapté à votre carte graphique).
 
+OÙ PLACER LE KIT
+  Dans un dossier NON synchronisé avec OneDrive, Dropbox ou Google Drive, par exemple  C:\Kit Campus IAles
+  (évitez « Documents » et « Bureau », souvent sauvegardés par OneDrive : les observations seraient copiées
+  dans le cloud et les enregistrements du kit bloqués).
+
 DÉMARRER (Windows 10/11)
   1. Double-cliquez sur  demarrer.bat
-  2. Laissez le navigateur s'ouvrir sur http://localhost:3030 et gardez la fenêtre noire ouverte.
+  2. Le navigateur s'ouvre sur http://localhost:3030. La fenêtre du kit reste réduite dans la barre
+     des tâches : ne la fermez pas pendant l'utilisation.
   Ne pas ouvrir index.html directement.
 
 ARRÊTER

@@ -208,6 +208,7 @@
 
     <!-- ============================ ACCUEIL ============================ -->
     <section id="panneau-accueil" role="tabpanel" aria-labelledby="onglet-accueil" class="panneau">
+      <div class="avertissement-rgpd irreversible alerte-synchro" id="alerte-synchro" role="alert" hidden></div>
       <div class="accueil-haut">
         <section class="carte carte-enquete" aria-labelledby="titre-enquete-cours">
           <p class="sur-titre-carte">Votre enquête en cours</p>
@@ -335,9 +336,10 @@
             <p class="aide large">La phrase de passe n’est enregistrée nulle part : si vous la perdez, le tableau est inutilisable.</p>
           </div>
         </div>
+        <p class="aide options-verrouillees" id="options-verrouillees" hidden>🔒 Ces choix sont fixés depuis le traitement des premières observations, pour que toutes soient traitées de la même façon. Pour les changer : « Purger le dossier de travail… » (bas de cette page), puis réimportez et relancez le traitement.</p>
         <div id="options-communes">
           <label class="case">
-            <input type="checkbox" id="conserver-personnes-morales">
+            <input type="checkbox" id="conserver-personnes-morales" checked>
             <span><strong>Garder le nom des organismes</strong> (mairies, associations, entreprises).
               <span class="precision">Le RGPD ne protège que les personnes. Attention : un nom comme « EARL Dupont » désigne en fait une personne.</span></span>
           </label>
@@ -731,28 +733,16 @@
 
     <!-- ============================ INSTALLATION ============================ -->
     <section id="panneau-installation" role="tabpanel" aria-labelledby="onglet-installation" class="panneau" hidden>
-      <section class="carte" aria-labelledby="titre-etat">
+      <section class="carte document" aria-labelledby="titre-guide-installation">
         <div class="carte-entete">
-          <h2 id="titre-etat">État du poste</h2>
-          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
+          <h2 id="titre-guide-installation">Guide d’installation</h2>
+          <div class="boutons-inline">
+            <button type="button" class="petit" data-imprimer="guide-installation">Imprimer / PDF (mise en page)</button>
+            <a class="bouton-lien petit" href="docs/GUIDE_INSTALLATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
+          </div>
         </div>
-        <dl class="grille-etat">
-          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
-          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
-          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
-          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
-          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
-          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
-          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
-        </dl>
-      </section>
-
-      <section class="carte" aria-labelledby="titre-diagnostic">
-        <div class="carte-entete">
-          <h2 id="titre-diagnostic">Diagnostic de votre ordinateur</h2>
-          <button type="button" class="petit" id="btn-tester-ollama">Tester Ollama</button>
-        </div>
-        <div id="diag-contenu" class="rapport"><p class="note-normale">Diagnostic non disponible.</p></div>
+        <nav class="sommaire" id="sommaire-installation" aria-label="Sommaire du guide d’installation"></nav>
+        <article id="guide-installation" class="contenu-guide"><p class="note-normale">Chargement du guide…</p></article>
       </section>
       <section class="carte" aria-labelledby="titre-modeles">
         <div class="carte-entete">
@@ -768,17 +758,31 @@
         <div id="catalogue-modeles" class="catalogue-modeles"></div>
         <p class="aide">Le téléchargement d’un modèle nécessite Internet une seule fois ; il est enregistré dans le dossier « outils-integres » du kit, puis fonctionne hors ligne. Aucune observation n’est envoyée.</p>
       </section>
-      <section class="carte document" aria-labelledby="titre-guide-installation">
+      <details class="details-technique">
+        <summary>Informations techniques sur ce poste (état du kit, diagnostic de l’ordinateur)</summary>
+      <section class="carte" aria-labelledby="titre-etat">
         <div class="carte-entete">
-          <h2 id="titre-guide-installation">Guide d’installation</h2>
-          <div class="boutons-inline">
-            <button type="button" class="petit" data-imprimer="guide-installation">Imprimer / PDF (mise en page)</button>
-            <a class="bouton-lien petit" href="docs/GUIDE_INSTALLATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
-          </div>
+          <h2 id="titre-etat">État du poste</h2>
+          <button type="button" class="petit" id="btn-actualiser-etat">Actualiser</button>
         </div>
-        <nav class="sommaire" id="sommaire-installation" aria-label="Sommaire du guide d’installation"></nav>
-        <article id="guide-installation" class="contenu-guide"><p class="note-normale">Chargement du guide…</p></article>
+        <dl class="grille-etat">
+          <div><dt>Version du kit</dt><dd id="etat-version">—</dd></div>
+          <div><dt>Mode d’exécution</dt><dd id="etat-mode">—</dd></div>
+          <div><dt>Connexions sortantes</dt><dd id="etat-horsligne">—</dd></div>
+          <div><dt>Ollama (IA locale)</dt><dd id="etat-ollama">—</dd></div>
+          <div><dt>Modèle choisi / chargé</dt><dd id="etat-modele">—</dd></div>
+          <div><dt>IA externe</dt><dd id="etat-externe">—</dd></div>
+          <div class="large"><dt>Configuration de l’ordinateur</dt><dd id="etat-config">—</dd></div>
+        </dl>
       </section>
+      <section class="carte" aria-labelledby="titre-diagnostic">
+        <div class="carte-entete">
+          <h2 id="titre-diagnostic">Diagnostic de votre ordinateur</h2>
+          <button type="button" class="petit" id="btn-tester-ollama">Tester Ollama</button>
+        </div>
+        <div id="diag-contenu" class="rapport"><p class="note-normale">Diagnostic non disponible.</p></div>
+      </section>
+      </details>
     </section>
 
     <!-- ============================ GUIDE D’USAGE ============================ -->
