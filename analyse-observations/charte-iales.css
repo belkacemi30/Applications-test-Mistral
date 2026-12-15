@@ -790,3 +790,73 @@ html body details.procedure-maj > summary { cursor: pointer; font-weight: 600; c
 html body .raccourci-bureau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
   padding: 12px 14px; margin: 4px 0 16px; border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 8px; background: var(--ligne-paire); }
 html body .raccourci-bureau .aide { margin: 4px 0 0; }
+
+/* =====================================================================
+ * 3.16.0 — Bandeau photo d'Alès préservé, au-dessus de la bande bleu nuit
+ * La photo défile avec la page ; la bande bleu nuit reste fixée en haut.
+ * ===================================================================== */
+html body .bandeau-photo {
+  position: relative; overflow: hidden;
+  min-height: 150px; padding: 26px 24px 22px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background:
+    linear-gradient(90deg, rgba(4, 6, 12, 0.92) 0%, rgba(10, 20, 38, 0.72) 38%, rgba(20, 35, 61, 0.30) 70%, rgba(20, 35, 61, 0.15) 100%),
+    linear-gradient(0deg, rgba(4, 6, 12, 0.55) 0%, transparent 45%),
+    url("assets/ales-gardon.jpg") 20% 58% / cover no-repeat,
+    var(--nuit);
+}
+html body .bandeau-photo-interieur { position: relative; z-index: 1; max-width: 900px; }
+html body .bandeau-photo-titre {
+  margin: 0; color: #fff; font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: clamp(1.35rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+html body .bandeau-photo-titre::before {
+  content: ""; display: inline-block; width: 6px; height: 0.9em; margin-right: 12px;
+  border-radius: 2px; background: var(--orange); vertical-align: -0.08em;
+}
+html body .bandeau-photo-sous-titre { margin: 6px 0 0 18px; color: #D6E2F2; font-size: 0.95rem; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+html body .bandeau-photo-credit {
+  position: absolute; right: 12px; bottom: 6px; z-index: 1; margin: 0;
+  font-size: 0.66rem; color: rgba(255, 255, 255, 0.6);
+}
+html body .bandeau-photo-credit abbr { text-decoration: none; }
+/* La bande bleu nuit, juste sous la photo, garde son liseré dégradé et reste collée en haut */
+html body .bandeau-photo + .entete { border-top: 1px solid rgba(0, 229, 255, 0.25); }
+@media (max-width: 1100px) {
+  html body .bandeau-photo { min-height: 110px; padding: 18px 16px 18px; }
+  html body .bandeau-photo-sous-titre { font-size: 0.85rem; }
+}
+@media (max-width: 640px) {
+  html body .bandeau-photo { min-height: 78px; padding: 12px 12px 16px; }
+  html body .bandeau-photo-titre { font-size: 1.12rem; }
+  html body .bandeau-photo-titre::before { width: 4px; margin-right: 8px; }
+  html body .bandeau-photo-sous-titre { margin-left: 12px; font-size: 0.74rem; }
+  html body .bandeau-photo-credit { font-size: 0.58rem; right: 8px; bottom: 3px; }
+}
+@media print { html body .bandeau-photo { display: none; } }
+@media (max-width: 640px) {
+  html body .bandeau-photo { padding-bottom: 8px; }
+  html body .bandeau-photo-credit { position: static; margin: 6px 0 0; text-align: right; line-height: 1.25; }
+}
+
+/* 3.16.0 — Bandeau plus haut, ville bien visible ; photo nette à l'écran de lancement ; vidéo à la taille de l'écran */
+html body .bandeau-photo {
+  min-height: clamp(210px, 26vh, 300px); padding: 28px 28px 24px;
+  background:
+    linear-gradient(90deg, rgba(4, 6, 12, 0.78) 0%, rgba(10, 20, 38, 0.42) 32%, rgba(20, 35, 61, 0.05) 58%, transparent 100%),
+    linear-gradient(0deg, rgba(4, 6, 12, 0.50) 0%, transparent 38%),
+    url("assets/ales-gardon.jpg") 50% 62% / cover no-repeat,
+    var(--nuit);
+}
+html body .bandeau-photo-titre { font-size: clamp(1.5rem, 2.6vw, 2.3rem); }
+@media (max-width: 1100px) { html body .bandeau-photo { min-height: 170px; padding: 20px 18px; } }
+@media (max-width: 640px) {
+  html body .bandeau-photo { min-height: 128px; padding: 14px 12px 8px; background-position: 0 0, 0 0, 40% 60%, 0 0; }
+}
+.intro-fond { opacity: 0.62; filter: saturate(0.95); }
+.intro-voile { background: radial-gradient(ellipse at 70% 50%, rgba(4, 6, 12, 0.10), rgba(4, 6, 12, 0.70) 80%), linear-gradient(90deg, rgba(4, 6, 12, 0.70), rgba(4, 6, 12, 0.15) 55%, rgba(4, 6, 12, 0.55)); }
+html body #zone-video video {
+  width: 100%; height: auto; aspect-ratio: 16 / 9;
+  max-width: min(100%, calc((100vh - 190px) * 16 / 9));
+}

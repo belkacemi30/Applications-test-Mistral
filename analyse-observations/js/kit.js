@@ -1693,7 +1693,7 @@
         if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
         // Le titre s’arrête juste sous le bandeau fixe, quelle que soit sa hauteur (grand écran, téléphone).
         const entete = document.querySelector(".entete");
-        const bas = entete ? entete.getBoundingClientRect().bottom : 0;
+        const bas = entete ? entete.offsetHeight : 0;
         window.scrollTo({
           top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - bas - 18),
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"

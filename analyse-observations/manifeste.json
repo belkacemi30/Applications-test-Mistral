@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.16.0",
  "date": "2026-12-15",
- "nouveautes": "- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.\n- **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.\n- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\\mettre-a-jour.bat ».",
+ "nouveautes": "- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.\n- **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.\n- **Bandeau photo d’Alès** préservé en haut de toutes les pages (le Gardon, le vieux pont et la ville bien visibles), au-dessus de la bande bleu nuit qui reste fixée en haut ; photo plus présente sur l’écran de lancement.\n- **Vidéo de sensibilisation** à la taille de l’écran : pleine largeur, sans dépasser la hauteur de la fenêtre (grand écran comme téléphone).\n- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\\mettre-a-jour.bat ».",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "dc152c479e15df83ad3279c4008bef7911c297d9fd26663e5cd3bb676b218cb4",
-   "taille": 35781
+   "sha256": "bbb4fc708fa695dde803283d0d4b86196e7d45cea2cabeec2aa944f8f074cf1b",
+   "taille": 36165
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "3348d0713dcefb5444a977f5aceaff13c886be1b12979c72f02a423f744d15fe",
-   "taille": 80025
+   "sha256": "585b03de359b7484abc9331829fd8efad49cd949c1bfe7ad96b5a5290ff8a5dc",
+   "taille": 80532
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "76e3fad969a874231e123cd010d5eb6d28c37df6d7c2717672bbc362c464abb4",
-   "taille": 61828
+   "sha256": "b8dc628cd550bcd1552e36fb74dc40ef4b43519a9287171749a6566aa8eafcd6",
+   "taille": 65765
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "dc152c479e15df83ad3279c4008bef7911c297d9fd26663e5cd3bb676b218cb4",
-   "taille": 35781
+   "sha256": "bbb4fc708fa695dde803283d0d4b86196e7d45cea2cabeec2aa944f8f074cf1b",
+   "taille": 36165
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -140,8 +140,8 @@
   {
    "source": "js/intro.js",
    "cible": "application/js/intro.js",
-   "sha256": "d8131d71ac8b037bea6e6076a73f8087971a70daf195d4bf988e2d32991c5fee",
-   "taille": 10865
+   "sha256": "52d5a22d755c7532d102c5abe19e1f0641fa2b7590201f25aca7b4388821d17a",
+   "taille": 10878
   },
   {
    "source": "js/juridique.js",
@@ -152,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "de3f196065ff2a33d365074085c98b0dd4b53d72411fcaac8138179129a1d965",
-   "taille": 147781
+   "sha256": "426b4ce26bb90c2bcba05cda0bfc8e565948e6686409a58f5dca6ac030eccc78",
+   "taille": 147763
   },
   {
    "source": "js/markdown.js",

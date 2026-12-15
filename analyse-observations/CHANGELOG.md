@@ -4,6 +4,8 @@
 
 - **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.
 - **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.
+- **Bandeau photo d’Alès** préservé en haut de toutes les pages (le Gardon, le vieux pont et la ville bien visibles), au-dessus de la bande bleu nuit qui reste fixée en haut ; photo plus présente sur l’écran de lancement.
+- **Vidéo de sensibilisation** à la taille de l’écran : pleine largeur, sans dépasser la hauteur de la fenêtre (grand écran comme téléphone).
 - Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\mettre-a-jour.bat ».
 
 ## 3.15.0 — 15/12/2026 — Charte graphique commune Campus IAlès

@@ -102,7 +102,7 @@
 
   function aller(h) {
     const entete = document.querySelector(".entete");
-    const bas = entete ? entete.getBoundingClientRect().bottom : 0;
+    const bas = entete ? entete.offsetHeight : 0;
     if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
     window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: reduit() ? "auto" : "smooth" });
     h.focus({ preventScroll: true });
@@ -211,7 +211,7 @@
     const nav = document.querySelector(".panneau:not([hidden]) > nav.sommaire-page:not([hidden])");
     if (!nav) return;
     const entete = document.querySelector(".entete");
-    const bas = (entete ? entete.getBoundingClientRect().bottom : 0) + 40;
+    const bas = (entete ? Math.max(entete.getBoundingClientRect().bottom, entete.offsetHeight) : 0) + 40;
     let actif = null;
     for (const a of nav.querySelectorAll("a")) {
       const h = a.cible;
