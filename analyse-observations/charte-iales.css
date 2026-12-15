@@ -595,3 +595,37 @@ html body .etapes-maj li:nth-child(1) { border-left-color: var(--rouge); } html 
 html body .etapes-maj li:nth-child(2) { border-left-color: var(--orange); } html body .etapes-maj li:nth-child(2)::before { background: var(--orange); }
 html body .etapes-maj li:nth-child(3) { border-left-color: var(--sarcelle); } html body .etapes-maj li:nth-child(3)::before { background: var(--sarcelle); }
 html body .etapes-maj li:nth-child(4) { border-left-color: var(--vert); } html body .etapes-maj li:nth-child(4)::before { background: var(--vert); }
+
+/* =====================================================================
+ * 3.15.0 — Sous-chapitres bien distincts (guides et pages de travail)
+ * ===================================================================== */
+/* Dans le texte : bandeau léger, numéro 4.1 dans une étiquette à la couleur du chapitre */
+html body .contenu-guide h4.titre-sous-partie, html body main .carte h3.titre-sous-partie {
+  display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; padding: 7px 12px 7px 10px;
+  font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--texte);
+  background: transparent; border: none; border-bottom: 2px solid var(--bord); border-radius: 0; scroll-margin-top: 120px;
+}
+html body .contenu-guide h4.titre-sous-partie::before, html body main .carte h3.titre-sous-partie::before {
+  content: attr(data-num); flex: none; min-width: 34px; height: 24px; padding: 0 7px; border-radius: 5px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+  color: var(--bleu); background: var(--primaire-trefond); border: 1px solid currentColor;
+}
+html body .contenu-guide h4.couleur-0::before, html body main .carte h3.titre-sous-partie[data-couleur="0"]::before { color: var(--rouge); background: #FBE9E9; }
+html body .contenu-guide h4.couleur-1::before, html body main .carte h3.titre-sous-partie[data-couleur="1"]::before { color: #B8650A; background: #FDF1E3; }
+html body .contenu-guide h4.couleur-2::before, html body main .carte h3.titre-sous-partie[data-couleur="2"]::before { color: var(--bleu); background: #E6EEFB; }
+html body .contenu-guide h4.couleur-3::before, html body main .carte h3.titre-sous-partie[data-couleur="3"]::before { color: var(--sarcelle); background: #E2F2F2; }
+html body .contenu-guide h4.couleur-4::before, html body main .carte h3.titre-sous-partie[data-couleur="4"]::before { color: #6A4FD0; background: #EEE9FC; }
+html body .contenu-guide h4.couleur-5::before, html body main .carte h3.titre-sous-partie[data-couleur="5"]::before { color: var(--vert); background: #E3F4EC; }
+:root[data-theme="sombre"] body .contenu-guide h4.titre-sous-partie::before, :root[data-theme="sombre"] body main .carte h3.titre-sous-partie::before { background: transparent; }
+html body .contenu-guide > h4.titre-sous-partie { border-left: none; padding-left: 10px; }
+
+/* Dans les sommaires : sous-chapitres en retrait, reliés par un filet, dépliés pour le chapitre lu */
+html body .sommaire ul.sous-parties, html body nav.sommaire-page ul.sous-parties {
+  list-style: none; margin: 2px 0 6px 19px; padding: 0 0 0 12px; border-left: 2px solid var(--bord); display: none;
+}
+html body .sommaire li.partie.ouverte > ul.sous-parties, html body nav.sommaire-page li.partie.ouverte > ul.sous-parties,
+html body .sommaire li.partie:hover > ul.sous-parties, html body nav.sommaire-page li.partie:hover > ul.sous-parties { display: block; }
+html body .sommaire ul.sous-parties a, html body nav.sommaire-page ul.sous-parties a { font-size: 0.8rem; padding: 4px 6px; gap: 7px; color: var(--texte-doux); }
+html body .sommaire ul.sous-parties a.actif, html body nav.sommaire-page ul.sous-parties a.actif { color: var(--bleu); background: var(--primaire-trefond); }
+html body .num-sous { flex: none; font-size: 0.72rem; font-weight: 700; color: var(--texte-pale); min-width: 26px; padding-top: 1px; }
+html body a.actif .num-sous { color: var(--bleu); }

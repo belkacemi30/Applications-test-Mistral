@@ -13,6 +13,7 @@
 - Guides : un clic dans le sommaire arrête le titre juste sous le bandeau (il n’est plus coupé en haut de la page). Les titres des parties sont plus grands, dans un bandeau avec la pastille numérotée et la couleur du sommaire ; les sous-titres portent une barre orange.
 - Barre latérale : les étapes gardent leur numéro (1, 2, 3) une fois faites ; la pastille passe au vert au lieu d’afficher ✓.
 - Changer d’onglet ramène en haut de la page.
+- Sous-chapitres bien distincts : numérotés 5.1, 5.2… dans une étiquette à la couleur de leur chapitre, soulignés d’un filet ; dans les sommaires, ils apparaissent en retrait sous leur chapitre (dépliés pour le chapitre en cours de lecture ou au survol). Guide d’usage, guide d’installation et pages de travail.
 - Sommaire « Chapitres » sur les pages Anonymiser, Dépouiller, Rapport, Réunions publiques, Questions juridiques et Mise à jour : chaque carte devient un chapitre numéroté (pastille colorée comme dans le Guide), un clic amène au titre sous le bandeau, le chapitre en cours est surligné. Colonne fixe à gauche sur grand écran, repliée au-dessus du contenu sur tablette et téléphone.
 - Page Mise à jour retravaillée : quatre chapitres (État de votre kit, Nouveautés, Installer une mise à jour, Réglages), tuiles d’état façon indicateurs GMAO, quatre étapes d’installation en cartes numérotées.
 - Le design de l’accueil s’applique à toutes les pages : liseré de couleur en alternance sur chaque carte, boutons au style des « Accès rapides » (tuile claire, bordure bleue au survol).

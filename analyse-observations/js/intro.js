@@ -166,7 +166,42 @@
         if (innerWidth <= 1100) nav.querySelector("details").open = false;
       });
       const li = document.createElement("li");
+      li.className = "partie";
       li.append(a);
+      // Sous-chapitres : les titres h3 de la carte, numérotés 2.1, 2.2…
+      const sous = [...carte.querySelectorAll("h3")].filter((x) => !x.closest("dialog, .tableau-conteneur") && x.textContent.trim());
+      if (sous.length) {
+        const ul2 = document.createElement("ul");
+        ul2.className = "sous-parties";
+        sous.forEach((h3, j) => {
+          if (!h3.id) h3.id = h.id + "-s" + (j + 1);
+          const num = n + "." + (j + 1);
+          h3.classList.add("titre-sous-partie");
+          h3.dataset.num = num;
+          h3.dataset.couleur = String((n - 1) % 6);
+          const a2 = document.createElement("a");
+          a2.href = "#" + h3.id;
+          a2.cible = h3;
+          const p2 = document.createElement("span");
+          p2.className = "num-sous";
+          p2.setAttribute("aria-hidden", "true");
+          p2.textContent = num;
+          const t2 = document.createElement("span");
+          t2.textContent = h3.textContent.trim();
+          a2.append(p2, t2);
+          a2.addEventListener("click", (e) => {
+            e.preventDefault();
+            const d = h3.closest("details");
+            if (d && !d.open) d.open = true;
+            aller(h3);
+            if (innerWidth <= 1100) nav.querySelector("details").open = false;
+          });
+          const li2 = document.createElement("li");
+          li2.append(a2);
+          ul2.append(li2);
+        });
+        li.append(ul2);
+      }
       ul.append(li);
     });
   }
@@ -180,10 +215,12 @@
     let actif = null;
     for (const a of nav.querySelectorAll("a")) {
       const h = a.cible;
-      if (h && h.getBoundingClientRect().top <= bas) actif = a;
+      if (h && h.offsetParent && h.getBoundingClientRect().top <= bas) actif = a;
     }
     actif = actif || nav.querySelector("a");
     nav.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === actif));
+    const partie = actif && actif.closest("li.partie");
+    nav.querySelectorAll("li.partie").forEach((li) => li.classList.toggle("ouverte", li === partie));
   }
   let attente = false;
   window.addEventListener("scroll", () => {

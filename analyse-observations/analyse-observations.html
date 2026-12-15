@@ -2432,6 +2432,40 @@ html body .etapes-maj li:nth-child(2) { border-left-color: var(--orange); } html
 html body .etapes-maj li:nth-child(3) { border-left-color: var(--sarcelle); } html body .etapes-maj li:nth-child(3)::before { background: var(--sarcelle); }
 html body .etapes-maj li:nth-child(4) { border-left-color: var(--vert); } html body .etapes-maj li:nth-child(4)::before { background: var(--vert); }
 
+/* =====================================================================
+ * 3.15.0 — Sous-chapitres bien distincts (guides et pages de travail)
+ * ===================================================================== */
+/* Dans le texte : bandeau léger, numéro 4.1 dans une étiquette à la couleur du chapitre */
+html body .contenu-guide h4.titre-sous-partie, html body main .carte h3.titre-sous-partie {
+  display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; padding: 7px 12px 7px 10px;
+  font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--texte);
+  background: transparent; border: none; border-bottom: 2px solid var(--bord); border-radius: 0; scroll-margin-top: 120px;
+}
+html body .contenu-guide h4.titre-sous-partie::before, html body main .carte h3.titre-sous-partie::before {
+  content: attr(data-num); flex: none; min-width: 34px; height: 24px; padding: 0 7px; border-radius: 5px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+  color: var(--bleu); background: var(--primaire-trefond); border: 1px solid currentColor;
+}
+html body .contenu-guide h4.couleur-0::before, html body main .carte h3.titre-sous-partie[data-couleur="0"]::before { color: var(--rouge); background: #FBE9E9; }
+html body .contenu-guide h4.couleur-1::before, html body main .carte h3.titre-sous-partie[data-couleur="1"]::before { color: #B8650A; background: #FDF1E3; }
+html body .contenu-guide h4.couleur-2::before, html body main .carte h3.titre-sous-partie[data-couleur="2"]::before { color: var(--bleu); background: #E6EEFB; }
+html body .contenu-guide h4.couleur-3::before, html body main .carte h3.titre-sous-partie[data-couleur="3"]::before { color: var(--sarcelle); background: #E2F2F2; }
+html body .contenu-guide h4.couleur-4::before, html body main .carte h3.titre-sous-partie[data-couleur="4"]::before { color: #6A4FD0; background: #EEE9FC; }
+html body .contenu-guide h4.couleur-5::before, html body main .carte h3.titre-sous-partie[data-couleur="5"]::before { color: var(--vert); background: #E3F4EC; }
+:root[data-theme="sombre"] body .contenu-guide h4.titre-sous-partie::before, :root[data-theme="sombre"] body main .carte h3.titre-sous-partie::before { background: transparent; }
+html body .contenu-guide > h4.titre-sous-partie { border-left: none; padding-left: 10px; }
+
+/* Dans les sommaires : sous-chapitres en retrait, reliés par un filet, dépliés pour le chapitre lu */
+html body .sommaire ul.sous-parties, html body nav.sommaire-page ul.sous-parties {
+  list-style: none; margin: 2px 0 6px 19px; padding: 0 0 0 12px; border-left: 2px solid var(--bord); display: none;
+}
+html body .sommaire li.partie.ouverte > ul.sous-parties, html body nav.sommaire-page li.partie.ouverte > ul.sous-parties,
+html body .sommaire li.partie:hover > ul.sous-parties, html body nav.sommaire-page li.partie:hover > ul.sous-parties { display: block; }
+html body .sommaire ul.sous-parties a, html body nav.sommaire-page ul.sous-parties a { font-size: 0.8rem; padding: 4px 6px; gap: 7px; color: var(--texte-doux); }
+html body .sommaire ul.sous-parties a.actif, html body nav.sommaire-page ul.sous-parties a.actif { color: var(--bleu); background: var(--primaire-trefond); }
+html body .num-sous { flex: none; font-size: 0.72rem; font-weight: 700; color: var(--texte-pale); min-width: 26px; padding-top: 1px; }
+html body a.actif .num-sous { color: var(--bleu); }
+
 </style>
   <script>
 "use strict";
@@ -14052,7 +14086,11 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   function brancherSommaire(nav, zone) {
     const liens = [...nav.querySelectorAll("a[href^='#']")];
     const titre = (a) => document.getElementById(a.getAttribute("href").slice(1));
-    const marquer = (a) => liens.forEach((x) => x.classList.toggle("actif", x === a));
+    const marquer = (a) => {
+      liens.forEach((x) => x.classList.toggle("actif", x === a));
+      const partie = a && a.closest("li.partie");
+      nav.querySelectorAll("li.partie").forEach((li) => li.classList.toggle("ouverte", li === partie));
+    };
     for (const a of liens) {
       a.addEventListener("click", (e) => {
         const t = titre(a);
@@ -14102,10 +14140,25 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         nav.innerHTML = "";
         const ul = el("ul");
         // Numéro de partie dans une pastille carrée colorée (comme la barre latérale) ; sans numéro : pastille grise.
-        for (const t of titres.filter((x) => x.niveau === 2)) {
-          const m = String(t.texte).match(/^(\d+)\.\s*(.*)$/);
-          const pastille = el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: m ? m[1] : "•" });
-          ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]));
+        // Sous-parties (niveau 3) : numérotées 4.1, 4.2… sous leur partie, dépliées quand la partie est lue.
+        let liPartie = null, numPartie = "•", couleur = 0, iPartie = -1, iSous = 0;
+        for (const t of titres.filter((x) => x.niveau === 2 || x.niveau === 3)) {
+          if (t.niveau === 2) {
+            iPartie += 1; iSous = 0; couleur = iPartie % 6;
+            const m = String(t.texte).match(/^(\d+)\.\s*(.*)$/);
+            numPartie = m ? m[1] : "•";
+            const pastille = el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: numPartie });
+            liPartie = el("li", { classe: "partie" }, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]);
+            ul.appendChild(liPartie);
+          } else if (liPartie) {
+            iSous += 1;
+            const num = (numPartie === "•" ? "" : numPartie + ".") + iSous;
+            let sous = liPartie.querySelector("ul");
+            if (!sous) { sous = el("ul", { classe: "sous-parties" }); liPartie.appendChild(sous); }
+            sous.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [el("span", { classe: "num-sous", "aria-hidden": "true", texte: num }), el("span", { texte: t.texte })])]));
+            const h = document.getElementById(t.id);
+            if (h) { h.classList.add("titre-sous-partie", "couleur-" + couleur); h.dataset.num = num; }
+          }
         }
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
         // Titres des parties : même pastille numérotée et même couleur que dans le sommaire.
@@ -16821,7 +16874,42 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         if (innerWidth <= 1100) nav.querySelector("details").open = false;
       });
       const li = document.createElement("li");
+      li.className = "partie";
       li.append(a);
+      // Sous-chapitres : les titres h3 de la carte, numérotés 2.1, 2.2…
+      const sous = [...carte.querySelectorAll("h3")].filter((x) => !x.closest("dialog, .tableau-conteneur") && x.textContent.trim());
+      if (sous.length) {
+        const ul2 = document.createElement("ul");
+        ul2.className = "sous-parties";
+        sous.forEach((h3, j) => {
+          if (!h3.id) h3.id = h.id + "-s" + (j + 1);
+          const num = n + "." + (j + 1);
+          h3.classList.add("titre-sous-partie");
+          h3.dataset.num = num;
+          h3.dataset.couleur = String((n - 1) % 6);
+          const a2 = document.createElement("a");
+          a2.href = "#" + h3.id;
+          a2.cible = h3;
+          const p2 = document.createElement("span");
+          p2.className = "num-sous";
+          p2.setAttribute("aria-hidden", "true");
+          p2.textContent = num;
+          const t2 = document.createElement("span");
+          t2.textContent = h3.textContent.trim();
+          a2.append(p2, t2);
+          a2.addEventListener("click", (e) => {
+            e.preventDefault();
+            const d = h3.closest("details");
+            if (d && !d.open) d.open = true;
+            aller(h3);
+            if (innerWidth <= 1100) nav.querySelector("details").open = false;
+          });
+          const li2 = document.createElement("li");
+          li2.append(a2);
+          ul2.append(li2);
+        });
+        li.append(ul2);
+      }
       ul.append(li);
     });
   }
@@ -16835,10 +16923,12 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     let actif = null;
     for (const a of nav.querySelectorAll("a")) {
       const h = a.cible;
-      if (h && h.getBoundingClientRect().top <= bas) actif = a;
+      if (h && h.offsetParent && h.getBoundingClientRect().top <= bas) actif = a;
     }
     actif = actif || nav.querySelector("a");
     nav.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === actif));
+    const partie = actif && actif.closest("li.partie");
+    nav.querySelectorAll("li.partie").forEach((li) => li.classList.toggle("ouverte", li === partie));
   }
   let attente = false;
   window.addEventListener("scroll", () => {

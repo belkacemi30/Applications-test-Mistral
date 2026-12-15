@@ -1680,7 +1680,11 @@
   function brancherSommaire(nav, zone) {
     const liens = [...nav.querySelectorAll("a[href^='#']")];
     const titre = (a) => document.getElementById(a.getAttribute("href").slice(1));
-    const marquer = (a) => liens.forEach((x) => x.classList.toggle("actif", x === a));
+    const marquer = (a) => {
+      liens.forEach((x) => x.classList.toggle("actif", x === a));
+      const partie = a && a.closest("li.partie");
+      nav.querySelectorAll("li.partie").forEach((li) => li.classList.toggle("ouverte", li === partie));
+    };
     for (const a of liens) {
       a.addEventListener("click", (e) => {
         const t = titre(a);
@@ -1730,10 +1734,25 @@
         nav.innerHTML = "";
         const ul = el("ul");
         // Numéro de partie dans une pastille carrée colorée (comme la barre latérale) ; sans numéro : pastille grise.
-        for (const t of titres.filter((x) => x.niveau === 2)) {
-          const m = String(t.texte).match(/^(\d+)\.\s*(.*)$/);
-          const pastille = el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: m ? m[1] : "•" });
-          ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]));
+        // Sous-parties (niveau 3) : numérotées 4.1, 4.2… sous leur partie, dépliées quand la partie est lue.
+        let liPartie = null, numPartie = "•", couleur = 0, iPartie = -1, iSous = 0;
+        for (const t of titres.filter((x) => x.niveau === 2 || x.niveau === 3)) {
+          if (t.niveau === 2) {
+            iPartie += 1; iSous = 0; couleur = iPartie % 6;
+            const m = String(t.texte).match(/^(\d+)\.\s*(.*)$/);
+            numPartie = m ? m[1] : "•";
+            const pastille = el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: numPartie });
+            liPartie = el("li", { classe: "partie" }, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]);
+            ul.appendChild(liPartie);
+          } else if (liPartie) {
+            iSous += 1;
+            const num = (numPartie === "•" ? "" : numPartie + ".") + iSous;
+            let sous = liPartie.querySelector("ul");
+            if (!sous) { sous = el("ul", { classe: "sous-parties" }); liPartie.appendChild(sous); }
+            sous.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [el("span", { classe: "num-sous", "aria-hidden": "true", texte: num }), el("span", { texte: t.texte })])]));
+            const h = document.getElementById(t.id);
+            if (h) { h.classList.add("titre-sous-partie", "couleur-" + couleur); h.dataset.num = num; }
+          }
         }
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
         // Titres des parties : même pastille numérotée et même couleur que dans le sommaire.
