@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "b8dc628cd550bcd1552e36fb74dc40ef4b43519a9287171749a6566aa8eafcd6",
-   "taille": 65765
+   "sha256": "2bbc3f64fca004ba55a26253ae75660a31d27cd9cc3f7cbda62939719687c88c",
+   "taille": 66156
   },
   {
    "source": "app.js",
