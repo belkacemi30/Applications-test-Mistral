@@ -390,7 +390,9 @@
     $("avancement-" + n + "-jauge").style.width = Math.round(Math.max(0, Math.min(1, part)) * 100) + "%";
     $("avancement-" + n).classList.toggle("fait", fait);
     $("etape-" + n).classList.toggle("fait", fait);
-    $("etape-" + n).textContent = fait ? "✓" : String(n);
+    // Le numéro reste affiché (la pastille passe au vert quand l’étape est faite).
+    $("etape-" + n).textContent = String(n);
+    $("etape-" + n).title = fait ? "Étape " + n + " faite" : "Étape " + n;
   }
   function majAvancement() {
     const res = resultatsListe();
@@ -1680,7 +1682,13 @@
         if (!t) return;
         e.preventDefault();
         if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
-        t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        // Le titre s’arrête juste sous le bandeau fixe, quelle que soit sa hauteur (grand écran, téléphone).
+        const entete = document.querySelector(".entete");
+        const bas = entete ? entete.getBoundingClientRect().bottom : 0;
+        window.scrollTo({
+          top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - bas - 18),
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
         t.focus({ preventScroll: true });
         marquer(a);
         const d = nav.querySelector("details");
@@ -1723,6 +1731,15 @@
           ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]));
         }
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
+        // Titres des parties : même pastille numérotée et même couleur que dans le sommaire.
+        titres.filter((x) => x.niveau === 2).forEach((x, i) => {
+          const h = document.getElementById(x.id);
+          if (!h) return;
+          const m = String(x.texte).match(/^(\d+)\.\s*/);
+          h.classList.add("titre-partie", "couleur-" + (i % 6));
+          if (!h.querySelector(".num")) h.prepend(el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: m ? m[1] : "•" }));
+          if (m) for (const n of h.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = n.nodeValue.replace(/^\s*\d+\.\s*/, ""); break; }
+        });
         brancherSommaire(nav, zone);
       }
       guidesCharges[fichier] = true;

@@ -2179,7 +2179,7 @@ html body .carte-rapide .carte-usage:nth-child(4) .icone { color: var(--violet);
  * ===================================================================== */
 html body .carte.document { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 28px; align-items: start; }
 html body .carte.document > .carte-entete { grid-column: 1 / -1; }
-html body .carte.document > .sommaire { grid-column: 1; position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; margin: 0; padding: 12px; border: 1px solid var(--bord); border-radius: 6px; background: var(--ligne-paire); font-size: 0.86rem; }
+html body .carte.document > .sommaire { grid-column: 1; position: sticky; top: 116px; max-height: calc(100vh - 140px); overflow-y: auto; margin: 0; padding: 12px; border: 1px solid var(--bord); border-radius: 6px; background: var(--ligne-paire); font-size: 0.86rem; }
 html body .carte.document > .sommaire summary { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; color: var(--texte-pale); cursor: pointer; }
 html body .carte.document > .sommaire ul { columns: auto; margin: 8px 0 0; padding-left: 0; list-style: none; }
 html body .carte.document > .sommaire li { margin: 0 0 4px; }
@@ -2224,15 +2224,38 @@ html body .grille-usages .carte-usage:nth-child(4n+3) .icone { color: var(--sarc
 html body .grille-usages .carte-usage:nth-child(4n+4) .icone { color: var(--violet); }
 
 /* Sommaire des guides : même principe que la barre latérale (partie en cours surlignée en cyan) */
-html body .contenu-guide h2, html body .contenu-guide h3, html body .contenu-guide h4 { scroll-margin-top: 84px; }
 html body .contenu-guide h3:focus, html body .contenu-guide h4:focus { outline: none; }
 html body .carte.document > .sommaire { background: var(--carte); padding: 10px 8px; }
 html body .carte.document > .sommaire a { padding: 7px 10px; border-radius: 6px; font-size: 0.86rem; line-height: 1.3; }
 html body .carte.document > .sommaire a:hover { background: var(--ligne-paire); }
 html body .carte.document > .sommaire a.actif { background: var(--actif-fond); color: var(--primaire-fonce); font-weight: 600; box-shadow: inset 3px 0 0 var(--cyan); }
 /* Titres des parties du guide : barre orange, comme les titres de cartes */
-html body .contenu-guide > h3 { display: flex; align-items: center; gap: 9px; padding-top: 6px; border-top: 1px solid var(--bord); }
-html body .contenu-guide > h3::before { content: ""; flex: none; width: 4px; height: 1em; border-radius: 2px; background: var(--orange); }
+/* Titres des parties : grand bandeau avec la pastille numérotée du sommaire */
+html body .contenu-guide h2, html body .contenu-guide h3, html body .contenu-guide h4 { scroll-margin-top: 120px; }
+html body .contenu-guide > h3.titre-partie {
+  display: flex; align-items: center; gap: 14px; margin: 34px 0 16px; padding: 12px 16px;
+  font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.4rem; font-weight: 600; line-height: 1.25; color: var(--texte);
+  background: var(--ligne-paire); border: 1px solid var(--bord); border-left: 5px solid var(--bleu); border-radius: 8px;
+}
+html body .contenu-guide > h3.titre-partie:first-of-type { margin-top: 8px; }
+html body .contenu-guide > h3.titre-partie .num {
+  flex: none; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.05rem; font-weight: 700; color: #fff; background: var(--bleu);
+}
+html body .contenu-guide > h3.couleur-0 { border-left-color: var(--rouge); } html body .contenu-guide > h3.couleur-0 .num { background: var(--rouge); }
+html body .contenu-guide > h3.couleur-1 { border-left-color: var(--orange); } html body .contenu-guide > h3.couleur-1 .num { background: var(--orange); }
+html body .contenu-guide > h3.couleur-2 { border-left-color: var(--bleu); } html body .contenu-guide > h3.couleur-2 .num { background: var(--bleu); }
+html body .contenu-guide > h3.couleur-3 { border-left-color: var(--sarcelle); } html body .contenu-guide > h3.couleur-3 .num { background: var(--sarcelle); }
+html body .contenu-guide > h3.couleur-4 { border-left-color: var(--violet); } html body .contenu-guide > h3.couleur-4 .num { background: var(--violet); }
+html body .contenu-guide > h3.couleur-5 { border-left-color: var(--vert); } html body .contenu-guide > h3.couleur-5 .num { background: var(--vert); }
+html body .contenu-guide > h3.titre-partie .num.sans { background: #8E99A8; }
+html body .contenu-guide > h3.titre-partie::before { display: none; }
+/* Sous-titres : plus visibles, barre de la couleur du menu */
+html body .contenu-guide > h4 { font-size: 1.12rem; margin-top: 22px; padding-left: 10px; border-left: 3px solid var(--orange); }
+@media (max-width: 560px) {
+  html body .contenu-guide > h3.titre-partie { font-size: 1.15rem; padding: 10px 12px; gap: 10px; }
+  html body .contenu-guide > h3.titre-partie .num { width: 30px; height: 30px; font-size: 0.95rem; }
+}
 
 /* =====================================================================
  * 3.15.0 — Navigation façon « Parc équipements » de GMAO Pilot 2
@@ -2330,6 +2353,8 @@ html body .liste-questions-mo .case { background: var(--carte); border: 1px soli
 html body .tableau td:first-child, html body table.tableau-donnees td:first-child { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85em; color: var(--texte-doux); }
 /* Cases à cocher dans un champ : texte collé à la case (et non rejeté à droite) */
 html body .champ label.case { justify-content: flex-start; gap: 10px; }
+/* Étape faite : pastille verte, numéro conservé */
+html body .onglets #etape-1.fait, html body .onglets #etape-2.fait, html body .onglets #etape-3.fait { background: var(--vert); }
 
 </style>
   <script>
@@ -12651,7 +12676,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     $("avancement-" + n + "-jauge").style.width = Math.round(Math.max(0, Math.min(1, part)) * 100) + "%";
     $("avancement-" + n).classList.toggle("fait", fait);
     $("etape-" + n).classList.toggle("fait", fait);
-    $("etape-" + n).textContent = fait ? "✓" : String(n);
+    // Le numéro reste affiché (la pastille passe au vert quand l’étape est faite).
+    $("etape-" + n).textContent = String(n);
+    $("etape-" + n).title = fait ? "Étape " + n + " faite" : "Étape " + n;
   }
   function majAvancement() {
     const res = resultatsListe();
@@ -13941,7 +13968,13 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         if (!t) return;
         e.preventDefault();
         if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
-        t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        // Le titre s’arrête juste sous le bandeau fixe, quelle que soit sa hauteur (grand écran, téléphone).
+        const entete = document.querySelector(".entete");
+        const bas = entete ? entete.getBoundingClientRect().bottom : 0;
+        window.scrollTo({
+          top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - bas - 18),
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
         t.focus({ preventScroll: true });
         marquer(a);
         const d = nav.querySelector("details");
@@ -13984,6 +14017,15 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
           ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]));
         }
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
+        // Titres des parties : même pastille numérotée et même couleur que dans le sommaire.
+        titres.filter((x) => x.niveau === 2).forEach((x, i) => {
+          const h = document.getElementById(x.id);
+          if (!h) return;
+          const m = String(x.texte).match(/^(\d+)\.\s*/);
+          h.classList.add("titre-partie", "couleur-" + (i % 6));
+          if (!h.querySelector(".num")) h.prepend(el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: m ? m[1] : "•" }));
+          if (m) for (const n of h.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = n.nodeValue.replace(/^\s*\d+\.\s*/, ""); break; }
+        });
         brancherSommaire(nav, zone);
       }
       guidesCharges[fichier] = true;
