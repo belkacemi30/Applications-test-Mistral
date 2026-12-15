@@ -43,6 +43,7 @@ Il vous faut seulement :
    - Si Windows affiche « Windows a protégé votre ordinateur » : *Informations complémentaires* → *Exécuter quand même*.
    - Si le pare-feu Windows pose une question pour « ollama » ou « node » : vous pouvez **refuser** ; le kit ne communique qu’avec votre propre ordinateur.
 4. Une fenêtre noire s’ouvre : l’IA locale démarre (10 à 20 secondes), le diagnostic de votre ordinateur s’affiche, puis **le navigateur s’ouvre tout seul** sur l’application (`http://localhost:3030`).
+   - Au premier démarrage, le kit place sur votre **Bureau** un raccourci **« Kit Campus IAlès »** (icône IAlès) : les fois suivantes, **double-cliquez simplement sur ce raccourci**, sans ouvrir le dossier du kit. Si vous le supprimez, il n’est pas recréé ; le bouton *Mise à jour › Réglages › Créer le raccourci sur le Bureau* le remet en place.
 5. **Laissez la fenêtre noire ouverte** pendant votre travail. Pour arrêter : bouton **Arrêter le kit** de l’onglet Accueil (ou fermez la fenêtre, puis double-cliquez sur `arreter.bat`) ; la mémoire utilisée par l’IA est libérée.
 
 > N’ouvrez pas directement le fichier `index.html` : le navigateur bloquerait l’accès à l’IA locale et l’enregistrement de vos données. **Double-cliquez sur `demarrer.bat`, puis laissez le navigateur s’ouvrir.**
@@ -109,12 +110,19 @@ Le kit peut, si vous l’autorisez, utiliser une IA en ligne (API Mistral, API c
 
 L’onglet **Mise à jour** indique la version installée et la dernière version publiée. Il vérifie automatiquement une fois par jour (si le poste a Internet ; vous pouvez désactiver cette vérification) et affiche une pastille « nouvelle version » sur l’onglet quand une mise à jour existe.
 
-**Installer une mise à jour (avec Internet)** :
+**Installer une mise à jour depuis l’application (Windows, avec Internet, version 3.16.0 et suivantes)** :
+
+1. Onglet **Mise à jour** : cliquez sur **Vérifier maintenant**, puis, si une nouvelle version est annoncée, sur **⬇ Installer la mise à jour maintenant** et confirmez.
+2. Une fenêtre **« Mise à jour du kit »** s’ouvre et montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un **nouveau dossier** `kit-campus-iales-v<version>` (comme ci-dessous), puis **elle démarre toute seule**. Ne fermez pas l’onglet de l’application : **il se recharge sur la nouvelle version** (comptez quelques minutes).
+3. Le raccourci **« Kit Campus IAlès »** du Bureau lance désormais la nouvelle version.
+4. En cas de problème (pas d’Internet, disque plein…), **rien n’est modifié** : l’ancienne version redémarre et la fenêtre de mise à jour garde le message d’erreur jusqu’à ce que vous la fermiez.
+
+**Installer une mise à jour à la main (avec Internet)** — pour les versions antérieures à 3.16.0, ou si le bouton n’est pas disponible :
 
 1. Arrêtez le kit (bouton **Arrêter le kit**) et fermez l’onglet du navigateur.
 2. Dans le dossier du kit, ouvrez **`autres-outils`** et double-cliquez sur **`mettre-a-jour.bat`** (kits antérieurs à 3.5.0 : ce fichier est à la racine), puis répondez **O**.
 3. Le programme arrête le kit et crée **un nouveau dossier** `kit-campus-iales-v<version>` à côté de l’ancien : fichiers inchangés repris de l’ancienne version, fichiers modifiés **téléchargés depuis le site officiel** et contrôlés un par un (somme SHA-256), **copie** de vos données (`donnees/`), **déplacement** de l’IA intégrée (`outils-integres/`, plusieurs Go : instantané sur le même disque). L’espace disque est vérifié avant de commencer ; en cas de problème, rien n’est modifié.
-4. Lancez `demarrer.bat` **depuis le nouveau dossier** : la nouvelle version s’affiche dans l’en-tête.
+4. Lancez `demarrer.bat` **depuis le nouveau dossier** (ou le raccourci du Bureau, remis à jour automatiquement) : la nouvelle version s’affiche dans l’en-tête.
 5. L’ancien dossier n’est pas supprimé (un fichier `ANCIENNE-VERSION-LISEZMOI.txt` y rappelle où se trouve la nouvelle version). Après vérification, **supprimez-le vous-même**.
 
 Pour garder l’ancienne version entièrement fonctionnelle (IA comprise), lancez la mise à jour avec copie de l’IA au lieu du déplacement — plus long et double l’espace occupé : `powershell -ExecutionPolicy Bypass -File application\kit\mettre-a-jour.ps1 -Kit . -CopierOutils` depuis le dossier du kit.

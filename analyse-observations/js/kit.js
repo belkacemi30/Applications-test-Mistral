@@ -347,7 +347,7 @@
     if (nom === "territoire" && window.Territoire) window.Territoire.afficher();
     if (nom === "installation") chargerInstallation();
     if (nom === "guide") chargerGuideUsage();
-    if (nom === "maj") afficherMiseAJour();
+    if (nom === "maj") { afficherMiseAJour(); etatRaccourci(); }
     if (nom === "export") {
       majResumeExport();
       majResumeRapport();
@@ -2675,7 +2675,11 @@
     const message = $("maj-message");
     const retard = m && comparerVersions(m.version, versionInstallee()) > 0;
     $("pastille-maj").hidden = !retard;
-    $("maj-procedure").hidden = !(retard && kit.actif);
+    $("maj-procedure").hidden = !(retard && kit.actif) || majEnCours;
+    // Installation depuis l’application : kit Windows lancé par demarrer.bat (serveur Node.js ou PowerShell).
+    const auto = kit.actif && kit.info && kit.info.plateforme === "win32";
+    $("btn-installer-maj").hidden = !auto;
+    if (retard && kit.actif && !auto) $("maj-a-la-main").open = true;
     dd.className = m ? (retard ? "en-retard" : "a-jour") : "";
     dd.textContent = m ? m.version + (m.date ? " (" + new Date(m.date).toLocaleDateString("fr-FR") + ")" : "") : "non vérifiée";
     if (!kit.actif) {
@@ -2726,6 +2730,111 @@
     afficherMiseAJour();
   }
   $("btn-verifier-maj").addEventListener("click", () => verifierMiseAJour(true));
+
+  /* Mise à jour lancée depuis l’application : le serveur ouvre la fenêtre « Mise à jour du kit »,
+     qui arrête le kit, installe la nouvelle version dans un nouveau dossier puis la démarre.
+     Cette page attend le retour du kit, puis se recharge sur la nouvelle version. */
+  var majEnCours = false; // « var » : lu par afficherMiseAJour(), qui peut être appelée avant cette ligne
+  function suiviMaj(texte, classe) {
+    const s = $("maj-suivi");
+    s.hidden = false;
+    s.className = (classe || "encadre-conseil") + " maj-suivi";
+    s.textContent = texte;
+  }
+  $("btn-installer-maj").addEventListener("click", async () => {
+    const m = etatMaj.publiee;
+    if (!m) return;
+    const ok = await confirmer({
+      titre: "Installer la version " + m.version,
+      texte:
+        "Le kit va s’arrêter quelques minutes. Une fenêtre « Mise à jour du kit » s’ouvre et montre l’avancement : " +
+        "la version " + m.version + " est préparée dans un nouveau dossier, à côté de l’actuel ; vos données y sont copiées et " +
+        "l’IA intégrée y est déplacée. La nouvelle version démarre ensuite toute seule et cette page se recharge. " +
+        "L’ancien dossier n’est pas supprimé. Pensez à terminer une analyse en cours avant de continuer.",
+      bouton: "Installer maintenant"
+    });
+    if (!ok) return;
+    const bouton = $("btn-installer-maj");
+    bouton.disabled = true;
+    try {
+      const r = await fetch("api/maj/installer", { method: "POST", headers: { "X-Kit": "1" } });
+      const e = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(e.erreur || "réponse " + r.status);
+    } catch (e) {
+      bouton.disabled = false;
+      suiviMaj("La mise à jour n’a pas pu être lancée (" + e.message + "). Utilisez la procédure « Installer à la main » ci-dessous.", "encadre-alerte");
+      $("maj-a-la-main").open = true;
+      return;
+    }
+    majEnCours = true;
+    journal("Mise à jour vers la version " + m.version + " lancée depuis l’application.");
+    $("maj-procedure").hidden = true;
+    suiviMaj("⏳ Mise à jour en cours. Suivez l’avancement dans la fenêtre « Mise à jour du kit » (barre des tâches). Ne fermez pas cette page : elle se rechargera sur la version " + m.version + ".");
+    const debut = Date.now();
+    let arrete = false;
+    const attendre = async () => {
+      let e = null;
+      try {
+        const r = await fetch("api/etat", { cache: "no-store" });
+        if (r.ok) e = await r.json();
+      } catch (err) {}
+      if (!e) arrete = true;
+      if (e && e.version && comparerVersions(e.version, versionInstallee()) > 0) {
+        suiviMaj("✓ Version " + e.version + " installée et démarrée : rechargement…", "encadre-conseil");
+        setTimeout(() => location.reload(), 1200);
+        return;
+      }
+      if (e && arrete && Date.now() - debut > 20000) {
+        // Le kit est revenu sans changer de version : la mise à jour a échoué et l’ancienne version a redémarré.
+        majEnCours = false;
+        suiviMaj("La mise à jour n’a pas abouti : votre version " + versionInstallee() + " a redémarré, intacte. Le message d’erreur est affiché dans la fenêtre « Mise à jour du kit ».", "encadre-alerte");
+        bouton.disabled = false;
+        afficherMiseAJour();
+        return;
+      }
+      if (Date.now() - debut > 30 * 60000) {
+        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis lancez le kit par le raccourci du Bureau ou demarrer.bat dans le nouveau dossier.", "encadre-alerte");
+        return;
+      }
+      if (arrete) suiviMaj("⏳ Installation en cours (le kit est arrêté pendant l’opération). Suivez l’avancement dans la fenêtre « Mise à jour du kit ».");
+      setTimeout(attendre, 3000);
+    };
+    setTimeout(attendre, 3000);
+  });
+
+  /* Raccourci « Kit Campus IAlès » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
+  async function etatRaccourci() {
+    const zone = $("raccourci-bureau");
+    if (!kit.actif || !kit.info || kit.info.plateforme !== "win32") { zone.hidden = true; return; }
+    zone.hidden = false;
+    try {
+      const e = await (await fetch("api/raccourci", { cache: "no-store" })).json();
+      if (e.possible === false) { zone.hidden = true; return; }
+      $("raccourci-etat").textContent = e.existe && e.a_jour
+        ? "✓ Présent sur le Bureau : un double-clic sur « Kit Campus IAlès » lance ce kit."
+        : e.existe
+          ? "Le raccourci du Bureau lance une autre version du kit. Cliquez pour qu’il lance celle-ci."
+          : "Un double-clic sur ce raccourci lancera le kit, sans ouvrir son dossier.";
+      $("btn-raccourci").textContent = e.existe ? (e.a_jour ? "Recréer le raccourci" : "Mettre le raccourci à jour") : "Créer le raccourci sur le Bureau";
+    } catch (err) {
+      $("raccourci-etat").textContent = "État du raccourci illisible.";
+    }
+  }
+  $("btn-raccourci").addEventListener("click", async () => {
+    const b = $("btn-raccourci");
+    b.disabled = true;
+    try {
+      const r = await fetch("api/raccourci", { method: "POST", headers: { "X-Kit": "1" } });
+      const e = await r.json();
+      if (!r.ok || !e.ok) throw new Error(e.message || e.erreur || "réponse " + r.status);
+      toast("Raccourci « Kit Campus IAlès » " + (e.message === "raccourci mis à jour" ? "mis à jour" : "créé") + " sur le Bureau.");
+      journal("Raccourci du Bureau : " + e.message);
+    } catch (err) {
+      toast("Raccourci impossible : " + err.message);
+    }
+    b.disabled = false;
+    etatRaccourci();
+  });
   $("maj-auto").addEventListener("change", (ev) => {
     etatMaj.auto = ev.target.checked;
     sauverEtatMaj();
@@ -2742,7 +2851,7 @@
      on le signale clairement au lieu de laisser apparaître des erreurs d’IA incompréhensibles. */
   let kitArreteSignale = false;
   setInterval(async () => {
-    if (!kit.actif) return;
+    if (!kit.actif || majEnCours) return;
     let vivant = false;
     try {
       vivant = (await fetch("api/etat", { cache: "no-store" })).ok;

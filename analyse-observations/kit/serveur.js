@@ -19,6 +19,8 @@
  *   GET  /api/pdf | POST /api/pdf      → conversion du rapport HTML en PDF par Edge / Chrome
  *                                         installé sur le poste (mode sans interface, tout script refusé)
  *   POST /api/arreter                  → arrêt du kit depuis l’application (serveur + IA intégrée au kit)
+ *   POST /api/maj/installer            → lance la mise à jour du kit dans une fenêtre visible (Windows)
+ *   GET  /api/raccourci | POST         → état / création du raccourci « Kit Campus IAlès » sur le Bureau (Windows)
  *   GET  /api/transcription            → état de la transcription locale (Whisper intégré au kit)
  *   POST /api/transcription/installer  → installation de Whisper dans outils-integres (Windows)
  *   POST /api/transcription/demarrer   → démarrage de Whisper intégré (127.0.0.1:8910)
@@ -314,7 +316,40 @@ function arreterOutilsIntegres() {
   } catch (e) {}
 }
 
+/** Exécute un script PowerShell du kit et lit la dernière ligne JSON qu’il écrit. */
+function scriptJson(nom, args) {
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(__dirname, nom), ...(args || [])], {
+    timeout: 30000, windowsHide: true, encoding: "utf8"
+  });
+  const lignes = String(r.stdout || "").trim().split(/\r?\n/).filter((l) => l.trim().startsWith("{"));
+  if (!lignes.length) throw new Error((String(r.stderr || "").trim().split(/\r?\n/).pop()) || "script sans réponse");
+  return JSON.parse(lignes[lignes.length - 1]);
+}
+
 async function api(req, res, chemin) {
+  if (chemin === "/api/maj/installer") {
+    if (req.method !== "POST") return json(res, 405, { erreur: "méthode non autorisée" });
+    if (!ecritureAutorisee(req)) return json(res, 403, { erreur: "requête refusée" });
+    if (process.platform !== "win32") return json(res, 501, { erreur: "mise à jour depuis l’application disponible sous Windows uniquement" });
+    try {
+      scriptJson("lancer-mise-a-jour.ps1");
+      console.log("Mise à jour lancée depuis l’application.");
+      return json(res, 200, { lance: true });
+    } catch (e) {
+      return json(res, 500, { erreur: "lancement de la mise à jour impossible : " + e.message });
+    }
+  }
+  if (chemin === "/api/raccourci") {
+    if (req.method !== "GET" && req.method !== "POST") return json(res, 405, { erreur: "méthode non autorisée" });
+    if (req.method === "POST" && !ecritureAutorisee(req)) return json(res, 403, { erreur: "requête refusée" });
+    if (process.platform !== "win32") return json(res, 501, { erreur: "raccourci disponible sous Windows uniquement", possible: false });
+    try {
+      const r = scriptJson("raccourci-bureau.ps1", req.method === "GET" ? ["-Etat"] : []);
+      return json(res, r.ok ? 200 : 500, Object.assign({ possible: true }, r));
+    } catch (e) {
+      return json(res, 500, { erreur: e.message, possible: true });
+    }
+  }
   if (chemin === "/api/arreter") {
     if (req.method !== "POST") return json(res, 405, { erreur: "méthode non autorisée" });
     if (!ecritureAutorisee(req)) return json(res, 403, { erreur: "requête refusée" });
@@ -328,7 +363,7 @@ async function api(req, res, chemin) {
   }
   if (chemin === "/api/etat" && req.method === "GET") {
     const c = lireConfig();
-    return json(res, 200, { kit: true, version: VERSION, serveur: "Node.js " + process.version, ia_externe: c.ia_externe, hotes_externes: c.hotes_externes, ollama_url: OLLAMA_URL, dossier_synchronise: DOSSIER_SYNCHRONISE, dossier_kit: path.dirname(DONNEES) });
+    return json(res, 200, { kit: true, version: VERSION, serveur: "Node.js " + process.version, ia_externe: c.ia_externe, hotes_externes: c.hotes_externes, ollama_url: OLLAMA_URL, dossier_synchronise: DOSSIER_SYNCHRONISE, dossier_kit: path.dirname(DONNEES), plateforme: process.platform });
   }
   if (chemin === "/api/config") {
     if (req.method === "GET") return json(res, 200, lireConfig());

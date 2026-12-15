@@ -10,8 +10,11 @@
   Aucune commande à saisir. Aucune connexion à Internet.
 #>
 param([switch]$SansNavigateur)  # -SansNavigateur : pour les tests automatisés
+# Redémarrage après une mise à jour lancée depuis l’application : la page déjà ouverte se recharge seule.
+if ($env:KIT_SANS_NAVIGATEUR -eq "1") { $SansNavigateur = $true; Remove-Item Env:KIT_SANS_NAVIGATEUR -ErrorAction SilentlyContinue }
 $ErrorActionPreference = "Stop"
 $Port = 3030
+if ($env:KIT_PORT_DEMARRAGE -match '^\d{4,5}$') { $Port = [int]$env:KIT_PORT_DEMARRAGE }  # essais automatisés uniquement
 $PortOllamaKit = 11435
 $Application = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $Racine = [IO.Path]::GetFullPath((Join-Path $Application ".."))
@@ -118,6 +121,11 @@ $UrlDiag = if ($OllamaUrl) { $OllamaUrl -replace "localhost", "127.0.0.1" } else
 try {
   & (Join-Path $PSScriptRoot "diagnostic.ps1") -Sortie (Join-Path $Donnees "diagnostic.json") -OllamaUrl $UrlDiag -Integre:$Integre
 } catch { Write-Host "Diagnostic impossible : $($_.Exception.Message)" -ForegroundColor Yellow }
+
+# Raccourci « Kit Campus IAlès » sur le Bureau : créé au premier démarrage, remis à jour après une mise à jour.
+if (-not $SansNavigateur -or $env:KIT_RACCOURCI -eq "1") {
+  try { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "raccourci-bureau.ps1") -Auto | Out-Null } catch { }
+}
 
 # 4. Serveur local + navigateur
 Write-Host ""

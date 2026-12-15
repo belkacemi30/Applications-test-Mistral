@@ -1084,8 +1084,14 @@
       </section>
       <section class="carte" aria-labelledby="titre-maj-installer">
         <h2 id="titre-maj-installer">Installer une mise à jour (2 minutes)</h2>
-        <p id="maj-procedure" class="encadre-alerte" hidden><strong>Une nouvelle version est disponible.</strong> Suivez les quatre étapes ci-dessous.</p>
-        <div class="procedure-maj">
+        <div id="maj-procedure" class="encadre-alerte maj-disponible" hidden>
+          <p><strong>Une nouvelle version est disponible.</strong> Installez-la directement d’ici : le kit s’arrête, la nouvelle version
+            est préparée dans un nouveau dossier (vos données y sont copiées), puis elle démarre et cette page se recharge seule.</p>
+          <button type="button" id="btn-installer-maj" class="principal">⬇ Installer la mise à jour maintenant</button>
+        </div>
+        <div id="maj-suivi" class="encadre-conseil maj-suivi" role="status" aria-live="polite" hidden></div>
+        <details class="procedure-maj" id="maj-a-la-main">
+          <summary>Installer à la main (si le bouton n’est pas disponible)</summary>
           <ol class="etapes-maj">
             <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
             <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>
@@ -1094,11 +1100,18 @@
               à côté de l’ancien : vos données y sont copiées et l’IA intégrée y est déplacée. Lancez <strong>demarrer.bat</strong> depuis ce nouveau dossier.</li>
             <li>L’ancien dossier n’est pas supprimé : après vérification, supprimez-le vous-même.</li>
           </ol>
-          <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256. En cas d’échec, rien n’est modifié : l’ancienne version reste utilisable.</p>
-        </div>
+        </details>
+        <p class="aide">Seuls les fichiers modifiés sont téléchargés depuis le site officiel du Campus IAlès ; chacun est contrôlé par sa somme SHA-256. En cas d’échec, rien n’est modifié : l’ancienne version reste utilisable et redémarre.</p>
       </section>
       <section class="carte" aria-labelledby="titre-maj-reglages">
         <h2 id="titre-maj-reglages">Réglages</h2>
+        <div class="raccourci-bureau" id="raccourci-bureau">
+          <div>
+            <strong>Raccourci « Kit Campus IAlès » sur le Bureau</strong>
+            <p class="aide" id="raccourci-etat">Un double-clic sur ce raccourci lance le kit, sans ouvrir son dossier.</p>
+          </div>
+          <button type="button" id="btn-raccourci">Créer le raccourci sur le Bureau</button>
+        </div>
         <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
         <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>
       </section>

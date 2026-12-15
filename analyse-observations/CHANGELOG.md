@@ -1,5 +1,11 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.16.0 — 2026-12-15
+
+- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.
+- **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.
+- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\mettre-a-jour.bat ».
+
 ## 3.15.0 — 15/12/2026 — Charte graphique commune Campus IAlès
 
 - Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.

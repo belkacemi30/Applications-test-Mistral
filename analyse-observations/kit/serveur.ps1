@@ -218,9 +218,31 @@ function Lancer-Script([string]$nom) {
   Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $PSScriptRoot $nom)`"") -WindowStyle Hidden
 }
 
+function Script-Json([string]$nom, [string[]]$arguments) {
+  $sortie = & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $nom) @arguments 2>$null
+  $ligne = @($sortie | Where-Object { "$_".Trim().StartsWith("{") }) | Select-Object -Last 1
+  if (-not $ligne) { throw "script sans réponse" }
+  return ($ligne | ConvertFrom-Json)
+}
+
 function Traiter-Api($ctx, [string]$chemin) {
   $req = $ctx.Request
   $m = $req.HttpMethod
+  if ($chemin -eq "/api/maj/installer") {
+    if ($m -ne "POST") { return Json $ctx 405 @{ erreur = "méthode non autorisée" } }
+    if (-not (Ecriture-Autorisee $req)) { return Json $ctx 403 @{ erreur = "requête refusée" } }
+    try { $null = Script-Json "lancer-mise-a-jour.ps1" @(); Write-Host "Mise à jour lancée depuis l'application."; return Json $ctx 200 @{ lance = $true } }
+    catch { return Json $ctx 500 @{ erreur = "lancement de la mise à jour impossible : " + $_.Exception.Message } }
+  }
+  if ($chemin -eq "/api/raccourci") {
+    if ($m -ne "GET" -and $m -ne "POST") { return Json $ctx 405 @{ erreur = "méthode non autorisée" } }
+    if ($m -eq "POST" -and -not (Ecriture-Autorisee $req)) { return Json $ctx 403 @{ erreur = "requête refusée" } }
+    try {
+      $r = Script-Json "raccourci-bureau.ps1" $(if ($m -eq "GET") { @("-Etat") } else { @() })
+      $o = @{ possible = $true; ok = [bool]$r.ok; existe = [bool]$r.existe; chemin = "$($r.chemin)"; cible = "$($r.cible)"; a_jour = [bool]$r.a_jour; message = "$($r.message)" }
+      return Json $ctx $(if ($r.ok) { 200 } else { 500 }) $o
+    } catch { return Json $ctx 500 @{ erreur = $_.Exception.Message; possible = $true } }
+  }
   if ($chemin -eq "/api/arreter") {
     if ($m -ne "POST") { return Json $ctx 405 @{ erreur = "méthode non autorisée" } }
     if (-not (Ecriture-Autorisee $req)) { return Json $ctx 403 @{ erreur = "requête refusée" } }
@@ -230,7 +252,7 @@ function Traiter-Api($ctx, [string]$chemin) {
   }
   if ($chemin -eq "/api/etat" -and $m -eq "GET") {
     $c = Lire-Config
-    return Json $ctx 200 @{ kit = $true; version = $Version; serveur = "PowerShell " + $PSVersionTable.PSVersion.ToString(); ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes); ollama_url = $OllamaUrl; dossier_synchronise = $DossierSynchronise; dossier_kit = [IO.Path]::GetDirectoryName($Donnees) }
+    return Json $ctx 200 @{ kit = $true; version = $Version; serveur = "PowerShell " + $PSVersionTable.PSVersion.ToString(); ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes); ollama_url = $OllamaUrl; dossier_synchronise = $DossierSynchronise; dossier_kit = [IO.Path]::GetDirectoryName($Donnees); plateforme = "win32" }
   }
   if ($chemin -eq "/api/config") {
     if ($m -eq "GET") { $c = Lire-Config; return Json $ctx 200 @{ ia_externe = $c.ia_externe; hotes_externes = @($c.hotes_externes) } }

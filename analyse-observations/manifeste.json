@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.15.0",
+ "version": "3.16.0",
  "date": "2026-12-15",
- "nouveautes": "- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.\n- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.\n- Écran d’accueil animé, comme GMAO Pilot 2 : réseau de points lumineux sur la photo d’Alès, hexagone « IA » qui tourne, boutons « Entrer dans le kit » et « Guide d’usage ». Il s’affiche à l’ouverture du kit (une fois par session) ; le logo de l’en-tête le rouvre. Sans animation si Windows demande de réduire les animations.\n- Grands écrans : le contenu occupe toute la largeur disponible, au lieu d’une colonne centrée étroite.\n- Vidéo de sensibilisation centrée.\n- Barre latérale façon « Parc équipements » de GMAO : rubriques ▸ en capitales, pastilles carrées colorées pour chaque onglet (rouge, orange, bleu pour les trois étapes ; vert quand une étape est faite), sous-titres gris, onglet actif sur fond bleu pâle et texte bleu. Les sommaires des guides suivent le même principe (numéro de partie dans une pastille colorée).\n- Couleurs du tableau « Ordres de travail » de GMAO sur toutes les pages : étiquettes pleines (sarcelle, orange, rouge, or), fiches de relecture, formats d’export et modèles d’IA en cartes blanches à bord gauche coloré, questions au maître d’ouvrage groupées sous des en-têtes en capitales, références en chasse fixe.\n- Cases à cocher des options d’export : texte collé à la case.\n- Guides : un clic dans le sommaire arrête le titre juste sous le bandeau (il n’est plus coupé en haut de la page). Les titres des parties sont plus grands, dans un bandeau avec la pastille numérotée et la couleur du sommaire ; les sous-titres portent une barre orange.\n- Barre latérale : les étapes gardent leur numéro (1, 2, 3) une fois faites ; la pastille passe au vert au lieu d’afficher ✓.\n- Changer d’onglet ramène en haut de la page.\n- Infographies des guides responsives : elles suivent la largeur de la colonne sur grand écran (et ne dépassent plus la hauteur de l’écran), tiennent dans la largeur d’un téléphone ; un clic les ouvre en grand dans un nouvel onglet.\n- Tableaux mis en évidence, façon classeur Excel : cadre ombré, en-tête bleu nuit à liseré cyan qui reste visible au défilement, quadrillage, lignes alternées, ligne survolée surlignée.\n- Même surbrillance pour tous les champs, sur toutes les pages et dans les fenêtres (Paramètres IA…) : au survol de la souris, bordure bleue (cyan en thème sombre), halo léger et fond légèrement éclairci ; pendant la saisie, halo plus marqué.\n- Champs de saisie relevés sur toutes les pages (fiche de l’enquête, réunions, questions juridiques, territoire, filtres…) : bordure de 2 px, légère ombre portée, flèche bien visible sur les listes déroulantes. Les anciennes règles qui gardaient une bordure fine sont neutralisées.\n- Territoire : cartes des sites à liseré de couleur (comme les indicateurs GMAO), nom du site dans une étiquette, bouton « Ouvrir ↗ » bleu nuit à trait cyan (cyan en thème sombre), légère élévation au survol.\n- Champs de saisie bien visibles dans les trois thèmes : fond blanc (bleu nuit profond en thème sombre), bordure plus épaisse et plus contrastée, bordure foncée au survol, halo bleu (cyan en thème sombre) quand on écrit dedans ; libellés en gras ; cases à cocher plus grandes, à la couleur du kit.\n- Sous-chapitres bien distincts : numérotés 5.1, 5.2… dans une étiquette à la couleur de leur chapitre, soulignés d’un filet ; dans les sommaires, ils apparaissent en retrait sous leur chapitre (dépliés pour le chapitre en cours de lecture ou au survol). Guide d’usage, guide d’installation et pages de travail.\n- Sommaire « Chapitres » sur les pages Anonymiser, Dépouiller, Rapport, Réunions publiques, Questions juridiques et Mise à jour : chaque carte devient un chapitre numéroté (pastille colorée comme dans le Guide), un clic amène au titre sous le bandeau, le chapitre en cours est surligné. Colonne fixe à gauche sur grand écran, repliée au-dessus du contenu sur tablette et téléphone.\n- Page Mise à jour retravaillée : quatre chapitres (État de votre kit, Nouveautés, Installer une mise à jour, Réglages), tuiles d’état façon indicateurs GMAO, quatre étapes d’installation en cartes numérotées.\n- Le design de l’accueil s’applique à toutes les pages : liseré de couleur en alternance sur chaque carte, boutons au style des « Accès rapides » (tuile claire, bordure bleue au survol).\n- Sommaire des guides : un clic amène directement au titre de la partie, juste sous le bandeau, sans changer d’onglet ; la partie en cours de lecture est surlignée en cyan, comme dans la barre latérale ; les titres des parties portent la barre orange des cartes.\n- Couleurs chaudes de GMAO : liseré dégradé sous le bandeau, liseré de couleur propre à chaque carte de l’accueil (bleu, sarcelle, or, orange, vert, violet), petite barre orange devant les titres, jauges orange et sarcelle, icônes colorées. Le thème « Gris » passe à un gris neutre doux, sans dominante bleue.\n- Guide d’usage et guide d’installation : sommaire fixe à gauche et texte en pleine largeur sur grand écran ; sommaire au-dessus du texte sur tablette et téléphone.\n- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit (la photo reste en fond de l’écran d’accueil).",
+ "nouveautes": "- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.\n- **Raccourci « Kit Campus IAlès » sur le Bureau** : créé au premier démarrage du kit (une seule fois : s’il est supprimé, il n’est pas recréé), avec l’icône IAlès ; après une mise à jour, il lance automatiquement la nouvelle version. Bouton « Créer / Recréer le raccourci » dans Mise à jour › Réglages.\n- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\\mettre-a-jour.bat ».",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "5c1e061c5ecd523716c0523962c91683b0d43895013335bd180e01e3884063fe",
-   "taille": 34639
+   "sha256": "dc152c479e15df83ad3279c4008bef7911c297d9fd26663e5cd3bb676b218cb4",
+   "taille": 35781
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "8effb955f195345405c0cf4d0fb35f65165b59f444ad1a5fd9ff1ca9194fde29",
+   "sha256": "48db5ba7b36657849c691489598f13b3f4353726d4da2ebfb365aa9b172b2800",
    "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "bd9066cf27f2c47feb3c5c597b8fea9b9452761a53d9148692d6e33b3234829d",
-   "taille": 79045
+   "sha256": "3348d0713dcefb5444a977f5aceaff13c886be1b12979c72f02a423f744d15fe",
+   "taille": 80025
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "14f216c21e2185ca500f637905ade8055e71f1dbae8842be5ab5b3a288616414",
-   "taille": 60733
+   "sha256": "76e3fad969a874231e123cd010d5eb6d28c37df6d7c2717672bbc362c464abb4",
+   "taille": 61828
   },
   {
    "source": "app.js",
@@ -80,20 +80,26 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "8effb955f195345405c0cf4d0fb35f65165b59f444ad1a5fd9ff1ca9194fde29",
+   "sha256": "48db5ba7b36657849c691489598f13b3f4353726d4da2ebfb365aa9b172b2800",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "5c1e061c5ecd523716c0523962c91683b0d43895013335bd180e01e3884063fe",
-   "taille": 34639
+   "sha256": "dc152c479e15df83ad3279c4008bef7911c297d9fd26663e5cd3bb676b218cb4",
+   "taille": 35781
   },
   {
    "source": "assets/ales-gardon.jpg",
    "cible": "application/assets/ales-gardon.jpg",
    "sha256": "780d930ddc19753d485bc259214f8d8558b4d678b08d1943e15b2a44d5be2410",
    "taille": 265736
+  },
+  {
+   "source": "assets/iales.ico",
+   "cible": "application/assets/iales.ico",
+   "sha256": "1cca4fc16d3ee2dc2f67304cce62495f003bfeb98a85482f9ca490f6380135cc",
+   "taille": 43155
   },
   {
    "source": "assets/logo-iales.png",
@@ -146,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "c1a5daf6831804a7c118a953a80e2e5902a00cfd8d69e1c2412f3f36bd23c3ec",
-   "taille": 141763
+   "sha256": "de3f196065ff2a33d365074085c98b0dd4b53d72411fcaac8138179129a1d965",
+   "taille": 147781
   },
   {
    "source": "js/markdown.js",
@@ -182,7 +188,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "1bb0d9290759340312b43b8a753caa7d50351477e20d0eea65fc74e1c8d967d4",
+   "sha256": "4441347c449accd5bed7cb37b3770e08e008d782e758c42d2945f01d66475c5c",
    "taille": 272
   },
   {
@@ -212,8 +218,8 @@
   {
    "source": "kit/demarrer.ps1",
    "cible": "application/kit/demarrer.ps1",
-   "sha256": "eebba8bb2a8ad6b0e092b18488fcfc64b1a0a3daca7b530f9e5c5e112832e538",
-   "taille": 7497
+   "sha256": "3014fb437830349a44047aba519a250ae268a460e311d79b9f5c5557742e56e0",
+   "taille": 8202
   },
   {
    "source": "kit/diagnostic.ps1",
@@ -234,10 +240,22 @@
    "taille": 6621
   },
   {
+   "source": "kit/lancer-mise-a-jour.ps1",
+   "cible": "application/kit/lancer-mise-a-jour.ps1",
+   "sha256": "5b2b3ffc9af14189e794bdce971e34800754aff3eab3297f3951e08d67c25128",
+   "taille": 1109
+  },
+  {
    "source": "kit/mettre-a-jour.ps1",
    "cible": "application/kit/mettre-a-jour.ps1",
-   "sha256": "87d6cdaef67ab4dd2c4c1e13945d9674f4aa74a72bebc3d0fa7cf0143e857245",
-   "taille": 15241
+   "sha256": "c4f94a2222e52f1c861b51caef4e6166814e99bf39c2ca81dfb48d6bbaf7eab4",
+   "taille": 17114
+  },
+  {
+   "source": "kit/raccourci-bureau.ps1",
+   "cible": "application/kit/raccourci-bureau.ps1",
+   "sha256": "7c6591f8dc908c40ebf4a0dca2536049b0df5ab7a980d5506df7ae272f39bce2",
+   "taille": 3127
   },
   {
    "source": "kit/racine/arreter.bat",
@@ -284,20 +302,20 @@
   {
    "source": "kit/serveur.js",
    "cible": "application/kit/serveur.js",
-   "sha256": "fd2bf0f073db26082a14ed70cb58fb92aa50f9b7e6e67528493cffd4563d8163",
-   "taille": 23060
+   "sha256": "9ceee301764a897eeb8df4b0ee4cf2605a01e4610499df3775deadd190884d51",
+   "taille": 25288
   },
   {
    "source": "kit/serveur.ps1",
    "cible": "application/kit/serveur.ps1",
-   "sha256": "6d6df3d2f14547a561e2325cd37b850832b6faf38f14d31b3c621c3446e76893",
-   "taille": 21817
+   "sha256": "adb0930ae7e1162109f5a3abecd519a1e1edca91de36c409a958aa3259f1fbe3",
+   "taille": 23450
   },
   {
    "source": "kit/serveur.py",
    "cible": "application/kit/serveur.py",
-   "sha256": "b8314ca761dc337af0a3427158a60b3dc28b5e795d9e40a6af808629f1a7500c",
-   "taille": 20568
+   "sha256": "8d232cbf3fbc44205c865e17aae16ecd10fdd6f576ab4d2607e82cd44ba33723",
+   "taille": 21204
   },
   {
    "source": "kit/verifier.ps1",
@@ -314,7 +332,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "ce364b8dfcaa5e4208918ca7198a6b896f0236a24dc21d41477fcc8fdcc4e4f8",
+   "sha256": "67e0efc6009f1a85397cd8b9b129320b6a34b151bbc2cceec48f83ea638f54ee",
    "taille": 488736
   },
   {
@@ -326,25 +344,25 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "6fb1877c61a6e38a8e1c30b01be0549fa02be550e4e86454c6db103dfdebf588",
-   "taille": 517748
+   "sha256": "ffbf69feba181facaed510f6e7a45a5901233918e864c3d44e7267b6df01c478",
+   "taille": 519469
   },
   {
    "source": "docs/GUIDE_INSTALLATION.md",
    "cible": "application/docs/GUIDE_INSTALLATION.md",
-   "sha256": "cbcbd52089a45492153c4f0890d0263a2b483be9f95e730f3481a24a5dcff3af",
-   "taille": 14572
+   "sha256": "39ed4a873f040cd6e62fe68d7be6cdea3158b3a2ebe2e99819b5998105317156",
+   "taille": 16053
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "4dd68c55ba23776c7912e3a7c8a99445f61e594083f01d0f858d13e177a1d7db",
+   "sha256": "0398f20ac83f08ab257385b869f8b912e9e67c4fd8921889a426f6ceab851944",
    "taille": 542544
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "cf940d3c36b0fa1b435b96d9438e10f003f2d2b1d11166f5bd23aa37c8264984",
+   "sha256": "3cfdfbbf7f3d80df52ad7cab7ad858cbddf708a39d4f2868fa5ba872654e821f",
    "taille": 38293
   },
   {
@@ -398,7 +416,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "6ae73e4717291b52fc901dc51c5e9e34deef27052578a1152ba17270ced5a82d",
+   "sha256": "49995049810b36c54c4bc206fe2b97d2603b102bdcdf8f2663da7f3bd5bca1a4",
    "taille": 490920
   },
   {

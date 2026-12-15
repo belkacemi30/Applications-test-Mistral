@@ -243,7 +243,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def api(self, chemin):
         if chemin == "/api/etat" and self.command == "GET":
             c = lire_config()
-            return self.json(200, {"kit": True, "version": VERSION, "serveur": "Python " + sys.version.split()[0], "ollama_url": OLLAMA_URL, "dossier_synchronise": DOSSIER_SYNCHRONISE, "dossier_kit": str(DONNEES.parent), **c})
+            return self.json(200, {"kit": True, "version": VERSION, "serveur": "Python " + sys.version.split()[0], "ollama_url": OLLAMA_URL, "dossier_synchronise": DOSSIER_SYNCHRONISE, "dossier_kit": str(DONNEES.parent), "plateforme": sys.platform, **c})
         if chemin == "/api/config":
             if self.command == "GET":
                 return self.json(200, lire_config())
@@ -269,6 +269,14 @@ class Gestionnaire(BaseHTTPRequestHandler):
             print("Arrêt demandé depuis l'application.", flush=True)
             threading.Timer(0.3, arreter_kit).start()
             return None
+        if chemin == "/api/raccourci" and self.command == "GET":
+            return self.json(501, {"erreur": "raccourci disponible avec le serveur principal du kit (Windows)", "possible": False})
+        if chemin in ("/api/maj/installer", "/api/raccourci"):
+            if self.command != "POST":
+                return self.json(405, {"erreur": "méthode non autorisée"})
+            if not self.ecriture_ok():
+                return self.json(403, {"erreur": "requête refusée"})
+            return self.json(501, {"erreur": "disponible avec le serveur principal du kit (Windows)", "possible": False})
         if chemin in ("/api/transcription/installer", "/api/transcription/demarrer"):
             if self.command != "POST":
                 return self.json(405, {"erreur": "méthode non autorisée"})

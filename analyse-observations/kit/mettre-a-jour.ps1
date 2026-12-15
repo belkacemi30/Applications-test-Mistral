@@ -17,8 +17,12 @@ param(
   [Parameter(Mandatory = $true)][string]$Kit,
   [string]$Base = "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
   [switch]$Oui,
-  [switch]$CopierOutils
+  [switch]$CopierOutils,
+  # Lancé par le bouton « Installer la mise à jour » de l'application : sans question, puis démarrage
+  # de la nouvelle version (l'application ouverte dans le navigateur se recharge seule).
+  [switch]$DepuisApplication
 )
+if ($DepuisApplication) { $Oui = $true }
 
 $ErrorActionPreference = "Stop"
 $Kit = [IO.Path]::GetFullPath($Kit.TrimEnd('\', '"') + "\")
@@ -31,7 +35,11 @@ $AutresOutils = @("mettre-a-jour.bat", "verifier-integrite.bat")
 
 function Titre($t) { Write-Host ""; Write-Host "=== $t ===" -ForegroundColor Cyan }
 function Fin($code) {
-  if (-not $Oui) { Write-Host ""; Read-Host "Appuyez sur Entrée pour fermer" | Out-Null }
+  if ($DepuisApplication) {
+    # En cas de problème, la fenêtre reste ouverte pour que le message puisse être lu.
+    if ($code -ne 0) { Write-Host ""; Read-Host "Appuyez sur Entrée pour fermer" | Out-Null }
+    else { Start-Sleep -Seconds 6 }
+  } elseif (-not $Oui) { Write-Host ""; Read-Host "Appuyez sur Entrée pour fermer" | Out-Null }
   exit $code
 }
 function Hash($chemin) { (Get-FileHash -Algorithm SHA256 -LiteralPath $chemin).Hash.ToLowerInvariant() }
@@ -76,6 +84,7 @@ if ("$($manifeste.version)" -notmatch '^\d+(\.\d+){1,3}$' -or -not $manifeste.fi
 Write-Host "Dernière version publiée : $($manifeste.version) ($($manifeste.date))"
 if ([version]$manifeste.version -le [version]$locale) {
   Write-Host "Votre kit est déjà à jour." -ForegroundColor Green
+  if ($DepuisApplication) { $env:KIT_SANS_NAVIGATEUR = "1"; Start-Process -FilePath (Join-Path $Kit "demarrer.bat") -WorkingDirectory $Kit }
   Fin 0
 }
 if ($manifeste.nouveautes) {
@@ -137,7 +146,9 @@ Titre "Arrêt du kit"
 Get-CimInstance Win32_Process | Where-Object {
   $_.ProcessId -ne $PID -and (
     ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($Kit, [StringComparison]::OrdinalIgnoreCase)) -or
-    ($_.Name -eq "powershell.exe" -and $_.CommandLine -like ("*" + $Kit + "application\kit\*")))
+    ($_.Name -eq "powershell.exe" -and $_.CommandLine -like ("*" + $Kit + "application\kit\*")) -or
+    # fenêtre noire du kit (demarrer.bat) : sinon elle resterait ouverte sur « Appuyez sur une touche »
+    ($_.Name -eq "cmd.exe" -and $_.CommandLine -like ("*" + $Kit + "demarrer.bat*")))
 } | ForEach-Object {
   Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
   Write-Host ("Arrêté : " + $_.Name)
@@ -246,6 +257,11 @@ try {
   }
   if (Test-Path -LiteralPath $Prepa) { Remove-Item -LiteralPath $Prepa -Recurse -Force -ErrorAction SilentlyContinue }
   Write-Host "Votre version $locale est intacte dans : $Kit"
+  if ($DepuisApplication) {
+    Write-Host "Le kit $locale va redémarrer."
+    $env:KIT_SANS_NAVIGATEUR = "1"
+    Start-Process -FilePath (Join-Path $Kit "demarrer.bat") -WorkingDirectory $Kit
+  }
   Fin 5
 }
 
@@ -264,5 +280,18 @@ Write-Host "    $Nouveau"
 Write-Host "  Lancez-la : double-cliquez sur « demarrer.bat » dans ce dossier."
 Write-Host "  L'ancienne version ($locale) n'a pas été supprimée : $Kit"
 Write-Host "  Après vérification, vous pourrez la supprimer vous-même (vos données ont été copiées)."
-if (-not $Oui) { try { Start-Process explorer.exe -ArgumentList "`"$Nouveau`"" } catch { } }
+# Raccourci du Bureau : s'il existe, il pointe désormais vers la nouvelle version.
+$racc = Join-Path $Nouveau "application\kit\raccourci-bureau.ps1"
+if (Test-Path -LiteralPath $racc) {
+  try {
+    $r = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $racc -Auto -Kit $Nouveau | Select-Object -Last 1 | ConvertFrom-Json
+    if ($r.existe) { Write-Host "  Le raccourci « Kit Campus IAlès » du Bureau lance désormais la nouvelle version." }
+  } catch { }
+}
+if ($DepuisApplication) {
+  Titre "Démarrage de la nouvelle version"
+  Write-Host "La version $($manifeste.version) démarre ; l'application ouverte dans votre navigateur va se recharger."
+  $env:KIT_SANS_NAVIGATEUR = "1"
+  Start-Process -FilePath (Join-Path $Nouveau "demarrer.bat") -WorkingDirectory $Nouveau
+} elseif (-not $Oui) { try { Start-Process explorer.exe -ArgumentList "`"$Nouveau`"" } catch { } }
 Fin 0

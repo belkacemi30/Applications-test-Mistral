@@ -777,3 +777,16 @@ html body main table tbody th { background: var(--ligne-paire); color: var(--tex
 :root[data-theme="sombre"] body main table tbody tr:hover > td { background: rgba(0, 229, 255, 0.08) !important; }
 /* Tableaux du guide sans conteneur : même cadre */
 html body .contenu-guide > table { display: block; overflow-x: auto; border: 1px solid var(--champ-bord); border-radius: 8px; box-shadow: 0 4px 14px rgba(16, 24, 40, 0.08); }
+
+/* =====================================================================
+ * 3.16.0 — Mise à jour depuis l’application, raccourci du Bureau
+ * ===================================================================== */
+html body .maj-disponible { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; border-left: 4px solid var(--orange); }
+html body .maj-disponible p { flex: 1 1 420px; margin: 0; }
+html body #btn-installer-maj { font-size: 1rem; padding: 11px 20px; }
+html body .maj-suivi { font-weight: 600; border-left: 4px solid var(--bleu); }
+html body details.procedure-maj { margin: 12px 0; }
+html body details.procedure-maj > summary { cursor: pointer; font-weight: 600; color: var(--texte-doux); padding: 6px 0; }
+html body .raccourci-bureau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  padding: 12px 14px; margin: 4px 0 16px; border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 8px; background: var(--ligne-paire); }
+html body .raccourci-bureau .aide { margin: 4px 0 0; }

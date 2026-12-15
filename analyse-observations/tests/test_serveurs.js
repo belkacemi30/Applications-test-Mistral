@@ -129,6 +129,19 @@ async function tester(nom, port) {
       const r = await requete(port, "POST", "/api/transcription/installer", { corps: "", entetes: { "X-Kit": "1", Origin: "https://attaquant.example" } });
       assert.strictEqual(r.statut, 403);
     });
+    await verifier("mise à jour depuis l’application et raccourci du Bureau : X-Kit et origine exigés", async () => {
+      const e = JSON.parse((await requete(port, "GET", "/api/etat")).corps);
+      assert.ok(typeof e.plateforme === "string" && e.plateforme.length > 0, "plateforme annoncée");
+      assert.strictEqual((await requete(port, "GET", "/api/maj/installer")).statut, 405);
+      assert.strictEqual((await requete(port, "POST", "/api/maj/installer", { corps: "" })).statut, 403);
+      assert.strictEqual((await requete(port, "POST", "/api/maj/installer", { corps: "", entetes: { "X-Kit": "1", Origin: "https://attaquant.example" } })).statut, 403);
+      assert.strictEqual((await requete(port, "POST", "/api/raccourci", { corps: "" })).statut, 403);
+      assert.strictEqual((await requete(port, "DELETE", "/api/raccourci")).statut, 405);
+      const r = await requete(port, "GET", "/api/raccourci");
+      assert.ok([200, 501].includes(r.statut), "état du raccourci → " + r.statut);
+      const etat = JSON.parse(r.corps);
+      if (r.statut === 200) assert.strictEqual(typeof etat.existe, "boolean");
+    });
     await verifier("cycle écriture / lecture / suppression dans donnees/", async () => {
       const contenu = JSON.stringify({ a: "é€ observation", n: 1 });
       assert.strictEqual((await requete(port, "PUT", "/api/donnees/essai.json", { corps: contenu, entetes: { "X-Kit": "1", Origin: "http://localhost:" + port } })).statut, 200);
