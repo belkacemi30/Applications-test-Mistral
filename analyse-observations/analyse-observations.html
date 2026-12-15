@@ -2186,7 +2186,12 @@ html body .carte.document > .sommaire li { margin: 0 0 4px; }
 html body .carte.document > .sommaire a { color: var(--texte); text-decoration: none; display: block; padding: 3px 6px; border-radius: 4px; }
 html body .carte.document > .sommaire a:hover { background: var(--actif-fond); }
 html body .carte.document > .contenu-guide { grid-column: 2; min-width: 0; max-width: none; }
-html body .contenu-guide img, html body .contenu-guide svg, html body .contenu-guide figure, html body .contenu-guide .schema { max-width: min(100%, 1100px); height: auto; margin-left: auto; margin-right: auto; }
+/* Images des guides : elles suivent la largeur de la colonne (grand écran, tablette, téléphone) */
+html body .contenu-guide figure, html body .contenu-guide figure.infographie { width: 100%; max-width: 1600px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+html body .contenu-guide img, html body .contenu-guide svg { max-width: 100%; height: auto; }
+html body .contenu-guide figure.infographie img { width: 100%; max-width: 100%; height: auto; max-height: calc(100vh - 190px); object-fit: contain; margin: 0 auto; display: block; cursor: zoom-in; }
+html body .contenu-guide figure.infographie { padding: clamp(6px, 1vw, 14px); border-radius: 8px; box-shadow: var(--ombre); }
+@media (max-width: 560px) { html body .contenu-guide figure.infographie { margin: 12px -6px 18px; width: calc(100% + 12px); } }
 html body .contenu-guide > svg, html body .contenu-guide > img { display: block; }
 @media (max-width: 1100px) {
   html body .carte.document { display: block; }
@@ -2579,6 +2584,35 @@ html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"
   border-color: var(--cyan) !important; box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.28) !important;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --champ-fond-survol: #0C1A2E; } }
+
+/* =====================================================================
+ * 3.15.0 — Tableaux mis en évidence, façon classeur Excel
+ * (cadre ombré, en-tête bleu nuit à liseré cyan, quadrillage, lignes alternées,
+ *  ligne survolée surlignée, 1re colonne en chasse fixe)
+ * ===================================================================== */
+html body .tableau-conteneur, html body .contenu-guide .tableau-conteneur {
+  border: 1px solid var(--champ-bord); border-radius: 8px; overflow: auto; background: var(--carte);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 14px rgba(16, 24, 40, 0.08); margin: 12px 0 18px;
+}
+html body main table, html body dialog table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.93rem; }
+html body main table thead th, html body dialog table thead th {
+  background: var(--nuit-3) !important; color: #fff !important; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 10px 12px; border-bottom: 2px solid var(--cyan) !important; border-right: 1px solid rgba(255, 255, 255, 0.10); position: sticky; top: 0; z-index: 1;
+}
+html body main table thead th:last-child { border-right: none; }
+html body main table td, html body main table tbody th, html body dialog table td {
+  padding: 9px 12px; border-bottom: 1px solid var(--bord); border-right: 1px solid var(--bord);
+}
+html body main table td:last-child, html body main table tbody th:last-child { border-right: none; }
+html body main table tbody tr:last-child > * { border-bottom: none; }
+html body main table tbody tr:nth-child(even) > td { background: var(--ligne-paire); }
+html body main table tbody tr:nth-child(odd) > td { background: var(--carte); }
+html body main table tbody tr:hover > td, html body main table tbody tr:hover > th { background: var(--primaire-trefond) !important; }
+html body main table tbody th { background: var(--ligne-paire); color: var(--texte); font-weight: 600; }
+:root[data-theme="sombre"] body main table thead th { background: #0B1424 !important; }
+:root[data-theme="sombre"] body main table tbody tr:hover > td { background: rgba(0, 229, 255, 0.08) !important; }
+/* Tableaux du guide sans conteneur : même cadre */
+html body .contenu-guide > table { display: block; overflow-x: auto; border: 1px solid var(--champ-bord); border-radius: 8px; box-shadow: 0 4px 14px rgba(16, 24, 40, 0.08); }
 
 </style>
   <script>
@@ -17057,6 +17091,12 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   const initial = (location.hash || "").slice(1);
   if (PAGES.includes(initial)) setTimeout(() => { construire(initial); suivre(); }, 300);
 })();
+
+/* Guides : un clic sur une infographie l’ouvre en grand dans un nouvel onglet (lecture sur petit écran). */
+document.addEventListener("click", (e) => {
+  const img = e.target.closest && e.target.closest(".contenu-guide figure.infographie img");
+  if (img && img.src) window.open(img.src, "_blank", "noopener");
+});
 
 </script>
 </body>

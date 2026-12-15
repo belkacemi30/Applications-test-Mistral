@@ -235,3 +235,9 @@
   const initial = (location.hash || "").slice(1);
   if (PAGES.includes(initial)) setTimeout(() => { construire(initial); suivre(); }, 300);
 })();
+
+/* Guides : un clic sur une infographie l’ouvre en grand dans un nouvel onglet (lecture sur petit écran). */
+document.addEventListener("click", (e) => {
+  const img = e.target.closest && e.target.closest(".contenu-guide figure.infographie img");
+  if (img && img.src) window.open(img.src, "_blank", "noopener");
+});

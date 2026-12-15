@@ -13,6 +13,8 @@
 - Guides : un clic dans le sommaire arrête le titre juste sous le bandeau (il n’est plus coupé en haut de la page). Les titres des parties sont plus grands, dans un bandeau avec la pastille numérotée et la couleur du sommaire ; les sous-titres portent une barre orange.
 - Barre latérale : les étapes gardent leur numéro (1, 2, 3) une fois faites ; la pastille passe au vert au lieu d’afficher ✓.
 - Changer d’onglet ramène en haut de la page.
+- Infographies des guides responsives : elles suivent la largeur de la colonne sur grand écran (et ne dépassent plus la hauteur de l’écran), tiennent dans la largeur d’un téléphone ; un clic les ouvre en grand dans un nouvel onglet.
+- Tableaux mis en évidence, façon classeur Excel : cadre ombré, en-tête bleu nuit à liseré cyan qui reste visible au défilement, quadrillage, lignes alternées, ligne survolée surlignée.
 - Même surbrillance pour tous les champs, sur toutes les pages et dans les fenêtres (Paramètres IA…) : au survol de la souris, bordure bleue (cyan en thème sombre), halo léger et fond légèrement éclairci ; pendant la saisie, halo plus marqué.
 - Champs de saisie relevés sur toutes les pages (fiche de l’enquête, réunions, questions juridiques, territoire, filtres…) : bordure de 2 px, légère ombre portée, flèche bien visible sur les listes déroulantes. Les anciennes règles qui gardaient une bordure fine sont neutralisées.
 - Territoire : cartes des sites à liseré de couleur (comme les indicateurs GMAO), nom du site dans une étiquette, bouton « Ouvrir ↗ » bleu nuit à trait cyan (cyan en thème sombre), légère élévation au survol.
