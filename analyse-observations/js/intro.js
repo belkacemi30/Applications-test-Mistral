@@ -241,3 +241,32 @@ document.addEventListener("click", (e) => {
   const img = e.target.closest && e.target.closest(".contenu-guide figure.infographie img");
   if (img && img.src) window.open(img.src, "_blank", "noopener");
 });
+
+/* 3.16.0 — Sous-chapitres repliables dans tous les menus « Chapitres » (bouton ▾ / ▸ à droite du chapitre). */
+(function () {
+  "use strict";
+  function ajouterBascules() {
+    for (const li of document.querySelectorAll(".sommaire li.partie, nav.sommaire-page li.partie")) {
+      const sous = li.querySelector(":scope > ul.sous-parties");
+      if (!sous || li.querySelector(":scope > .bascule-sous")) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bascule-sous";
+      b.setAttribute("aria-expanded", "true");
+      b.setAttribute("aria-label", "Replier les sous-chapitres");
+      b.textContent = "▾";
+      b.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const replie = li.classList.toggle("replie");
+        b.textContent = replie ? "▸" : "▾";
+        b.setAttribute("aria-expanded", String(!replie));
+        b.setAttribute("aria-label", replie ? "Déplier les sous-chapitres" : "Replier les sous-chapitres");
+      });
+      li.insertBefore(b, sous);
+    }
+  }
+  let attente = 0;
+  new MutationObserver(() => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; ajouterBascules(); }); })
+    .observe(document.body, { childList: true, subtree: true });
+  ajouterBascules();
+})();

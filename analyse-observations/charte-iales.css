@@ -885,3 +885,49 @@ html body .num-sous { color: var(--texte-pale); }
 @media (min-width: 1101px) {
   html body .carte.document, html body .panneau.avec-sommaire { grid-template-columns: 290px minmax(0, 1fr); }
 }
+
+/* =====================================================================
+ * 3.16.0 — Sous-chapitres repliables, numéros en couleur ; chapitres de la vidéo
+ * ===================================================================== */
+html body .sommaire li.partie, html body nav.sommaire-page li.partie { position: relative; }
+html body .sommaire li.partie > a, html body nav.sommaire-page li.partie > a { padding-right: 30px; }
+html body .bascule-sous {
+  position: absolute; right: 2px; top: 5px; width: 24px; height: 24px; padding: 0; margin: 0;
+  border: 1px solid var(--bord) !important; border-radius: 6px; background: var(--carte) !important;
+  color: var(--texte-doux); font-size: 0.8rem; line-height: 1; cursor: pointer; box-shadow: none !important;
+}
+html body .bascule-sous:hover { color: var(--bleu); border-color: var(--bleu) !important; }
+html body .sommaire li.partie.replie > ul.sous-parties, html body nav.sommaire-page li.partie.replie > ul.sous-parties { display: none !important; }
+/* Numéro de sous-chapitre : étiquette à la couleur de son chapitre */
+html body .sommaire .num-sous, html body nav.sommaire-page .num-sous {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 20px; padding: 0 4px;
+  border: 2px solid currentColor; border-radius: 5px; font-size: 0.7rem; font-weight: 700; background: var(--carte);
+}
+html body :is(.sommaire, nav.sommaire-page) li.partie:nth-child(6n+1) .num-sous { color: var(--rouge); }
+html body :is(.sommaire, nav.sommaire-page) li.partie:nth-child(6n+2) .num-sous { color: var(--orange); }
+html body :is(.sommaire, nav.sommaire-page) li.partie:nth-child(6n+3) .num-sous { color: var(--bleu); }
+html body :is(.sommaire, nav.sommaire-page) li.partie:nth-child(6n+4) .num-sous { color: var(--sarcelle); }
+html body :is(.sommaire, nav.sommaire-page) li.partie:nth-child(6n+5) .num-sous { color: var(--violet); }
+html body :is(.sommaire, nav.sommaire-page) li.partie:nth-child(6n+6) .num-sous { color: var(--vert); }
+html body :is(.sommaire, nav.sommaire-page) ul.sous-parties a.actif .num-sous { color: #fff; background: var(--bleu); border-color: var(--bleu); }
+html body :is(.sommaire, nav.sommaire-page) ul.sous-parties { border-left-color: #C3CCD8; }
+
+/* Chapitres de la vidéo de sensibilisation */
+html body .chapitres-video { max-width: min(100%, calc((100vh - 190px) * 16 / 9)); margin: 4px auto 6px; text-align: left; }
+html body .chapitres-video-titre { margin: 0 0 8px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-doux); }
+html body .chapitres-video ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+html body .chapitres-video button.chapitre-video {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px;
+  background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; color: var(--texte); font-weight: 500; line-height: 1.25;
+}
+html body .chapitres-video button.chapitre-video:hover:not(:disabled) { border-color: var(--bleu); background: var(--primaire-trefond); }
+html body .chapitres-video button.chapitre-video.actif { border-color: var(--bleu); background: var(--primaire-trefond); color: var(--bleu); font-weight: 600; }
+html body .chapitres-video .num { flex: none; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 700; color: #fff; background: var(--bleu); }
+html body .chapitres-video li:nth-child(6n+1) .num { background: var(--rouge); }
+html body .chapitres-video li:nth-child(6n+2) .num { background: var(--orange); }
+html body .chapitres-video li:nth-child(6n+3) .num { background: var(--bleu); }
+html body .chapitres-video li:nth-child(6n+4) .num { background: var(--sarcelle); }
+html body .chapitres-video li:nth-child(6n+5) .num { background: var(--violet); }
+html body .chapitres-video li:nth-child(6n+6) .num { background: var(--vert); }
+html body .chapitre-video-titre { flex: 1; font-size: 0.86rem; }
+html body .chapitre-video-temps { flex: none; font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.76rem; color: var(--texte-doux); background: var(--ligne-paire); border-radius: 4px; padding: 1px 6px; }

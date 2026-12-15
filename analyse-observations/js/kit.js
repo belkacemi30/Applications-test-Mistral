@@ -2072,7 +2072,47 @@
       }
       video.hidden = !present;
       $("video-absente").hidden = present;
+      chapitresVideo(video, present);
     }
+  }
+
+  /* Chapitres de la vidéo : les séquences du plan (tableau « Début | Séquence | Contenu »),
+     en liste numérotée sous le lecteur ; un clic place la vidéo au début de la séquence. */
+  function chapitresVideo(video, present) {
+    const plan = $("transcription-video");
+    const lignes = [...plan.querySelectorAll("tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim()))
+      .filter((c) => /^\d+:\d{2}$/.test(c[0] || ""));
+    if (!lignes.length || document.getElementById("chapitres-video")) return;
+    const secondes = (s) => { const [m, x] = s.split(":").map(Number); return m * 60 + x; };
+    const ul = el("ul");
+    const liens = [];
+    lignes.forEach((c, i) => {
+      const a = el("button", { type: "button", classe: "chapitre-video", "aria-label": "Séquence " + (i + 1) + " : " + c[1] + ", à " + c[0] }, [
+        el("span", { classe: "num", "aria-hidden": "true", texte: String(i + 1) }),
+        el("span", { classe: "chapitre-video-titre", texte: c[1] }),
+        el("span", { classe: "chapitre-video-temps", texte: c[0] })
+      ]);
+      a.debut = secondes(c[0]);
+      a.disabled = !present;
+      a.addEventListener("click", () => { video.currentTime = a.debut; video.play().catch(() => {}); video.focus(); });
+      liens.push(a);
+      ul.appendChild(el("li", {}, [a]));
+    });
+    const nav = el("nav", { id: "chapitres-video", classe: "chapitres-video", "aria-label": "Chapitres de la vidéo" }, [
+      el("p", { classe: "chapitres-video-titre", texte: "Chapitres de la vidéo" + (present ? " — cliquez pour aller à la séquence" : "") }), ul
+    ]);
+    $("zone-video").appendChild(nav);
+    video.addEventListener("timeupdate", () => {
+      let actif = null;
+      for (const a of liens) if (video.currentTime >= a.debut) actif = a;
+      liens.forEach((a) => a.classList.toggle("actif", a === actif));
+    });
+    // Titres du plan détaillé : même présentation que les chapitres du guide.
+    [...plan.querySelectorAll("h2, h3")].forEach((h, i) => {
+      if (h.querySelector(".num")) return;
+      h.classList.add("titre-partie", "couleur-" + (i % 6));
+      h.prepend(el("span", { classe: "num", "aria-hidden": "true", texte: String(i + 1) }));
+    });
   }
 
   /* Impression : on ouvre la version mise en page du guide (couverture, sommaire, infographies,
