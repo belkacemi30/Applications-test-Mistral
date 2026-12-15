@@ -38,7 +38,7 @@ try {
   $s = $sh.CreateShortcut($Lnk)
   $s.TargetPath = $Demarrer
   $s.WorkingDirectory = $Kit
-  $s.Description = "Ouvrir lapplication « Analyse des observations » du Campus IAlès (poste du commissaire enquêteur, 100 % local)"
+  $s.Description = "Ouvrir l’application « Analyse des observations » du Campus IAlès (poste du commissaire enquêteur, 100 % local)"
   $ico = Join-Path $Kit "application\assets\iales.ico"
   $s.IconLocation = if (Test-Path -LiteralPath $ico) { "$ico,0" } else { "$env:SystemRoot\System32\shell32.dll,13" }
   $s.WindowStyle = 7

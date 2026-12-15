@@ -254,8 +254,8 @@
   {
    "source": "kit/raccourci-bureau.ps1",
    "cible": "application/kit/raccourci-bureau.ps1",
-   "sha256": "bb7540da94f232a6320c56433216c45ca165cbf79201fcb0c1d40856a48912ea",
-   "taille": 3216
+   "sha256": "f560431e420330ef584fc6d7f82b2b2b760cd2ea9b9e3b07026647b02719dfc2",
+   "taille": 3219
   },
   {
    "source": "kit/racine/arreter.bat",
