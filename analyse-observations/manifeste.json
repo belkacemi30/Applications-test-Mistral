@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.16.0",
+ "version": "3.16.1",
  "date": "2026-12-15",
- "nouveautes": "- **Mise à jour depuis l’application** (Windows) : onglet « Mise à jour », bouton « Installer la mise à jour maintenant ». Une fenêtre « Mise à jour du kit » montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un nouveau dossier (fichiers contrôlés par SHA-256, données copiées, IA intégrée déplacée), puis elle démarre toute seule et la page ouverte se recharge sur la nouvelle version. En cas d’échec, l’ancienne version, intacte, redémarre et la fenêtre garde le message d’erreur. La procédure à la main reste disponible.\n- **Icône de l’application sur le Bureau** : « Analyse des observations — IAlès », avec le logo IAlès, ouvre directement l’application d’un double-clic. Elle est créée au premier démarrage (une seule fois : supprimée, elle n’est pas recréée) et, après une mise à jour, ouvre automatiquement la nouvelle version. Bouton « Mettre l’icône de l’application sur le Bureau » dans Mise à jour › Réglages.\n- **Bandeau photo d’Alès** préservé en haut de toutes les pages (le Gardon, le vieux pont et la ville bien visibles), au-dessus de la bande bleu nuit qui reste fixée en haut ; photo plus présente sur l’écran de lancement.\n- **Vidéo de sensibilisation** à la taille de l’écran : pleine largeur, sans dépasser la hauteur de la fenêtre (grand écran comme téléphone).\n- **Menu « Chapitres » du Guide et de l’Installation** : même carte que sur les autres pages, sous-chapitres toujours affichés sous leur chapitre (Installation : dépannage 7.1 à 7.6, mise à jour 8.1 et 8.2) ; un clic sur un sous-chapitre amène exactement à son titre, même pendant le chargement des illustrations.\n- **Sous-chapitres repliables** dans tous les menus « Chapitres » (bouton ▾ / ▸), numéros de sous-chapitre à la couleur de leur chapitre.\n- **Chapitres de la vidéo de sensibilisation** sous le lecteur : 8 séquences numérotées avec leur minutage ; un clic place la vidéo au début de la séquence, la séquence en cours est surlignée.\n- **Plan détaillé de la vidéo** : bandeau dépliable bien visible ; ses parties (Séquences, Lien avec le kit…) numérotées comme les chapitres du guide.\n- **Cas vécu n° 1** (Questions juridiques) : ses huit parties sont numérotées C1.1 à C1.8, comme les sous-chapitres du guide, et figurent dans le menu « Chapitres » ; un clic ouvre le cas à la bonne partie.\n- Le bouton de mise à jour n’existe qu’à partir de cette version : pour passer d’une version antérieure à la 3.16.0, utilisez une dernière fois « autres-outils\\mettre-a-jour.bat ».",
+ "nouveautes": "- **Cas vécu n° 1** (Questions juridiques) : ses huit parties sont numérotées C1.1 à C1.8, comme les sous-chapitres du guide, et figurent dans le menu « Chapitres » ; un clic ouvre le cas à la bonne partie.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,13 +38,13 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "d66e890e62154098f461c22329013144e06eb8dc5572c0fd0cc3cf5064849103",
-   "taille": 37315
+   "sha256": "8d3241603bf842fce8e0b201af73e555a0e48a9ff35ecd78616e6ce784451ccf",
+   "taille": 37342
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "48db5ba7b36657849c691489598f13b3f4353726d4da2ebfb365aa9b172b2800",
+   "sha256": "7a7114000ed96c7932817575194f581a59d27c66b5fa2dab7d217da4b3d4d9ea",
    "taille": 7
   },
   {
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "48db5ba7b36657849c691489598f13b3f4353726d4da2ebfb365aa9b172b2800",
+   "sha256": "7a7114000ed96c7932817575194f581a59d27c66b5fa2dab7d217da4b3d4d9ea",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "d66e890e62154098f461c22329013144e06eb8dc5572c0fd0cc3cf5064849103",
-   "taille": 37315
+   "sha256": "8d3241603bf842fce8e0b201af73e555a0e48a9ff35ecd78616e6ce784451ccf",
+   "taille": 37342
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -188,7 +188,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "4441347c449accd5bed7cb37b3770e08e008d782e758c42d2945f01d66475c5c",
+   "sha256": "44dc528f1fab848b3d9d9e51c940abd5b83f892de58f9f9fc4b4ff5e6c7b6f06",
    "taille": 272
   },
   {
@@ -332,7 +332,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "67e0efc6009f1a85397cd8b9b129320b6a34b151bbc2cceec48f83ea638f54ee",
+   "sha256": "bedf41a321dd7e610087eacd7ec81292f112e64e5c3fc80147a25b9048e4bdd1",
    "taille": 488736
   },
   {
@@ -344,7 +344,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "427c9bd3ec68b694cf13bc4a3581084a6da3b1f6b95952cfda1a70123309e527",
+   "sha256": "4c369b9c76c78953d674be22e425a7945cdc8e60f20db732a3cff0fe74657d19",
    "taille": 519865
   },
   {
@@ -356,13 +356,13 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "0398f20ac83f08ab257385b869f8b912e9e67c4fd8921889a426f6ceab851944",
+   "sha256": "38a1e3b2e747ec8bb5fc0acd08b63fc0c9504b49c01cb6bdde43f3b545c64733",
    "taille": 542544
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "3cfdfbbf7f3d80df52ad7cab7ad858cbddf708a39d4f2868fa5ba872654e821f",
+   "sha256": "4768b6c917a63f71fe4bf7382e1d27b89786e13025e379e6678d19759b87bd25",
    "taille": 38293
   },
   {
@@ -416,7 +416,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "49995049810b36c54c4bc206fe2b97d2603b102bdcdf8f2663da7f3bd5bca1a4",
+   "sha256": "f3a0a9b57078152b7d7acf600a6b19b440a4c736477e204a44a02e2efa1bcc32",
    "taille": 490920
   },
   {
