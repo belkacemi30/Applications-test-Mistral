@@ -73,3 +73,17 @@
   try { vue = sessionStorage.getItem(CLE) === "1"; } catch (e) { /* navigation privée */ }
   if (!vue && (!location.hash || location.hash === "#accueil")) montrer();
 })();
+
+/* Guides : sur grand écran, le sommaire (colonne de gauche) est déplié. */
+(function () {
+  const ouvrir = () => {
+    if (innerWidth <= 1100) return;
+    for (const d of document.querySelectorAll(".carte.document > .sommaire details:not([data-vu])")) {
+      d.open = true;
+      d.setAttribute("data-vu", "1");
+    }
+  };
+  const obs = new MutationObserver(ouvrir);
+  for (const n of document.querySelectorAll(".carte.document > .sommaire")) obs.observe(n, { childList: true, subtree: true });
+  ouvrir();
+})();

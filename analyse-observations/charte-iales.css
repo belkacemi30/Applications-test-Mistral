@@ -286,9 +286,73 @@ html body .intro button.intro-secondaire:hover { background: rgba(255, 255, 255,
  * Grands écrans : le contenu occupe toute la largeur, comme GMAO
  * ===================================================================== */
 html body .mise-en-page main { max-width: none; margin: 0; padding: 20px clamp(18px, 2vw, 36px) 48px; }
-html body .contenu-guide, html body .rapport, html body #transcription-video { max-width: 1100px; }
 
 /* Vidéo de sensibilisation centrée */
 html body #zone-video { text-align: center; }
 html body #zone-video video { display: block; margin: 0 auto 12px; }
 html body #zone-video > *:not(video) { text-align: left; }
+
+/* =====================================================================
+ * 3.15.0 — Couleurs chaudes de GMAO Pilot 2 (orange, sarcelle, or, rouge)
+ * ===================================================================== */
+:root { --orange: #E8891C; --sarcelle: #0F8B8D; --vert: #1F9D6B; --rouge: #D64545; --bleu: #2F6FDB; --violet: #8B6FE8; }
+/* « Gris » : gris neutre doux, sans dominante bleue */
+:root[data-theme="gris"] {
+  --fond: #E6E8EC; --carte: #F6F7F9; --champ: #FBFBFC; --texte: #1B2533; --texte-doux: #5B6574; --texte-pale: #8A93A1;
+  --bord: #D5D9E0; --primaire: #2F6FDB; --primaire-fonce: #0B1424; --primaire-trefond: #E3EBFA; --sur-primaire: #fff;
+  --accent: #0F8B8D; --accent-fond: #E0F0F0; --accent-bord: #A8D8D9;
+  --alerte-fond: #FBF0E0; --alerte-bord: #EBC089; --alerte-texte: #7A4300;
+  --danger: #D64545; --danger-fond: #F8E6E6; --danger-bord: #EBB2B2; --danger-texte: #9B2C2C;
+  --ligne-paire: #EEF0F3; --entete-tableau: #EEF0F3; --texte-entete-tableau: #5B6574;
+  --ombre: 0 1px 2px rgba(16, 24, 40, 0.07), 0 1px 3px rgba(16, 24, 40, 0.09); --actif-fond: rgba(0, 229, 255, 0.14);
+}
+/* Liseré coloré sous le bandeau, comme GMAO */
+html body .entete { border-bottom: none; box-shadow: inset 0 -3px 0 0 transparent; }
+html body .entete::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--cyan) 0%, var(--bleu) 30%, var(--sarcelle) 55%, var(--orange) 80%, var(--or) 100%);
+}
+/* Cartes de l’accueil : liseré de couleur différent, comme les indicateurs GMAO */
+html body .carte-enquete { border-top: 3px solid var(--bleu); }
+html body .carte-rapide { border-top: 3px solid var(--sarcelle); }
+html body .carte-conseil { border-top: 3px solid var(--or); }
+html body [aria-labelledby="titre-echeances"].carte { border-top: 3px solid var(--orange); }
+html body [aria-labelledby="titre-outils"].carte { border-top: 3px solid var(--nuit-2); }
+html body [aria-labelledby="titre-nouveautes"].carte { border-top: 3px solid var(--vert); }
+html body [aria-labelledby="titre-ia-locale"].carte { border-top: 3px solid var(--violet); }
+:root[data-theme="sombre"] body [aria-labelledby="titre-outils"].carte { border-top-color: var(--cyan); }
+/* Titres des cartes : petite barre orange devant, comme les rubriques GMAO */
+html body main .carte > h2:first-child, html body main .carte-entete > h2 { display: flex; align-items: center; gap: 9px; }
+html body main .carte > h2:first-child::before, html body main .carte-entete > h2::before {
+  content: ""; flex: none; width: 4px; height: 1em; border-radius: 2px; background: var(--orange);
+}
+/* Jauges d’avancement : sarcelle (fait), orange (en cours) */
+html body .jauge { background: var(--ligne-paire); }
+html body .jauge-remplie { background: var(--orange); }
+html body .avancement li.fait .jauge-remplie { background: var(--sarcelle); }
+html body .numero-etape.fait, html body .avancement li.fait .numero-etape { background: var(--sarcelle); border-color: var(--sarcelle); }
+/* Accès rapides : icônes colorées */
+html body .carte-rapide .carte-usage:nth-child(1) .icone { color: var(--bleu); }
+html body .carte-rapide .carte-usage:nth-child(2) .icone { color: var(--orange); }
+html body .carte-rapide .carte-usage:nth-child(3) .icone { color: var(--sarcelle); }
+html body .carte-rapide .carte-usage:nth-child(4) .icone { color: var(--violet); }
+/* Pastilles de l’en-tête : point vert « actif », comme GMAO */
+
+/* =====================================================================
+ * Guides (usage, installation) : sommaire fixe à gauche + texte en pleine largeur
+ * ===================================================================== */
+html body .carte.document { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+html body .carte.document > .carte-entete { grid-column: 1 / -1; }
+html body .carte.document > .sommaire { grid-column: 1; position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto; margin: 0; padding: 12px; border: 1px solid var(--bord); border-radius: 6px; background: var(--ligne-paire); font-size: 0.86rem; }
+html body .carte.document > .sommaire summary { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; color: var(--texte-pale); cursor: pointer; }
+html body .carte.document > .sommaire ul { columns: auto; margin: 8px 0 0; padding-left: 0; list-style: none; }
+html body .carte.document > .sommaire li { margin: 0 0 4px; }
+html body .carte.document > .sommaire a { color: var(--texte); text-decoration: none; display: block; padding: 3px 6px; border-radius: 4px; }
+html body .carte.document > .sommaire a:hover { background: var(--actif-fond); }
+html body .carte.document > .contenu-guide { grid-column: 2; min-width: 0; max-width: none; }
+html body .contenu-guide img, html body .contenu-guide svg, html body .contenu-guide figure, html body .contenu-guide .schema { max-width: min(100%, 1100px); height: auto; margin-left: auto; margin-right: auto; }
+html body .contenu-guide > svg, html body .contenu-guide > img { display: block; }
+@media (max-width: 1100px) {
+  html body .carte.document { display: block; }
+  html body .carte.document > .sommaire { position: static; max-height: none; margin-bottom: 14px; }
+}
