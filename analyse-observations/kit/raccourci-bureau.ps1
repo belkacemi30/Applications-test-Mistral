@@ -1,5 +1,5 @@
 ﻿<#
-  Campus IAlès — Raccourci « Kit Campus IAlès » sur le Bureau (Windows).
+  Campus IAlès — Raccourci « Analyse des observations — IAlès » sur le Bureau (Windows).
   Le raccourci lance demarrer.bat du kit qui contient ce script.
     -Etat      : indique seulement si le raccourci existe et vers quel kit il pointe (JSON).
     -Auto      : appelé au démarrage du kit. Crée le raccourci la première fois (une seule fois : si vous le
@@ -13,7 +13,7 @@ $ErrorActionPreference = "Stop"
 if (-not $Kit) { $Kit = Join-Path $PSScriptRoot "..\.." }
 $Kit = [IO.Path]::GetFullPath($Kit).TrimEnd('\')
 $Demarrer = Join-Path $Kit "demarrer.bat"
-$Nom = "Kit Campus IAlès.lnk"
+$Nom = "Analyse des observations — IAlès.lnk"
 $Drapeau = Join-Path $Kit "donnees\raccourci-bureau.txt"
 
 function Sortie($o) { [Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output (ConvertTo-Json -InputObject $o -Compress) }
@@ -38,7 +38,7 @@ try {
   $s = $sh.CreateShortcut($Lnk)
   $s.TargetPath = $Demarrer
   $s.WorkingDirectory = $Kit
-  $s.Description = "Démarrer le kit Campus IAlès « Analyse des observations »"
+  $s.Description = "Ouvrir lapplication « Analyse des observations » du Campus IAlès (poste du commissaire enquêteur, 100 % local)"
   $ico = Join-Path $Kit "application\assets\iales.ico"
   $s.IconLocation = if (Test-Path -LiteralPath $ico) { "$ico,0" } else { "$env:SystemRoot\System32\shell32.dll,13" }
   $s.WindowStyle = 7

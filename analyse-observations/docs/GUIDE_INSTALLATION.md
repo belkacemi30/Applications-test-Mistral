@@ -43,7 +43,7 @@ Il vous faut seulement :
    - Si Windows affiche « Windows a protégé votre ordinateur » : *Informations complémentaires* → *Exécuter quand même*.
    - Si le pare-feu Windows pose une question pour « ollama » ou « node » : vous pouvez **refuser** ; le kit ne communique qu’avec votre propre ordinateur.
 4. Une fenêtre noire s’ouvre : l’IA locale démarre (10 à 20 secondes), le diagnostic de votre ordinateur s’affiche, puis **le navigateur s’ouvre tout seul** sur l’application (`http://localhost:3030`).
-   - Au premier démarrage, le kit place sur votre **Bureau** un raccourci **« Kit Campus IAlès »** (icône IAlès) : les fois suivantes, **double-cliquez simplement sur ce raccourci**, sans ouvrir le dossier du kit. Si vous le supprimez, il n’est pas recréé ; le bouton *Mise à jour › Réglages › Créer le raccourci sur le Bureau* le remet en place.
+   - Au premier démarrage, le kit place sur votre **Bureau** l’icône de l’application **« Analyse des observations — IAlès »** (logo IAlès) : les fois suivantes, **double-cliquez simplement sur cette icône** pour ouvrir l’application, sans passer par le dossier du kit ni par `demarrer.bat`. Si vous la supprimez, elle n’est pas recréée ; le bouton *Mise à jour › Réglages › Mettre l’icône de l’application sur le Bureau* la remet en place.
 5. **Laissez la fenêtre noire ouverte** pendant votre travail. Pour arrêter : bouton **Arrêter le kit** de l’onglet Accueil (ou fermez la fenêtre, puis double-cliquez sur `arreter.bat`) ; la mémoire utilisée par l’IA est libérée.
 
 > N’ouvrez pas directement le fichier `index.html` : le navigateur bloquerait l’accès à l’IA locale et l’enregistrement de vos données. **Double-cliquez sur `demarrer.bat`, puis laissez le navigateur s’ouvrir.**
@@ -116,7 +116,7 @@ Sous Windows, avec Internet, à partir de la version 3.16.0 :
 
 1. Onglet **Mise à jour** : cliquez sur **Vérifier maintenant**, puis, si une nouvelle version est annoncée, sur **⬇ Installer la mise à jour maintenant** et confirmez.
 2. Une fenêtre **« Mise à jour du kit »** s’ouvre et montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un **nouveau dossier** `kit-campus-iales-v<version>` (comme ci-dessous), puis **elle démarre toute seule**. Ne fermez pas l’onglet de l’application : **il se recharge sur la nouvelle version** (comptez quelques minutes).
-3. Le raccourci **« Kit Campus IAlès »** du Bureau lance désormais la nouvelle version.
+3. L’icône **« Analyse des observations — IAlès »** du Bureau ouvre désormais la nouvelle version.
 4. En cas de problème (pas d’Internet, disque plein…), **rien n’est modifié** : l’ancienne version redémarre et la fenêtre de mise à jour garde le message d’erreur jusqu’à ce que vous la fermiez.
 
 ### Installer une mise à jour à la main

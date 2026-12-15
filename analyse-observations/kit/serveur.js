@@ -20,7 +20,7 @@
  *                                         installé sur le poste (mode sans interface, tout script refusé)
  *   POST /api/arreter                  → arrêt du kit depuis l’application (serveur + IA intégrée au kit)
  *   POST /api/maj/installer            → lance la mise à jour du kit dans une fenêtre visible (Windows)
- *   GET  /api/raccourci | POST         → état / création du raccourci « Kit Campus IAlès » sur le Bureau (Windows)
+ *   GET  /api/raccourci | POST         → état / création du raccourci « Analyse des observations — IAlès » sur le Bureau (Windows)
  *   GET  /api/transcription            → état de la transcription locale (Whisper intégré au kit)
  *   POST /api/transcription/installer  → installation de Whisper dans outils-integres (Windows)
  *   POST /api/transcription/demarrer   → démarrage de Whisper intégré (127.0.0.1:8910)

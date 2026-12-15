@@ -3948,10 +3948,10 @@ html body details.plan-video > #transcription-video { padding: 6px 18px 14px; }
         <h2 id="titre-maj-reglages">Réglages</h2>
         <div class="raccourci-bureau" id="raccourci-bureau">
           <div>
-            <strong>Raccourci « Kit Campus IAlès » sur le Bureau</strong>
-            <p class="aide" id="raccourci-etat">Un double-clic sur ce raccourci lance le kit, sans ouvrir son dossier.</p>
+            <strong>Icône de l’application sur le Bureau</strong>
+            <p class="aide" id="raccourci-etat">Une icône « Analyse des observations — IAlès », avec le logo IAlès, ouvre directement l’application d’un double-clic, sans passer par le dossier du kit.</p>
           </div>
-          <button type="button" id="btn-raccourci">Créer le raccourci sur le Bureau</button>
+          <button type="button" id="btn-raccourci">Mettre l’icône de l’application sur le Bureau</button>
         </div>
         <label class="case"><input type="checkbox" id="maj-auto" checked> Vérifier automatiquement une fois par jour au démarrage</label>
         <p class="aide">La vérification ne transmet aucune donnée : elle lit seulement le fichier public <code>manifeste.json</code> du site du Campus IAlès. Si le poste n’a pas Internet, faites la mise à jour depuis un autre poste avec le paquet « application » fourni par le référent.</p>
@@ -15582,7 +15582,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         return;
       }
       if (Date.now() - debut > 30 * 60000) {
-        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis lancez le kit par le raccourci du Bureau ou demarrer.bat dans le nouveau dossier.", "encadre-alerte");
+        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis ouvrez l’application par son icône « Analyse des observations — IAlès » du Bureau.", "encadre-alerte");
         return;
       }
       if (arrete) suiviMaj("⏳ Installation en cours (le kit est arrêté pendant l’opération). Suivez l’avancement dans la fenêtre « Mise à jour du kit ».");
@@ -15591,7 +15591,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     setTimeout(attendre, 3000);
   });
 
-  /* Raccourci « Kit Campus IAlès » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
+  /* Raccourci « Analyse des observations — IAlès » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
   async function etatRaccourci() {
     const zone = $("raccourci-bureau");
     if (!kit.actif || !kit.info || kit.info.plateforme !== "win32") { zone.hidden = true; return; }
@@ -15600,11 +15600,11 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const e = await (await fetch("api/raccourci", { cache: "no-store" })).json();
       if (e.possible === false) { zone.hidden = true; return; }
       $("raccourci-etat").textContent = e.existe && e.a_jour
-        ? "✓ Présent sur le Bureau : un double-clic sur « Kit Campus IAlès » lance ce kit."
+        ? "✓ L’icône « Analyse des observations — IAlès » est sur votre Bureau : un double-clic ouvre directement l’application."
         : e.existe
-          ? "Le raccourci du Bureau lance une autre version du kit. Cliquez pour qu’il lance celle-ci."
-          : "Un double-clic sur ce raccourci lancera le kit, sans ouvrir son dossier.";
-      $("btn-raccourci").textContent = e.existe ? (e.a_jour ? "Recréer le raccourci" : "Mettre le raccourci à jour") : "Créer le raccourci sur le Bureau";
+          ? "L’icône du Bureau ouvre une autre version de l’application. Cliquez pour qu’elle ouvre celle-ci."
+          : "Pas encore d’icône sur le Bureau : cliquez pour l’y mettre ; un double-clic ouvrira ensuite directement l’application.";
+      $("btn-raccourci").textContent = e.existe ? (e.a_jour ? "Recréer l’icône du Bureau" : "Mettre l’icône du Bureau à jour") : "Mettre l’icône de l’application sur le Bureau";
     } catch (err) {
       $("raccourci-etat").textContent = "État du raccourci illisible.";
     }
@@ -15616,7 +15616,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const r = await fetch("api/raccourci", { method: "POST", headers: { "X-Kit": "1" } });
       const e = await r.json();
       if (!r.ok || !e.ok) throw new Error(e.message || e.erreur || "réponse " + r.status);
-      toast("Raccourci « Kit Campus IAlès » " + (e.message === "raccourci mis à jour" ? "mis à jour" : "créé") + " sur le Bureau.");
+      toast("Icône « Analyse des observations — IAlès » " + (e.message === "raccourci mis à jour" ? "mise à jour" : "ajoutée") + " sur le Bureau : un double-clic ouvre l’application.");
       journal("Raccourci du Bureau : " + e.message);
     } catch (err) {
       toast("Raccourci impossible : " + err.message);

@@ -285,7 +285,7 @@ $racc = Join-Path $Nouveau "application\kit\raccourci-bureau.ps1"
 if (Test-Path -LiteralPath $racc) {
   try {
     $r = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $racc -Auto -Kit $Nouveau | Select-Object -Last 1 | ConvertFrom-Json
-    if ($r.existe) { Write-Host "  Le raccourci « Kit Campus IAlès » du Bureau lance désormais la nouvelle version." }
+    if ($r.existe) { Write-Host "  Le raccourci « Analyse des observations — IAlès » du Bureau lance désormais la nouvelle version." }
   } catch { }
 }
 if ($DepuisApplication) {

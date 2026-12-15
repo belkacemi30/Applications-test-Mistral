@@ -122,7 +122,7 @@ try {
   & (Join-Path $PSScriptRoot "diagnostic.ps1") -Sortie (Join-Path $Donnees "diagnostic.json") -OllamaUrl $UrlDiag -Integre:$Integre
 } catch { Write-Host "Diagnostic impossible : $($_.Exception.Message)" -ForegroundColor Yellow }
 
-# Raccourci « Kit Campus IAlès » sur le Bureau : créé au premier démarrage, remis à jour après une mise à jour.
+# Raccourci « Analyse des observations — IAlès » sur le Bureau : créé au premier démarrage, remis à jour après une mise à jour.
 if (-not $SansNavigateur -or $env:KIT_RACCOURCI -eq "1") {
   try { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "raccourci-bureau.ps1") -Auto | Out-Null } catch { }
 }
