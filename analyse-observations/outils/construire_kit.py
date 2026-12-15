@@ -27,7 +27,7 @@ SORTIE = Path(sys.argv[sys.argv.index("--sortie") + 1]) if "--sortie" in sys.arg
 NOM = f"kit-campus-iales-v{VERSION}-application"  # paquet léger : application seule (mise à jour)
 
 # Fichiers et dossiers de l'application livrés dans application/
-APPLICATION = ["index.html", "styles.css", "styles-kit.css", "app.js", "VERSION", "CHANGELOG.md", "assets", "js", "registre", "exemples", "kit", "docs"]
+APPLICATION = ["index.html", "styles.css", "styles-kit.css", "charte-iales.css", "app.js", "VERSION", "CHANGELOG.md", "assets", "js", "registre", "exemples", "kit", "docs"]
 # kit/racine est inclus dans application/ : la mise à jour (3.5.0+) y prend les fichiers de la racine du nouveau dossier.
 EXCLUS = {"docs/PROMPT_KIT_COMPLETE.md"}
 GUIDES = ["GUIDE_INSTALLATION", "GUIDE_USAGE_ANONYMISATION", "GRILLE_MODELES", "RAPPORT_ANONYMISATION"]

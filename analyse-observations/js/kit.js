@@ -2476,6 +2476,31 @@
 
   window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, estLocal: () => kit.actif };
 
+  /* Menu ☰ (téléphone et tablette en portrait) : la barre latérale s’ouvre par-dessus le contenu. */
+  (() => {
+    const b = $("btn-menu");
+    if (!b) return;
+    const ouvrir = (oui) => {
+      document.documentElement.classList.toggle("menu-ouvert", oui);
+      b.setAttribute("aria-expanded", String(oui));
+      b.setAttribute("aria-label", oui ? "Fermer le menu" : "Ouvrir le menu");
+      b.textContent = oui ? "✕" : "☰";
+    };
+    b.addEventListener("click", () => ouvrir(!document.documentElement.classList.contains("menu-ouvert")));
+    $("liste-onglets").addEventListener("click", (e) => {
+      if (e.target.closest("[role=tab]")) ouvrir(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (document.documentElement.classList.contains("menu-ouvert") && !e.target.closest(".onglets, #btn-menu")) ouvrir(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.documentElement.classList.contains("menu-ouvert")) {
+        ouvrir(false);
+        b.focus();
+      }
+    });
+  })();
+
   (async () => {
     await detecterKit();
     $("bandeau-vitrine").hidden = kit.actif;

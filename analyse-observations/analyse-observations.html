@@ -1833,6 +1833,247 @@ html.page-accueil .alerte-synchro:not([hidden]) { margin-top: -78px; position: r
 html.page-accueil .alerte-synchro:not([hidden]) + .accueil-haut { margin-top: 0; }
 
 </style>
+  <style>
+/* =====================================================================
+ * Charte graphique commune des applications Campus IAlès (3.15.0)
+ * Reprise de GMAO Pilot 2 : bandeau bleu nuit, fond gris clair, cartes
+ * blanches, barre latérale claire, accent cyan. Chargée en dernier :
+ * elle ne fait que redéfinir couleurs, formes et mise en page.
+ * ===================================================================== */
+:root,
+:root[data-theme="clair"] {
+  --nuit: #04060C;
+  --nuit-2: #0B1424;
+  --nuit-3: #14233D;
+  --cyan: #00E5FF;
+  --or: #F5B700;
+  --fond: #EEF1F5;
+  --carte: #ffffff;
+  --champ: #ffffff;
+  --texte: #1B2533;
+  --texte-doux: #6B7686;
+  --texte-pale: #9AA4B2;
+  --bord: #E3E7ED;
+  --primaire: #2F6FDB;
+  --primaire-fonce: #0B1424;
+  --primaire-trefond: #EAF1FD;
+  --sur-primaire: #ffffff;
+  --accent: #0F8B8D;
+  --accent-fond: #E5F4F4;
+  --accent-bord: #A8D8D9;
+  --alerte-fond: #FFF5E8;
+  --alerte-bord: #F2C48A;
+  --alerte-texte: #8A4B00;
+  --danger: #D64545;
+  --danger-fond: #FCEDED;
+  --danger-bord: #F1B5B5;
+  --danger-texte: #9B2C2C;
+  --succes: #1F9D6B;
+  --ligne-paire: #F7F9FB;
+  --entete-tableau: #F5F7FA;
+  --texte-entete-tableau: #6B7686;
+  --ombre: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --rayon: 8px;
+  --actif-fond: rgba(0, 229, 255, 0.12);
+}
+:root[data-theme="sombre"] {
+  --fond: #0B1424;
+  --carte: #14233D;
+  --champ: #0F1B30;
+  --texte: #E6ECF4;
+  --texte-doux: #9AA4B2;
+  --texte-pale: #7D8899;
+  --bord: #22324F;
+  --primaire: #8FB3EE;
+  --primaire-fonce: #DCE8FB;
+  --primaire-trefond: #17294A;
+  --sur-primaire: #04060C;
+  --accent: #3FC6C8;
+  --accent-fond: #0F3036;
+  --accent-bord: #1F5A5E;
+  --ligne-paire: #112038;
+  --entete-tableau: #0F1B30;
+  --texte-entete-tableau: #9AA4B2;
+  --ombre: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --actif-fond: rgba(0, 229, 255, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --fond: #0B1424; --carte: #14233D; --champ: #0F1B30; --texte: #E6ECF4; --texte-doux: #9AA4B2; --texte-pale: #7D8899;
+    --bord: #22324F; --primaire: #8FB3EE; --primaire-fonce: #DCE8FB; --primaire-trefond: #17294A; --sur-primaire: #04060C;
+    --accent: #3FC6C8; --accent-fond: #0F3036; --accent-bord: #1F5A5E; --ligne-paire: #112038;
+    --entete-tableau: #0F1B30; --texte-entete-tableau: #9AA4B2; --ombre: 0 1px 3px rgba(0, 0, 0, 0.45); --actif-fond: rgba(0, 229, 255, 0.14);
+  }
+}
+
+/* ---------- Typographie ---------- */
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-size: 15.5px; line-height: 1.55; }
+h1, h2, h3, .entete h1, .bandeau-iales-titre, .groupe-onglets, .sur-titre-carte, .titre-discret {
+  font-family: Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 0.2px;
+}
+h2 { font-weight: 600; }
+
+/* ---------- En-tête : bande bleu nuit compacte, comme GMAO Pilot 2 ---------- */
+html body .entete {
+  display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
+  min-height: 64px; padding: 8px 18px;
+  background:
+    radial-gradient(circle at 85% -40%, rgba(0, 229, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 30% 160%, rgba(0, 229, 255, 0.18), transparent 45%),
+    var(--nuit);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+  position: sticky; top: 0; z-index: 40;
+}
+html body .bandeau-iales { margin: 0; padding: 0; flex: none; max-width: none; }
+html body .bandeau-iales-interieur { gap: 12px; flex-wrap: nowrap; }
+html body .bandeau-iales-texte, html body .credit-photo { display: none; }
+html body .logo-iales { height: 46px; width: auto; padding: 5px 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
+html body .entete .entete-interieur {
+  flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  max-width: none; margin: 0; padding: 0; border-top: none; flex-wrap: nowrap; min-width: 0;
+}
+html body .entete .entete-texte { min-width: 0; }
+html body .entete .sur-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8FB3EE; }
+html body .entete h1 { margin: 0; font-size: 1.2rem; font-weight: 600; color: #fff; white-space: nowrap; }
+html body .entete .sous-titre { margin: 0; font-size: 0.8rem; color: #C9D6E8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .entete-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+html body .entete .badge {
+  font-size: 0.74rem; padding: 5px 10px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #D6E2F0;
+}
+html body button.bouton-entete, html body button.bouton-theme {
+  padding: 7px 12px; font-size: 0.82rem; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff;
+}
+html body button.bouton-entete:hover:not(:disabled), html body button.bouton-theme:hover { background: rgba(255, 255, 255, 0.14); }
+html body #btn-parametres { background: var(--cyan); border-color: var(--cyan); color: var(--nuit); }
+html body #btn-parametres:hover:not(:disabled) { background: #6FF1FF; }
+.bouton-menu { display: none; }
+
+/* ---------- Mise en page : barre latérale blanche pleine hauteur + contenu ---------- */
+html body .mise-en-page {
+  max-width: none; margin: 0; padding: 0; gap: 0;
+  grid-template-columns: var(--largeur-nav, 232px) minmax(0, 1fr);
+  min-height: calc(100vh - 64px);
+}
+html body .mise-en-page main { max-width: 1180px; width: 100%; margin: 0 auto; padding: 20px 26px 48px; }
+html.page-accueil body .mise-en-page main { padding-top: 20px; }
+html body .onglets {
+  background: var(--carte); border-right: 1px solid var(--bord);
+  position: sticky; top: 64px; align-self: start;
+  height: calc(100vh - 64px); max-height: none; overflow-y: auto;
+  padding: 10px 8px 20px;
+}
+html body .groupe-onglets { margin: 14px 10px 4px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--texte-pale); }
+html body .onglets [role="tab"] {
+  border: none; border-radius: 6px; padding: 8px 10px; gap: 10px;
+  font-size: 0.9rem; font-weight: 500; color: var(--texte); background: none; box-shadow: none;
+}
+html body .onglets [role="tab"] small { font-size: 0.74rem; color: var(--texte-doux); }
+html body .onglets [role="tab"]:hover:not(:disabled) { background: var(--ligne-paire); }
+html body .onglets [role="tab"][aria-selected="true"] {
+  background: var(--actif-fond); color: var(--primaire-fonce); font-weight: 600;
+  border: none; box-shadow: inset 3px 0 0 var(--cyan);
+}
+html body .onglets [role="tab"][aria-selected="true"]::before { display: none; }
+html body .numero-etape { width: 22px; height: 22px; font-size: 0.74rem; }
+html body .onglets [aria-selected="true"] .numero-etape { background: var(--nuit-2); border-color: var(--nuit-2); color: #fff; }
+:root[data-theme="sombre"] body .onglets [aria-selected="true"] .numero-etape { background: var(--cyan); border-color: var(--cyan); color: var(--nuit); }
+html body .numero-etape.fait { background: var(--succes); border-color: var(--succes); color: #fff; }
+
+/* ---------- Cartes ---------- */
+html body .carte { border-radius: var(--rayon); border: 1px solid var(--bord); box-shadow: var(--ombre); padding: 20px 22px; margin-bottom: 18px; }
+html body .carte-enquete { border-top: 3px solid var(--primaire); box-shadow: var(--ombre); }
+html body .carte-rapide { border-top: 3px solid var(--accent); }
+html body .carte-conseil { border-top: 3px solid var(--or); }
+html body .carte h2 { font-size: 1.15rem; }
+html.page-accueil body .accueil-haut,
+html.page-accueil body .alerte-synchro:not([hidden]) { margin-top: 0; }
+html body .carte-rapide .carte-usage { background: var(--ligne-paire); border: 1px solid var(--bord); border-radius: 6px; }
+html body .carte-rapide .carte-usage:hover:not(:disabled) { border-color: var(--primaire); background: var(--primaire-trefond); }
+
+/* ---------- Boutons ---------- */
+html body button { border-radius: 6px; font-weight: 600; font-size: 0.9rem; padding: 9px 15px; border: 1px solid #D6DCE4; background: var(--carte); color: var(--texte); }
+:root[data-theme="sombre"] body button { border-color: var(--bord); }
+html body button:hover:not(:disabled) { background: var(--ligne-paire); }
+html body button.principal { background: var(--nuit-2); border-color: var(--nuit-2); color: #fff; box-shadow: inset 0 -2px 0 var(--cyan); }
+html body button.principal:hover:not(:disabled) { background: var(--nuit-3); }
+:root[data-theme="sombre"] body button.principal { background: var(--cyan); border-color: var(--cyan); color: var(--nuit); box-shadow: none; }
+html body button.doux { color: var(--texte-doux); }
+html body button.danger { border-color: var(--danger); color: var(--danger); background: var(--carte); }
+html body button.danger:hover:not(:disabled) { background: var(--danger-fond); }
+html body button.petit { padding: 6px 11px; font-size: 0.82rem; }
+html body button:focus-visible { outline: 3px solid rgba(0, 229, 255, 0.55); outline-offset: 2px; }
+
+/* ---------- Champs ---------- */
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html body select, html body textarea { border-radius: 6px; border-color: #D6DCE4; }
+:root[data-theme="sombre"] body input:not([type="checkbox"]):not([type="radio"]), :root[data-theme="sombre"] body select, :root[data-theme="sombre"] body textarea { border-color: var(--bord); }
+html body input:focus, html body select:focus, html body textarea:focus { outline: none; border-color: var(--primaire); box-shadow: 0 0 0 3px rgba(47, 111, 219, 0.18); }
+
+/* ---------- Tableaux : en-tête clair en petites capitales ---------- */
+html body table th, html body thead th {
+  background: var(--entete-tableau); color: var(--texte-entete-tableau);
+  font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;
+  border-bottom: 1px solid var(--bord);
+}
+
+/* ---------- Badges et pastilles ---------- */
+html body .badge { border-radius: 10px; font-weight: 600; }
+html body .pastille-maj { background: var(--danger); color: #fff; border-radius: 9px; }
+
+/* =====================================================================
+ * Téléphone et tablette en portrait : menu repliable derrière ☰
+ * ===================================================================== */
+@media (max-width: 1180px) {
+  html body .entete-actions .badge { display: none; }
+}
+@media (max-width: 980px) {
+  html body .entete { gap: 10px; padding: 8px 12px; }
+  .bouton-menu {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; padding: 0; font-size: 1.3rem; line-height: 1;
+    border-radius: 6px; background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; color: #fff !important;
+  }
+  html body .logo-iales { height: 38px; padding: 4px 8px; }
+  html body .entete .sous-titre, html body .entete .sur-titre, html body .entete-actions .badge { display: none; }
+  html body .entete h1 { font-size: 1.02rem; white-space: normal; line-height: 1.2; }
+  html body .mise-en-page { display: block; }
+  html body .mise-en-page main { padding: 16px 14px 40px; }
+  html body .onglets {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: min(300px, 86vw); height: 100vh;
+    padding: 14px 10px 24px; box-shadow: 4px 0 24px rgba(4, 6, 12, 0.35);
+    transform: translateX(-105%); transition: transform 0.22s ease; visibility: hidden;
+  }
+  html.menu-ouvert body .onglets { transform: none; visibility: visible; }
+  html body .onglets-interieur { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+  html body .groupe-onglets { display: block; }
+  html body .onglets [role="tab"] { width: 100%; border: none; background: none; padding: 10px 10px; }
+  html body .onglets [role="tab"] small { display: block; }
+  html.menu-ouvert body::after {
+    content: ""; position: fixed; inset: 0; z-index: 55; background: rgba(4, 6, 12, 0.45);
+  }
+  html body .accueil-haut { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  html body .entete { flex-wrap: wrap; row-gap: 6px; }
+  html body .entete .entete-interieur { flex-wrap: wrap; row-gap: 6px; }
+  html body .entete .entete-texte { flex: 1 1 140px; }
+  html body .entete-actions { gap: 6px; flex: 1 1 100%; justify-content: flex-end; }
+  html body .logo-iales { height: 34px; }
+  html body button.bouton-theme, html body #btn-parametres { padding: 0 10px; height: 34px; font-size: 0.78rem; }
+  html body .carte { padding: 16px 14px; }
+  html body .carte-entete { flex-wrap: wrap; gap: 8px; }
+  html body .tableau, html body table { display: block; overflow-x: auto; }
+  body { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { html body .onglets { transition: none; } }
+@media print {
+  html body .entete { position: static; background: none; border: none; }
+  html body .onglets, .bouton-menu { display: none !important; }
+  html body .mise-en-page { display: block; }
+}
+
+</style>
   <script>
 "use strict";
 /* =========================================================================
@@ -1904,6 +2145,7 @@ html.page-accueil .alerte-synchro:not([hidden]) + .accueil-haut { margin-top: 0;
   </div>
 
   <header class="entete">
+    <button type="button" class="bouton-menu" id="btn-menu" aria-controls="liste-onglets" aria-expanded="false" aria-label="Ouvrir le menu">☰</button>
     <div class="bandeau-iales" role="banner">
       <div class="bandeau-iales-interieur">
         <img class="logo-iales" src="assets/logo-iales.png" alt="Logo IAlès — Campus IA, Université populaire" width="220" height="70">
@@ -2968,7 +3210,7 @@ html.page-accueil .alerte-synchro:not([hidden]) + .accueil-haut { margin-top: 0;
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.14.0", date: "2026-12-15" };
+var VERSION_KIT = { numero: "3.15.0", date: "2026-12-15" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -14208,6 +14450,31 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
 
   window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, estLocal: () => kit.actif };
+
+  /* Menu ☰ (téléphone et tablette en portrait) : la barre latérale s’ouvre par-dessus le contenu. */
+  (() => {
+    const b = $("btn-menu");
+    if (!b) return;
+    const ouvrir = (oui) => {
+      document.documentElement.classList.toggle("menu-ouvert", oui);
+      b.setAttribute("aria-expanded", String(oui));
+      b.setAttribute("aria-label", oui ? "Fermer le menu" : "Ouvrir le menu");
+      b.textContent = oui ? "✕" : "☰";
+    };
+    b.addEventListener("click", () => ouvrir(!document.documentElement.classList.contains("menu-ouvert")));
+    $("liste-onglets").addEventListener("click", (e) => {
+      if (e.target.closest("[role=tab]")) ouvrir(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (document.documentElement.classList.contains("menu-ouvert") && !e.target.closest(".onglets, #btn-menu")) ouvrir(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.documentElement.classList.contains("menu-ouvert")) {
+        ouvrir(false);
+        b.focus();
+      }
+    });
+  })();
 
   (async () => {
     await detecterKit();

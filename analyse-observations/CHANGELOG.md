@@ -1,5 +1,11 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.15.0 — 15/12/2026 — Charte graphique commune Campus IAlès
+
+- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.
+- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.
+- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit.
+
 ## 3.14.0 — 15/12/2026 — Retours des commissaires enquêteurs : enregistrements fiabilisés et corrections
 
 - **Erreur « Impossible d’écrire le dossier données (503) » et données perdues** : quand un autre programme verrouille un fichier (synchronisation OneDrive, antivirus), le kit l’écrit désormais sur place au bout d’une demi-seconde au lieu d’échouer. Le message indique la cause et précise que les dernières modifications ne sont pas enregistrées.

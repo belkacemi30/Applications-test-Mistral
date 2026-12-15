@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.14.0",
+ "version": "3.15.0",
  "date": "2026-12-15",
- "nouveautes": "- **Erreur « Impossible d’écrire le dossier données (503) » et données perdues** : quand un autre programme verrouille un fichier (synchronisation OneDrive, antivirus), le kit l’écrit désormais sur place au bout d’une demi-seconde au lieu d’échouer. Le message indique la cause et précise que les dernières modifications ne sont pas enregistrées.\n- **Kit placé dans un dossier synchronisé** (OneDrive, Dropbox, Google Drive, iCloud) : avertissement sur l’accueil et dans la fenêtre du kit. Les observations nominatives y seraient copiées dans le cloud. Le guide d’installation conseille désormais `C:\\Kit Campus IAles` au lieu de « Documents ».\n- Journal des actions : heure de l’ordinateur (et non plus l’heure universelle, en retard d’une heure en hiver).\n- Anonymiser : « Garder le nom des organismes » est coché par défaut (le RGPD ne protège que les personnes physiques). Quand ces choix sont verrouillés après le premier traitement, un message l’explique et indique comment les changer.\n- Import : le bouton « Modèle Publilégal » n’apparaît que pour un export Publilégal reconnu.\n- Rapport et Word : les rubriques vides des fiches (résumé neutre, demandes, questions, points à vérifier) ne sont plus affichées ; sans résumé neutre, un extrait du texte est donné.\n- Dépouillement : si le modèle n’a pas produit de résumé neutre, il lui est redemandé aussitôt (requête courte).\n- Classeur Excel : colonnes « Déposant » (pseudonyme) et « Contributions du déposant », pour rapprocher les contributions d’une même personne déposées sur plusieurs canaux ; colonnes « Localisation du déposant », « Emplacement concerné », « Référence parcellaire » et « Pièces jointes » quand elles sont renseignées.\n- Onglet Installation : le guide d’installation passe en tête ; l’état du poste et le diagnostic sont repliés dans « Informations techniques ».\n- La fenêtre noire du kit démarre réduite dans la barre des tâches.\n- Procès-verbal de synthèse : option « présenté par thème » (cochée par défaut). En tête du chapitre 6, pour chaque thème, les 5 idées principales au plus (demandes et questions les plus fréquentes) avec les numéros des contributions.",
+ "nouveautes": "- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.\n- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.\n- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "b2e30ba56f9d80515b780bef1b59c8218b05ed283bd95ae76d53915154182ea5",
-   "taille": 28544
+   "sha256": "b70fbc053ef5009d40bc06144c89746979b0cf946f42a3d3605dd5f2ee7e1280",
+   "taille": 29422
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "a3c1031631e89bddd65ef22311f8268e239bee1939a1d9a033e834d4540b4ad9",
+   "sha256": "8effb955f195345405c0cf4d0fb35f65165b59f444ad1a5fd9ff1ca9194fde29",
    "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "31d1f184ed06c4747cae867777ff67bcd9677284eda6698790ec1d67a1e9229d",
-   "taille": 75694
+   "sha256": "636302a0c2c7cad92431c1d4ab3426c3a51bc5f573a44e4e1c57daf21a7d2709",
+   "taille": 75897
   },
   {
    "source": "styles.css",
@@ -66,6 +66,12 @@
    "taille": 29586
   },
   {
+   "source": "charte-iales.css",
+   "cible": "application/charte-iales.css",
+   "sha256": "d5edc1be999492c6619271b69ba77f315a85a04f2b55e43451b854011b16829f",
+   "taille": 13057
+  },
+  {
    "source": "app.js",
    "cible": "application/app.js",
    "sha256": "5651100e758875999e4a74103c0b907127a66e756b812dbc344b6399ac43ba39",
@@ -74,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "a3c1031631e89bddd65ef22311f8268e239bee1939a1d9a033e834d4540b4ad9",
+   "sha256": "8effb955f195345405c0cf4d0fb35f65165b59f444ad1a5fd9ff1ca9194fde29",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "b2e30ba56f9d80515b780bef1b59c8218b05ed283bd95ae76d53915154182ea5",
-   "taille": 28544
+   "sha256": "b70fbc053ef5009d40bc06144c89746979b0cf946f42a3d3605dd5f2ee7e1280",
+   "taille": 29422
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -134,8 +140,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "f1102a8fcb697eaec2665de09f24f0defd417da7ca65fcbc4a505accfaf3a80b",
-   "taille": 136080
+   "sha256": "268e8189651db927afde152eb52889e2e0fcef17072e5d2a01ba8fc12d9f642c",
+   "taille": 137156
   },
   {
    "source": "js/markdown.js",
@@ -170,7 +176,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "1560faea72617c1d1b6af531d95b98223fcdb431e6e26dacca1a4ebf490414bb",
+   "sha256": "1bb0d9290759340312b43b8a753caa7d50351477e20d0eea65fc74e1c8d967d4",
    "taille": 272
   },
   {
@@ -302,7 +308,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "58874ec7278ef5165f27ee71dce3df78f5513528c6a41b6b07fbcffbf0181ee0",
+   "sha256": "ce364b8dfcaa5e4208918ca7198a6b896f0236a24dc21d41477fcc8fdcc4e4f8",
    "taille": 488736
   },
   {
@@ -314,7 +320,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "5e12b22f27cf346a0aea4e4b1b0547f0062d7c014f771b07ff596766d8305045",
+   "sha256": "6fb1877c61a6e38a8e1c30b01be0549fa02be550e4e86454c6db103dfdebf588",
    "taille": 517748
   },
   {
@@ -326,13 +332,13 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "78a089e0c9fbe4a72645a8c4c6f0ccb0daf82ee1f20ec319f8fcf56699eae028",
+   "sha256": "4dd68c55ba23776c7912e3a7c8a99445f61e594083f01d0f858d13e177a1d7db",
    "taille": 542544
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "71665da3b463fd081ee34d65138344ccd41a412f196d6f218c517efe03be1eda",
+   "sha256": "cf940d3c36b0fa1b435b96d9438e10f003f2d2b1d11166f5bd23aa37c8264984",
    "taille": 38293
   },
   {
@@ -386,7 +392,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "6b4285633166f2b5074e6d81173a9a835d78133605b585e8b8249cd19c0326ce",
+   "sha256": "6ae73e4717291b52fc901dc51c5e9e34deef27052578a1152ba17270ced5a82d",
    "taille": 490920
   },
   {
