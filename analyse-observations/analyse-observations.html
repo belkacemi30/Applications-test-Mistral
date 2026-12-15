@@ -2073,6 +2073,62 @@ html body .pastille-maj { background: var(--danger); color: #fff; border-radius:
   html body .mise-en-page { display: block; }
 }
 
+/* =====================================================================
+ * Écran d’accueil animé (comme GMAO Pilot 2)
+ * ===================================================================== */
+.intro { position: fixed; inset: 0; z-index: 5000; background: #04060C; color: #E6F1FF; overflow: hidden; font-family: Bahnschrift, "Segoe UI", sans-serif; transition: opacity 0.7s; }
+.intro.sortie { opacity: 0; pointer-events: none; }
+html.intro-visible body { overflow: hidden; }
+.intro-fond { position: absolute; inset: 0; background: url("assets/ales-gardon.jpg") center / cover no-repeat; opacity: 0.3; filter: saturate(0.8); }
+.intro-voile { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 50%, rgba(4, 6, 12, 0.35), rgba(4, 6, 12, 0.92) 75%), linear-gradient(90deg, rgba(4, 6, 12, 0.85), rgba(4, 6, 12, 0.4) 60%, rgba(4, 6, 12, 0.8)); }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-grille { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; padding: 60px 6vw; gap: 4vw; overflow-y: auto; }
+.intro-hud { position: relative; aspect-ratio: 1; width: min(100%, 520px); justify-self: center; }
+.intro-hud svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-tour { transform-origin: 50% 50%; animation: intro-rotation 40s linear infinite; }
+.intro-tour.inverse { animation-direction: reverse; animation-duration: 24s; }
+@keyframes intro-rotation { to { transform: rotate(360deg); } }
+.intro-coeur { position: absolute; inset: 30%; display: grid; place-items: center; text-align: center; }
+.intro-coeur b { font-size: clamp(46px, 6vw, 90px); letter-spacing: 6px; background: linear-gradient(180deg, #fff, #7FE9FF 55%, #3A7BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro-coeur small { display: block; font-size: 11px; letter-spacing: 4px; color: #7FA3C7; }
+.intro-logo { display: inline-block; background: #fff; border-radius: 14px; padding: 14px 22px; box-shadow: 0 0 40px rgba(0, 229, 255, 0.25), 0 10px 30px rgba(0, 0, 0, 0.5); margin-bottom: 22px; }
+.intro-logo img { height: clamp(54px, 6vw, 84px); width: auto; display: block; }
+.intro-k { margin: 0; font-size: 12.5px; letter-spacing: 5px; color: #00E5FF; text-transform: uppercase; }
+html body .intro .intro-titre { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: clamp(40px, 5.4vw, 88px); line-height: 0.95; margin: 18px 0 10px; color: #fff; font-weight: 600; }
+.intro-r { margin: 0; font-size: clamp(13px, 1.3vw, 19px); letter-spacing: 5px; color: #F5B700; text-transform: uppercase; }
+.intro-q { font-family: "Segoe UI", sans-serif; color: #B9CCE3; max-width: 600px; margin: 18px 0 0; line-height: 1.55; font-size: 15px; }
+.intro-etiquettes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.intro-etiquettes span { border: 1px solid rgba(127, 233, 255, 0.25); background: rgba(0, 229, 255, 0.06); border-radius: 20px; padding: 6px 12px; font-size: 12px; letter-spacing: 1px; }
+.intro-boutons { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+html body .intro button.intro-entrer { background: #00E5FF; border: none; color: #04060C; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1rem; font-weight: 700; padding: 13px 24px; border-radius: 8px; box-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
+html body .intro button.intro-entrer:hover { background: #6FF1FF; }
+html body .intro button.intro-secondaire { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; font-size: 0.95rem; padding: 12px 20px; border-radius: 8px; }
+html body .intro button.intro-secondaire:hover { background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 900px) {
+  .intro-grille { grid-template-columns: 1fr; align-items: start; padding: 28px 22px 40px; gap: 14px; }
+  .intro-hud { width: min(42vw, 170px); }
+  .intro-logo { padding: 8px 14px; margin-bottom: 12px; }
+  .intro-logo img { height: 44px; }
+  .intro-k { font-size: 11px; letter-spacing: 3px; }
+  .intro-r { letter-spacing: 3px; }
+  .intro-q { font-size: 14px; margin-top: 12px; }
+  .intro-etiquettes { margin-top: 14px; }
+  .intro-boutons { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .intro-tour { animation: none; } .intro { transition: none; } }
+@media print { .intro { display: none !important; } }
+
+/* =====================================================================
+ * Grands écrans : le contenu occupe toute la largeur, comme GMAO
+ * ===================================================================== */
+html body .mise-en-page main { max-width: none; margin: 0; padding: 20px clamp(18px, 2vw, 36px) 48px; }
+html body .contenu-guide, html body .rapport, html body #transcription-video { max-width: 1100px; }
+
+/* Vidéo de sensibilisation centrée */
+html body #zone-video { text-align: center; }
+html body #zone-video video { display: block; margin: 0 auto 12px; }
+html body #zone-video > *:not(video) { text-align: left; }
+
 </style>
   <script>
 "use strict";
@@ -2137,6 +2193,34 @@ html body .pastille-maj { background: var(--danger); color: #fff; border-radius:
 </script>
 </head>
 <body>
+  <!-- Écran d’accueil animé (charte Campus IAlès, comme GMAO Pilot 2) -->
+  <section id="intro" class="intro" aria-label="Écran d’accueil" hidden>
+    <div class="intro-fond"></div><div class="intro-voile"></div>
+    <canvas id="intro-reseau" aria-hidden="true"></canvas>
+    <div class="intro-grille">
+      <div class="intro-hud" aria-hidden="true">
+        <svg viewBox="0 0 400 400">
+          <g class="intro-tour"><circle cx="200" cy="200" r="188" fill="none" stroke="rgba(127,233,255,.3)" stroke-dasharray="2 6"/><circle cx="200" cy="12" r="4" fill="#00E5FF"/></g>
+          <g class="intro-tour inverse"><circle cx="200" cy="200" r="165" fill="none" stroke="#00E5FF" stroke-width="2" stroke-dasharray="180 40 30 40 260 60" opacity=".8"/></g>
+          <circle cx="200" cy="200" r="120" fill="rgba(0,229,255,.03)" stroke="rgba(127,233,255,.35)"/>
+          <polygon points="200,98 288,149 288,251 200,302 112,251 112,149" fill="rgba(4,12,26,.7)" stroke="#00E5FF" stroke-width="1.5"/>
+        </svg>
+        <div class="intro-coeur"><div><b>IA</b><small>CAMPUS IALÈS</small></div></div>
+      </div>
+      <div class="intro-texte">
+        <div class="intro-logo"><img src="assets/logo-iales.png" alt="IAlès — Campus IA, Université populaire" width="220" height="70"></div>
+        <p class="intro-k">Kit du commissaire enquêteur · <span id="intro-version"></span></p>
+        <h2 class="intro-titre">Analyse des<br>observations</h2>
+        <p class="intro-r">Campus IAlès · Université populaire de l’IA</p>
+        <p class="intro-q">Anonymiser les observations du public, les dépouiller avec une IA locale, préparer le procès-verbal de synthèse et le rapport. Tout fonctionne sur votre ordinateur : aucune observation n’est envoyée en ligne.</p>
+        <div class="intro-etiquettes"><span>🛡 Anonymiser</span><span>🧠 Dépouiller</span><span>📄 Rapport</span><span>🎙 Réunions publiques</span><span>⚖ Questions juridiques</span></div>
+        <div class="intro-boutons">
+          <button type="button" class="intro-entrer" id="intro-entrer">Entrer dans le kit →</button>
+          <button type="button" class="intro-secondaire" id="intro-guide">📘 Guide d’usage</button>
+        </div>
+      </div>
+    </div>
+  </section>
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
   <div id="bandeau-vitrine" class="bandeau-vitrine" hidden role="note">
@@ -16192,6 +16276,84 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
 
   window.Territoire = { afficher, _test: { lireCoordonnees } };
+})();
+
+</script>
+  <script>
+"use strict";
+/* =========================================================================
+ * Écran d’accueil animé (charte Campus IAlès, repris de GMAO Pilot 2) :
+ * réseau de points sur la photo d’Alès, hexagone « IA » qui tourne.
+ * Affiché une fois par session du navigateur, à l’ouverture sur l’Accueil ;
+ * le logo de l’en-tête le rouvre. Sans animation si le système le demande.
+ * ========================================================================= */
+(function () {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+  const CLE = "iales.intro-vue";
+  const calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv = document.getElementById("intro-reseau");
+  const cx = cv.getContext("2d");
+  let W = 0, H = 0, points = [], actif = false;
+
+  function taille() {
+    W = cv.width = innerWidth;
+    H = cv.height = innerHeight;
+    const n = Math.min(160, Math.round((W * H) / 15000));
+    points = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+      c: Math.random() < 0.15 ? "#F2B705" : Math.random() < 0.3 ? "#B79CFF" : "#00E5FF"
+    }));
+  }
+  function dessiner() {
+    if (!actif) return;
+    cx.clearRect(0, 0, W, H);
+    if (!calme) for (const a of points) {
+      a.x += a.vx; a.y += a.vy;
+      if (a.x < 0 || a.x > W) a.vx *= -1;
+      if (a.y < 0 || a.y > H) a.vy *= -1;
+    }
+    for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+      const a = points[i], b = points[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 140) {
+        cx.strokeStyle = "rgba(127,233,255," + ((1 - d / 140) * 0.3).toFixed(3) + ")";
+        cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+      }
+    }
+    for (const a of points) { cx.fillStyle = a.c; cx.beginPath(); cx.arc(a.x, a.y, 1.6, 0, 7); cx.fill(); }
+    if (!calme) requestAnimationFrame(dessiner);
+  }
+  function montrer() {
+    intro.hidden = false;
+    intro.classList.remove("sortie");
+    document.documentElement.classList.add("intro-visible");
+    document.getElementById("intro-version").textContent = typeof VERSION_KIT !== "undefined" ? "version " + VERSION_KIT.numero : "";
+    actif = true;
+    taille();
+    dessiner();
+    setTimeout(() => document.getElementById("intro-entrer").focus(), 50);
+  }
+  function entrer(onglet) {
+    try { sessionStorage.setItem(CLE, "1"); } catch (e) { /* navigation privée */ }
+    intro.classList.add("sortie");
+    document.documentElement.classList.remove("intro-visible");
+    setTimeout(() => { intro.hidden = true; actif = false; }, calme ? 0 : 700);
+    if (onglet && window.Kit && window.Kit.activerOnglet) window.Kit.activerOnglet(onglet);
+  }
+  addEventListener("resize", () => { if (actif) { taille(); if (calme) dessiner(); } });
+  document.getElementById("intro-entrer").addEventListener("click", () => entrer(null));
+  document.getElementById("intro-guide").addEventListener("click", () => entrer("guide"));
+  intro.addEventListener("keydown", (e) => { if (e.key === "Escape") entrer(null); });
+  const logo = document.querySelector(".entete .logo-iales");
+  if (logo) {
+    logo.style.cursor = "pointer";
+    logo.title = "Revoir l’écran d’accueil";
+    logo.addEventListener("click", montrer);
+  }
+  let vue = false;
+  try { vue = sessionStorage.getItem(CLE) === "1"; } catch (e) { /* navigation privée */ }
+  if (!vue && (!location.hash || location.hash === "#accueil")) montrer();
 })();
 
 </script>

@@ -4,7 +4,10 @@
 
 - Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.
 - Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.
-- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit.
+- Écran d’accueil animé, comme GMAO Pilot 2 : réseau de points lumineux sur la photo d’Alès, hexagone « IA » qui tourne, boutons « Entrer dans le kit » et « Guide d’usage ». Il s’affiche à l’ouverture du kit (une fois par session) ; le logo de l’en-tête le rouvre. Sans animation si Windows demande de réduire les animations.
+- Grands écrans : le contenu occupe toute la largeur disponible, au lieu d’une colonne centrée étroite.
+- Vidéo de sensibilisation centrée.
+- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit (la photo reste en fond de l’écran d’accueil).
 
 ## 3.14.0 — 15/12/2026 — Retours des commissaires enquêteurs : enregistrements fiabilisés et corrections
 

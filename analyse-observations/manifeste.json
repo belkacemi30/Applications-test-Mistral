@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.15.0",
  "date": "2026-12-15",
- "nouveautes": "- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.\n- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.\n- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit.",
+ "nouveautes": "- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.\n- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.\n- Écran d’accueil animé, comme GMAO Pilot 2 : réseau de points lumineux sur la photo d’Alès, hexagone « IA » qui tourne, boutons « Entrer dans le kit » et « Guide d’usage ». Il s’affiche à l’ouverture du kit (une fois par session) ; le logo de l’en-tête le rouvre. Sans animation si Windows demande de réduire les animations.\n- Grands écrans : le contenu occupe toute la largeur disponible, au lieu d’une colonne centrée étroite.\n- Vidéo de sensibilisation centrée.\n- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit (la photo reste en fond de l’écran d’accueil).",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "b70fbc053ef5009d40bc06144c89746979b0cf946f42a3d3605dd5f2ee7e1280",
-   "taille": 29422
+   "sha256": "d9fce5e7f71929f92d607381bde3bb907d0b5b0535ebc5adfb7ff554656cfb93",
+   "taille": 29971
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "636302a0c2c7cad92431c1d4ab3426c3a51bc5f573a44e4e1c57daf21a7d2709",
-   "taille": 75897
+   "sha256": "83119242dc3f18fd4fbf54608bb077fdcb04656767af263c67a9bce1809f423c",
+   "taille": 78214
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "d5edc1be999492c6619271b69ba77f315a85a04f2b55e43451b854011b16829f",
-   "taille": 13057
+   "sha256": "8148916292db081c9ffe93ea0bf70289891289917e9ce3c4f76f7fc9cd31326d",
+   "taille": 18084
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "b70fbc053ef5009d40bc06144c89746979b0cf946f42a3d3605dd5f2ee7e1280",
-   "taille": 29422
+   "sha256": "d9fce5e7f71929f92d607381bde3bb907d0b5b0535ebc5adfb7ff554656cfb93",
+   "taille": 29971
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -130,6 +130,12 @@
    "cible": "application/js/formats.js",
    "sha256": "e7d384a320c4d3146569e1b22f16e614949b2057a18af8da0ee0824a9062a6a1",
    "taille": 28449
+  },
+  {
+   "source": "js/intro.js",
+   "cible": "application/js/intro.js",
+   "sha256": "541289c8a4190f78e5332e7fa19f80bb0b1a02b801555add6c9a2767d6eda8df",
+   "taille": 3581
   },
   {
    "source": "js/juridique.js",

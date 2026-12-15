@@ -236,3 +236,59 @@ html body .pastille-maj { background: var(--danger); color: #fff; border-radius:
   html body .onglets, .bouton-menu { display: none !important; }
   html body .mise-en-page { display: block; }
 }
+
+/* =====================================================================
+ * Écran d’accueil animé (comme GMAO Pilot 2)
+ * ===================================================================== */
+.intro { position: fixed; inset: 0; z-index: 5000; background: #04060C; color: #E6F1FF; overflow: hidden; font-family: Bahnschrift, "Segoe UI", sans-serif; transition: opacity 0.7s; }
+.intro.sortie { opacity: 0; pointer-events: none; }
+html.intro-visible body { overflow: hidden; }
+.intro-fond { position: absolute; inset: 0; background: url("assets/ales-gardon.jpg") center / cover no-repeat; opacity: 0.3; filter: saturate(0.8); }
+.intro-voile { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 50%, rgba(4, 6, 12, 0.35), rgba(4, 6, 12, 0.92) 75%), linear-gradient(90deg, rgba(4, 6, 12, 0.85), rgba(4, 6, 12, 0.4) 60%, rgba(4, 6, 12, 0.8)); }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-grille { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; padding: 60px 6vw; gap: 4vw; overflow-y: auto; }
+.intro-hud { position: relative; aspect-ratio: 1; width: min(100%, 520px); justify-self: center; }
+.intro-hud svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-tour { transform-origin: 50% 50%; animation: intro-rotation 40s linear infinite; }
+.intro-tour.inverse { animation-direction: reverse; animation-duration: 24s; }
+@keyframes intro-rotation { to { transform: rotate(360deg); } }
+.intro-coeur { position: absolute; inset: 30%; display: grid; place-items: center; text-align: center; }
+.intro-coeur b { font-size: clamp(46px, 6vw, 90px); letter-spacing: 6px; background: linear-gradient(180deg, #fff, #7FE9FF 55%, #3A7BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro-coeur small { display: block; font-size: 11px; letter-spacing: 4px; color: #7FA3C7; }
+.intro-logo { display: inline-block; background: #fff; border-radius: 14px; padding: 14px 22px; box-shadow: 0 0 40px rgba(0, 229, 255, 0.25), 0 10px 30px rgba(0, 0, 0, 0.5); margin-bottom: 22px; }
+.intro-logo img { height: clamp(54px, 6vw, 84px); width: auto; display: block; }
+.intro-k { margin: 0; font-size: 12.5px; letter-spacing: 5px; color: #00E5FF; text-transform: uppercase; }
+html body .intro .intro-titre { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: clamp(40px, 5.4vw, 88px); line-height: 0.95; margin: 18px 0 10px; color: #fff; font-weight: 600; }
+.intro-r { margin: 0; font-size: clamp(13px, 1.3vw, 19px); letter-spacing: 5px; color: #F5B700; text-transform: uppercase; }
+.intro-q { font-family: "Segoe UI", sans-serif; color: #B9CCE3; max-width: 600px; margin: 18px 0 0; line-height: 1.55; font-size: 15px; }
+.intro-etiquettes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.intro-etiquettes span { border: 1px solid rgba(127, 233, 255, 0.25); background: rgba(0, 229, 255, 0.06); border-radius: 20px; padding: 6px 12px; font-size: 12px; letter-spacing: 1px; }
+.intro-boutons { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+html body .intro button.intro-entrer { background: #00E5FF; border: none; color: #04060C; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1rem; font-weight: 700; padding: 13px 24px; border-radius: 8px; box-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
+html body .intro button.intro-entrer:hover { background: #6FF1FF; }
+html body .intro button.intro-secondaire { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; font-size: 0.95rem; padding: 12px 20px; border-radius: 8px; }
+html body .intro button.intro-secondaire:hover { background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 900px) {
+  .intro-grille { grid-template-columns: 1fr; align-items: start; padding: 28px 22px 40px; gap: 14px; }
+  .intro-hud { width: min(42vw, 170px); }
+  .intro-logo { padding: 8px 14px; margin-bottom: 12px; }
+  .intro-logo img { height: 44px; }
+  .intro-k { font-size: 11px; letter-spacing: 3px; }
+  .intro-r { letter-spacing: 3px; }
+  .intro-q { font-size: 14px; margin-top: 12px; }
+  .intro-etiquettes { margin-top: 14px; }
+  .intro-boutons { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .intro-tour { animation: none; } .intro { transition: none; } }
+@media print { .intro { display: none !important; } }
+
+/* =====================================================================
+ * Grands écrans : le contenu occupe toute la largeur, comme GMAO
+ * ===================================================================== */
+html body .mise-en-page main { max-width: none; margin: 0; padding: 20px clamp(18px, 2vw, 36px) 48px; }
+html body .contenu-guide, html body .rapport, html body #transcription-video { max-width: 1100px; }
+
+/* Vidéo de sensibilisation centrée */
+html body #zone-video { text-align: center; }
+html body #zone-video video { display: block; margin: 0 auto 12px; }
+html body #zone-video > *:not(video) { text-align: left; }
