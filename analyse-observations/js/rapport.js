@@ -687,6 +687,28 @@
       nbEcartees + (prioritairesRelevees.length - prioritaires.length) + ajoutees.length
         ? `<p class="note">Questions retenues par le commissaire enquêteur : ${fr(questions.length + prioritaires.length)}${nbEcartees + prioritairesRelevees.length - prioritaires.length ? ` (${fr(nbEcartees + prioritairesRelevees.length - prioritaires.length)} question(s) relevée(s) dans les contributions n’ont pas été reprises)` : ""}${ajoutees.length ? ` ; dont ${fr(ajoutees.length)} formulée(s) par le commissaire enquêteur` : ""}. Toutes les questions du public restent consultables dans les fiches des contributions (${ANX.fiches}${ANX.doc}).</p>`
         : "";
+    // Option « PV par thème » : pour chaque thème, au plus 5 idées principales (demandes et questions les plus
+    // fréquentes) avec les numéros des contributions, avant le détail des questions.
+    const blocParTheme = options.pvParTheme
+      ? (() => {
+          const blocs = s.themes
+            .filter((t) => t.n)
+            .map((t) => {
+              const idees = regrouperListe({ lignes: t.lignes }, "demandes")
+                .concat(regrouperQuestions({ lignes: t.lignes, themes: [] }))
+                .sort((a, b) => b.refs.length - a.refs.length)
+                .filter((x, i, tab) => tab.findIndex((y) => normaliserQuestion(y.texte) === normaliserQuestion(x.texte)) === i)
+                .slice(0, 5);
+              return `<tr class="groupe"><td colspan="2">${esc(t.nom)} — ${fr(t.n)} contribution${t.n > 1 ? "s" : ""}</td></tr>` +
+                (idees.length
+                  ? idees.map((x) => `<tr><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")
+                  : `<tr><td><em>Aucune demande ni question relevée</em></td><td class="refs">${refs(t.lignes.map((l) => l.e.id), 8)}</td></tr>`);
+            });
+          return blocs.length
+            ? `<h3>Synthèse par thème : idées principales</h3>${legendeTableau("Idées principales par thème (5 au plus), avec les contributions qui les expriment")}<table class="tableau"><thead><tr><th>Idée principale</th><th>Contributions</th></tr></thead><tbody>${blocs.join("")}</tbody></table>`
+            : "";
+        })()
+      : "";
     let numero = 0;
     const lignesQuestions = [];
     let themeCourant = null;
@@ -702,6 +724,7 @@
       "6. Questions au maître d’ouvrage (projet de procès-verbal de synthèse)",
       `<p>Les questions ci-dessous sont issues des contributions du public. Elles sont présentées en vue de leur communication au responsable du projet dans le procès-verbal de synthèse (code de l’environnement, art. R.123-18) ; les colonnes « Réponse » et « Appréciation » sont destinées à être complétées.</p>
       ${mentionChoix}
+      ${blocParTheme}
       ${
         prioritaires.length
           ? `<h3>6.1 Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}

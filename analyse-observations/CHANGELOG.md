@@ -12,6 +12,7 @@
 - Classeur Excel : colonnes « Déposant » (pseudonyme) et « Contributions du déposant », pour rapprocher les contributions d’une même personne déposées sur plusieurs canaux ; colonnes « Localisation du déposant », « Emplacement concerné », « Référence parcellaire » et « Pièces jointes » quand elles sont renseignées.
 - Onglet Installation : le guide d’installation passe en tête ; l’état du poste et le diagnostic sont repliés dans « Informations techniques ».
 - La fenêtre noire du kit démarre réduite dans la barre des tâches.
+- Procès-verbal de synthèse : option « présenté par thème » (cochée par défaut). En tête du chapitre 6, pour chaque thème, les 5 idées principales au plus (demandes et questions les plus fréquentes) avec les numéros des contributions.
 
 ## 3.13.0 — 10/12/2026 — Transcription des réunions installée en un clic
 

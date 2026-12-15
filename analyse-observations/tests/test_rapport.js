@@ -238,3 +238,15 @@ test("fiches : rubriques vides omises, extrait du texte si le résumé neutre ma
   assert.match(f2, /Résumé neutre :<\/strong> Résumé de/);
   assert.match(f2, /Demandes/);
 });
+
+test("PV par thème : 5 idées au plus par thème, avec les contributions (3.14.0)", () => {
+  const analyses = {};
+  for (const e of entrees.slice(0, 8)) analyses[e.id] = exemple(e.id, "favorable", { themes: [app.THEMES[0].nom], demandes: ["D1", "D2", "D3"], questions: ["Q1 ?", "Q2 ?", "Q3 ?"] });
+  const sans = rapport({ analyses });
+  assert.ok(!/Synthèse par thème : idées principales/.test(sans));
+  const html = rapport({ analyses, options: { pvParTheme: true } });
+  const i = html.indexOf("Synthèse par thème : idées principales");
+  assert.ok(i > 0);
+  const tableau = html.slice(i, html.indexOf("</table>", i));
+  assert.ok((tableau.match(/<tr><td>/g) || []).length <= 5 * (tableau.match(/class="groupe"/g) || []).length);
+});

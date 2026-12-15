@@ -2314,7 +2314,7 @@
       Object.assign({}, d, {
         libelleSource: src === "dossier" ? "Dossier du commissaire enquêteur — version traitée (pseudonymisée ou anonymisée)" : "Registre d’enquête anonymisé (démonstration)",
         infos: Object.assign({}, infosRapport),
-        options: { textesIntegraux: $("rapport-textes").checked },
+        options: { textesIntegraux: $("rapport-textes").checked, pvParTheme: $("rapport-pv-themes").checked },
         outil: { version: (window.VERSION_KIT || {}).numero, genereLe: new Date().toISOString() },
         empreinte: await empreinteDonnees(d),
         partie: partie || "complet",
