@@ -2782,6 +2782,26 @@ html body .plan-video-titre { font-weight: 700; font-size: 1rem; color: var(--te
 html body .plan-video-aide { font-size: 0.82rem; color: var(--texte-doux); }
 html body details.plan-video > #transcription-video { padding: 6px 18px 14px; }
 
+/* 3.16.0 — Cas vécus : parties numérotées C1.1, C1.2… comme les sous-chapitres du guide */
+html body main .carte .jur-cas h4.titre-sous-partie {
+  display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; padding: 0 0 6px;
+  font-size: 1.06rem; border-bottom: 2px solid var(--bord);
+}
+html body main .carte .jur-cas h4.titre-sous-partie::before {
+  content: attr(data-num); flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 38px; height: 24px; padding: 0 6px; border: 2px solid currentColor; border-radius: 6px;
+  font-size: 0.76rem; font-weight: 700; color: var(--bleu); background: #E6EEFB;
+}
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="0"]::before { color: var(--rouge); background: #FBE9E9; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="1"]::before { color: #B8650A; background: #FDF1E3; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="3"]::before { color: var(--sarcelle); background: #E2F2F2; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="4"]::before { color: #6A4FD0; background: #EEE9FC; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="5"]::before { color: var(--vert); background: #E3F4EC; }
+:root[data-theme="sombre"] body main .carte .jur-cas h4.titre-sous-partie::before { background: transparent; }
+html body main .carte .jur-cas > summary { font-weight: 700; padding: 10px 12px; border-radius: 8px; background: var(--ligne-paire); border-left: 4px solid var(--violet); cursor: pointer; }
+html body main .carte .jur-cas h5 { font-size: 0.95rem; margin: 14px 0 6px; }
+html body main .carte .jur-cas h5::before { content: ""; display: inline-block; width: 4px; height: 0.85em; margin-right: 8px; border-radius: 2px; background: var(--orange); vertical-align: -0.05em; }
+
 </style>
   <script>
 "use strict";
@@ -16948,8 +16968,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       d.appendChild(el("summary", "", c.titre));
       const corps = el("div", "guide-contenu");
       d.appendChild(corps);
-      d.addEventListener("toggle", async () => {
-        if (!d.open || corps.childNodes.length) return;
+      const numCas = CAS.indexOf(c) + 1;
+      // Chargé tout de suite (et non à l’ouverture) : ses parties figurent dans le menu « Chapitres ».
+      (async () => {
         try {
           const r = await fetch(c.fichier, { cache: "no-cache" });
           if (!r.ok) throw new Error("HTTP " + r.status);
@@ -16958,10 +16979,21 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
             a.target = "_blank";
             a.rel = "noopener noreferrer";
           });
+          // Parties du cas (« 1. Les faits »…) : sous-chapitres numérotés C1.1, C1.2… comme dans le guide.
+          let k = 0;
+          corps.querySelectorAll("h4").forEach((h) => {
+            k += 1;
+            const tn = [...h.childNodes].find((x) => x.nodeType === 3 && x.nodeValue.trim());
+            if (tn) tn.nodeValue = tn.nodeValue.replace(/^\s*\d+\.\s*/, "");
+            h.classList.add("jur-cas-partie");
+            if (!h.id) h.id = "cas-" + numCas + "-p" + k;
+            h.dataset.numCas = "C" + numCas + "." + k;
+          });
+          document.dispatchEvent(new CustomEvent("kit:chapitres-maj", { detail: "juridique" }));
         } catch (e) {
           corps.textContent = "Cas introuvable : " + e.message;
         }
-      });
+      })();
       zone.appendChild(d);
     }
   }
@@ -17369,13 +17401,14 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       li.className = "partie";
       li.append(a);
       // Sous-chapitres : les titres h3 de la carte, numérotés 2.1, 2.2…
-      const sous = [...carte.querySelectorAll("h3")].filter((x) => !x.closest("dialog, .tableau-conteneur") && x.textContent.trim());
+      // (cas vécus : leurs parties « 1. Les faits »… deviennent les sous-chapitres C1.1, C1.2…)
+      const sous = [...carte.querySelectorAll("h3, h4.jur-cas-partie")].filter((x) => !x.closest("dialog, .tableau-conteneur") && !(x.tagName === "H3" && x.closest(".jur-cas")) && x.textContent.trim());
       if (sous.length) {
         const ul2 = document.createElement("ul");
         ul2.className = "sous-parties";
         sous.forEach((h3, j) => {
           if (!h3.id) h3.id = h.id + "-s" + (j + 1);
-          const num = n + "." + (j + 1);
+          const num = h3.dataset.numCas || n + "." + (j + 1);
           h3.classList.add("titre-sous-partie");
           h3.dataset.num = num;
           h3.dataset.couleur = String((n - 1) % 6);
@@ -17429,6 +17462,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     requestAnimationFrame(() => { attente = false; suivre(); });
   }, { passive: true });
 
+  document.addEventListener("kit:chapitres-maj", (e) => {
+    if (PAGES.includes(e.detail) && !document.getElementById("panneau-" + e.detail).hidden) { construire(e.detail); suivre(); }
+  });
   document.addEventListener("kit:onglet", (e) => {
     if (PAGES.includes(e.detail)) setTimeout(() => { construire(e.detail); suivre(); }, 60);
   });

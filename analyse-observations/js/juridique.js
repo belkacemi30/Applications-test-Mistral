@@ -232,8 +232,9 @@
       d.appendChild(el("summary", "", c.titre));
       const corps = el("div", "guide-contenu");
       d.appendChild(corps);
-      d.addEventListener("toggle", async () => {
-        if (!d.open || corps.childNodes.length) return;
+      const numCas = CAS.indexOf(c) + 1;
+      // Chargé tout de suite (et non à l’ouverture) : ses parties figurent dans le menu « Chapitres ».
+      (async () => {
         try {
           const r = await fetch(c.fichier, { cache: "no-cache" });
           if (!r.ok) throw new Error("HTTP " + r.status);
@@ -242,10 +243,21 @@
             a.target = "_blank";
             a.rel = "noopener noreferrer";
           });
+          // Parties du cas (« 1. Les faits »…) : sous-chapitres numérotés C1.1, C1.2… comme dans le guide.
+          let k = 0;
+          corps.querySelectorAll("h4").forEach((h) => {
+            k += 1;
+            const tn = [...h.childNodes].find((x) => x.nodeType === 3 && x.nodeValue.trim());
+            if (tn) tn.nodeValue = tn.nodeValue.replace(/^\s*\d+\.\s*/, "");
+            h.classList.add("jur-cas-partie");
+            if (!h.id) h.id = "cas-" + numCas + "-p" + k;
+            h.dataset.numCas = "C" + numCas + "." + k;
+          });
+          document.dispatchEvent(new CustomEvent("kit:chapitres-maj", { detail: "juridique" }));
         } catch (e) {
           corps.textContent = "Cas introuvable : " + e.message;
         }
-      });
+      })();
       zone.appendChild(d);
     }
   }

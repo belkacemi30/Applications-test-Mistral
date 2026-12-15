@@ -169,13 +169,14 @@
       li.className = "partie";
       li.append(a);
       // Sous-chapitres : les titres h3 de la carte, numérotés 2.1, 2.2…
-      const sous = [...carte.querySelectorAll("h3")].filter((x) => !x.closest("dialog, .tableau-conteneur") && x.textContent.trim());
+      // (cas vécus : leurs parties « 1. Les faits »… deviennent les sous-chapitres C1.1, C1.2…)
+      const sous = [...carte.querySelectorAll("h3, h4.jur-cas-partie")].filter((x) => !x.closest("dialog, .tableau-conteneur") && !(x.tagName === "H3" && x.closest(".jur-cas")) && x.textContent.trim());
       if (sous.length) {
         const ul2 = document.createElement("ul");
         ul2.className = "sous-parties";
         sous.forEach((h3, j) => {
           if (!h3.id) h3.id = h.id + "-s" + (j + 1);
-          const num = n + "." + (j + 1);
+          const num = h3.dataset.numCas || n + "." + (j + 1);
           h3.classList.add("titre-sous-partie");
           h3.dataset.num = num;
           h3.dataset.couleur = String((n - 1) % 6);
@@ -229,6 +230,9 @@
     requestAnimationFrame(() => { attente = false; suivre(); });
   }, { passive: true });
 
+  document.addEventListener("kit:chapitres-maj", (e) => {
+    if (PAGES.includes(e.detail) && !document.getElementById("panneau-" + e.detail).hidden) { construire(e.detail); suivre(); }
+  });
   document.addEventListener("kit:onglet", (e) => {
     if (PAGES.includes(e.detail)) setTimeout(() => { construire(e.detail); suivre(); }, 60);
   });

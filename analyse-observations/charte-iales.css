@@ -945,3 +945,23 @@ html body details.plan-video > summary:hover { background: var(--primaire-trefon
 html body .plan-video-titre { font-weight: 700; font-size: 1rem; color: var(--texte); }
 html body .plan-video-aide { font-size: 0.82rem; color: var(--texte-doux); }
 html body details.plan-video > #transcription-video { padding: 6px 18px 14px; }
+
+/* 3.16.0 — Cas vécus : parties numérotées C1.1, C1.2… comme les sous-chapitres du guide */
+html body main .carte .jur-cas h4.titre-sous-partie {
+  display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; padding: 0 0 6px;
+  font-size: 1.06rem; border-bottom: 2px solid var(--bord);
+}
+html body main .carte .jur-cas h4.titre-sous-partie::before {
+  content: attr(data-num); flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 38px; height: 24px; padding: 0 6px; border: 2px solid currentColor; border-radius: 6px;
+  font-size: 0.76rem; font-weight: 700; color: var(--bleu); background: #E6EEFB;
+}
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="0"]::before { color: var(--rouge); background: #FBE9E9; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="1"]::before { color: #B8650A; background: #FDF1E3; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="3"]::before { color: var(--sarcelle); background: #E2F2F2; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="4"]::before { color: #6A4FD0; background: #EEE9FC; }
+html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="5"]::before { color: var(--vert); background: #E3F4EC; }
+:root[data-theme="sombre"] body main .carte .jur-cas h4.titre-sous-partie::before { background: transparent; }
+html body main .carte .jur-cas > summary { font-weight: 700; padding: 10px 12px; border-radius: 8px; background: var(--ligne-paire); border-left: 4px solid var(--violet); cursor: pointer; }
+html body main .carte .jur-cas h5 { font-size: 0.95rem; margin: 14px 0 6px; }
+html body main .carte .jur-cas h5::before { content: ""; display: inline-block; width: 4px; height: 0.85em; margin-right: 8px; border-radius: 2px; background: var(--orange); vertical-align: -0.05em; }
