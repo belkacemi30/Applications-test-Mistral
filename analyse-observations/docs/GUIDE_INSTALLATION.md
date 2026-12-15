@@ -83,41 +83,45 @@ Le kit peut, si vous l’autorisez, utiliser une IA en ligne (API Mistral, API c
 
 ## 7. Dépannage
 
-**L’IA locale ne démarre pas / « Ollama non détecté »**
+### L’IA locale ne démarre pas / « Ollama non détecté »
 - Fermez la fenêtre noire, double-cliquez sur `arreter.bat`, puis relancez `demarrer.bat`.
 - Vérifiez que le dossier `outils-integres\ollama` existe et contient `ollama.exe` (sinon le kit a été mal copié : lancez `autres-outils\verifier-integrite.bat`).
 - Un antivirus peut bloquer `ollama.exe` lors du premier lancement : autorisez-le ou demandez à votre service informatique.
 
-**Le traitement est trop lent**
+### Le traitement est trop lent
 - Choisissez un modèle plus petit (*Paramètres IA* → *Modèle local* → `ministral-3:3b`).
 - Fermez les logiciels gourmands ; travaillez depuis une copie du kit sur l’ordinateur plutôt que depuis la clé USB.
 
-**Mémoire insuffisante (ordinateur qui rame, message d’erreur de l’IA)**
+### Mémoire insuffisante (ordinateur qui rame, message d’erreur de l’IA)
 - Modèle plus petit ; fermez les autres applications ; `arreter.bat` puis redémarrage.
 
-**Port déjà utilisé**
+### Port déjà utilisé
 - « port 3030 déjà utilisé » : le kit est sans doute déjà ouvert ; allez sur `http://localhost:3030`.
 - L’IA intégrée utilise le port 11435 ; un Ollama déjà installé sur le poste (port 11434) n’est pas gêné et n’est pas utilisé.
 
-**L’application ne s’ouvre pas dans le navigateur**
+### L’application ne s’ouvre pas dans le navigateur
 - Ouvrez vous-même votre navigateur à l’adresse `http://localhost:3030`.
 - La page affiche « Vitrine » : vous êtes sur le site de démonstration en ligne, pas sur le kit ; utilisez `demarrer.bat`.
 
-**Message sur les scripts désactivés**
+### Message sur les scripts désactivés
 - Le démarrage de secours prend le relais automatiquement. Si rien ne démarre, contactez votre service informatique : le kit n’essaie pas de contourner ses stratégies de sécurité.
 
 ## 8. Mettre à jour le kit
 
 L’onglet **Mise à jour** indique la version installée et la dernière version publiée. Il vérifie automatiquement une fois par jour (si le poste a Internet ; vous pouvez désactiver cette vérification) et affiche une pastille « nouvelle version » sur l’onglet quand une mise à jour existe.
 
-**Installer une mise à jour depuis l’application (Windows, avec Internet, version 3.16.0 et suivantes)** :
+### Installer une mise à jour depuis l’application
+
+Sous Windows, avec Internet, à partir de la version 3.16.0 :
 
 1. Onglet **Mise à jour** : cliquez sur **Vérifier maintenant**, puis, si une nouvelle version est annoncée, sur **⬇ Installer la mise à jour maintenant** et confirmez.
 2. Une fenêtre **« Mise à jour du kit »** s’ouvre et montre l’avancement : le kit s’arrête, la nouvelle version est préparée dans un **nouveau dossier** `kit-campus-iales-v<version>` (comme ci-dessous), puis **elle démarre toute seule**. Ne fermez pas l’onglet de l’application : **il se recharge sur la nouvelle version** (comptez quelques minutes).
 3. Le raccourci **« Kit Campus IAlès »** du Bureau lance désormais la nouvelle version.
 4. En cas de problème (pas d’Internet, disque plein…), **rien n’est modifié** : l’ancienne version redémarre et la fenêtre de mise à jour garde le message d’erreur jusqu’à ce que vous la fermiez.
 
-**Installer une mise à jour à la main (avec Internet)** — pour les versions antérieures à 3.16.0, ou si le bouton n’est pas disponible :
+### Installer une mise à jour à la main
+
+Pour les versions antérieures à 3.16.0, ou si le bouton n’est pas disponible :
 
 1. Arrêtez le kit (bouton **Arrêter le kit**) et fermez l’onglet du navigateur.
 2. Dans le dossier du kit, ouvrez **`autres-outils`** et double-cliquez sur **`mettre-a-jour.bat`** (kits antérieurs à 3.5.0 : ce fichier est à la racine), puis répondez **O**.

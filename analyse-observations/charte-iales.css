@@ -864,3 +864,24 @@ html body #zone-video video {
 html body .bandeau-photo { min-height: clamp(300px, 36vh, 440px); background-position: 0 0, 0 0, 50% 18%, 0 0; }
 @media (max-width: 1100px) { html body .bandeau-photo { min-height: 230px; } }
 @media (max-width: 640px) { html body .bandeau-photo { min-height: 150px; background-position: 0 0, 0 0, 40% 20%, 0 0; } }
+
+/* =====================================================================
+ * 3.16.0 — Menu des chapitres du Guide et de l'Installation : même carte que les autres pages,
+ * sous-chapitres toujours visibles sous leur chapitre
+ * ===================================================================== */
+html body .carte.document > .sommaire {
+  top: 100px; max-height: calc(100vh - 120px);
+  padding: 10px 8px; background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; box-shadow: var(--ombre);
+  border-top: 3px solid var(--sarcelle);
+}
+html body .panneau.avec-sommaire > nav.sommaire-page { top: 100px; max-height: calc(100vh - 120px); border-top: 3px solid var(--sarcelle); }
+html body .carte.document > .sommaire summary, html body nav.sommaire-page summary { padding: 4px 6px 6px; border-bottom: 1px solid var(--bord); margin-bottom: 4px; }
+html body .sommaire li.partie > ul.sous-parties, html body nav.sommaire-page li.partie > ul.sous-parties { display: block; }
+html body .sommaire li.partie:has(> ul.sous-parties) > a, html body nav.sommaire-page li.partie:has(> ul.sous-parties) > a { font-weight: 600; }
+html body .sommaire ul.sous-parties a, html body nav.sommaire-page ul.sous-parties a { font-size: 0.8rem; color: var(--texte-doux); }
+html body .sommaire ul.sous-parties a:hover, html body nav.sommaire-page ul.sous-parties a:hover { background: var(--ligne-paire); color: var(--texte); }
+html body .num-sous { color: var(--texte-pale); }
+@media (max-width: 1100px) { html body .carte.document > .sommaire { max-height: none; } }
+@media (min-width: 1101px) {
+  html body .carte.document, html body .panneau.avec-sommaire { grid-template-columns: 290px minmax(0, 1fr); }
+}

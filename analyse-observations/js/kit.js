@@ -1700,6 +1700,13 @@
         });
         t.focus({ preventScroll: true });
         marquer(a);
+        // Les illustrations se chargent pendant le défilement et décalent le texte : on recale le titre.
+        for (const delai of [700, 1400, 2400]) {
+          setTimeout(() => {
+            const ecart = t.getBoundingClientRect().top - bas - 18;
+            if (Math.abs(ecart) > 4) window.scrollTo({ top: Math.max(0, window.scrollY + ecart), behavior: "auto" });
+          }, delai);
+        }
         const d = nav.querySelector("details");
         if (d && innerWidth <= 1100) d.open = false;
       });
@@ -1754,7 +1761,7 @@
             if (h) { h.classList.add("titre-sous-partie", "couleur-" + couleur); h.dataset.num = num; }
           }
         }
-        nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
+        nav.appendChild(el("details", {}, [el("summary", { texte: "Chapitres" }), ul]));
         // Titres des parties : même pastille numérotée et même couleur que dans le sommaire.
         titres.filter((x) => x.niveau === 2).forEach((x, i) => {
           const h = document.getElementById(x.id);
