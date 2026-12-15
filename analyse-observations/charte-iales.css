@@ -629,3 +629,37 @@ html body .sommaire ul.sous-parties a, html body nav.sommaire-page ul.sous-parti
 html body .sommaire ul.sous-parties a.actif, html body nav.sommaire-page ul.sous-parties a.actif { color: var(--bleu); background: var(--primaire-trefond); }
 html body .num-sous { flex: none; font-size: 0.72rem; font-weight: 700; color: var(--texte-pale); min-width: 26px; padding-top: 1px; }
 html body a.actif .num-sous { color: var(--bleu); }
+
+/* =====================================================================
+ * 3.15.0 — Champs de saisie bien visibles (tous les thèmes)
+ * ===================================================================== */
+:root { --champ-fond: #FFFFFF; --champ-bord: #9AA6B6; --champ-bord-survol: #5E6B7D; --champ-texte: #1B2533; --champ-ombre: inset 0 1px 2px rgba(16, 24, 40, 0.08); }
+:root[data-theme="gris"] { --champ-fond: #FFFFFF; --champ-bord: #8E99A8; --champ-bord-survol: #55606F; }
+:root[data-theme="sombre"] { --champ-fond: #08111F; --champ-bord: #4F6A93; --champ-bord-survol: #8FB3EE; --champ-texte: #EAF1FB; --champ-ombre: inset 0 1px 3px rgba(0, 0, 0, 0.45); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --champ-fond: #08111F; --champ-bord: #4F6A93; --champ-bord-survol: #8FB3EE; --champ-texte: #EAF1FB; --champ-ombre: inset 0 1px 3px rgba(0, 0, 0, 0.45); }
+}
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html body select, html body textarea {
+  background-color: var(--champ-fond); color: var(--champ-texte);
+  border: 1.5px solid var(--champ-bord); border-radius: 6px; box-shadow: var(--champ-ombre);
+  min-height: 38px; padding: 7px 10px; transition: border-color 0.15s, box-shadow 0.15s;
+}
+html body textarea { min-height: 90px; line-height: 1.45; }
+html body input:not([type="checkbox"]):not([type="radio"]):hover:not(:disabled):not(:focus),
+html body select:hover:not(:disabled):not(:focus), html body textarea:hover:not(:disabled):not(:focus) { border-color: var(--champ-bord-survol); }
+html body input:not([type="checkbox"]):not([type="radio"]):focus, html body select:focus, html body textarea:focus,
+html body input:not([type="checkbox"]):not([type="radio"]):focus-visible, html body select:focus-visible, html body textarea:focus-visible {
+  outline: none; border-color: var(--bleu); box-shadow: 0 0 0 3px rgba(47, 111, 219, 0.25), var(--champ-ombre);
+}
+:root[data-theme="sombre"] body input:not([type="checkbox"]):not([type="radio"]):focus,
+:root[data-theme="sombre"] body select:focus, :root[data-theme="sombre"] body textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.22); }
+html body input::placeholder, html body textarea::placeholder { color: var(--texte-pale); opacity: 1; }
+html body input:disabled, html body select:disabled, html body textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+/* Libellés des champs : plus lisibles */
+html body main .champ > label:not(.case), html body main label.champ > span:first-child, html body dialog .champ > label:not(.case) { font-weight: 600; color: var(--texte); font-size: 0.9rem; }
+/* Cases à cocher et boutons radio : plus grands, à la couleur du kit */
+html body input[type="checkbox"], html body input[type="radio"] { width: 18px; height: 18px; accent-color: var(--bleu); flex: none; }
+:root[data-theme="sombre"] body input[type="checkbox"], :root[data-theme="sombre"] body input[type="radio"] { accent-color: var(--cyan); }
+/* Le champ de saisie d’une zone de texte en lecture seule (résultats) garde son aspect discret */
+html body textarea[readonly] { background-color: var(--ligne-paire); box-shadow: none; }
