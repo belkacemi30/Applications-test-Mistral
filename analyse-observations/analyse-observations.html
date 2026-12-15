@@ -2206,12 +2206,12 @@ html body main .panneau > .carte:nth-of-type(6n+6) { border-top: 3px solid var(-
 html body main .panneau > details.details-technique > .carte { border-top: 3px solid var(--nuit-3); }
 
 /* Boutons : même style que les « Accès rapides » (tuile claire, bordure qui bleuit au survol) */
-html body main button:not(.principal):not(.danger):not(.carte-usage):not([role="tab"]),
+html body main button:not(.principal):not(.danger):not(.carte-usage):not(.carte-format):not(.carte-modele):not([role="tab"]),
 html body dialog button:not(.principal):not(.danger) {
   background: var(--ligne-paire); border: 1px solid var(--bord); color: var(--texte);
   border-radius: 6px; font-weight: 600; box-shadow: none;
 }
-html body main button:not(.principal):not(.danger):not(.carte-usage):not([role="tab"]):hover:not(:disabled),
+html body main button:not(.principal):not(.danger):not(.carte-usage):not(.carte-format):not(.carte-modele):not([role="tab"]):hover:not(:disabled),
 html body dialog button:not(.principal):not(.danger):hover:not(:disabled) {
   background: var(--primaire-trefond); border-color: var(--primaire); color: var(--primaire-fonce);
 }
@@ -2233,6 +2233,103 @@ html body .carte.document > .sommaire a.actif { background: var(--actif-fond); c
 /* Titres des parties du guide : barre orange, comme les titres de cartes */
 html body .contenu-guide > h3 { display: flex; align-items: center; gap: 9px; padding-top: 6px; border-top: 1px solid var(--bord); }
 html body .contenu-guide > h3::before { content: ""; flex: none; width: 4px; height: 1em; border-radius: 2px; background: var(--orange); }
+
+/* =====================================================================
+ * 3.15.0 — Navigation façon « Parc équipements » de GMAO Pilot 2
+ * (rubriques ▸ en capitales, pastilles carrées colorées, titre + sous-titre gris,
+ *  élément actif sur fond bleu pâle et texte bleu)
+ * ===================================================================== */
+html body .groupe-onglets { margin: 16px 10px 6px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--texte-doux); }
+html body .groupe-onglets::before { content: "▸ "; color: var(--texte-pale); }
+html body .onglets [role="tab"] { padding: 8px 10px; border-radius: 8px; gap: 12px; font-weight: 500; }
+html body .onglets [role="tab"] .onglet-libelle { font-size: 0.95rem; }
+html body .onglets [role="tab"] small { font-size: 0.78rem; color: var(--texte-pale); margin-top: 1px; }
+/* Pastilles carrées : icônes et numéros d’étape */
+html body .onglets .icone {
+  width: 28px; height: 28px; padding: 5px; border-radius: 6px; flex: none;
+  color: #fff; background: var(--bleu); stroke-width: 2;
+}
+html body #onglet-accueil .icone { background: var(--nuit-3); }
+html body #onglet-reunions .icone { background: var(--rouge); }
+html body #onglet-juridique .icone { background: var(--violet); }
+html body #onglet-territoire .icone { background: var(--vert); }
+html body #onglet-guide .icone { background: var(--sarcelle); }
+html body #onglet-installation .icone { background: var(--orange); }
+html body #onglet-maj .icone { background: #8E99A8; }
+html body .onglets .numero-etape {
+  width: 28px; height: 28px; border-radius: 6px; border: none; font-size: 0.85rem; font-weight: 700; color: #fff;
+}
+html body #etape-1 { background: var(--rouge); }
+html body #etape-2 { background: var(--orange); }
+html body #etape-3 { background: var(--bleu); }
+html body .onglets .numero-etape.fait { background: var(--vert); }
+/* Élément actif : fond bleu pâle, titre bleu (sans liseré cyan) */
+html body .onglets [role="tab"][aria-selected="true"] { background: var(--primaire-trefond); color: var(--bleu); box-shadow: none; font-weight: 600; }
+html body .onglets [role="tab"][aria-selected="true"] small { color: var(--bleu); opacity: 0.8; }
+html body .onglets [aria-selected="true"] .numero-etape { background: var(--bleu); color: #fff; }
+:root[data-theme="sombre"] body .onglets [role="tab"][aria-selected="true"] { background: rgba(143, 179, 238, 0.16); color: var(--primaire-fonce); }
+
+/* Sommaires des guides : même présentation (numéro dans une pastille carrée colorée) */
+html body .carte.document > .sommaire summary::before { content: "▸ "; }
+html body .carte.document > .sommaire details[open] summary::before { content: "▾ "; }
+html body .carte.document > .sommaire summary { font-size: 0.74rem; color: var(--texte-doux); list-style: none; }
+html body .carte.document > .sommaire summary::-webkit-details-marker { display: none; }
+html body .carte.document > .sommaire a { display: flex; align-items: flex-start; gap: 10px; padding: 7px 8px; border-radius: 8px; box-shadow: none; }
+html body .carte.document > .sommaire a.actif { background: var(--primaire-trefond); color: var(--bleu); box-shadow: none; }
+html body .sommaire .num {
+  flex: none; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.76rem; font-weight: 700; color: #fff; background: var(--bleu); margin-top: -1px;
+}
+html body .sommaire li:nth-child(6n+1) .num { background: var(--rouge); }
+html body .sommaire li:nth-child(6n+2) .num { background: var(--orange); }
+html body .sommaire li:nth-child(6n+3) .num { background: var(--bleu); }
+html body .sommaire li:nth-child(6n+4) .num { background: var(--sarcelle); }
+html body .sommaire li:nth-child(6n+5) .num { background: var(--violet); }
+html body .sommaire li:nth-child(6n+6) .num { background: var(--vert); }
+html body .sommaire .num.sans { background: #8E99A8 !important; }
+html body .sommaire a.actif .num { box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--bleu); }
+
+/* =====================================================================
+ * Étiquettes et listes façon tableau « Ordres de travail » (Kanban)
+ * ===================================================================== */
+/* Étiquettes pleines, texte blanc, coins peu arrondis */
+html body .pastille, html body .etiquette { border-radius: 4px; border: none; font-weight: 600; font-size: 0.74rem; padding: 2px 8px; color: #fff; background: #8E99A8; }
+html body .pastille-favorable, html body .etiquette.ok { background: var(--sarcelle); color: #fff; }
+html body .pastille-défavorable { background: var(--rouge); color: #fff; }
+html body .pastille-réservé { background: var(--orange); color: #fff; }
+html body .etiquette.conseil { background: var(--or); color: #3A2A00; }
+html body .badge-ok { background: #E3F5EC; color: #13724D; border: 1px solid #A9DFC5; }
+html body .badge-attention { background: #FDF0DF; color: #8A4B00; border: 1px solid #F2C48A; }
+html body .badge-erreur { background: #FBE6E6; color: #9B2C2C; border: 1px solid #EFB1B1; }
+html body .badge-ia { background: #E5F4F4; color: #0B6E70; border: 1px solid #A8D8D9; }
+html body .entete .badge-ok, html body .entete .badge-ia, html body .entete .badge-attention, html body .entete .badge-erreur { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #D6E2F0; }
+
+/* Fiches, modèles, formats : cartes blanches à bord gauche coloré */
+html body .carte-relecture { background: var(--carte); border: 1px solid var(--bord); border-left: 4px solid var(--bleu); border-radius: 6px; box-shadow: var(--ombre); }
+html body .carte-relecture.statut-a_verifier { border-left-color: var(--orange); }
+html body .carte-relecture.statut-validee { border-left-color: var(--sarcelle); }
+html body .carte-relecture h3 { font-size: 0.98rem; }
+html body .carte-format, html body .carte-modele { border: 1px solid var(--bord); border-left: 4px solid var(--bleu); border-radius: 6px; background: var(--carte); box-shadow: var(--ombre); }
+html body .carte-format:nth-child(6n+2) { border-left-color: var(--sarcelle); }
+html body .carte-format:nth-child(6n+3) { border-left-color: var(--orange); }
+html body .carte-format:nth-child(6n+4) { border-left-color: var(--violet); }
+html body .carte-format:nth-child(6n+5) { border-left-color: var(--or); }
+html body .carte-format:nth-child(6n+6) { border-left-color: var(--rouge); }
+html body .carte-format.preconise { border: 1px solid var(--sarcelle); border-left: 4px solid var(--sarcelle); background: var(--accent-fond); }
+html body .carte-modele.conseillee { border-left-color: var(--sarcelle); }
+html body .carte-format:hover:not(:disabled), html body .carte-modele:hover { border-color: var(--primaire); }
+
+/* Questions au maître d’ouvrage : en-têtes de groupe comme les colonnes Kanban, questions en petites cartes */
+html body .liste-questions-mo .theme-questions {
+  margin: 14px 0 6px; padding: 6px 10px; border-radius: 6px; background: var(--ligne-paire);
+  font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-doux);
+}
+html body .liste-questions-mo .case { background: var(--carte); border: 1px solid var(--bord); border-left: 3px solid var(--bleu); border-radius: 6px; padding: 8px 10px; box-shadow: var(--ombre); }
+
+/* Références (M1, P2, OBS-…) en chasse fixe, comme les numéros d’OT */
+html body .tableau td:first-child, html body table.tableau-donnees td:first-child { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.85em; color: var(--texte-doux); }
+/* Cases à cocher dans un champ : texte collé à la case (et non rejeté à droite) */
+html body .champ label.case { justify-content: flex-start; gap: 10px; }
 
 </style>
   <script>
@@ -13880,7 +13977,12 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         const nav = $(sommaire);
         nav.innerHTML = "";
         const ul = el("ul");
-        for (const t of titres.filter((x) => x.niveau === 2)) ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, texte: t.texte })]));
+        // Numéro de partie dans une pastille carrée colorée (comme la barre latérale) ; sans numéro : pastille grise.
+        for (const t of titres.filter((x) => x.niveau === 2)) {
+          const m = String(t.texte).match(/^(\d+)\.\s*(.*)$/);
+          const pastille = el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: m ? m[1] : "•" });
+          ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]));
+        }
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
         brancherSommaire(nav, zone);
       }

@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.15.0",
  "date": "2026-12-15",
- "nouveautes": "- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.\n- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.\n- Écran d’accueil animé, comme GMAO Pilot 2 : réseau de points lumineux sur la photo d’Alès, hexagone « IA » qui tourne, boutons « Entrer dans le kit » et « Guide d’usage ». Il s’affiche à l’ouverture du kit (une fois par session) ; le logo de l’en-tête le rouvre. Sans animation si Windows demande de réduire les animations.\n- Grands écrans : le contenu occupe toute la largeur disponible, au lieu d’une colonne centrée étroite.\n- Vidéo de sensibilisation centrée.\n- Le design de l’accueil s’applique à toutes les pages : liseré de couleur en alternance sur chaque carte, boutons au style des « Accès rapides » (tuile claire, bordure bleue au survol).\n- Sommaire des guides : un clic amène directement au titre de la partie, juste sous le bandeau, sans changer d’onglet ; la partie en cours de lecture est surlignée en cyan, comme dans la barre latérale ; les titres des parties portent la barre orange des cartes.\n- Couleurs chaudes de GMAO : liseré dégradé sous le bandeau, liseré de couleur propre à chaque carte de l’accueil (bleu, sarcelle, or, orange, vert, violet), petite barre orange devant les titres, jauges orange et sarcelle, icônes colorées. Le thème « Gris » passe à un gris neutre doux, sans dominante bleue.\n- Guide d’usage et guide d’installation : sommaire fixe à gauche et texte en pleine largeur sur grand écran ; sommaire au-dessus du texte sur tablette et téléphone.\n- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit (la photo reste en fond de l’écran d’accueil).",
+ "nouveautes": "- Nouvelle présentation reprise de GMAO Pilot 2, commune aux applications Campus IAlès (feuille de style `charte-iales.css`) : bandeau bleu nuit compact avec le logo dans un cadre blanc, fond gris clair, cartes blanches avec liseré de couleur, barre latérale blanche par rubriques, onglet actif surligné en cyan, en-têtes de tableaux en petites capitales, polices Segoe UI et Bahnschrift. Le thème sombre passe aux tons bleu nuit.\n- Téléphone et tablette en portrait : la barre latérale se replie derrière un bouton ☰ et s’ouvre par-dessus le contenu (fermeture en touchant à côté, avec Échap ou en choisissant un onglet) ; les cartes s’empilent sur une colonne et les tableaux larges défilent dans leur cadre.\n- Écran d’accueil animé, comme GMAO Pilot 2 : réseau de points lumineux sur la photo d’Alès, hexagone « IA » qui tourne, boutons « Entrer dans le kit » et « Guide d’usage ». Il s’affiche à l’ouverture du kit (une fois par session) ; le logo de l’en-tête le rouvre. Sans animation si Windows demande de réduire les animations.\n- Grands écrans : le contenu occupe toute la largeur disponible, au lieu d’une colonne centrée étroite.\n- Vidéo de sensibilisation centrée.\n- Barre latérale façon « Parc équipements » de GMAO : rubriques ▸ en capitales, pastilles carrées colorées pour chaque onglet (rouge, orange, bleu pour les trois étapes ; vert quand une étape est faite), sous-titres gris, onglet actif sur fond bleu pâle et texte bleu. Les sommaires des guides suivent le même principe (numéro de partie dans une pastille colorée).\n- Couleurs du tableau « Ordres de travail » de GMAO sur toutes les pages : étiquettes pleines (sarcelle, orange, rouge, or), fiches de relecture, formats d’export et modèles d’IA en cartes blanches à bord gauche coloré, questions au maître d’ouvrage groupées sous des en-têtes en capitales, références en chasse fixe.\n- Cases à cocher des options d’export : texte collé à la case.\n- Le design de l’accueil s’applique à toutes les pages : liseré de couleur en alternance sur chaque carte, boutons au style des « Accès rapides » (tuile claire, bordure bleue au survol).\n- Sommaire des guides : un clic amène directement au titre de la partie, juste sous le bandeau, sans changer d’onglet ; la partie en cours de lecture est surlignée en cyan, comme dans la barre latérale ; les titres des parties portent la barre orange des cartes.\n- Couleurs chaudes de GMAO : liseré dégradé sous le bandeau, liseré de couleur propre à chaque carte de l’accueil (bleu, sarcelle, or, orange, vert, violet), petite barre orange devant les titres, jauges orange et sarcelle, icônes colorées. Le thème « Gris » passe à un gris neutre doux, sans dominante bleue.\n- Guide d’usage et guide d’installation : sommaire fixe à gauche et texte en pleine largeur sur grand écran ; sommaire au-dessus du texte sur tablette et téléphone.\n- Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit (la photo reste en fond de l’écran d’accueil).",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "7b16588431d3c9bae012b693f296106a5b2b806fd73f96c807d843edd35a049b",
-   "taille": 30931
+   "sha256": "aa552c77755112febe247109b9015a18a4f3e2692b94edfa0917afe1189c6b8c",
+   "taille": 31714
   },
   {
    "source": "VERSION",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "d2e2e8b755769d2fa5f608545fd12f3a1971bffda7c37fa88bfa283ace3b6fb3",
-   "taille": 26592
+   "sha256": "56b822852213f9c8130a95ce02a65aa8c2c0d366e9f5b8dcfb076f7beef76e25",
+   "taille": 34475
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "7b16588431d3c9bae012b693f296106a5b2b806fd73f96c807d843edd35a049b",
-   "taille": 30931
+   "sha256": "aa552c77755112febe247109b9015a18a4f3e2692b94edfa0917afe1189c6b8c",
+   "taille": 31714
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -146,8 +146,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "0e64cbc87b0034cd8e08285aab21b7fa9915139b88fcb348ec4a6c0a8b408940",
-   "taille": 138676
+   "sha256": "4dc452200f1a234dbec77db3759c3564fdc160dcffec77f7f53a4763748e17f5",
+   "taille": 139074
   },
   {
    "source": "js/markdown.js",

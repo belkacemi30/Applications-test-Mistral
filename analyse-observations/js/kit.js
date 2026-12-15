@@ -1716,7 +1716,12 @@
         const nav = $(sommaire);
         nav.innerHTML = "";
         const ul = el("ul");
-        for (const t of titres.filter((x) => x.niveau === 2)) ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, texte: t.texte })]));
+        // Numéro de partie dans une pastille carrée colorée (comme la barre latérale) ; sans numéro : pastille grise.
+        for (const t of titres.filter((x) => x.niveau === 2)) {
+          const m = String(t.texte).match(/^(\d+)\.\s*(.*)$/);
+          const pastille = el("span", { classe: "num" + (m ? "" : " sans"), "aria-hidden": "true", texte: m ? m[1] : "•" });
+          ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, "aria-label": t.texte }, [pastille, el("span", { texte: m ? m[2] : t.texte })])]));
+        }
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
         brancherSommaire(nav, zone);
       }
