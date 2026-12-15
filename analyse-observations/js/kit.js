@@ -1668,6 +1668,38 @@
    * Installation et guides
    * ========================================================================= */
   const guidesCharges = {};
+  /* Sommaire d’un guide : un clic amène directement au titre de la partie (sous le bandeau fixe),
+     sans changer d’onglet ; la partie en cours de lecture est surlignée, comme dans la barre latérale. */
+  function brancherSommaire(nav, zone) {
+    const liens = [...nav.querySelectorAll("a[href^='#']")];
+    const titre = (a) => document.getElementById(a.getAttribute("href").slice(1));
+    const marquer = (a) => liens.forEach((x) => x.classList.toggle("actif", x === a));
+    for (const a of liens) {
+      a.addEventListener("click", (e) => {
+        const t = titre(a);
+        if (!t) return;
+        e.preventDefault();
+        if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+        t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        t.focus({ preventScroll: true });
+        marquer(a);
+        const d = nav.querySelector("details");
+        if (d && innerWidth <= 1100) d.open = false;
+      });
+    }
+    if (!("IntersectionObserver" in window)) return;
+    const visibles = new Map();
+    const obs = new IntersectionObserver(
+      (entrees) => {
+        for (const en of entrees) visibles.set(en.target, en.isIntersecting);
+        const premier = liens.find((a) => visibles.get(titre(a)));
+        if (premier) marquer(premier);
+      },
+      { rootMargin: "-80px 0px -60% 0px" }
+    );
+    for (const a of liens) if (titre(a)) obs.observe(titre(a));
+  }
+
   async function chargerGuide(fichier, cible, sommaire) {
     if (guidesCharges[fichier]) return;
     const zone = $(cible);
@@ -1686,6 +1718,7 @@
         const ul = el("ul");
         for (const t of titres.filter((x) => x.niveau === 2)) ul.appendChild(el("li", {}, [el("a", { href: "#" + t.id, texte: t.texte })]));
         nav.appendChild(el("details", {}, [el("summary", { texte: "Sommaire" }), ul]));
+        brancherSommaire(nav, zone);
       }
       guidesCharges[fichier] = true;
     } catch (e) {

@@ -7,6 +7,8 @@
 - Écran d’accueil animé, comme GMAO Pilot 2 : réseau de points lumineux sur la photo d’Alès, hexagone « IA » qui tourne, boutons « Entrer dans le kit » et « Guide d’usage ». Il s’affiche à l’ouverture du kit (une fois par session) ; le logo de l’en-tête le rouvre. Sans animation si Windows demande de réduire les animations.
 - Grands écrans : le contenu occupe toute la largeur disponible, au lieu d’une colonne centrée étroite.
 - Vidéo de sensibilisation centrée.
+- Le design de l’accueil s’applique à toutes les pages : liseré de couleur en alternance sur chaque carte, boutons au style des « Accès rapides » (tuile claire, bordure bleue au survol).
+- Sommaire des guides : un clic amène directement au titre de la partie, juste sous le bandeau, sans changer d’onglet ; la partie en cours de lecture est surlignée en cyan, comme dans la barre latérale ; les titres des parties portent la barre orange des cartes.
 - Couleurs chaudes de GMAO : liseré dégradé sous le bandeau, liseré de couleur propre à chaque carte de l’accueil (bleu, sarcelle, or, orange, vert, violet), petite barre orange devant les titres, jauges orange et sarcelle, icônes colorées. Le thème « Gris » passe à un gris neutre doux, sans dominante bleue.
 - Guide d’usage et guide d’installation : sommaire fixe à gauche et texte en pleine largeur sur grand écran ; sommaire au-dessus du texte sur tablette et téléphone.
 - Le grand bandeau photo d’Alès est remplacé par le bandeau bleu nuit (la photo reste en fond de l’écran d’accueil).
