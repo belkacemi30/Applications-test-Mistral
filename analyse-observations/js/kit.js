@@ -2726,6 +2726,9 @@
     // Installation depuis l’application : kit Windows lancé par demarrer.bat (serveur Node.js ou PowerShell).
     const auto = kit.actif && kit.info && kit.info.plateforme === "win32";
     $("btn-installer-maj").hidden = !auto;
+    // Bouton aussi en haut de la page, sous le message ; la procédure à la main n’apparaît que sans bouton ou après un échec.
+    $("maj-installer-haut").hidden = !(retard && auto) || majEnCours;
+    $("maj-a-la-main").hidden = auto && !majSecours;
     if (retard && kit.actif && !auto) $("maj-a-la-main").open = true;
     dd.className = m ? (retard ? "en-retard" : "a-jour") : "";
     dd.textContent = m ? m.version + (m.date ? " (" + new Date(m.date).toLocaleDateString("fr-FR") + ")" : "") : "non vérifiée";
@@ -2737,7 +2740,9 @@
       message.textContent = "Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).";
     } else if (retard) {
       message.className = "encadre-alerte";
-      message.textContent = "Une nouvelle version (" + m.version + ") est disponible. Suivez la procédure ci-dessous pour l’installer.";
+      message.textContent = auto
+        ? "Une nouvelle version (" + m.version + ") est disponible : cliquez sur « Installer la mise à jour maintenant », juste en dessous."
+        : "Une nouvelle version (" + m.version + ") est disponible. Suivez la procédure « Installer à la main » ci-dessous.";
     } else {
       message.className = "encadre-conseil";
       message.textContent = "✓ Votre kit est à jour : vous disposez de la dernière version publiée.";
@@ -2782,6 +2787,8 @@
      qui arrête le kit, installe la nouvelle version dans un nouveau dossier puis la démarre.
      Cette page attend le retour du kit, puis se recharge sur la nouvelle version. */
   var majEnCours = false; // « var » : lu par afficherMiseAJour(), qui peut être appelée avant cette ligne
+  var majSecours = false; // après un échec du bouton : la procédure à la main est proposée
+  $("btn-installer-maj-haut").addEventListener("click", () => $("btn-installer-maj").click());
   function suiviMaj(texte, classe) {
     const s = $("maj-suivi");
     s.hidden = false;
@@ -2810,12 +2817,15 @@
     } catch (e) {
       bouton.disabled = false;
       suiviMaj("La mise à jour n’a pas pu être lancée (" + e.message + "). Utilisez la procédure « Installer à la main » ci-dessous.", "encadre-alerte");
+      majSecours = true;
+      $("maj-a-la-main").hidden = false;
       $("maj-a-la-main").open = true;
       return;
     }
     majEnCours = true;
     journal("Mise à jour vers la version " + m.version + " lancée depuis l’application.");
     $("maj-procedure").hidden = true;
+    $("maj-installer-haut").hidden = true;
     suiviMaj("⏳ Mise à jour en cours. Suivez l’avancement dans la fenêtre « Mise à jour du kit » (barre des tâches). Ne fermez pas cette page : elle se rechargera sur la version " + m.version + ".");
     const debut = Date.now();
     let arrete = false;
@@ -2834,6 +2844,7 @@
       if (e && arrete && Date.now() - debut > 20000) {
         // Le kit est revenu sans changer de version : la mise à jour a échoué et l’ancienne version a redémarré.
         majEnCours = false;
+        majSecours = true;
         suiviMaj("La mise à jour n’a pas abouti : votre version " + versionInstallee() + " a redémarré, intacte. Le message d’erreur est affiché dans la fenêtre « Mise à jour du kit ».", "encadre-alerte");
         bouton.disabled = false;
         afficherMiseAJour();

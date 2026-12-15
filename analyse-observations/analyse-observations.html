@@ -2801,6 +2801,10 @@ html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="5"]::before { 
 html body main .carte .jur-cas > summary { font-weight: 700; padding: 10px 12px; border-radius: 8px; background: var(--ligne-paire); border-left: 4px solid var(--violet); cursor: pointer; }
 html body main .carte .jur-cas h5 { font-size: 0.95rem; margin: 14px 0 6px; }
 html body main .carte .jur-cas h5::before { content: ""; display: inline-block; width: 4px; height: 0.85em; margin-right: 8px; border-radius: 2px; background: var(--orange); vertical-align: -0.05em; }
+/* 3.16.2 — bouton d'installation en haut de la page Mise à jour */
+html body .maj-installer-haut { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; }
+html body .maj-installer-haut[hidden] { display: none; }
+html body #btn-installer-maj-haut { font-size: 1rem; padding: 10px 20px; }
 
 </style>
   <script>
@@ -3937,6 +3941,10 @@ html body main .carte .jur-cas h5::before { content: ""; display: inline-block; 
           <div class="tuile-maj tuile-date"><dt>Dernière vérification</dt><dd id="maj-date">jamais</dd></div>
         </dl>
         <p id="maj-message" class="encadre-conseil" role="status">Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).</p>
+        <div class="maj-installer-haut" id="maj-installer-haut" hidden>
+          <button type="button" id="btn-installer-maj-haut" class="principal">⬇ Installer la mise à jour maintenant</button>
+          <span class="aide">Tout se fait d’ici : pas besoin d’ouvrir le dossier du kit.</span>
+        </div>
       </section>
       <section class="carte" aria-labelledby="titre-maj-nouveautes">
         <h2 id="titre-maj-nouveautes">Nouveautés de la version publiée</h2>
@@ -3952,7 +3960,7 @@ html body main .carte .jur-cas h5::before { content: ""; display: inline-block; 
         </div>
         <div id="maj-suivi" class="encadre-conseil maj-suivi" role="status" aria-live="polite" hidden></div>
         <details class="procedure-maj" id="maj-a-la-main">
-          <summary>Installer à la main (si le bouton n’est pas disponible)</summary>
+          <summary>Installer à la main (seulement si le bouton ne fonctionne pas)</summary>
           <ol class="etapes-maj">
             <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
             <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>
@@ -3997,7 +4005,7 @@ html body main .carte .jur-cas h5::before { content: ""; display: inline-block; 
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.16.1", date: "2026-12-15" };
+var VERSION_KIT = { numero: "3.16.2", date: "2026-12-15" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -15488,6 +15496,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     // Installation depuis l’application : kit Windows lancé par demarrer.bat (serveur Node.js ou PowerShell).
     const auto = kit.actif && kit.info && kit.info.plateforme === "win32";
     $("btn-installer-maj").hidden = !auto;
+    // Bouton aussi en haut de la page, sous le message ; la procédure à la main n’apparaît que sans bouton ou après un échec.
+    $("maj-installer-haut").hidden = !(retard && auto) || majEnCours;
+    $("maj-a-la-main").hidden = auto && !majSecours;
     if (retard && kit.actif && !auto) $("maj-a-la-main").open = true;
     dd.className = m ? (retard ? "en-retard" : "a-jour") : "";
     dd.textContent = m ? m.version + (m.date ? " (" + new Date(m.date).toLocaleDateString("fr-FR") + ")" : "") : "non vérifiée";
@@ -15499,7 +15510,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       message.textContent = "Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).";
     } else if (retard) {
       message.className = "encadre-alerte";
-      message.textContent = "Une nouvelle version (" + m.version + ") est disponible. Suivez la procédure ci-dessous pour l’installer.";
+      message.textContent = auto
+        ? "Une nouvelle version (" + m.version + ") est disponible : cliquez sur « Installer la mise à jour maintenant », juste en dessous."
+        : "Une nouvelle version (" + m.version + ") est disponible. Suivez la procédure « Installer à la main » ci-dessous.";
     } else {
       message.className = "encadre-conseil";
       message.textContent = "✓ Votre kit est à jour : vous disposez de la dernière version publiée.";
@@ -15544,6 +15557,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
      qui arrête le kit, installe la nouvelle version dans un nouveau dossier puis la démarre.
      Cette page attend le retour du kit, puis se recharge sur la nouvelle version. */
   var majEnCours = false; // « var » : lu par afficherMiseAJour(), qui peut être appelée avant cette ligne
+  var majSecours = false; // après un échec du bouton : la procédure à la main est proposée
+  $("btn-installer-maj-haut").addEventListener("click", () => $("btn-installer-maj").click());
   function suiviMaj(texte, classe) {
     const s = $("maj-suivi");
     s.hidden = false;
@@ -15572,12 +15587,15 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     } catch (e) {
       bouton.disabled = false;
       suiviMaj("La mise à jour n’a pas pu être lancée (" + e.message + "). Utilisez la procédure « Installer à la main » ci-dessous.", "encadre-alerte");
+      majSecours = true;
+      $("maj-a-la-main").hidden = false;
       $("maj-a-la-main").open = true;
       return;
     }
     majEnCours = true;
     journal("Mise à jour vers la version " + m.version + " lancée depuis l’application.");
     $("maj-procedure").hidden = true;
+    $("maj-installer-haut").hidden = true;
     suiviMaj("⏳ Mise à jour en cours. Suivez l’avancement dans la fenêtre « Mise à jour du kit » (barre des tâches). Ne fermez pas cette page : elle se rechargera sur la version " + m.version + ".");
     const debut = Date.now();
     let arrete = false;
@@ -15596,6 +15614,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       if (e && arrete && Date.now() - debut > 20000) {
         // Le kit est revenu sans changer de version : la mise à jour a échoué et l’ancienne version a redémarré.
         majEnCours = false;
+        majSecours = true;
         suiviMaj("La mise à jour n’a pas abouti : votre version " + versionInstallee() + " a redémarré, intacte. Le message d’erreur est affiché dans la fenêtre « Mise à jour du kit ».", "encadre-alerte");
         bouton.disabled = false;
         afficherMiseAJour();

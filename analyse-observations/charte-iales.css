@@ -965,3 +965,7 @@ html body main .carte .jur-cas h4.titre-sous-partie[data-couleur="5"]::before { 
 html body main .carte .jur-cas > summary { font-weight: 700; padding: 10px 12px; border-radius: 8px; background: var(--ligne-paire); border-left: 4px solid var(--violet); cursor: pointer; }
 html body main .carte .jur-cas h5 { font-size: 0.95rem; margin: 14px 0 6px; }
 html body main .carte .jur-cas h5::before { content: ""; display: inline-block; width: 4px; height: 0.85em; margin-right: 8px; border-radius: 2px; background: var(--orange); vertical-align: -0.05em; }
+/* 3.16.2 — bouton d'installation en haut de la page Mise à jour */
+html body .maj-installer-haut { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; }
+html body .maj-installer-haut[hidden] { display: none; }
+html body #btn-installer-maj-haut { font-size: 1rem; padding: 10px 20px; }

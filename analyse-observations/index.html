@@ -1083,6 +1083,10 @@
           <div class="tuile-maj tuile-date"><dt>Dernière vérification</dt><dd id="maj-date">jamais</dd></div>
         </dl>
         <p id="maj-message" class="encadre-conseil" role="status">Cliquez sur « Vérifier maintenant » (connexion Internet nécessaire).</p>
+        <div class="maj-installer-haut" id="maj-installer-haut" hidden>
+          <button type="button" id="btn-installer-maj-haut" class="principal">⬇ Installer la mise à jour maintenant</button>
+          <span class="aide">Tout se fait d’ici : pas besoin d’ouvrir le dossier du kit.</span>
+        </div>
       </section>
       <section class="carte" aria-labelledby="titre-maj-nouveautes">
         <h2 id="titre-maj-nouveautes">Nouveautés de la version publiée</h2>
@@ -1098,7 +1102,7 @@
         </div>
         <div id="maj-suivi" class="encadre-conseil maj-suivi" role="status" aria-live="polite" hidden></div>
         <details class="procedure-maj" id="maj-a-la-main">
-          <summary>Installer à la main (si le bouton n’est pas disponible)</summary>
+          <summary>Installer à la main (seulement si le bouton ne fonctionne pas)</summary>
           <ol class="etapes-maj">
             <li>Arrêtez le kit (bouton « Arrêter le kit » de l’Accueil) et fermez cet onglet du navigateur.</li>
             <li>Dans le dossier du kit, ouvrez <strong>autres-outils</strong> et double-cliquez sur <strong>mettre-a-jour.bat</strong>

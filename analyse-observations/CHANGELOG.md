@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.16.2 — 2026-12-15
+
+- **Mise à jour plus claire** : quand une nouvelle version est annoncée, le bouton « Installer la mise à jour maintenant » apparaît en haut de l’onglet, sous le message « cliquez sur Installer ». La procédure « Installer à la main » (dossier autres-outils) n’est plus affichée sur les postes où le bouton fonctionne ; elle réapparaît seulement si le bouton échoue.
+
 ## 3.16.1 — 2026-12-15
 
 - **Cas vécu n° 1** (Questions juridiques) : ses huit parties sont numérotées C1.1 à C1.8, comme les sous-chapitres du guide, et figurent dans le menu « Chapitres » ; un clic ouvre le cas à la bonne partie.
