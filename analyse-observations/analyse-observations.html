@@ -2478,7 +2478,7 @@ html body a.actif .num-sous { color: var(--bleu); }
 html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
 html body select, html body textarea {
   background-color: var(--champ-fond); color: var(--champ-texte);
-  border: 1.5px solid var(--champ-bord); border-radius: 6px; box-shadow: var(--champ-ombre);
+  border: 2px solid var(--champ-bord); border-radius: 6px; box-shadow: var(--champ-ombre);
   min-height: 38px; padding: 7px 10px; transition: border-color 0.15s, box-shadow 0.15s;
 }
 html body textarea { min-height: 90px; line-height: 1.45; }
@@ -2499,6 +2499,60 @@ html body input[type="checkbox"], html body input[type="radio"] { width: 18px; h
 :root[data-theme="sombre"] body input[type="checkbox"], :root[data-theme="sombre"] body input[type="radio"] { accent-color: var(--cyan); }
 /* Le champ de saisie d’une zone de texte en lecture seule (résultats) garde son aspect discret */
 html body textarea[readonly] { background-color: var(--ligne-paire); box-shadow: none; }
+
+/* =====================================================================
+ * 3.15.0 — Champs relevés sur toutes les pages (priorité sur les anciennes règles)
+ * ===================================================================== */
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+html body select, html body textarea:not([readonly]) {
+  background-color: var(--champ-fond) !important; color: var(--champ-texte) !important;
+  border: 2px solid var(--champ-bord) !important; border-radius: 6px !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.10), 0 2px 6px rgba(16, 24, 40, 0.06), var(--champ-ombre) !important;
+}
+:root[data-theme="sombre"] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+:root[data-theme="sombre"] body select, :root[data-theme="sombre"] body textarea:not([readonly]) {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), var(--champ-ombre) !important;
+}
+html body input:not([type="checkbox"]):not([type="radio"]):hover:not(:disabled):not(:focus),
+html body select:hover:not(:disabled):not(:focus), html body textarea:not([readonly]):hover:not(:disabled):not(:focus) { border-color: var(--champ-bord-survol) !important; }
+html body input:not([type="checkbox"]):not([type="radio"]):focus, html body select:focus, html body textarea:not([readonly]):focus {
+  outline: none !important; border-color: var(--bleu) !important; box-shadow: 0 0 0 3px rgba(47, 111, 219, 0.28) !important;
+}
+:root[data-theme="sombre"] body input:not([type="checkbox"]):not([type="radio"]):focus,
+:root[data-theme="sombre"] body select:focus, :root[data-theme="sombre"] body textarea:not([readonly]):focus { border-color: var(--cyan) !important; box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.25) !important; }
+/* Listes déroulantes : flèche bien visible */
+html body select:not([multiple]):not([size]) {
+  appearance: none; -webkit-appearance: none; padding-right: 34px !important;
+  background-image: linear-gradient(45deg, transparent 50%, var(--champ-bord-survol) 50%), linear-gradient(135deg, var(--champ-bord-survol) 50%, transparent 50%) !important;
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50% !important; background-size: 5px 5px, 5px 5px !important; background-repeat: no-repeat !important;
+}
+html body select[size], html body select[multiple] { padding: 4px !important; }
+
+/* =====================================================================
+ * Territoire : cartes façon indicateurs GMAO, bouton « Ouvrir » travaillé
+ * ===================================================================== */
+html body .ter-grille { gap: 16px; }
+html body .ter-carte { background: var(--carte); border: 1px solid var(--bord); border-top: 3px solid var(--bleu); border-radius: 8px; box-shadow: var(--ombre); padding: 16px 16px 14px; transition: box-shadow 0.15s, transform 0.15s; }
+html body .ter-carte:hover { box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12); transform: translateY(-1px); }
+html body .ter-grille .ter-carte:nth-child(6n+1) { border-top-color: var(--bleu); }
+html body .ter-grille .ter-carte:nth-child(6n+2) { border-top-color: var(--sarcelle); }
+html body .ter-grille .ter-carte:nth-child(6n+3) { border-top-color: var(--orange); }
+html body .ter-grille .ter-carte:nth-child(6n+4) { border-top-color: var(--violet); }
+html body .ter-grille .ter-carte:nth-child(6n+5) { border-top-color: var(--vert); }
+html body .ter-grille .ter-carte:nth-child(6n+6) { border-top-color: var(--rouge); }
+html body .ter-carte h3 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 1.08rem; font-weight: 600; color: var(--texte); }
+html body .ter-site { display: inline-block; align-self: flex-start; margin: 6px 0 10px; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; background: var(--ligne-paire); color: var(--texte-doux); }
+html body .ter-carte p { color: var(--texte-doux); line-height: 1.45; }
+html body a.bouton-lien {
+  margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 6px; border: 1px solid var(--nuit-2, #0B1424); background: var(--nuit-2, #0B1424); color: #fff;
+  font-weight: 600; font-size: 0.9rem; text-decoration: none; box-shadow: inset 0 -2px 0 var(--cyan);
+  transition: background 0.15s, transform 0.15s;
+}
+html body a.bouton-lien:hover { background: var(--nuit-3, #14233D); color: #fff; transform: translateY(-1px); }
+html body a.bouton-lien:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+:root[data-theme="sombre"] body a.bouton-lien { background: var(--cyan); border-color: var(--cyan); color: #04060C; box-shadow: none; }
+:root[data-theme="sombre"] body a.bouton-lien:hover { background: #7DF2FF; color: #04060C; }
 
 </style>
   <script>
