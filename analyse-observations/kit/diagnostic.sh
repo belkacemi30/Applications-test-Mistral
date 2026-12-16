@@ -1,5 +1,5 @@
 #!/bin/sh
-# Diagnostic de l'ordinateur (macOS et Linux) pour le kit « Analyse des observations ».
+# Diagnostic de l'ordinateur (macOS et Linux) pour le kit Observ’IA.
 # Détecte système, processeur, mémoire vive, carte graphique / mémoire vidéo, espace disque,
 # présence et état d'Ollama, modèles installés ; affiche la recommandation de modèle et écrit
 # le résultat dans donnees/diagnostic.json (lu par l'application). Aucune donnée n'est envoyée.

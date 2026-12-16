@@ -1350,7 +1350,7 @@
         ${finalise ? `<tr><th>Mémoire en réponse</th><td>${fin.dateMemoire ? "reçu le " + esc(dateCourte(fin.dateMemoire)) + " — " : ""}${fr(nbRepondues)} réponse(s) sur ${fr(questions.length + prioritaires.length)} question(s)</td></tr><tr><th>Validation du commissaire enquêteur</th><td>${valide ? "validé" + (fin.dateValidation ? " le " + esc(dateCourte(fin.dateValidation)) : "") : '<span class="a-completer">en attente</span>'}</td></tr>` : ""}
         <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
         <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
-        <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
+        <tr><th>Outil</th><td>Observ’IA version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
       </tbody></table>
       <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
     );

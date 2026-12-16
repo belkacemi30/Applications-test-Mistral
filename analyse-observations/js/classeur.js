@@ -625,7 +625,7 @@
       ["Questions au maître d’ouvrage", `Questions dédoublonnées ; ${retenues} retenue(s) par le commissaire enquêteur.`],
       ["Modèle(s) d’IA", (s.modeles || []).join(", ") || "—"],
       ["Empreinte SHA-256 des données", o.empreinte || "—"],
-      ["Outil", "Kit « Analyse des observations » " + (o.version ? "version " + o.version : "") + " — Campus IAlès (exécution locale, sans télémétrie)"],
+      ["Outil", "Observ’IA " + (o.version ? "version " + o.version : "") + " — Campus IAlès (exécution locale, sans télémétrie)"],
       ["Établi le", genere.toLocaleString("fr-FR")]
     ];
     infos.forEach(([k, v], i) => me.ligne(2 + i, 0, [k, v], [S.totalLib, S.texte]));
@@ -745,7 +745,7 @@
       "docProps/core.xml",
       ENTETE +
         '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-        `<dc:title>Dépouillement des observations du public</dc:title><dc:creator>Kit Analyse des observations — Campus IAlès</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</dcterms:created></cp:coreProperties>`,
+        `<dc:title>Dépouillement des observations du public</dc:title><dc:creator>Observ’IA — Campus IAlès</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</dcterms:created></cp:coreProperties>`,
       "application/vnd.openxmlformats-package.core-properties+xml"
     );
     ajouter(

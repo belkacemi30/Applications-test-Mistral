@@ -285,7 +285,7 @@ def page_guide(nom, md, version, date):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>{html.escape(titre)} — Campus IAlès · kit Analyse des observations {html.escape(version)}</title>
+<title>{html.escape(titre)} — Campus IAlès · Observ’IA {html.escape(version)}</title>
 <style>{STYLE}</style>
 <style>@page{{@bottom-left{{content:"Campus IAlès — {titre_css}"}}}}</style>
 </head>
@@ -302,7 +302,7 @@ def page_guide(nom, md, version, date):
     <p class="sous-titre">{html.escape(sous_titre)}</p>
     <div class="filet"></div>
     <dl>
-      <dt>Application</dt><dd>Kit « Analyse des observations » — poste de travail local du commissaire enquêteur</dd>
+      <dt>Application</dt><dd>Observ’IA — poste de travail local du commissaire enquêteur</dd>
       <dt>Public</dt><dd>{html.escape(public)}</dd>
       <dt>Version</dt><dd>{html.escape(version)} — {html.escape(date)}</dd>
     </dl>
@@ -314,7 +314,7 @@ def page_guide(nom, md, version, date):
 <main class="contenu">
 {contenu}
 </main>
-<p class="fin">Campus IAlès en Occitanie — « IAlès » – Université populaire de l’intelligence artificielle · Kit « Analyse des observations » {html.escape(version)} · Données personnelles : traitement local par défaut, RGPD.</p>
+<p class="fin">Campus IAlès en Occitanie — « IAlès » – Université populaire de l’intelligence artificielle · Observ’IA {html.escape(version)} · Données personnelles : traitement local par défaut, RGPD.</p>
 </div>
 <script src="imprimer.js"></script>
 </body>

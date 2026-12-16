@@ -1,6 +1,6 @@
 "use strict";
 /*
- * Serveur local minimal du kit « Analyse des observations » — version Node.js.
+ * Serveur local minimal du kit Observ’IA — version Node.js.
  * (Même API que kit/serveur.ps1 et kit/serveur.py ; voir docs/GUIDE_INSTALLATION.md.)
  *
  *  - écoute uniquement sur 127.0.0.1 (port 3030 par défaut, variable KIT_PORT) ;
@@ -20,7 +20,7 @@
  *                                         installé sur le poste (mode sans interface, tout script refusé)
  *   POST /api/arreter                  → arrêt du kit depuis l’application (serveur + IA intégrée au kit)
  *   POST /api/maj/installer            → lance la mise à jour du kit dans une fenêtre visible (Windows)
- *   GET  /api/raccourci | POST         → état / création du raccourci « Analyse des observations — IAlès » sur le Bureau (Windows)
+ *   GET  /api/raccourci | POST         → état / création du raccourci « Observ’IA » sur le Bureau (Windows)
  *   GET  /api/transcription            → état de la transcription locale (Whisper intégré au kit)
  *   POST /api/transcription/installer  → installation de Whisper dans outils-integres (Windows)
  *   POST /api/transcription/demarrer   → démarrage de Whisper intégré (127.0.0.1:8910)
@@ -524,7 +524,7 @@ serveur.on("error", (e) => {
 });
 
 serveur.listen(PORT, "127.0.0.1", () => {
-  console.log("Kit « Analyse des observations » " + VERSION + " — http://localhost:" + PORT + "/");
+  console.log("Observ’IA " + VERSION + " — http://localhost:" + PORT + "/");
   console.log("Données de l’utilisateur : " + DONNEES);
   console.log("Laissez cette fenêtre ouverte pendant l’utilisation (Ctrl+C pour arrêter).");
 });

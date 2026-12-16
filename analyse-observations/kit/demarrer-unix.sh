@@ -1,5 +1,5 @@
 #!/bin/sh
-# Démarrage du kit « Analyse des observations » sous macOS et Linux
+# Démarrage du kit Observ’IA sous macOS et Linux
 # (appelé par demarrer.command / demarrer.sh à la racine du kit).
 #  1. si le kit est déjà ouvert : ouvre le navigateur ;
 #  2. diagnostic de l'ordinateur (donnees/diagnostic.json) ;
@@ -19,7 +19,7 @@ ouvrir() {
 }
 lire() { command -v curl >/dev/null 2>&1 && curl -s -m 2 --noproxy '*' "$1" 2>/dev/null; }
 
-echo "Kit « Analyse des observations » — version $VERSION"
+echo "Observ’IA — version $VERSION"
 
 # 1. Kit déjà ouvert ?
 if lire "${URL}api/etat" | grep -q '"kit": *true'; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serveur local minimal du kit « Analyse des observations » — version Python 3 (bibliothèque standard).
+"""Serveur local minimal du kit Observ’IA — version Python 3 (bibliothèque standard).
 
 Même API et mêmes règles de sécurité que kit/serveur.js et kit/serveur.ps1 :
 écoute sur 127.0.0.1 uniquement, contrôle de l'en-tête Host, écritures limitées au dossier
@@ -409,7 +409,7 @@ def main():
     except OSError:
         print("Le port %d est déjà utilisé. Le kit est peut-être déjà ouvert : http://localhost:%d/" % (PORT, PORT))
         sys.exit(2)
-    print("Kit « Analyse des observations » %s — http://localhost:%d/" % (VERSION, PORT))
+    print("Observ’IA %s — http://localhost:%d/" % (VERSION, PORT))
     print("Données de l'utilisateur : %s" % DONNEES)
     print("Laissez cette fenêtre ouverte pendant l'utilisation (Ctrl+C pour arrêter).")
     try:

@@ -3117,7 +3117,7 @@
         return;
       }
       if (Date.now() - debut > 30 * 60000) {
-        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis ouvrez l’application par son icône « Analyse des observations — IAlès » du Bureau.", "encadre-alerte");
+        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis ouvrez l’application par son icône « Observ’IA » du Bureau.", "encadre-alerte");
         return;
       }
       if (arrete) suiviMaj("⏳ Installation en cours (le kit est arrêté pendant l’opération). Suivez l’avancement dans la fenêtre « Mise à jour du kit ».");
@@ -3126,7 +3126,7 @@
     setTimeout(attendre, 3000);
   });
 
-  /* Raccourci « Analyse des observations — IAlès » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
+  /* Raccourci « Observ’IA » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
   async function etatRaccourci() {
     const zone = $("raccourci-bureau");
     if (!kit.actif || !kit.info || kit.info.plateforme !== "win32") { zone.hidden = true; return; }
@@ -3135,7 +3135,7 @@
       const e = await (await fetch("api/raccourci", { cache: "no-store" })).json();
       if (e.possible === false) { zone.hidden = true; return; }
       $("raccourci-etat").textContent = e.existe && e.a_jour
-        ? "✓ L’icône « Analyse des observations — IAlès » est sur votre Bureau : un double-clic ouvre directement l’application."
+        ? "✓ L’icône « Observ’IA » est sur votre Bureau : un double-clic ouvre directement l’application."
         : e.existe
           ? "L’icône du Bureau ouvre une autre version de l’application. Cliquez pour qu’elle ouvre celle-ci."
           : "Pas encore d’icône sur le Bureau : cliquez pour l’y mettre ; un double-clic ouvrira ensuite directement l’application.";
@@ -3151,7 +3151,7 @@
       const r = await fetch("api/raccourci", { method: "POST", headers: { "X-Kit": "1" } });
       const e = await r.json();
       if (!r.ok || !e.ok) throw new Error(e.message || e.erreur || "réponse " + r.status);
-      toast("Icône « Analyse des observations — IAlès » " + (e.message === "raccourci mis à jour" ? "mise à jour" : "ajoutée") + " sur le Bureau : un double-clic ouvre l’application.");
+      toast("Icône « Observ’IA » " + (e.message === "raccourci mis à jour" ? "mise à jour" : "ajoutée") + " sur le Bureau : un double-clic ouvre l’application.");
       journal("Raccourci du Bureau : " + e.message);
     } catch (err) {
       toast("Raccourci impossible : " + err.message);

@@ -1,13 +1,13 @@
 @echo off
-rem Campus IAlès — Démarrage du kit « Analyse des observations » (Windows 10/11).
+rem Campus IAlès — Démarrage du kit Observ'IA (Windows 10/11).
 rem Double-cliquez sur ce fichier. Rien à installer : l'IA (Ollama), ses modèles, Node.js et Python sont inclus.
 chcp 65001 >nul
 rem La fenêtre du kit est réduite dans la barre des tâches (elle doit rester ouverte pendant l'utilisation).
 if /i not "%~1"=="reduit" (
-  start "Campus IAlès - Analyse des observations" /min cmd /c ""%~f0" reduit"
+  start "Observ'IA - Campus IAlès" /min cmd /c ""%~f0" reduit"
   exit /b
 )
-title Campus IAlès - Analyse des observations
+title Observ'IA - Campus IAlès
 cd /d "%~dp0"
 set "KIT=%~dp0"
 

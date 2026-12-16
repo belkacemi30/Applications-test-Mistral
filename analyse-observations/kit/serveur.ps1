@@ -1,5 +1,5 @@
 ﻿<#
-  Serveur local minimal du kit « Analyse des observations » — version PowerShell (Windows 10/11).
+  Serveur local minimal du kit Observ’IA — version PowerShell (Windows 10/11).
   Aucune installation ni droit administrateur : utilise HttpListener, intégré à Windows (PowerShell 5.1 ou 7).
   Même API et mêmes règles de sécurité que kit/serveur.js et kit/serveur.py :
     - écoute sur http://localhost:<port>/ et n'accepte que les requêtes provenant de ce poste ;
@@ -389,7 +389,7 @@ try {
   Write-Host "Le port $Port est déjà utilisé ou indisponible. Le kit est peut-être déjà ouvert : http://localhost:$Port/" -ForegroundColor Yellow
   exit 2
 }
-Write-Host "Kit « Analyse des observations » $Version — http://localhost:$Port/" -ForegroundColor Green
+Write-Host "Observ’IA $Version — http://localhost:$Port/" -ForegroundColor Green
 Write-Host "Données de l'utilisateur : $Donnees"
 Write-Host "Laissez cette fenêtre ouverte pendant l'utilisation (fermez-la pour arrêter le kit)."
 if ($OuvrirNavigateur) { Start-Process "http://localhost:$Port/" }

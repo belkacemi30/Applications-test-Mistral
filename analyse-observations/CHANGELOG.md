@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.20.0 — 2026-12-17
+
+- **Nouveau nom : Observ’IA — analyse des observations.** Le nom s’affiche sur l’écran d’ouverture, le bandeau, l’onglet du navigateur, l’installateur, les guides et les documents produits ; « Campus IAlès » reste en signature. L’icône du Bureau s’appelle désormais « Observ’IA » : l’ancienne icône « Analyse des observations — IAlès » est remplacée automatiquement au lancement suivant. Les dossiers du kit gardent leur nom (kit-campus-iales-v…) pour que les mises à jour continuent de fonctionner.
+
 ## 3.19.0 — 2026-12-17
 
 - **Vos coordonnées de commissaire enquêteur, saisies une fois** : l’installateur demande civilité, prénom et nom (obligatoire), qualité, adresse, téléphone et courriel, et si les coordonnées doivent figurer sur la page de garde. Elles sont enregistrées sur le poste (donnees/profil-ce.json) et pré-remplissent la fiche de chaque enquête : nom et coordonnées sur la page de garde, nom en pied de page des procès-verbaux. Toute modification dans la fiche (groupe « Commissaire enquêteur ») met le profil à jour.

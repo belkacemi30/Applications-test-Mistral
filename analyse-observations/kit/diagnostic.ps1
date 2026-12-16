@@ -1,5 +1,5 @@
 ﻿<#
-  Diagnostic de l'ordinateur (Windows) pour le kit « Analyse des observations ».
+  Diagnostic de l'ordinateur (Windows) pour le kit Observ’IA.
   Détecte : système, processeur, mémoire vive, carte(s) graphique(s) et mémoire vidéo, espace disque,
   présence et état d'Ollama, modèles installés ; affiche la recommandation de modèle et écrit
   le résultat dans donnees\diagnostic.json (lu par l'application). Aucune donnée n'est envoyée.

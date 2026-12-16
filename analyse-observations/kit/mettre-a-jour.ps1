@@ -1,5 +1,5 @@
 ﻿<#
-  Campus IAlès — Mise à jour du kit « Analyse des observations ».
+  Campus IAlès — Mise à jour du kit Observ’IA.
   Lancé par mettre-a-jour.bat (copié dans %TEMP% pour ne pas dépendre du dossier en cours de mise à jour).
 
   Depuis la version 3.5.0, la mise à jour N'ÉCRASE PLUS l'ancienne version : elle crée, à côté d'elle,
@@ -285,7 +285,7 @@ $racc = Join-Path $Nouveau "application\kit\raccourci-bureau.ps1"
 if (Test-Path -LiteralPath $racc) {
   try {
     $r = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $racc -Auto -Kit $Nouveau | Select-Object -Last 1 | ConvertFrom-Json
-    if ($r.existe) { Write-Host "  Le raccourci « Analyse des observations — IAlès » du Bureau lance désormais la nouvelle version." }
+    if ($r.existe) { Write-Host "  Le raccourci « Observ’IA » du Bureau lance désormais la nouvelle version." }
   } catch { }
 }
 if ($DepuisApplication) {

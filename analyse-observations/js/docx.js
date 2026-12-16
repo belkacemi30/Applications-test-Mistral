@@ -839,7 +839,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       },
       {
         nom: "docProps/app.xml",
-        contenu: `${ENTETE_XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Kit Analyse des observations — Campus IAlès</Application></Properties>`
+        contenu: `${ENTETE_XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Observ’IA — Campus IAlès</Application></Properties>`
       },
       {
         nom: "word/_rels/document.xml.rels",

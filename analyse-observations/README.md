@@ -1,4 +1,4 @@
-# Analyse des observations — poste de travail local du commissaire enquêteur (kit v3.1)
+# Observ’IA — analyse des observations, poste de travail local du commissaire enquêteur (kit v3.1)
 
 **Campus IAlès en Occitanie — « IAlès » – Université populaire de l’intelligence artificielle** : première application de l’association.
 

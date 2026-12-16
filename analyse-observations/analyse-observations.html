@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <title>Analyse des observations — Campus IAlès</title>
+  <title>Observ’IA — analyse des observations · Campus IAlès</title>
   <style>
 :root {
   --fond: #f3f5f9;
@@ -2904,13 +2904,13 @@ html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; a
       </div>
       <div class="intro-texte">
         <div class="intro-logo"><img src="assets/logo-iales.png" alt="IAlès — Campus IA, Université populaire" width="220" height="70"></div>
-        <p class="intro-k">Kit du commissaire enquêteur · <span id="intro-version"></span></p>
-        <h2 class="intro-titre">Analyse des<br>observations</h2>
+        <p class="intro-k">Analyse des observations · commissaire enquêteur · <span id="intro-version"></span></p>
+        <h2 class="intro-titre">Observ’IA</h2>
         <p class="intro-r">Campus IAlès · Université populaire de l’IA</p>
         <p class="intro-q">Anonymiser les observations du public, les dépouiller avec une IA locale, préparer le procès-verbal de synthèse et votre rapport d’enquête. Tout fonctionne sur votre ordinateur : aucune observation n’est envoyée en ligne.</p>
         <div class="intro-etiquettes"><span>🛡 Anonymiser</span><span>🧠 Dépouiller</span><span>📄 Procès-verbal de synthèse</span><span>🎙 Réunions publiques</span><span>⚖ Questions juridiques</span></div>
         <div class="intro-boutons">
-          <button type="button" class="intro-entrer" id="intro-entrer">Entrer dans le kit →</button>
+          <button type="button" class="intro-entrer" id="intro-entrer">Entrer dans Observ’IA →</button>
           <button type="button" class="intro-secondaire" id="intro-guide">📘 Guide d’usage</button>
         </div>
       </div>
@@ -2944,8 +2944,8 @@ html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; a
     </div>
     <div class="entete-interieur">
       <div class="entete-texte">
-        <p class="sur-titre">Poste de travail du commissaire enquêteur · <span id="version-kit">version —</span></p>
-        <h1>Analyse des observations</h1>
+        <p class="sur-titre">Analyse des observations · poste du commissaire enquêteur · <span id="version-kit">version —</span></p>
+        <h1>Observ’IA</h1>
         <p class="sous-titre">Enquête publique — Projet agrivoltaïque du Pas de Mirepoix, Saint-Julien-de-Briola (Aude)</p>
       </div>
       <div class="entete-actions">
@@ -4049,7 +4049,7 @@ html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; a
         <div class="raccourci-bureau" id="raccourci-bureau">
           <div>
             <strong>Icône de l’application sur le Bureau</strong>
-            <p class="aide" id="raccourci-etat">Une icône « Analyse des observations — IAlès », avec le logo IAlès, ouvre directement l’application d’un double-clic, sans passer par le dossier du kit.</p>
+            <p class="aide" id="raccourci-etat">Une icône « Observ’IA », avec le logo IAlès, ouvre directement l’application d’un double-clic, sans passer par le dossier du kit.</p>
           </div>
           <button type="button" id="btn-raccourci">Mettre l’icône de l’application sur le Bureau</button>
         </div>
@@ -4077,7 +4077,7 @@ html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; a
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.19.0", date: "2026-12-17" };
+var VERSION_KIT = { numero: "3.20.0", date: "2026-12-17" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -11676,7 +11676,7 @@ if (typeof document !== "undefined") {
         ${finalise ? `<tr><th>Mémoire en réponse</th><td>${fin.dateMemoire ? "reçu le " + esc(dateCourte(fin.dateMemoire)) + " — " : ""}${fr(nbRepondues)} réponse(s) sur ${fr(questions.length + prioritaires.length)} question(s)</td></tr><tr><th>Validation du commissaire enquêteur</th><td>${valide ? "validé" + (fin.dateValidation ? " le " + esc(dateCourte(fin.dateValidation)) : "") : '<span class="a-completer">en attente</span>'}</td></tr>` : ""}
         <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
         <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
-        <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
+        <tr><th>Outil</th><td>Observ’IA version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
       </tbody></table>
       <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
     );
@@ -12793,7 +12793,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       },
       {
         nom: "docProps/app.xml",
-        contenu: `${ENTETE_XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Kit Analyse des observations — Campus IAlès</Application></Properties>`
+        contenu: `${ENTETE_XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Observ’IA — Campus IAlès</Application></Properties>`
       },
       {
         nom: "word/_rels/document.xml.rels",
@@ -13478,7 +13478,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       ["Questions au maître d’ouvrage", `Questions dédoublonnées ; ${retenues} retenue(s) par le commissaire enquêteur.`],
       ["Modèle(s) d’IA", (s.modeles || []).join(", ") || "—"],
       ["Empreinte SHA-256 des données", o.empreinte || "—"],
-      ["Outil", "Kit « Analyse des observations » " + (o.version ? "version " + o.version : "") + " — Campus IAlès (exécution locale, sans télémétrie)"],
+      ["Outil", "Observ’IA " + (o.version ? "version " + o.version : "") + " — Campus IAlès (exécution locale, sans télémétrie)"],
       ["Établi le", genere.toLocaleString("fr-FR")]
     ];
     infos.forEach(([k, v], i) => me.ligne(2 + i, 0, [k, v], [S.totalLib, S.texte]));
@@ -13598,7 +13598,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       "docProps/core.xml",
       ENTETE +
         '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-        `<dc:title>Dépouillement des observations du public</dc:title><dc:creator>Kit Analyse des observations — Campus IAlès</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</dcterms:created></cp:coreProperties>`,
+        `<dc:title>Dépouillement des observations du public</dc:title><dc:creator>Observ’IA — Campus IAlès</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</dcterms:created></cp:coreProperties>`,
       "application/vnd.openxmlformats-package.core-properties+xml"
     );
     ajouter(
@@ -16741,7 +16741,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         return;
       }
       if (Date.now() - debut > 30 * 60000) {
-        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis ouvrez l’application par son icône « Analyse des observations — IAlès » du Bureau.", "encadre-alerte");
+        suiviMaj("La nouvelle version tarde à démarrer. Regardez la fenêtre « Mise à jour du kit », puis ouvrez l’application par son icône « Observ’IA » du Bureau.", "encadre-alerte");
         return;
       }
       if (arrete) suiviMaj("⏳ Installation en cours (le kit est arrêté pendant l’opération). Suivez l’avancement dans la fenêtre « Mise à jour du kit ».");
@@ -16750,7 +16750,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     setTimeout(attendre, 3000);
   });
 
-  /* Raccourci « Analyse des observations — IAlès » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
+  /* Raccourci « Observ’IA » sur le Bureau (créé au premier démarrage ; bouton pour le recréer). */
   async function etatRaccourci() {
     const zone = $("raccourci-bureau");
     if (!kit.actif || !kit.info || kit.info.plateforme !== "win32") { zone.hidden = true; return; }
@@ -16759,7 +16759,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const e = await (await fetch("api/raccourci", { cache: "no-store" })).json();
       if (e.possible === false) { zone.hidden = true; return; }
       $("raccourci-etat").textContent = e.existe && e.a_jour
-        ? "✓ L’icône « Analyse des observations — IAlès » est sur votre Bureau : un double-clic ouvre directement l’application."
+        ? "✓ L’icône « Observ’IA » est sur votre Bureau : un double-clic ouvre directement l’application."
         : e.existe
           ? "L’icône du Bureau ouvre une autre version de l’application. Cliquez pour qu’elle ouvre celle-ci."
           : "Pas encore d’icône sur le Bureau : cliquez pour l’y mettre ; un double-clic ouvrira ensuite directement l’application.";
@@ -16775,7 +16775,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const r = await fetch("api/raccourci", { method: "POST", headers: { "X-Kit": "1" } });
       const e = await r.json();
       if (!r.ok || !e.ok) throw new Error(e.message || e.erreur || "réponse " + r.status);
-      toast("Icône « Analyse des observations — IAlès » " + (e.message === "raccourci mis à jour" ? "mise à jour" : "ajoutée") + " sur le Bureau : un double-clic ouvre l’application.");
+      toast("Icône « Observ’IA » " + (e.message === "raccourci mis à jour" ? "mise à jour" : "ajoutée") + " sur le Bureau : un double-clic ouvre l’application.");
       journal("Raccourci du Bureau : " + e.message);
     } catch (err) {
       toast("Raccourci impossible : " + err.message);

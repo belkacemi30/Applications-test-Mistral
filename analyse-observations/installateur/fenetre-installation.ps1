@@ -1,10 +1,10 @@
-﻿# Kit Campus IAlès « Analyse des observations » — fenêtre d'installation animée (WPF, Windows PowerShell 5.1)
+﻿# Observ’IA — fenêtre d'installation animée (WPF, Windows PowerShell 5.1)
 # Lancée par l'installateur (Inno Setup) une fois l'application copiée. Elle installe le reste dans le kit :
 #   1. reprise d'une version précédente (IA et données), contrôle de l'espace disque ;
 #   2. IA locale : Ollama portable, Node.js et Python portables (fichiers officiels, contrôlés par SHA-256) ;
 #   3. modèle d'IA choisi selon la carte graphique (ministral-3:8b avec 6 Go de mémoire vidéo, sinon ministral-3:3b) ;
 #   4. transcription des réunions : Whisper (script du kit installer-transcription.ps1) ;
-#   5. icône « Analyse des observations — IAlès » sur le Bureau (script du kit raccourci-bureau.ps1).
+#   5. icône « Observ’IA » sur le Bureau (script du kit raccourci-bureau.ps1).
 # Une installation interrompue reprend où elle s'était arrêtée (téléchargements partiels conservés).
 # Paramètres :
 #   -Kit        : dossier du kit installé (…\Kit Campus IAles\kit-campus-iales-v<version>)
@@ -51,7 +51,7 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Installation — Analyse des observations (Campus IAlès)" Width="1180" Height="720" WindowStartupLocation="CenterScreen"
+        Title="Installation — Observ’IA (Campus IAlès)" Width="1180" Height="720" WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Window.Resources>
@@ -119,7 +119,7 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
         </Border>
         <StackPanel VerticalAlignment="Bottom" Margin="34,0,30,36">
           <TextBlock Text="CAMPUS IALÈS · ENQUÊTE PUBLIQUE" Foreground="#9BEFFF" FontSize="11.5" FontWeight="SemiBold"/>
-          <TextBlock Text="Analyse des observations" Foreground="White" FontSize="32" FontWeight="Bold" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <TextBlock Text="Observ’IA" Foreground="White" FontSize="38" FontWeight="Bold" TextWrapping="Wrap" Margin="0,6,0,0"/>
           <TextBlock Text="Le poste de travail du commissaire enquêteur, 100 % sur votre ordinateur." Foreground="#C9D4E5" FontSize="14.5" TextWrapping="Wrap" Margin="0,6,0,0"/>
           <Border Height="3" CornerRadius="2" Margin="0,18,0,0" Width="150" HorizontalAlignment="Left">
             <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -313,7 +313,7 @@ $steps = @(
   @{ T = "IA locale"; S = "Ollama portable (1,6 Go), avec Node.js et Python portables"; W = 25 },
   @{ T = "Modèle d'IA"; S = "$Modele ($TailleModele), $PourQui"; W = 48 },
   @{ T = "Transcription des réunions"; S = "Whisper et son modèle pour le français (570 Mo)"; W = 20 },
-  @{ T = "Icône sur le Bureau"; S = "« Analyse des observations — IAlès »"; W = 4 }
+  @{ T = "Icône sur le Bureau"; S = "« Observ’IA »"; W = 4 }
 )
 $rows = @()
 foreach ($s in $steps) {
@@ -649,7 +649,7 @@ function Terminer {
     if ($sync.Fatal) { (E "BtnLaunch").Visibility = "Collapsed" }
   } else { (E "DoneSub").Text = "Le kit est installé sur ce poste, avec son IA locale ($Modele) et la transcription des réunions. L'icône IAlès vous attend sur le Bureau." }
   $tips = if ($sync.Fatal) { @("Relancez l'installateur : il reprendra où il s'est arrêté, sans tout retélécharger.") } else {
-    @("Pour ouvrir le kit, double-cliquez sur l'icône « Analyse des observations — IAlès » du Bureau.",
+    @("Pour ouvrir le kit, double-cliquez sur l'icône « Observ’IA » du Bureau.",
       "Les mises à jour se font ensuite depuis l'application, onglet « Mise à jour ».",
       "Pour débuter, ouvrez l'onglet « Guide d'usage » : il explique chaque étape de l'enquête.") }
   $d = 500
@@ -705,7 +705,7 @@ function Profil-Precedent {
 (E "BtnRetour").Add_Click({ $etat.Phase = "welcome"; Montrer "Welcome" })
 (E "BtnLancer").Add_Click({
   $nom = (E "PNom").Text.Trim()
-  if (-not $nom) { [Windows.MessageBox]::Show($win, "Indiquez votre prénom et votre nom : ils figurent sur la page de garde et en pied de page des procès-verbaux.", "Kit Campus IAlès", "OK", "Information") | Out-Null; (E "PNom").Focus() | Out-Null; return }
+  if (-not $nom) { [Windows.MessageBox]::Show($win, "Indiquez votre prénom et votre nom : ils figurent sur la page de garde et en pied de page des procès-verbaux.", "Observ’IA", "OK", "Information") | Out-Null; (E "PNom").Focus() | Out-Null; return }
   $civ = if ((E "PMadame").IsChecked) { "Madame" } elseif ((E "PMonsieur").IsChecked) { "Monsieur" } else { "" }
   $sync.Profil = ConvertTo-Json -Compress -InputObject ([ordered]@{
     civilite = $civ; commissaire = $nom; qualite = (E "PQualite").Text.Trim(); adresse = (E "PAdresse").Text.Trim()
@@ -715,12 +715,12 @@ function Profil-Precedent {
   Demarrer
 })
 (E "BtnCancel").Add_Click({
-  if ([Windows.MessageBox]::Show($win, "Annuler l'installation du kit ?", "Kit Campus IAlès", "YesNo", "Question") -eq "Yes") {
+  if ([Windows.MessageBox]::Show($win, "Annuler l'installation du kit ?", "Observ’IA", "YesNo", "Question") -eq "Yes") {
     $un = Join-Path $Racine "unins000.exe"; if (-not $Apercu -and (Test-Path $un)) { Start-Process $un -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" }
     $win.Close()
   } })
 (E "BtnClose").Add_Click({
-  if ($etat.Phase -eq "run") { if ([Windows.MessageBox]::Show($win, "L'installation est en cours. La fermer quand même ? Relancez ensuite l'installateur : il reprendra où il s'est arrêté.", "Kit Campus IAlès", "YesNo", "Warning") -ne "Yes") { return } }
+  if ($etat.Phase -eq "run") { if ([Windows.MessageBox]::Show($win, "L'installation est en cours. La fermer quand même ? Relancez ensuite l'installateur : il reprendra où il s'est arrêté.", "Observ’IA", "YesNo", "Warning") -ne "Yes") { return } }
   elseif ($etat.Phase -eq "welcome" -or $etat.Phase -eq "profil") { (E "BtnCancel").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))); return }
   $win.Close() })
 (E "BtnFinish").Add_Click({ $win.Close() })

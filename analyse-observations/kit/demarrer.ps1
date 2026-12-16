@@ -1,5 +1,5 @@
 ﻿<#
-  Démarrage du kit « Analyse des observations » — Campus IAlès (appelé par demarrer.bat).
+  Démarrage du kit Observ’IA — Campus IAlès (appelé par demarrer.bat).
   Le kit complet embarque Ollama et les modèles (dossier outils-integres\) : rien à installer.
   1. si le kit est déjà ouvert : ouvre simplement le navigateur ;
   2. démarre l'Ollama INTÉGRÉ au kit sur le port dédié 11435 (n'interfère pas avec un Ollama déjà
@@ -47,8 +47,8 @@ function Accepte-Site([int]$port) {
   } catch { return $false }
 }
 
-$Host.UI.RawUI.WindowTitle = "Campus IAlès — Analyse des observations $Version"
-Write-Host "Campus IAlès — kit « Analyse des observations », version $Version" -ForegroundColor Cyan
+$Host.UI.RawUI.WindowTitle = "Observ’IA — Campus IAlès $Version"
+Write-Host "Campus IAlès — kit Observ’IA, version $Version" -ForegroundColor Cyan
 
 # 1. Kit déjà ouvert ?
 $etat = Lire-Url "http://localhost:$Port/api/etat"
@@ -122,7 +122,7 @@ try {
   & (Join-Path $PSScriptRoot "diagnostic.ps1") -Sortie (Join-Path $Donnees "diagnostic.json") -OllamaUrl $UrlDiag -Integre:$Integre
 } catch { Write-Host "Diagnostic impossible : $($_.Exception.Message)" -ForegroundColor Yellow }
 
-# Raccourci « Analyse des observations — IAlès » sur le Bureau : créé au premier démarrage, remis à jour après une mise à jour.
+# Raccourci « Observ’IA » sur le Bureau : créé au premier démarrage, remis à jour après une mise à jour.
 if (-not $SansNavigateur -or $env:KIT_RACCOURCI -eq "1") {
   try { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "raccourci-bureau.ps1") -Auto | Out-Null } catch { }
 }

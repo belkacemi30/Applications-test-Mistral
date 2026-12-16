@@ -1,5 +1,5 @@
 ﻿<#
-  Campus IAlès — Raccourci « Analyse des observations — IAlès » sur le Bureau (Windows).
+  Campus IAlès — Raccourci « Observ’IA » sur le Bureau (Windows).
   Le raccourci lance demarrer.bat du kit qui contient ce script.
     -Etat      : indique seulement si le raccourci existe et vers quel kit il pointe (JSON).
     -Auto      : appelé au démarrage du kit. Crée le raccourci s'il manque (y compris s'il a été effacé)
@@ -13,7 +13,7 @@ $ErrorActionPreference = "Stop"
 if (-not $Kit) { $Kit = Join-Path $PSScriptRoot "..\.." }
 $Kit = [IO.Path]::GetFullPath($Kit).TrimEnd('\')
 $Demarrer = Join-Path $Kit "demarrer.bat"
-$Nom = "Analyse des observations — IAlès.lnk"
+$Nom = "Observ'IA.lnk"
 $Drapeau = Join-Path $Kit "donnees\raccourci-bureau.txt"
 
 function Sortie($o) { [Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output (ConvertTo-Json -InputObject $o -Compress) }
@@ -32,10 +32,15 @@ try {
   if ($Auto) {
     if ($aJour) { Sortie @{ ok = $true; existe = $true; chemin = $Lnk; cible = $cible; a_jour = $true; message = "déjà à jour" }; exit 0 }
   }
+  # Ancienne icône (avant le nom Observ'IA) : retirée si elle ouvre un kit Campus IAlès.
+  $Ancien = Join-Path $Bureau "Analyse des observations — IAlès.lnk"
+  if (Test-Path -LiteralPath $Ancien) {
+    try { $c = $sh.CreateShortcut($Ancien).TargetPath; if ($c -match 'kit-campus-iales' -or $c -match 'demarrer\.bat$') { Remove-Item -LiteralPath $Ancien -Force } } catch { }
+  }
   $s = $sh.CreateShortcut($Lnk)
   $s.TargetPath = $Demarrer
   $s.WorkingDirectory = $Kit
-  $s.Description = "Ouvrir l’application « Analyse des observations » du Campus IAlès (poste du commissaire enquêteur, 100 % local)"
+  $s.Description = "Ouvrir l’application Observ’IA du Campus IAlès (poste du commissaire enquêteur, 100 % local)"
   $ico = Join-Path $Kit "application\assets\iales.ico"
   $s.IconLocation = if (Test-Path -LiteralPath $ico) { "$ico,0" } else { "$env:SystemRoot\System32\shell32.dll,13" }
   $s.WindowStyle = 7

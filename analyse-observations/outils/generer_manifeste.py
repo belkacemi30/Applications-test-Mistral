@@ -48,7 +48,7 @@ def generer():
         fichiers.append({"source": source, "cible": cible, "sha256": hashlib.sha256(donnees).hexdigest(), "taille": len(donnees)})
     date = re.search(r'date:\s*"([^"]+)"', (RACINE / "js/version.js").read_text(encoding="utf-8")).group(1)
     manifeste = {
-        "application": "Kit « Analyse des observations » — Campus IAlès",
+        "application": "Observ’IA — Campus IAlès",
         "version": base.VERSION,
         "date": date,
         "nouveautes": nouveautes(),

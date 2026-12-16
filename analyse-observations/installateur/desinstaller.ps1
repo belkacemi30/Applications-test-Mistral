@@ -1,4 +1,4 @@
-﻿# Kit Campus IAlès — désinstallation : arrête le kit, retire les programmes et l'icône du Bureau.
+﻿# Observ’IA — désinstallation : arrête le kit, retire les programmes et l'icône du Bureau.
 # Le dossier « donnees » de chaque version du kit (dossiers de travail, journal) est conservé.
 param([Parameter(Mandatory = $true)][string]$Racine)
 $ErrorActionPreference = "Continue"
@@ -13,10 +13,12 @@ Start-Sleep -Seconds 1
 
 # 2. Icône du Bureau, seulement si elle ouvre un kit de ce dossier
 try {
-  $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "Analyse des observations — IAlès.lnk"
-  if (Test-Path -LiteralPath $lnk) {
-    $cible = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
-    if ($cible -and $cible.StartsWith($Racine + '\', [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $lnk -Force }
+  foreach ($n in "Observ'IA.lnk", "Analyse des observations — IAlès.lnk") {
+    $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) $n
+    if (Test-Path -LiteralPath $lnk) {
+      $cible = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
+      if ($cible -and $cible.StartsWith($Racine + '\', [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $lnk -Force }
+    }
   }
 } catch { }
 

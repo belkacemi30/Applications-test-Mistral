@@ -1,4 +1,4 @@
-﻿; Installateur du kit « Analyse des observations » — Campus IAlès en Occitanie
+﻿; Installateur du kit Observ’IA — Campus IAlès en Occitanie
 ; Ne pas compiler à la main : « python outils/construire_installateur.py » prépare le kit puis appelle ISCC.exe
 ; avec KitVersion, Prepa (dossier du kit préparé) et Sortie (dossier de l'installateur produit).
 ;
@@ -15,9 +15,9 @@
 
 [Setup]
 AppId={{9C3E5A71-2B4D-4E8F-A1C6-3D7B5E9F0A24}
-AppName=Kit Campus IAlès — Analyse des observations
+AppName=Observ’IA — Campus IAlès
 AppVersion={#KitVersion}
-AppVerName=Kit Campus IAlès — Analyse des observations {#KitVersion}
+AppVerName=Observ’IA — Campus IAlès {#KitVersion}
 AppPublisher=Campus IAlès en Occitanie
 AppComments=Poste de travail du commissaire enquêteur : analyse des observations du public, 100 % sur ce poste.
 DefaultDirName={localappdata}\Kit Campus IAles
@@ -32,7 +32,7 @@ OutputDir={#Sortie}
 OutputBaseFilename=Installer-Kit-Campus-IAles-{#KitVersion}
 SetupIconFile={#Prepa}\{#KitDir}\application\assets\iales.ico
 UninstallDisplayIcon={app}\installation\iales.ico
-UninstallDisplayName=Kit Campus IAlès — Analyse des observations
+UninstallDisplayName=Observ’IA — Campus IAlès
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
