@@ -2820,6 +2820,10 @@ html body .pv-question .grille-2 { gap: 10px 16px; }
 html body .pv-question textarea { width: 100%; min-height: 64px; }
 html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padding: 10px 14px; margin: 6px 0 14px; }
 
+/* 3.18.1 — questions transmises au maître d'ouvrage */
+html body .etat-questions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 12px; padding: 8px 12px; border-left: 3px solid var(--bleu, #2F6FDB); background: var(--ligne-paire, #F4F7FB); border-radius: 6px; font-size: 0.92rem; }
+html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; align-items: center; font-weight: 700; margin-top: 14px; }
+
 </style>
   <script>
 "use strict";
@@ -3612,10 +3616,10 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
         </div>
         <details class="rapport-infos" id="bloc-questions-mo">
           <summary id="titre-questions-mo">Questions au maître d’ouvrage — votre sélection</summary>
-          <p class="aide">Les questions relevées par l’IA dans les contributions sont regroupées par thème. Cochez celles que vous adressez au maître d’ouvrage dans le procès-verbal de synthèse ; vous pouvez aussi ajouter vos propres questions. Les questions écartées restent visibles dans les fiches des contributions. Votre choix est mémorisé dans ce navigateur.</p>
+          <p class="aide"><strong>Vous n’êtes pas tenu de transmettre toutes les questions.</strong> Les questions relevées par l’IA dans les contributions sont regroupées par thème : cochez seulement celles que vous adressez au maître d’ouvrage (case d’un thème = toutes ses questions). Pour partir d’une liste vide, cliquez sur « Ne rien transmettre », puis cochez vos questions. Vous pouvez aussi ajouter vos propres questions. Seules les questions cochées figurent dans les procès-verbaux ; les autres restent visibles dans les fiches des contributions. Votre choix est mémorisé dans ce navigateur.</p>
           <div class="boutons">
-            <button type="button" class="petit doux" id="btn-questions-tout">Tout retenir</button>
-            <button type="button" class="petit doux" id="btn-questions-rien">Tout écarter</button>
+            <button type="button" class="petit doux" id="btn-questions-tout">Tout transmettre</button>
+            <button type="button" class="petit doux" id="btn-questions-rien">Ne rien transmettre (puis cocher)</button>
           </div>
           <div id="liste-questions-mo" class="liste-questions-mo"></div>
           <div class="champ champ-large">
@@ -3631,6 +3635,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
         </details>
         <div class="controle-rapport" id="rapport-controle" aria-live="polite"></div>
         <p id="rapport-resume" class="note-normale" role="status"></p>
+        <div class="etat-questions"><span class="etat-questions-texte" data-etat-questions>Questions transmises au maître d’ouvrage : toutes.</span> <button type="button" class="petit doux" data-choisir-questions>Choisir les questions transmises</button></div>
         <div class="boutons export-rapport">
           <button type="button" id="btn-rapport-pdf">Télécharger en PDF</button>
           <button type="button" class="doux" id="btn-rapport-word">Télécharger en Word (.docx)</button>
@@ -3647,6 +3652,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
         </div>
         <p>Une autre présentation du même procès-verbal, sur le modèle des PV de fin d’enquête de la compagnie : <strong>statistiques de l’enquête</strong>, analyse des observations (thèmes, propositions, orientation des avis), <strong>observations par thème</strong>, thèmes par contribution, <strong>synthèse par thème</strong>, questions au maître d’ouvrage par thème, puis <strong>observations du commissaire enquêteur</strong> (CE1, CE2…) et double signature.</p>
         <p class="aide">Il reprend la fiche de l’enquête, vos questions et les options ci-dessus. La version <strong>Word</strong> est modifiable : complétez l’analyse rapide et la synthèse générale avant de la transmettre au maître d’ouvrage (ou à toute autre personne) pour réponse. Le maître d’ouvrage répond dans la colonne « Réponse » ; vous pourrez importer ce Word dans le PV finalisé ci-dessous.</p>
+        <div class="etat-questions"><span class="etat-questions-texte" data-etat-questions>Questions transmises au maître d’ouvrage : toutes.</span> <button type="button" class="petit doux" data-choisir-questions>Choisir les questions transmises</button></div>
         <div class="boutons export-rapport">
           <button type="button" id="btn-pvm-pdf">Télécharger en PDF</button>
           <button type="button" class="doux" id="btn-pvm-word">Télécharger en Word (.docx)</button>
@@ -10871,10 +10877,35 @@ if (typeof document !== "undefined") {
   function titresNumerotes(html) {
     const entrees = [];
     let n = 0;
+    let chap = null; // numéro du chapitre courant (« 5 »), null hors chapitre numéroté
+    let annexe = false;
+    let k = 0;
+    let j = 0;
     const res = String(html).replace(/<(h[234])((?:\s[^>]*)?)>([\s\S]*?)<\/\1>/g, (m, h, attrs, contenu) => {
-      const texte = decoderEntites(contenu.replace(/<span class="compte">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+      let texte = decoderEntites(contenu.replace(/<span class="compte">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+      if (!texte) return m;
       const niveau = h === "h2" ? 1 : h === "h3" ? 2 : 3;
-      if (!texte || (niveau > 1 && !/^(\d+(\.\d+)+|Annexe)\b/.test(texte))) return m;
+      if (niveau === 1) {
+        const c = /^(\d+)\.\s/.exec(texte);
+        chap = c ? c[1] : null;
+        annexe = /^Annexe/.test(texte);
+        k = 0;
+        j = 0;
+      } else {
+        if (annexe || /\bfiche\b/.test(attrs || "")) return m;
+        const num = /^(\d+(?:\.\d+)+)\.?\s/.exec(texte);
+        if (num) {
+          const parts = num[1].split(".").map(Number);
+          if (niveau === 2) (k = parts[1] || k), (j = 0);
+          else j = parts[2] || j;
+        } else if (chap) {
+          // Numérotation automatique des sous-parties d'un chapitre numéroté : 3 niveaux partout.
+          const prefixe = niveau === 2 ? `${chap}.${++k}` : `${chap}.${k || 1}.${++j}`;
+          if (niveau === 2) j = 0;
+          texte = prefixe + " " + texte;
+          contenu = prefixe + " " + contenu;
+        }
+      }
       let id = (/\sid="([^"]+)"/.exec(attrs) || [])[1];
       if (!id) {
         id = "t" + ++n;
@@ -10884,6 +10915,16 @@ if (typeof document !== "undefined") {
       return `<${h}${attrs}>${contenu}</${h}>`;
     });
     return { html: res, entrees };
+  }
+  /**
+   * Ne pas scinder : les blocs courts (tableau, thème, groupe de questions) restent sur une page ;
+   * les blocs longs (plus de 14 lignes de tableau) sont marqués « long » et peuvent continuer page suivante.
+   */
+  function marquerLongs(html) {
+    const lignes = (s) => (s.match(/<tr[\s>]/g) || []).length;
+    let res = String(html).replace(/<table class="tableau([^"]*)">([\s\S]*?)<\/table>/g, (m, cl, corps) => (lignes(corps) > 14 ? `<table class="tableau${cl} long">${corps}</table>` : m));
+    res = res.replace(/<div class="(theme|groupe-questions)">([\s\S]*?)<\/div>(?=\s*(?:<div class="(?:theme|groupe-questions)">|<h[1-4]|<\/section>|$))/g, (m, cl, corps) => (lignes(corps) > 14 ? `<div class="${cl} long">${corps}</div>` : m));
+    return res;
   }
   function decoderEntites(s) {
     return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
@@ -11196,7 +11237,7 @@ if (typeof document !== "undefined") {
     section(
       "s-cadre",
       "1. Cadre de l’enquête",
-      `${legendeTableau("Références de l’enquête publique")}
+      `<h3>Références de l’enquête</h3>${legendeTableau("Références de l’enquête publique")}
       <table class="tableau fiche">
         <tbody>
           <tr><th>Objet de l’enquête</th><td>${nonVide(infos.objet)}</td></tr>
@@ -11230,13 +11271,14 @@ if (typeof document !== "undefined") {
     section(
       "s-participation",
       "2. Participation du public",
-      `<div class="tuiles">${tuiles.map(([v, l]) => `<div class="tuile"><span class="valeur">${v}</span><span class="libelle">${esc(l)}</span></div>`).join("")}</div>
+      `<h3>Chiffres clés de la participation</h3><div class="tuiles">${tuiles.map(([v, l]) => `<div class="tuile"><span class="valeur">${v}</span><span class="libelle">${esc(l)}</span></div>`).join("")}</div>
       <p>Pendant ${s.debut && s.fin ? fr(joursEntre(s.debut, s.fin).length) + " jours, du " + esc(dateLongue(s.debut)) + " au " + esc(dateLongue(s.fin)) : "la durée de l’enquête"}, le public a déposé ${fr(s.total)} contributions : ${fr(orales)} dépositions orales recueillies lors des permanences et ${fr(ecrites)} contributions écrites.</p>
+      <h3>Canaux de dépôt et chronologie</h3>
       ${figure(svgBarres(s.parCanal.map(([l, n], i) => ({ libelle: l, valeur: n, couleur: BLEUS[i % BLEUS.length] })), { titre: "Contributions par canal" }), "Répartition des contributions selon le canal de dépôt", "registre d’enquête, " + fr(s.total) + " contributions")}
       ${figure(svgChronologie(s), "Nombre de contributions déposées chaque jour de l’enquête", "dates de dépôt figurant au registre")}
       ${
         s.permanences.length
-          ? `${legendeTableau("Permanences du commissaire enquêteur")}
+          ? `<h3>Permanences du commissaire enquêteur</h3>${legendeTableau("Permanences du commissaire enquêteur")}
       <table class="tableau"><thead><tr><th>N°</th><th>Date</th><th>Dépositions orales</th><th>Total des contributions du jour</th><th>Références</th></tr></thead><tbody>${lignesPerm}</tbody></table>`
           : ""
       }`
@@ -11246,7 +11288,7 @@ if (typeof document !== "undefined") {
     section(
       "s-methode",
       "3. Méthode de dépouillement",
-      `<ol class="etapes">
+      `<h3>Étapes du dépouillement</h3><ol class="etapes">
         <li><strong>Recueil et numérotation.</strong> Chaque contribution reçoit une référence unique (dépositions orales : « O », contributions écrites : « E ») reprise dans l’ensemble du document.</li>
         <li><strong>Protection des données.</strong> Les éléments identifiants sont retirés ou remplacés avant tout traitement automatisé ; seule cette version traitée est exploitée.</li>
         <li><strong>Analyse individuelle.</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) ont fait l’objet d’une fiche d’analyse : position exprimée, thèmes, résumé neutre, demandes explicites, questions au maître d’ouvrage et points à vérifier dans le dossier${s.datesAnalyse.length ? " (analyses réalisées entre le " + dateCourte(s.datesAnalyse[0]) + " et le " + dateCourte(s.datesAnalyse[s.datesAnalyse.length - 1]) + ")" : ""}.</li>
@@ -11265,12 +11307,14 @@ if (typeof document !== "undefined") {
       "s-positions",
       "4. Positions exprimées sur le projet",
       `<p>La position de chaque auteur (favorable, défavorable, réservée ou non exprimée) est celle qui ressort du texte de sa contribution${partiel ? " ; elle n’est connue que pour les contributions analysées" : ""}.</p>
+      <h3>Répartition des positions</h3>
       ${figure(svgAnneau(s.parPosition.map((p) => ({ libelle: p.libelle, valeur: p.n, couleur: p.couleur })), fr(s.total), "contributions"), "Répartition des contributions selon la position exprimée", "fiches d’analyse individuelles")}
       ${legendeTableau("Positions exprimées")}
       <table class="tableau"><thead><tr><th>Position</th><th>Nombre</th><th>Part du total</th>${partiel ? "<th>Part des contributions analysées</th>" : ""}</tr></thead><tbody>
         ${s.parPosition.map((p) => `<tr><td>${pastille(p.cle)}</td><td class="num">${fr(p.n)}</td><td class="num">${pct(p.n, s.total)}</td>${partiel ? `<td class="num">${p.cle === "non analysée" ? "—" : pct(p.n, totalAnalyse)}</td>` : ""}</tr>`).join("")}
         <tr class="total"><td>Total</td><td class="num">${fr(s.total)}</td><td class="num">100 %</td>${partiel ? `<td class="num">${fr(totalAnalyse)} analysées</td>` : ""}</tr>
       </tbody></table>
+      <h3>Positions selon le canal de dépôt</h3>
       ${figure(svgEmpile(parCanalPositions), "Positions exprimées selon le canal de dépôt", "fiches d’analyse individuelles")}
       <p class="rappel">Rappel : l’enquête publique n’est pas une consultation référendaire ; ces données éclairent la diversité des expressions, sans préjuger de l’appréciation des arguments.</p>`
     );
@@ -11331,7 +11375,7 @@ if (typeof document !== "undefined") {
                   : `<tr><td><em>Aucune demande ni question relevée</em></td><td class="refs">${refs(t.lignes.map((l) => l.e.id), 8)}</td></tr>`);
             });
           return blocs.length
-            ? `<h3>Synthèse par thème : idées principales</h3>${legendeTableau("Idées principales par thème (5 au plus), avec les contributions qui les expriment")}<table class="tableau"><thead><tr><th>Idée principale</th><th>Contributions</th></tr></thead><tbody>${blocs.join("")}</tbody></table>`
+            ? `<h3>6.1 Synthèse par thème : idées principales</h3>${legendeTableau("Idées principales par thème (5 au plus), avec les contributions qui les expriment")}<table class="tableau"><thead><tr><th>Idée principale</th><th>Contributions</th></tr></thead><tbody>${blocs.join("")}</tbody></table>`
             : "";
         })()
       : "";
@@ -11357,7 +11401,9 @@ if (typeof document !== "undefined") {
         .map((g, k) => `<div class="groupe-questions"><h4>${prefixe}.${k + 1} ${esc(g.theme)} <span class="compte">(${fr(g.q.length)} question${g.q.length > 1 ? "s" : ""})</span></h4><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${g.q.map(ligneQuestion).join("")}</tbody></table></div>`)
         .join("");
     };
-    const numQ = prioritaires.length ? 2 : 1;
+    const decal = blocParTheme ? 1 : 0;
+    const numP = 1 + decal;
+    const numQ = (prioritaires.length ? 2 : 1) + decal;
     const introQuestions = finalise
       ? `<p>Le responsable du projet a produit ses observations en réponse${fin.dateMemoire ? " le " + esc(dateLongue(fin.dateMemoire)) : ""} (mémoire en réponse, code de l’environnement, art. R.123-18). Elles sont reproduites ci-dessous en regard de chaque question : ${fr(nbRepondues)} question${nbRepondues > 1 ? "s" : ""} sur ${fr(questions.length + prioritaires.length)} ${nbRepondues > 1 ? "ont" : "a"} reçu une réponse. L’appréciation du commissaire enquêteur accompagne chaque réponse.</p>`
       : `<p>Conformément à l’article R.123-18 du code de l’environnement, les observations écrites et orales du public sont communiquées au responsable du projet, qui dispose d’un délai de <strong>quinze jours</strong> pour produire ses observations en réponse. Les questions ci-dessous en sont issues ; s’y ajoutent, le cas échéant, celles du commissaire enquêteur.</p>
@@ -11370,7 +11416,7 @@ if (typeof document !== "undefined") {
       ${blocParTheme}
       ${
         prioritaires.length
-          ? `<h3>6.1 Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
+          ? `<h3>6.${numP} Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
         <table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>
         ${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>`
           : ""
@@ -11476,7 +11522,7 @@ if (typeof document !== "undefined") {
         "6. Questions au maître d’ouvrage",
         `<p>Les questions ci-dessous sont issues des observations du public, dédoublonnées et classées par thème. La colonne « Réponse du maître d’ouvrage » est à compléter dans la version Word du présent procès-verbal.</p>
         ${prioritaires.length ? `<h3>6.${++nSous} Questions prioritaires</h3><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>` : ""}
-        ${duPublic.length ? `<h3>6.${++nSous} Questions issues des observations du public</h3>${tableauxParTheme("6." + nSous, duPublic)}` : '<p class="vide">Aucune question retenue.</p>'}`
+        ${duPublic.length ? `<h3>6.${++nSous} Questions issues des observations du public</h3>${tableauxParTheme("6." + nSous, duPublic)}` : '<p>Le commissaire enquêteur n’adresse pas au maître d’ouvrage de question issue des observations du public.</p>'}`
       );
       section(
         "f-ce",
@@ -11649,8 +11695,8 @@ if (typeof document !== "undefined") {
     const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : finalise ? "Procès-verbal de synthèse finalisé" : "Procès-verbal de synthèse";
     const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
     // Pied de page : document, référence du tribunal administratif, commissaire enquêteur.
-    const pied = [titreCourt.slice(0, 80), vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce || ""].filter(Boolean).join("  ·  ");
-    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(sections.join("\n"));
+    const pied = [titreDoc, vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce ? "Commissaire enquêteur : " + tx.ce : ""].filter(Boolean).join("  ·  ");
+    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(marquerLongs(sections.join("\n")));
     const css = CSS.replace("__PIED__", pied.replace(/["\\]/g, "").slice(0, 150)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -11658,6 +11704,7 @@ if (typeof document !== "undefined") {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titreCourt)}</title>
+<meta name="pied-de-page" content="${esc(pied)}">
 <style>${css}</style>
 </head>
 <body>
@@ -11827,7 +11874,10 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
 .sommaire ol.toc li.annexe>a{color:#374151}
 .section h4{font-size:10.5pt;color:#14325C;margin:5mm 0 2mm;padding-left:3mm;border-left:2.5px solid #C58A1C;break-after:avoid}
 .section h4 .compte{font-weight:400;color:#6B7280;font-size:9pt}
-.groupe-questions{break-inside:auto}
+.visuel,figure{break-inside:avoid}
+.groupe-questions:not(.long),.theme:not(.long),table.tableau:not(.long){break-inside:avoid}
+.theme>p,.groupe-questions>p{break-after:avoid}
+nav.sommaire{break-after:page !important;page-break-after:always}
 p,li,figure,.encadre,.visuel,.kpi-carte,blockquote,.citation,.signature,.signatures-remise,.legende-tableau{break-inside:avoid}
 p,li{orphans:3;widows:3}
 h2,h3,h4,.legende-tableau,.sous-titre-liste{break-after:avoid}
@@ -12042,14 +12092,15 @@ tr{break-inside:avoid}thead{display:table-header-group}
     let s = "";
     if (f.gras) s += "<w:b/><w:bCs/>";
     if (f.ital) s += "<w:i/><w:iCs/>";
-    if (f.maj) s += "<w:caps/>";
     if (f.couleur) s += `<w:color w:val="${f.couleur}"/>`;
     if (f.taille) s += `<w:sz w:val="${Math.round(f.taille * 2)}"/><w:szCs w:val="${Math.round(f.taille * 2)}"/>`;
+    if (f.espace) s += `<w:spacing w:val="${f.espace}"/>`;
     if (f.souligne) s += '<w:u w:val="single"/>';
     if (f.fond) s += `<w:shd w:val="clear" w:color="auto" w:fill="${f.fond}"/>`;
     return s ? `<w:rPr>${s}</w:rPr>` : "";
   }
-  const run = (texte, f) => `<w:r>${rPr(f || {})}<w:t xml:space="preserve">${x(texte)}</w:t></w:r>`;
+  // Majuscules écrites en toutes lettres (et non par l'attribut « caps » de Word, qui retire les accents en français).
+  const run = (texte, f) => `<w:r>${rPr(f || {})}<w:t xml:space="preserve">${x(f && f.maj ? String(texte).toLocaleUpperCase("fr-FR") : texte)}</w:t></w:r>`;
   const bordure = (cote, coul, ep, espace) => `<w:${cote} w:val="single" w:sz="${ep || 4}" w:space="${espace || 1}" w:color="${coul}"/>`;
 
   /* ------------------------------------------------------------------ conversion */
@@ -12058,6 +12109,7 @@ tr{break-inside:avoid}thead{display:table-header-group}
   const SECTIONS_SANS_SAUT = new Set(["s-cadre", "s-methode", "s-positions", "s-vigilance"]);
 
   function Convertisseur(images) {
+    let apresCouverture = false;
     let numeros = 2; // 1 = puces ; listes numérotées : instances suivantes
     const instancesNum = [];
     let idDessin = 0;
@@ -12254,6 +12306,7 @@ tr{break-inside:avoid}thead{display:table-header-group}
         sous.sautH2 = !SECTIONS_SANS_SAUT.has(n.a.id);
       }
       if (n.tag === "nav") sous.sautH2 = true;
+      if (n.tag === "section" && c.includes("couverture")) return couvertureWord(n);
       if (c.includes("couverture")) {
         sous.couverture = true;
         sous.p = { jc: "left", apres: 80 };
@@ -12309,7 +12362,10 @@ tr{break-inside:avoid}thead{display:table-header-group}
         const res = [];
         const texteDe = (e) => (!e.tag ? e.texte || "" : (e.enfants || []).map(texteDe).join(""));
         for (const e of n.enfants) {
-          if (e.tag === "h2") res.push(paragraphe({ saut: true, keepNext: true, avant: 0, apres: 240, bordures: bordure("bottom", BLEU, 12, 4) }, runs(e.enfants, { gras: true, couleur: BLEU, taille: 15 })));
+          if (e.tag === "h2") {
+            res.push(paragraphe({ saut: !apresCouverture, keepNext: true, avant: 0, apres: 240, bordures: bordure("bottom", BLEU, 12, 4) }, runs(e.enfants, { gras: true, couleur: BLEU, taille: 15 })));
+            apresCouverture = false;
+          }
           else if (e.tag === "ol" && a(e, "toc")) {
             const lis = e.enfants.filter((y) => y.tag === "li");
             lis.forEach((li, i) => {
@@ -12347,6 +12403,140 @@ tr{break-inside:avoid}thead{display:table-header-group}
         res.push(...blocs(li.enfants, sous));
       }
       return res;
+    }
+
+    /**
+     * Page de garde Word identique à celle du PDF : bande bleu nuit à gauche (« Enquête publique » vertical,
+     * dates, mention du code), corps à droite. Section propre, sans marges ni en-tête / pied de page.
+     */
+    function couvertureWord(n) {
+      const T = (cls, racine) => {
+        const e = trouver(racine || n, (y) => a(y, cls))[0];
+        return e ? texteDe(e).replace(/\s+/g, " ").trim() : "";
+      };
+      const P = (p, contenu) => paragraphe(Object.assign({ apres: 0, avant: 0 }, p), contenu);
+      const NUIT = "0B1F3A";
+      const OR = "C58A1C";
+      const W1 = 3515;
+      const W2 = 11906 - W1;
+      const MG = 850;
+      const MD = 900;
+      const WI = W2 - MG - MD;
+      const tblSimple = (largeursCol, lignesXML, extra) =>
+        `<w:tbl><w:tblPr><w:tblW w:w="${largeursCol.reduce((t, v) => t + v, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${extra || ""}<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${largeursCol.map((l) => `<w:gridCol w:w="${l}"/>`).join("")}</w:tblGrid>${lignesXML}</w:tbl>`;
+      const tc = (w, pr, contenu) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${pr || ""}</w:tcPr>${contenu || P({}, "")}</w:tc>`;
+
+      // Bande gauche
+      const bande = trouver(n, (y) => a(y, "bande"))[0];
+      const chiffresBande = bande ? trouver(bande, (y) => a(y, "bande-chiffre")).map((e) => texteDe(e).trim()) : [];
+      const mention = bande ? trouver(bande, (y) => a(y, "bande-mention"))[0] : null;
+      const mentionLignes = mention ? mention.enfants.filter((e) => !e.tag).map((e) => e.texte.trim()).filter(Boolean) : [];
+      const bandeHaut = tc(
+        W1,
+        `<w:tcBorders><w:right w:val="single" w:sz="18" w:space="0" w:color="${OR}"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${NUIT}"/><w:tcMar><w:top w:w="1200" w:type="dxa"/></w:tcMar><w:textDirection w:val="btLr"/><w:vAlign w:val="center"/>`,
+        P({ jc: "right" }, `<w:r><w:rPr><w:color w:val="FFFFFF"/><w:spacing w:val="160"/><w:sz w:val="60"/><w:szCs w:val="60"/></w:rPr><w:t xml:space="preserve">${x((T("bande-titre") || "Enquête publique").toLocaleUpperCase("fr-FR"))}</w:t></w:r>`)
+      );
+      const bandeBas = tc(
+        W1,
+        `<w:tcBorders><w:right w:val="single" w:sz="18" w:space="0" w:color="${OR}"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${NUIT}"/><w:tcMar><w:left w:w="560" w:type="dxa"/><w:bottom w:w="900" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/>`,
+        (chiffresBande[0] ? P({}, run(chiffresBande[0], { gras: true, couleur: "FFFFFF", taille: 15 })) + P({}, run("→", { couleur: "E3B04B", taille: 14 })) + P({}, run(chiffresBande[1] || "", { gras: true, couleur: "FFFFFF", taille: 15 })) : "") +
+          mentionLignes.map((l, i) => P({ avant: i ? 0 : 360 }, run(l, { maj: true, couleur: "C9D6E8", taille: 7.5 }))).join("")
+      );
+
+      // Corps : haut (lieu, référence TA)
+      const refTA = trouver(n, (y) => a(y, "ref-ta"))[0];
+      const refNum = refTA ? texteDe(trouver(refTA, (y) => y.tag === "strong")[0] || { enfants: [] }).trim() : "";
+      const refLib = refTA ? texteDe(refTA).replace(refNum, "").replace(/—\s*$/, "").replace(/\s+/g, " ").trim().replace(/\s*—\s*$/, "") : "";
+      const wRef = 2900;
+      const haut = tblSimple(
+        [WI - wRef, wRef],
+        `<w:tr>${tc(WI - wRef, '<w:vAlign w:val="top"/>', P({}, run(T("lieu-haut"), { maj: true, couleur: "4B5563", taille: 9 })))}${
+          refTA
+            ? tc(wRef, `<w:tcBorders>${["top", "left", "bottom", "right"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>`).join("")}</w:tcBorders><w:tcMar><w:top w:w="60" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>`, P({ jc: "right" }, run(refLib, { couleur: "4B5563", taille: 8 })) + P({ jc: "right" }, run(refNum, { gras: true, couleur: NUIT, taille: 10 })))
+            : tc(wRef, "", P({}, ""))
+        }</w:tr>`
+      );
+      const corps = [];
+      corps.push(haut, P({ apres: 560, bordures: bordure("bottom", "E2E8F0", 4, 6) }, ""));
+      const prov = T("provisoire");
+      if (prov) corps.push(P({ apres: 200 }, run(prov, { gras: true, maj: true, couleur: "B5413B", taille: 9 })));
+      corps.push(P({ apres: 120 }, `<w:r><w:rPr><w:b/><w:color w:val="A8741A"/><w:spacing w:val="40"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t xml:space="preserve">${x(T("surtitre").toLocaleUpperCase("fr-FR"))}</w:t></w:r>`));
+      const h1 = trouver(n, (y) => y.tag === "h1")[0];
+      corps.push(P({ apres: 80, interligne: 228 }, run(h1 ? texteDe(h1).trim() : "", { gras: true, couleur: NUIT, taille: 30 })));
+      const st = T("sous-titre-doc");
+      if (st) corps.push(P({ apres: 0 }, run(st, { couleur: "3B6A9E", taille: 12 })));
+      corps.push(P({ droite: WI - 1300, avant: 240, apres: 300, bordures: bordure("bottom", OR, 24, 1) }, ""));
+      corps.push(P({ apres: 280 }, run(T("objet"), { gras: true, couleur: "111827", taille: 15 })));
+      // Tableau d'informations (filet bleu nuit à gauche, fond clair)
+      const infos = trouver(n, (y) => a(y, "couverture-infos"))[0];
+      if (infos) {
+        const lignes = trouver(infos, (y) => y.tag === "tr");
+        const wTh = 1900;
+        const fondInfos = `<w:shd w:val="clear" w:color="auto" w:fill="F4F7FB"/>`;
+        corps.push(
+          tblSimple(
+            [wTh, WI - wTh],
+            lignes
+              .map((tr, i) => {
+                const th = tr.enfants.find((y) => y.tag === "th");
+                const td = tr.enfants.find((y) => y.tag === "td");
+                const det = td ? trouver(td, (y) => a(y, "detail"))[0] : null;
+                const valeur = td ? texteDe(td).replace(det ? texteDe(det) : "", "").replace(/\s+/g, " ").trim() : "";
+                const mar = `<w:tcMar><w:top w:w="${i ? 90 : 160}" w:type="dxa"/><w:bottom w:w="${i === lignes.length - 1 ? 160 : 90}" w:type="dxa"/></w:tcMar>`;
+                return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${tc(wTh, `<w:tcBorders><w:left w:val="single" w:sz="24" w:space="0" w:color="${NUIT}"/></w:tcBorders>${fondInfos}${mar.replace("<w:tcMar>", '<w:tcMar><w:left w:w="200" w:type="dxa"/>')}`, P({}, run(th ? texteDe(th).trim() : "", { maj: true, couleur: "6B7280", taille: 7.5 })))}${tc(WI - wTh, `${fondInfos}${mar.replace("<w:tcMar>", '<w:tcMar><w:right w:w="160" w:type="dxa"/>')}`, P({}, run(valeur, { gras: true, couleur: "111827", taille: 10 })) + (det ? P({}, run(texteDe(det).trim(), { couleur: "4B5563", taille: 8.5 })) : ""))}</w:tr>`;
+              })
+              .join("")
+          ),
+          P({ apres: 360 }, "")
+        );
+      }
+      // Chiffres clés : tuiles bleu nuit, liseré or
+      const chiffres = trouver(n, (y) => a(y, "chiffres-couverture"))[0];
+      if (chiffres) {
+        const cases = chiffres.enfants.filter((y) => y.tag === "div");
+        const w = Math.floor(WI / cases.length);
+        corps.push(
+          `<w:tbl><w:tblPr><w:tblW w:w="${w * cases.length}" w:type="dxa"/><w:tblCellSpacing w:w="50" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cases.map(() => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cases
+            .map((cse) => {
+              const v = cse.enfants.find((y) => y.tag === "span");
+              const lib = texteDe(cse).replace(v ? texteDe(v) : "", "").trim();
+              return tc(w, `<w:tcBorders><w:top w:val="single" w:sz="18" w:space="0" w:color="${OR}"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${NUIT}"/><w:tcMar><w:top w:w="140" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/>`, P({ jc: "center" }, run(v ? texteDe(v).trim() : "", { gras: true, couleur: "FFFFFF", taille: 20 })) + P({ jc: "center" }, run(lib, { maj: true, couleur: "C9D6E8", taille: 7 })));
+            })
+            .join("")}</w:tr></w:tbl>`
+        );
+      }
+      const corpsHaut = tc(W2, `<w:tcMar><w:top w:w="760" w:type="dxa"/><w:left w:w="${MG}" w:type="dxa"/><w:right w:w="${MD}" w:type="dxa"/></w:tcMar><w:vAlign w:val="top"/>`, corps.join("") + P({}, ""));
+
+      // Bas : établi par / destinataires
+      const auteur = trouver(n, (y) => a(y, "auteur-couverture"))[0];
+      const cols = auteur ? auteur.enfants.filter((y) => y.tag) : [];
+      const wA = Math.round(WI * 0.56);
+      const colonne = (col, i) => {
+        const ps = trouver(col, (y) => y.tag === "p");
+        const xml = ps
+          .map((p) => {
+            const t = texteDe(p).replace(/\s+/g, " ").trim();
+            if (!t) return "";
+            if (a(p, "etiquette")) return P({ apres: 100 }, `<w:r><w:rPr><w:b/><w:color w:val="A8741A"/><w:spacing w:val="30"/><w:sz w:val="15"/><w:szCs w:val="15"/></w:rPr><w:t xml:space="preserve">${x(t.toLocaleUpperCase("fr-FR"))}</w:t></w:r>`);
+            if (a(p, "nom")) return P({ apres: 40 }, run(t, { gras: true, couleur: "111827", taille: 12 }));
+            if (a(p, "date-couverture")) return P({ avant: 160 }, run(t, { gras: true, couleur: "111827", taille: 9.5 }));
+            return P({ apres: 30 }, run(t, { couleur: "374151", taille: 9.5 }));
+          })
+          .join("");
+        return tc(i ? WI - wA : wA, i ? `<w:tcBorders><w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tcBorders><w:tcMar><w:left w:w="280" w:type="dxa"/></w:tcMar>` : "", xml || P({}, ""));
+      };
+      const bas = cols.length
+        ? P({ apres: 240, bordures: bordure("top", "E2E8F0", 4, 1) }, "") + tblSimple([wA, WI - wA], `<w:tr>${cols.slice(0, 2).map(colonne).join("")}</w:tr>`) + P({}, "")
+        : P({}, "");
+      const corpsBas = tc(W2, `<w:tcMar><w:left w:w="${MG}" w:type="dxa"/><w:right w:w="${MD}" w:type="dxa"/><w:bottom w:w="820" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/>`, bas);
+
+      const H1 = 12050;
+      const H2 = 3800;
+      const couv = `<w:tbl><w:tblPr><w:tblW w:w="11906" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${W1}"/><w:gridCol w:w="${W2}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${H1}" w:hRule="exact"/></w:trPr>${bandeHaut}${corpsHaut}</w:tr><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${H2}" w:hRule="exact"/></w:trPr>${bandeBas}${corpsBas}</w:tr></w:tbl>`;
+      // Fin de la section de couverture (pleine page, sans en-tête ni pied de page).
+      const finSection = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:r></w:p>`;
+      apresCouverture = true;
+      return [couv + finSection];
     }
 
     function grilleTuiles(n, ctx) {
@@ -12438,8 +12628,11 @@ tr{break-inside:avoid}thead{display:table-header-group}
       const sansBordure = a(tab, "couverture-infos");
       const taille = a(tab, "annexe") ? 8 : sansBordure ? 10.5 : 9;
       let rangCorps = 0;
+      // Ne pas scinder : un tableau court reste d'un bloc (et avec son titre) ; un long garde au moins ses premières lignes.
+      const garderTout = lignes.length <= 28;
       const rangees = lignes
-        .map((l) => {
+        .map((l, iLigne) => {
+          const garder = garderTout ? iLigne < lignes.length - 1 : iLigne < 3;
           const pair = !l.entete && rangCorps++ % 2 === 1;
           let col = 0;
           const cellules = l.cellules
@@ -12463,7 +12656,7 @@ tr{break-inside:avoid}thead{display:table-header-group}
               if (st.background) fond = couleur(st.background) || fond;
               if (st.color) F.couleur = couleur(st.color) || F.couleur;
               const jc = a(c, "num") ? (a(tab, "croise") ? "center" : "right") : "left";
-              const contenu = blocs(c.enfants, { p: { jc, apres: 0, avant: 0 }, f: F }).join("") || paragraphe({ apres: 0 }, "");
+              const contenu = blocs(c.enfants, { p: { jc, apres: 0, avant: 0, keepNext: garder }, f: F }).join("") || paragraphe({ apres: 0, keepNext: garder }, "");
               const bords = sansBordure ? "" : a(l.tr, "total") ? `<w:tcBorders>${bordure("top", BLEU, 12)}</w:tcBorders>` : a(c, "reponse") ? `<w:tcBorders>${bordure("left", "CBD5E1", 4)}</w:tcBorders>` : "";
               return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ""}${bords}${fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${fond}"/>` : ""}${l.entete ? '<w:vAlign w:val="bottom"/>' : ""}</w:tcPr>${contenu}</w:tc>`;
             })
@@ -12569,8 +12762,10 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
     const conv = Convertisseur(images);
     const corps = conv.corps(arbre);
-    const piedTexte = titreDoc.length > 95 ? titreDoc.slice(0, 94) + "…" : titreDoc;
-    const document = `${ENTETE_XML}<w:document ${NS_DOC}><w:body>${corps}<w:sectPr><w:headerReference w:type="default" r:id="rIdEntete"/><w:footerReference w:type="default" r:id="rIdPied"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1077" w:right="907" w:bottom="1134" w:left="907" w:header="510" w:footer="510" w:gutter="0"/><w:cols w:space="708"/><w:titlePg/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
+    const metaPied = (/<meta name="pied-de-page" content="([^"]*)"/i.exec(html) || [])[1];
+    const piedBrut = metaPied ? decoder(metaPied).trim() : titreDoc;
+    const piedTexte = piedBrut.length > 120 ? piedBrut.slice(0, 119) + "…" : piedBrut;
+    const document = `${ENTETE_XML}<w:document ${NS_DOC}><w:body>${corps}<w:sectPr><w:headerReference w:type="default" r:id="rIdEntete"/><w:footerReference w:type="default" r:id="rIdPied"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1077" w:right="907" w:bottom="1134" w:left="907" w:header="510" w:footer="510" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
     const maintenant = new Date().toISOString().replace(/\.\d+Z$/, "Z");
     const fichiers = [
       {
@@ -15783,7 +15978,13 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const exclues = new Set(sel.exclues);
     const retenues = liste.filter((q) => !exclues.has(q.cle)).length;
     $("titre-questions-mo").textContent =
-      "Questions au maître d’ouvrage — " + retenues + " retenue" + (retenues > 1 ? "s" : "") + " sur " + liste.length + (sel.ajoutees.length ? " + " + sel.ajoutees.length + " ajoutée" + (sel.ajoutees.length > 1 ? "s" : "") : "");
+      "Questions au maître d’ouvrage — " + retenues + " transmise" + (retenues > 1 ? "s" : "") + " sur " + liste.length + (sel.ajoutees.length ? " + " + sel.ajoutees.length + " du commissaire enquêteur" : "");
+    const etat =
+      "Questions transmises au maître d’ouvrage : " +
+      (liste.length && retenues === liste.length ? "toutes (" + retenues + ")" : retenues + " sur " + liste.length) +
+      (sel.ajoutees.length ? ", plus " + sel.ajoutees.length + " du commissaire enquêteur" : "") +
+      ".";
+    document.querySelectorAll("[data-etat-questions]").forEach((e) => (e.textContent = etat));
     zone.innerHTML = "";
     if (!liste.length && !sel.ajoutees.length) {
       zone.appendChild(el("p", { classe: "aide", texte: "Aucune question relevée pour l’instant : lancez l’analyse des contributions (onglet « Dépouillement par l’IA »)." }));
@@ -15792,7 +15993,20 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     for (const q of liste) {
       if (q.theme !== theme) {
         theme = q.theme;
-        zone.appendChild(el("p", { classe: "theme-questions", texte: theme }));
+        // Case du thème : transmettre ou écarter toutes les questions du thème.
+        const duTheme = liste.filter((y) => y.theme === theme);
+        const nRet = duTheme.filter((y) => !exclues.has(y.cle)).length;
+        const caseTheme = el("input", { type: "checkbox" });
+        caseTheme.checked = nRet === duTheme.length;
+        caseTheme.indeterminate = nRet > 0 && nRet < duTheme.length;
+        caseTheme.addEventListener("change", () => {
+          const cles = new Set(duTheme.map((y) => y.cle));
+          sel.exclues = sel.exclues.filter((k) => !cles.has(k));
+          if (!caseTheme.checked) sel.exclues.push(...cles);
+          enregistrerSelectionQuestions();
+          rendreQuestionsMO();
+        });
+        zone.appendChild(el("label", { classe: "case theme-questions" }, [caseTheme, el("span", { texte: theme + " — " + nRet + " / " + duTheme.length })]));
       }
       const caseEl = el("input", { type: "checkbox" });
       caseEl.checked = !exclues.has(q.cle);
@@ -15834,6 +16048,13 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     rendreQuestionsMO();
   }
   $("btn-questions-tout").addEventListener("click", () => toutesQuestions(true));
+  document.querySelectorAll("[data-choisir-questions]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const d = $("bloc-questions-mo");
+      d.open = true;
+      d.scrollIntoView({ behavior: "smooth", block: "start" });
+    })
+  );
   $("btn-questions-rien").addEventListener("click", () => toutesQuestions(false));
   $("btn-question-ajout").addEventListener("click", () => {
     const texte = $("question-ajout").value.trim();

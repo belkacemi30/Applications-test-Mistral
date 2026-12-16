@@ -983,3 +983,7 @@ html body .pv-question .pv-num { font-family: Consolas, "Cascadia Mono", monospa
 html body .pv-question .grille-2 { gap: 10px 16px; }
 html body .pv-question textarea { width: 100%; min-height: 64px; }
 html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padding: 10px 14px; margin: 6px 0 14px; }
+
+/* 3.18.1 — questions transmises au maître d'ouvrage */
+html body .etat-questions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 12px; padding: 8px 12px; border-left: 3px solid var(--bleu, #2F6FDB); background: var(--ligne-paire, #F4F7FB); border-radius: 6px; font-size: 0.92rem; }
+html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; align-items: center; font-weight: 700; margin-top: 14px; }

@@ -158,7 +158,8 @@ test("export Word : paquet .docx complet, titres, tableaux à en-tête répété
   assert.ok(texte.includes('<w:pStyle w:val="Titre1"/>'));
   assert.ok(texte.includes("<w:tblHeader/>"));
   assert.ok(texte.includes(" NUMPAGES "));
-  assert.ok(texte.includes("<w:titlePg/>"));
+  // Page de garde : section propre, pleine page, sans en-tête ni pied de page (3.18.1).
+  assert.ok(texte.includes('<w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0"') && texte.includes('<w:textDirection w:val="btLr"/>'));
   assert.ok(texte.includes("Annexe D — Index des contributions"));
   assert.ok(!/<w:t[^>]*>[^<]*&lt;(table|td|span|div)/.test(texte), "aucune balise HTML résiduelle");
   // Chaque contribution est présente.
@@ -246,7 +247,7 @@ test("PV par thème : 5 idées au plus par thème, avec les contributions (3.14.
   const sans = rapport({ analyses });
   assert.ok(!/Synthèse par thème : idées principales/.test(sans));
   const html = rapport({ analyses, options: { pvParTheme: true } });
-  const i = html.indexOf("Synthèse par thème : idées principales");
+  const i = html.indexOf("6.1 Synthèse par thème : idées principales</h3>");
   assert.ok(i > 0);
   const tableau = html.slice(i, html.indexOf("</table>", i));
   assert.ok((tableau.match(/<tr><td>/g) || []).length <= 5 * (tableau.match(/class="groupe"/g) || []).length);
@@ -304,7 +305,7 @@ test("procès-verbal de synthèse : remis au maître d’ouvrage, puis finalisé
 
 test("sommaire à 3 niveaux, numéros de page lus dans les signets du PDF (3.18.0)", () => {
   const { html, entrees } = R.titresNumerotes('<h2>1. Cadre</h2><h3>1.1 Objet</h3><h3>Sans numéro</h3><h4>1.1.1 Détail</h4><h2>2. Suite &amp; fin</h2>');
-  assert.deepStrictEqual(entrees.map((e) => [e.niveau, e.texte]), [[1, "1. Cadre"], [2, "1.1 Objet"], [3, "1.1.1 Détail"], [1, "2. Suite & fin"]]);
+  assert.deepStrictEqual(entrees.map((e) => [e.niveau, e.texte]), [[1, "1. Cadre"], [2, "1.1 Objet"], [2, "1.2 Sans numéro"], [3, "1.1.1 Détail"], [1, "2. Suite & fin"]]);
   assert.ok(/<h4 id="t\d+">1\.1\.1 Détail<\/h4>/.test(html));
   // Mini-PDF : arbre de pages imbriqué, signets en chaîne littérale, hexadécimale UTF-16 et PDFDocEncoding.
   const pdf = [

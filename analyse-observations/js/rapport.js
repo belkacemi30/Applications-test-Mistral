@@ -551,10 +551,35 @@
   function titresNumerotes(html) {
     const entrees = [];
     let n = 0;
+    let chap = null; // numéro du chapitre courant (« 5 »), null hors chapitre numéroté
+    let annexe = false;
+    let k = 0;
+    let j = 0;
     const res = String(html).replace(/<(h[234])((?:\s[^>]*)?)>([\s\S]*?)<\/\1>/g, (m, h, attrs, contenu) => {
-      const texte = decoderEntites(contenu.replace(/<span class="compte">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+      let texte = decoderEntites(contenu.replace(/<span class="compte">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+      if (!texte) return m;
       const niveau = h === "h2" ? 1 : h === "h3" ? 2 : 3;
-      if (!texte || (niveau > 1 && !/^(\d+(\.\d+)+|Annexe)\b/.test(texte))) return m;
+      if (niveau === 1) {
+        const c = /^(\d+)\.\s/.exec(texte);
+        chap = c ? c[1] : null;
+        annexe = /^Annexe/.test(texte);
+        k = 0;
+        j = 0;
+      } else {
+        if (annexe || /\bfiche\b/.test(attrs || "")) return m;
+        const num = /^(\d+(?:\.\d+)+)\.?\s/.exec(texte);
+        if (num) {
+          const parts = num[1].split(".").map(Number);
+          if (niveau === 2) (k = parts[1] || k), (j = 0);
+          else j = parts[2] || j;
+        } else if (chap) {
+          // Numérotation automatique des sous-parties d'un chapitre numéroté : 3 niveaux partout.
+          const prefixe = niveau === 2 ? `${chap}.${++k}` : `${chap}.${k || 1}.${++j}`;
+          if (niveau === 2) j = 0;
+          texte = prefixe + " " + texte;
+          contenu = prefixe + " " + contenu;
+        }
+      }
       let id = (/\sid="([^"]+)"/.exec(attrs) || [])[1];
       if (!id) {
         id = "t" + ++n;
@@ -564,6 +589,16 @@
       return `<${h}${attrs}>${contenu}</${h}>`;
     });
     return { html: res, entrees };
+  }
+  /**
+   * Ne pas scinder : les blocs courts (tableau, thème, groupe de questions) restent sur une page ;
+   * les blocs longs (plus de 14 lignes de tableau) sont marqués « long » et peuvent continuer page suivante.
+   */
+  function marquerLongs(html) {
+    const lignes = (s) => (s.match(/<tr[\s>]/g) || []).length;
+    let res = String(html).replace(/<table class="tableau([^"]*)">([\s\S]*?)<\/table>/g, (m, cl, corps) => (lignes(corps) > 14 ? `<table class="tableau${cl} long">${corps}</table>` : m));
+    res = res.replace(/<div class="(theme|groupe-questions)">([\s\S]*?)<\/div>(?=\s*(?:<div class="(?:theme|groupe-questions)">|<h[1-4]|<\/section>|$))/g, (m, cl, corps) => (lignes(corps) > 14 ? `<div class="${cl} long">${corps}</div>` : m));
+    return res;
   }
   function decoderEntites(s) {
     return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
@@ -876,7 +911,7 @@
     section(
       "s-cadre",
       "1. Cadre de l’enquête",
-      `${legendeTableau("Références de l’enquête publique")}
+      `<h3>Références de l’enquête</h3>${legendeTableau("Références de l’enquête publique")}
       <table class="tableau fiche">
         <tbody>
           <tr><th>Objet de l’enquête</th><td>${nonVide(infos.objet)}</td></tr>
@@ -910,13 +945,14 @@
     section(
       "s-participation",
       "2. Participation du public",
-      `<div class="tuiles">${tuiles.map(([v, l]) => `<div class="tuile"><span class="valeur">${v}</span><span class="libelle">${esc(l)}</span></div>`).join("")}</div>
+      `<h3>Chiffres clés de la participation</h3><div class="tuiles">${tuiles.map(([v, l]) => `<div class="tuile"><span class="valeur">${v}</span><span class="libelle">${esc(l)}</span></div>`).join("")}</div>
       <p>Pendant ${s.debut && s.fin ? fr(joursEntre(s.debut, s.fin).length) + " jours, du " + esc(dateLongue(s.debut)) + " au " + esc(dateLongue(s.fin)) : "la durée de l’enquête"}, le public a déposé ${fr(s.total)} contributions : ${fr(orales)} dépositions orales recueillies lors des permanences et ${fr(ecrites)} contributions écrites.</p>
+      <h3>Canaux de dépôt et chronologie</h3>
       ${figure(svgBarres(s.parCanal.map(([l, n], i) => ({ libelle: l, valeur: n, couleur: BLEUS[i % BLEUS.length] })), { titre: "Contributions par canal" }), "Répartition des contributions selon le canal de dépôt", "registre d’enquête, " + fr(s.total) + " contributions")}
       ${figure(svgChronologie(s), "Nombre de contributions déposées chaque jour de l’enquête", "dates de dépôt figurant au registre")}
       ${
         s.permanences.length
-          ? `${legendeTableau("Permanences du commissaire enquêteur")}
+          ? `<h3>Permanences du commissaire enquêteur</h3>${legendeTableau("Permanences du commissaire enquêteur")}
       <table class="tableau"><thead><tr><th>N°</th><th>Date</th><th>Dépositions orales</th><th>Total des contributions du jour</th><th>Références</th></tr></thead><tbody>${lignesPerm}</tbody></table>`
           : ""
       }`
@@ -926,7 +962,7 @@
     section(
       "s-methode",
       "3. Méthode de dépouillement",
-      `<ol class="etapes">
+      `<h3>Étapes du dépouillement</h3><ol class="etapes">
         <li><strong>Recueil et numérotation.</strong> Chaque contribution reçoit une référence unique (dépositions orales : « O », contributions écrites : « E ») reprise dans l’ensemble du document.</li>
         <li><strong>Protection des données.</strong> Les éléments identifiants sont retirés ou remplacés avant tout traitement automatisé ; seule cette version traitée est exploitée.</li>
         <li><strong>Analyse individuelle.</strong> ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) ont fait l’objet d’une fiche d’analyse : position exprimée, thèmes, résumé neutre, demandes explicites, questions au maître d’ouvrage et points à vérifier dans le dossier${s.datesAnalyse.length ? " (analyses réalisées entre le " + dateCourte(s.datesAnalyse[0]) + " et le " + dateCourte(s.datesAnalyse[s.datesAnalyse.length - 1]) + ")" : ""}.</li>
@@ -945,12 +981,14 @@
       "s-positions",
       "4. Positions exprimées sur le projet",
       `<p>La position de chaque auteur (favorable, défavorable, réservée ou non exprimée) est celle qui ressort du texte de sa contribution${partiel ? " ; elle n’est connue que pour les contributions analysées" : ""}.</p>
+      <h3>Répartition des positions</h3>
       ${figure(svgAnneau(s.parPosition.map((p) => ({ libelle: p.libelle, valeur: p.n, couleur: p.couleur })), fr(s.total), "contributions"), "Répartition des contributions selon la position exprimée", "fiches d’analyse individuelles")}
       ${legendeTableau("Positions exprimées")}
       <table class="tableau"><thead><tr><th>Position</th><th>Nombre</th><th>Part du total</th>${partiel ? "<th>Part des contributions analysées</th>" : ""}</tr></thead><tbody>
         ${s.parPosition.map((p) => `<tr><td>${pastille(p.cle)}</td><td class="num">${fr(p.n)}</td><td class="num">${pct(p.n, s.total)}</td>${partiel ? `<td class="num">${p.cle === "non analysée" ? "—" : pct(p.n, totalAnalyse)}</td>` : ""}</tr>`).join("")}
         <tr class="total"><td>Total</td><td class="num">${fr(s.total)}</td><td class="num">100 %</td>${partiel ? `<td class="num">${fr(totalAnalyse)} analysées</td>` : ""}</tr>
       </tbody></table>
+      <h3>Positions selon le canal de dépôt</h3>
       ${figure(svgEmpile(parCanalPositions), "Positions exprimées selon le canal de dépôt", "fiches d’analyse individuelles")}
       <p class="rappel">Rappel : l’enquête publique n’est pas une consultation référendaire ; ces données éclairent la diversité des expressions, sans préjuger de l’appréciation des arguments.</p>`
     );
@@ -1011,7 +1049,7 @@
                   : `<tr><td><em>Aucune demande ni question relevée</em></td><td class="refs">${refs(t.lignes.map((l) => l.e.id), 8)}</td></tr>`);
             });
           return blocs.length
-            ? `<h3>Synthèse par thème : idées principales</h3>${legendeTableau("Idées principales par thème (5 au plus), avec les contributions qui les expriment")}<table class="tableau"><thead><tr><th>Idée principale</th><th>Contributions</th></tr></thead><tbody>${blocs.join("")}</tbody></table>`
+            ? `<h3>6.1 Synthèse par thème : idées principales</h3>${legendeTableau("Idées principales par thème (5 au plus), avec les contributions qui les expriment")}<table class="tableau"><thead><tr><th>Idée principale</th><th>Contributions</th></tr></thead><tbody>${blocs.join("")}</tbody></table>`
             : "";
         })()
       : "";
@@ -1037,7 +1075,9 @@
         .map((g, k) => `<div class="groupe-questions"><h4>${prefixe}.${k + 1} ${esc(g.theme)} <span class="compte">(${fr(g.q.length)} question${g.q.length > 1 ? "s" : ""})</span></h4><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${g.q.map(ligneQuestion).join("")}</tbody></table></div>`)
         .join("");
     };
-    const numQ = prioritaires.length ? 2 : 1;
+    const decal = blocParTheme ? 1 : 0;
+    const numP = 1 + decal;
+    const numQ = (prioritaires.length ? 2 : 1) + decal;
     const introQuestions = finalise
       ? `<p>Le responsable du projet a produit ses observations en réponse${fin.dateMemoire ? " le " + esc(dateLongue(fin.dateMemoire)) : ""} (mémoire en réponse, code de l’environnement, art. R.123-18). Elles sont reproduites ci-dessous en regard de chaque question : ${fr(nbRepondues)} question${nbRepondues > 1 ? "s" : ""} sur ${fr(questions.length + prioritaires.length)} ${nbRepondues > 1 ? "ont" : "a"} reçu une réponse. L’appréciation du commissaire enquêteur accompagne chaque réponse.</p>`
       : `<p>Conformément à l’article R.123-18 du code de l’environnement, les observations écrites et orales du public sont communiquées au responsable du projet, qui dispose d’un délai de <strong>quinze jours</strong> pour produire ses observations en réponse. Les questions ci-dessous en sont issues ; s’y ajoutent, le cas échéant, celles du commissaire enquêteur.</p>
@@ -1050,7 +1090,7 @@
       ${blocParTheme}
       ${
         prioritaires.length
-          ? `<h3>6.1 Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
+          ? `<h3>6.${numP} Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
         <table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>
         ${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>`
           : ""
@@ -1156,7 +1196,7 @@
         "6. Questions au maître d’ouvrage",
         `<p>Les questions ci-dessous sont issues des observations du public, dédoublonnées et classées par thème. La colonne « Réponse du maître d’ouvrage » est à compléter dans la version Word du présent procès-verbal.</p>
         ${prioritaires.length ? `<h3>6.${++nSous} Questions prioritaires</h3><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>` : ""}
-        ${duPublic.length ? `<h3>6.${++nSous} Questions issues des observations du public</h3>${tableauxParTheme("6." + nSous, duPublic)}` : '<p class="vide">Aucune question retenue.</p>'}`
+        ${duPublic.length ? `<h3>6.${++nSous} Questions issues des observations du public</h3>${tableauxParTheme("6." + nSous, duPublic)}` : '<p>Le commissaire enquêteur n’adresse pas au maître d’ouvrage de question issue des observations du public.</p>'}`
       );
       section(
         "f-ce",
@@ -1329,8 +1369,8 @@
     const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : finalise ? "Procès-verbal de synthèse finalisé" : "Procès-verbal de synthèse";
     const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
     // Pied de page : document, référence du tribunal administratif, commissaire enquêteur.
-    const pied = [titreCourt.slice(0, 80), vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce || ""].filter(Boolean).join("  ·  ");
-    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(sections.join("\n"));
+    const pied = [titreDoc, vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce ? "Commissaire enquêteur : " + tx.ce : ""].filter(Boolean).join("  ·  ");
+    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(marquerLongs(sections.join("\n")));
     const css = CSS.replace("__PIED__", pied.replace(/["\\]/g, "").slice(0, 150)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -1338,6 +1378,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titreCourt)}</title>
+<meta name="pied-de-page" content="${esc(pied)}">
 <style>${css}</style>
 </head>
 <body>
@@ -1507,7 +1548,10 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
 .sommaire ol.toc li.annexe>a{color:#374151}
 .section h4{font-size:10.5pt;color:#14325C;margin:5mm 0 2mm;padding-left:3mm;border-left:2.5px solid #C58A1C;break-after:avoid}
 .section h4 .compte{font-weight:400;color:#6B7280;font-size:9pt}
-.groupe-questions{break-inside:auto}
+.visuel,figure{break-inside:avoid}
+.groupe-questions:not(.long),.theme:not(.long),table.tableau:not(.long){break-inside:avoid}
+.theme>p,.groupe-questions>p{break-after:avoid}
+nav.sommaire{break-after:page !important;page-break-after:always}
 p,li,figure,.encadre,.visuel,.kpi-carte,blockquote,.citation,.signature,.signatures-remise,.legende-tableau{break-inside:avoid}
 p,li{orphans:3;widows:3}
 h2,h3,h4,.legende-tableau,.sous-titre-liste{break-after:avoid}

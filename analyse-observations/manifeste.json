@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.18.0",
  "date": "2026-12-17",
- "nouveautes": "- **« Procès-verbal de synthèse » partout dans l’application** : l’onglet « Rapport et exports » devient « Procès-verbal de synthèse » (accueil, avancement, accès rapides, guide, messages). « Rapport » ne désigne plus que le rapport d’enquête du commissaire enquêteur.\n- **Nouveau : procès-verbal de fin d’enquête, au modèle de la compagnie.** Préambule (R.123-18, réponse sous 15 jours), 1. Statistiques, 2. Analyse des observations, 3. Observations par thème, 4. Thèmes par contribution, 5. Synthèse par thème, 6. Questions au maître d’ouvrage par thème, 7. Observations du commissaire enquêteur (CE1, CE2…), double signature. En PDF, Word (modifiable) et HTML ; le Word complété par le maître d’ouvrage s’importe dans le PV finalisé.\n- **Sommaire professionnel à trois niveaux, avec numéros de page**, dans tous les procès-verbaux. PDF : numéros calculés automatiquement (deuxième passage d’après les signets du PDF). Word : vraie table des matières Word, mise à jour à l’ouverture. Les questions au maître d’ouvrage sont regroupées par thème (6.2.1, 6.2.2…).\n- **Aucun paragraphe coupé entre deux pages** (ni ligne de tableau, figure, encadré, signature) ; titres jamais isolés en bas de page ; en-têtes de tableau répétés. Pied de page : document, référence du tribunal administratif, commissaire enquêteur.",
+ "nouveautes": "- **« Procès-verbal de synthèse » partout dans l’application** : l’onglet « Rapport et exports » devient « Procès-verbal de synthèse » (accueil, avancement, accès rapides, guide, messages). « Rapport » ne désigne plus que le rapport d’enquête du commissaire enquêteur.\n- **Nouveau : procès-verbal de fin d’enquête, au modèle de la compagnie.** Préambule (R.123-18, réponse sous 15 jours), 1. Statistiques, 2. Analyse des observations, 3. Observations par thème, 4. Thèmes par contribution, 5. Synthèse par thème, 6. Questions au maître d’ouvrage par thème, 7. Observations du commissaire enquêteur (CE1, CE2…), double signature. En PDF, Word (modifiable) et HTML ; le Word complété par le maître d’ouvrage s’importe dans le PV finalisé.\n- **Sommaire professionnel à trois niveaux, avec numéros de page**, dans tous les procès-verbaux. PDF : numéros calculés automatiquement (deuxième passage d’après les signets du PDF). Word : vraie table des matières Word, mise à jour à l’ouverture. Les questions au maître d’ouvrage sont regroupées par thème (6.2.1, 6.2.2…).\n- **Word : même page de garde que le PDF** (bande bleu nuit « Enquête publique », dates, référence du tribunal administratif, tableau d’informations, chiffres clés, « Établi par » et destinataires), sur une page à part sans en-tête ni pied de page. Les majuscules gardent leurs accents.\n- **Pied de page** : document · référence du tribunal administratif · « Commissaire enquêteur : … » · Page x / y, dans le PDF comme dans le Word.\n- **Sommaire à trois niveaux dans tous les chapitres** (sous-parties numérotées automatiquement : 2.1, 2.2… ; 6.2.1…) et **saut de page après le sommaire**.\n- **Questions transmises au maître d’ouvrage au choix du commissaire enquêteur** : compteur « Questions transmises : x sur y » et bouton « Choisir les questions transmises » dans chaque carte ; case par thème ; « Ne rien transmettre (puis cocher) » pour partir d’une liste vide. Seules les questions cochées figurent dans les procès-verbaux.\n- **Aucun paragraphe coupé entre deux pages** (ni ligne de tableau, figure, encadré, signature) ; un thème, un groupe de questions ou un tableau court reste sur une même page ; un tableau long continue page suivante avec son en-tête répété ; titres jamais isolés en bas de page. Pied de page : document, référence du tribunal administratif, commissaire enquêteur.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "e301cddbb923bc84d4b590155a5f33be26b8b9815b9ad7562a59938033b2353d",
-   "taille": 41238
+   "sha256": "5f06bbb54888704842e09fcb63cb7ee65fe87d5e315174bab1cad05e00c3ff2c",
+   "taille": 42333
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "62b5b05970165f02b09259f057211e05ca562b085ef5619c702d37b420dd2962",
-   "taille": 86011
+   "sha256": "9e53f81942cb171457f5d13e6962e046b9b4cbd6ec0ad12894f48375a08c0bcc",
+   "taille": 86809
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "0f5bb7efc730b5f6cd16308128d1eb6eddb9496fe5c30c223a3ec20ec8df0906",
-   "taille": 76843
+   "sha256": "a15591c420f571534cee4ef31f481d19843a0b2521a05fcc0295c5996198ef06",
+   "taille": 77305
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "e301cddbb923bc84d4b590155a5f33be26b8b9815b9ad7562a59938033b2353d",
-   "taille": 41238
+   "sha256": "5f06bbb54888704842e09fcb63cb7ee65fe87d5e315174bab1cad05e00c3ff2c",
+   "taille": 42333
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -128,8 +128,8 @@
   {
    "source": "js/docx.js",
    "cible": "application/js/docx.js",
-   "sha256": "1e4998297d3285da1d53b5260bf83415e0f336439093d1a75517721d5eac6cd9",
-   "taille": 46937
+   "sha256": "78edd2529a2f0fbe92621704c51ceb523bee4d5d99c0e1b56a38cf2715034689",
+   "taille": 58865
   },
   {
    "source": "js/formats.js",
@@ -152,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "a54bf7099039680e35c76cc341f253fbbea99d38654ec5c367e0f7b5010a2b29",
-   "taille": 161646
+   "sha256": "30f7cb70b5ddb85379b2ed3fb5bc42fc4b3ec34fe1b5ace6265c87a8ade96ec7",
+   "taille": 163079
   },
   {
    "source": "js/markdown.js",
@@ -164,8 +164,8 @@
   {
    "source": "js/rapport.js",
    "cible": "application/js/rapport.js",
-   "sha256": "6533c8625723ae3305b86626e0badaea0e5f71b731fc86a3976253878870dcf6",
-   "taille": 122117
+   "sha256": "d4e3f23f777c4406c3daf4088ff4dbc9f2b716bbcb74803dbcb030b118acfc25",
+   "taille": 124557
   },
   {
    "source": "js/reunions.js",

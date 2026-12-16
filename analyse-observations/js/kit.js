@@ -2365,7 +2365,13 @@
     const exclues = new Set(sel.exclues);
     const retenues = liste.filter((q) => !exclues.has(q.cle)).length;
     $("titre-questions-mo").textContent =
-      "Questions au maître d’ouvrage — " + retenues + " retenue" + (retenues > 1 ? "s" : "") + " sur " + liste.length + (sel.ajoutees.length ? " + " + sel.ajoutees.length + " ajoutée" + (sel.ajoutees.length > 1 ? "s" : "") : "");
+      "Questions au maître d’ouvrage — " + retenues + " transmise" + (retenues > 1 ? "s" : "") + " sur " + liste.length + (sel.ajoutees.length ? " + " + sel.ajoutees.length + " du commissaire enquêteur" : "");
+    const etat =
+      "Questions transmises au maître d’ouvrage : " +
+      (liste.length && retenues === liste.length ? "toutes (" + retenues + ")" : retenues + " sur " + liste.length) +
+      (sel.ajoutees.length ? ", plus " + sel.ajoutees.length + " du commissaire enquêteur" : "") +
+      ".";
+    document.querySelectorAll("[data-etat-questions]").forEach((e) => (e.textContent = etat));
     zone.innerHTML = "";
     if (!liste.length && !sel.ajoutees.length) {
       zone.appendChild(el("p", { classe: "aide", texte: "Aucune question relevée pour l’instant : lancez l’analyse des contributions (onglet « Dépouillement par l’IA »)." }));
@@ -2374,7 +2380,20 @@
     for (const q of liste) {
       if (q.theme !== theme) {
         theme = q.theme;
-        zone.appendChild(el("p", { classe: "theme-questions", texte: theme }));
+        // Case du thème : transmettre ou écarter toutes les questions du thème.
+        const duTheme = liste.filter((y) => y.theme === theme);
+        const nRet = duTheme.filter((y) => !exclues.has(y.cle)).length;
+        const caseTheme = el("input", { type: "checkbox" });
+        caseTheme.checked = nRet === duTheme.length;
+        caseTheme.indeterminate = nRet > 0 && nRet < duTheme.length;
+        caseTheme.addEventListener("change", () => {
+          const cles = new Set(duTheme.map((y) => y.cle));
+          sel.exclues = sel.exclues.filter((k) => !cles.has(k));
+          if (!caseTheme.checked) sel.exclues.push(...cles);
+          enregistrerSelectionQuestions();
+          rendreQuestionsMO();
+        });
+        zone.appendChild(el("label", { classe: "case theme-questions" }, [caseTheme, el("span", { texte: theme + " — " + nRet + " / " + duTheme.length })]));
       }
       const caseEl = el("input", { type: "checkbox" });
       caseEl.checked = !exclues.has(q.cle);
@@ -2416,6 +2435,13 @@
     rendreQuestionsMO();
   }
   $("btn-questions-tout").addEventListener("click", () => toutesQuestions(true));
+  document.querySelectorAll("[data-choisir-questions]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const d = $("bloc-questions-mo");
+      d.open = true;
+      d.scrollIntoView({ behavior: "smooth", block: "start" });
+    })
+  );
   $("btn-questions-rien").addEventListener("click", () => toutesQuestions(false));
   $("btn-question-ajout").addEventListener("click", () => {
     const texte = $("question-ajout").value.trim();

@@ -740,10 +740,10 @@
         </div>
         <details class="rapport-infos" id="bloc-questions-mo">
           <summary id="titre-questions-mo">Questions au maître d’ouvrage — votre sélection</summary>
-          <p class="aide">Les questions relevées par l’IA dans les contributions sont regroupées par thème. Cochez celles que vous adressez au maître d’ouvrage dans le procès-verbal de synthèse ; vous pouvez aussi ajouter vos propres questions. Les questions écartées restent visibles dans les fiches des contributions. Votre choix est mémorisé dans ce navigateur.</p>
+          <p class="aide"><strong>Vous n’êtes pas tenu de transmettre toutes les questions.</strong> Les questions relevées par l’IA dans les contributions sont regroupées par thème : cochez seulement celles que vous adressez au maître d’ouvrage (case d’un thème = toutes ses questions). Pour partir d’une liste vide, cliquez sur « Ne rien transmettre », puis cochez vos questions. Vous pouvez aussi ajouter vos propres questions. Seules les questions cochées figurent dans les procès-verbaux ; les autres restent visibles dans les fiches des contributions. Votre choix est mémorisé dans ce navigateur.</p>
           <div class="boutons">
-            <button type="button" class="petit doux" id="btn-questions-tout">Tout retenir</button>
-            <button type="button" class="petit doux" id="btn-questions-rien">Tout écarter</button>
+            <button type="button" class="petit doux" id="btn-questions-tout">Tout transmettre</button>
+            <button type="button" class="petit doux" id="btn-questions-rien">Ne rien transmettre (puis cocher)</button>
           </div>
           <div id="liste-questions-mo" class="liste-questions-mo"></div>
           <div class="champ champ-large">
@@ -759,6 +759,7 @@
         </details>
         <div class="controle-rapport" id="rapport-controle" aria-live="polite"></div>
         <p id="rapport-resume" class="note-normale" role="status"></p>
+        <div class="etat-questions"><span class="etat-questions-texte" data-etat-questions>Questions transmises au maître d’ouvrage : toutes.</span> <button type="button" class="petit doux" data-choisir-questions>Choisir les questions transmises</button></div>
         <div class="boutons export-rapport">
           <button type="button" id="btn-rapport-pdf">Télécharger en PDF</button>
           <button type="button" class="doux" id="btn-rapport-word">Télécharger en Word (.docx)</button>
@@ -775,6 +776,7 @@
         </div>
         <p>Une autre présentation du même procès-verbal, sur le modèle des PV de fin d’enquête de la compagnie : <strong>statistiques de l’enquête</strong>, analyse des observations (thèmes, propositions, orientation des avis), <strong>observations par thème</strong>, thèmes par contribution, <strong>synthèse par thème</strong>, questions au maître d’ouvrage par thème, puis <strong>observations du commissaire enquêteur</strong> (CE1, CE2…) et double signature.</p>
         <p class="aide">Il reprend la fiche de l’enquête, vos questions et les options ci-dessus. La version <strong>Word</strong> est modifiable : complétez l’analyse rapide et la synthèse générale avant de la transmettre au maître d’ouvrage (ou à toute autre personne) pour réponse. Le maître d’ouvrage répond dans la colonne « Réponse » ; vous pourrez importer ce Word dans le PV finalisé ci-dessous.</p>
+        <div class="etat-questions"><span class="etat-questions-texte" data-etat-questions>Questions transmises au maître d’ouvrage : toutes.</span> <button type="button" class="petit doux" data-choisir-questions>Choisir les questions transmises</button></div>
         <div class="boutons export-rapport">
           <button type="button" id="btn-pvm-pdf">Télécharger en PDF</button>
           <button type="button" class="doux" id="btn-pvm-word">Télécharger en Word (.docx)</button>

@@ -138,14 +138,15 @@
     let s = "";
     if (f.gras) s += "<w:b/><w:bCs/>";
     if (f.ital) s += "<w:i/><w:iCs/>";
-    if (f.maj) s += "<w:caps/>";
     if (f.couleur) s += `<w:color w:val="${f.couleur}"/>`;
     if (f.taille) s += `<w:sz w:val="${Math.round(f.taille * 2)}"/><w:szCs w:val="${Math.round(f.taille * 2)}"/>`;
+    if (f.espace) s += `<w:spacing w:val="${f.espace}"/>`;
     if (f.souligne) s += '<w:u w:val="single"/>';
     if (f.fond) s += `<w:shd w:val="clear" w:color="auto" w:fill="${f.fond}"/>`;
     return s ? `<w:rPr>${s}</w:rPr>` : "";
   }
-  const run = (texte, f) => `<w:r>${rPr(f || {})}<w:t xml:space="preserve">${x(texte)}</w:t></w:r>`;
+  // Majuscules écrites en toutes lettres (et non par l'attribut « caps » de Word, qui retire les accents en français).
+  const run = (texte, f) => `<w:r>${rPr(f || {})}<w:t xml:space="preserve">${x(f && f.maj ? String(texte).toLocaleUpperCase("fr-FR") : texte)}</w:t></w:r>`;
   const bordure = (cote, coul, ep, espace) => `<w:${cote} w:val="single" w:sz="${ep || 4}" w:space="${espace || 1}" w:color="${coul}"/>`;
 
   /* ------------------------------------------------------------------ conversion */
@@ -154,6 +155,7 @@
   const SECTIONS_SANS_SAUT = new Set(["s-cadre", "s-methode", "s-positions", "s-vigilance"]);
 
   function Convertisseur(images) {
+    let apresCouverture = false;
     let numeros = 2; // 1 = puces ; listes numérotées : instances suivantes
     const instancesNum = [];
     let idDessin = 0;
@@ -350,6 +352,7 @@
         sous.sautH2 = !SECTIONS_SANS_SAUT.has(n.a.id);
       }
       if (n.tag === "nav") sous.sautH2 = true;
+      if (n.tag === "section" && c.includes("couverture")) return couvertureWord(n);
       if (c.includes("couverture")) {
         sous.couverture = true;
         sous.p = { jc: "left", apres: 80 };
@@ -405,7 +408,10 @@
         const res = [];
         const texteDe = (e) => (!e.tag ? e.texte || "" : (e.enfants || []).map(texteDe).join(""));
         for (const e of n.enfants) {
-          if (e.tag === "h2") res.push(paragraphe({ saut: true, keepNext: true, avant: 0, apres: 240, bordures: bordure("bottom", BLEU, 12, 4) }, runs(e.enfants, { gras: true, couleur: BLEU, taille: 15 })));
+          if (e.tag === "h2") {
+            res.push(paragraphe({ saut: !apresCouverture, keepNext: true, avant: 0, apres: 240, bordures: bordure("bottom", BLEU, 12, 4) }, runs(e.enfants, { gras: true, couleur: BLEU, taille: 15 })));
+            apresCouverture = false;
+          }
           else if (e.tag === "ol" && a(e, "toc")) {
             const lis = e.enfants.filter((y) => y.tag === "li");
             lis.forEach((li, i) => {
@@ -443,6 +449,140 @@
         res.push(...blocs(li.enfants, sous));
       }
       return res;
+    }
+
+    /**
+     * Page de garde Word identique à celle du PDF : bande bleu nuit à gauche (« Enquête publique » vertical,
+     * dates, mention du code), corps à droite. Section propre, sans marges ni en-tête / pied de page.
+     */
+    function couvertureWord(n) {
+      const T = (cls, racine) => {
+        const e = trouver(racine || n, (y) => a(y, cls))[0];
+        return e ? texteDe(e).replace(/\s+/g, " ").trim() : "";
+      };
+      const P = (p, contenu) => paragraphe(Object.assign({ apres: 0, avant: 0 }, p), contenu);
+      const NUIT = "0B1F3A";
+      const OR = "C58A1C";
+      const W1 = 3515;
+      const W2 = 11906 - W1;
+      const MG = 850;
+      const MD = 900;
+      const WI = W2 - MG - MD;
+      const tblSimple = (largeursCol, lignesXML, extra) =>
+        `<w:tbl><w:tblPr><w:tblW w:w="${largeursCol.reduce((t, v) => t + v, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${extra || ""}<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${largeursCol.map((l) => `<w:gridCol w:w="${l}"/>`).join("")}</w:tblGrid>${lignesXML}</w:tbl>`;
+      const tc = (w, pr, contenu) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${pr || ""}</w:tcPr>${contenu || P({}, "")}</w:tc>`;
+
+      // Bande gauche
+      const bande = trouver(n, (y) => a(y, "bande"))[0];
+      const chiffresBande = bande ? trouver(bande, (y) => a(y, "bande-chiffre")).map((e) => texteDe(e).trim()) : [];
+      const mention = bande ? trouver(bande, (y) => a(y, "bande-mention"))[0] : null;
+      const mentionLignes = mention ? mention.enfants.filter((e) => !e.tag).map((e) => e.texte.trim()).filter(Boolean) : [];
+      const bandeHaut = tc(
+        W1,
+        `<w:tcBorders><w:right w:val="single" w:sz="18" w:space="0" w:color="${OR}"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${NUIT}"/><w:tcMar><w:top w:w="1200" w:type="dxa"/></w:tcMar><w:textDirection w:val="btLr"/><w:vAlign w:val="center"/>`,
+        P({ jc: "right" }, `<w:r><w:rPr><w:color w:val="FFFFFF"/><w:spacing w:val="160"/><w:sz w:val="60"/><w:szCs w:val="60"/></w:rPr><w:t xml:space="preserve">${x((T("bande-titre") || "Enquête publique").toLocaleUpperCase("fr-FR"))}</w:t></w:r>`)
+      );
+      const bandeBas = tc(
+        W1,
+        `<w:tcBorders><w:right w:val="single" w:sz="18" w:space="0" w:color="${OR}"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${NUIT}"/><w:tcMar><w:left w:w="560" w:type="dxa"/><w:bottom w:w="900" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/>`,
+        (chiffresBande[0] ? P({}, run(chiffresBande[0], { gras: true, couleur: "FFFFFF", taille: 15 })) + P({}, run("→", { couleur: "E3B04B", taille: 14 })) + P({}, run(chiffresBande[1] || "", { gras: true, couleur: "FFFFFF", taille: 15 })) : "") +
+          mentionLignes.map((l, i) => P({ avant: i ? 0 : 360 }, run(l, { maj: true, couleur: "C9D6E8", taille: 7.5 }))).join("")
+      );
+
+      // Corps : haut (lieu, référence TA)
+      const refTA = trouver(n, (y) => a(y, "ref-ta"))[0];
+      const refNum = refTA ? texteDe(trouver(refTA, (y) => y.tag === "strong")[0] || { enfants: [] }).trim() : "";
+      const refLib = refTA ? texteDe(refTA).replace(refNum, "").replace(/—\s*$/, "").replace(/\s+/g, " ").trim().replace(/\s*—\s*$/, "") : "";
+      const wRef = 2900;
+      const haut = tblSimple(
+        [WI - wRef, wRef],
+        `<w:tr>${tc(WI - wRef, '<w:vAlign w:val="top"/>', P({}, run(T("lieu-haut"), { maj: true, couleur: "4B5563", taille: 9 })))}${
+          refTA
+            ? tc(wRef, `<w:tcBorders>${["top", "left", "bottom", "right"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>`).join("")}</w:tcBorders><w:tcMar><w:top w:w="60" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>`, P({ jc: "right" }, run(refLib, { couleur: "4B5563", taille: 8 })) + P({ jc: "right" }, run(refNum, { gras: true, couleur: NUIT, taille: 10 })))
+            : tc(wRef, "", P({}, ""))
+        }</w:tr>`
+      );
+      const corps = [];
+      corps.push(haut, P({ apres: 560, bordures: bordure("bottom", "E2E8F0", 4, 6) }, ""));
+      const prov = T("provisoire");
+      if (prov) corps.push(P({ apres: 200 }, run(prov, { gras: true, maj: true, couleur: "B5413B", taille: 9 })));
+      corps.push(P({ apres: 120 }, `<w:r><w:rPr><w:b/><w:color w:val="A8741A"/><w:spacing w:val="40"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t xml:space="preserve">${x(T("surtitre").toLocaleUpperCase("fr-FR"))}</w:t></w:r>`));
+      const h1 = trouver(n, (y) => y.tag === "h1")[0];
+      corps.push(P({ apres: 80, interligne: 228 }, run(h1 ? texteDe(h1).trim() : "", { gras: true, couleur: NUIT, taille: 30 })));
+      const st = T("sous-titre-doc");
+      if (st) corps.push(P({ apres: 0 }, run(st, { couleur: "3B6A9E", taille: 12 })));
+      corps.push(P({ droite: WI - 1300, avant: 240, apres: 300, bordures: bordure("bottom", OR, 24, 1) }, ""));
+      corps.push(P({ apres: 280 }, run(T("objet"), { gras: true, couleur: "111827", taille: 15 })));
+      // Tableau d'informations (filet bleu nuit à gauche, fond clair)
+      const infos = trouver(n, (y) => a(y, "couverture-infos"))[0];
+      if (infos) {
+        const lignes = trouver(infos, (y) => y.tag === "tr");
+        const wTh = 1900;
+        const fondInfos = `<w:shd w:val="clear" w:color="auto" w:fill="F4F7FB"/>`;
+        corps.push(
+          tblSimple(
+            [wTh, WI - wTh],
+            lignes
+              .map((tr, i) => {
+                const th = tr.enfants.find((y) => y.tag === "th");
+                const td = tr.enfants.find((y) => y.tag === "td");
+                const det = td ? trouver(td, (y) => a(y, "detail"))[0] : null;
+                const valeur = td ? texteDe(td).replace(det ? texteDe(det) : "", "").replace(/\s+/g, " ").trim() : "";
+                const mar = `<w:tcMar><w:top w:w="${i ? 90 : 160}" w:type="dxa"/><w:bottom w:w="${i === lignes.length - 1 ? 160 : 90}" w:type="dxa"/></w:tcMar>`;
+                return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${tc(wTh, `<w:tcBorders><w:left w:val="single" w:sz="24" w:space="0" w:color="${NUIT}"/></w:tcBorders>${fondInfos}${mar.replace("<w:tcMar>", '<w:tcMar><w:left w:w="200" w:type="dxa"/>')}`, P({}, run(th ? texteDe(th).trim() : "", { maj: true, couleur: "6B7280", taille: 7.5 })))}${tc(WI - wTh, `${fondInfos}${mar.replace("<w:tcMar>", '<w:tcMar><w:right w:w="160" w:type="dxa"/>')}`, P({}, run(valeur, { gras: true, couleur: "111827", taille: 10 })) + (det ? P({}, run(texteDe(det).trim(), { couleur: "4B5563", taille: 8.5 })) : ""))}</w:tr>`;
+              })
+              .join("")
+          ),
+          P({ apres: 360 }, "")
+        );
+      }
+      // Chiffres clés : tuiles bleu nuit, liseré or
+      const chiffres = trouver(n, (y) => a(y, "chiffres-couverture"))[0];
+      if (chiffres) {
+        const cases = chiffres.enfants.filter((y) => y.tag === "div");
+        const w = Math.floor(WI / cases.length);
+        corps.push(
+          `<w:tbl><w:tblPr><w:tblW w:w="${w * cases.length}" w:type="dxa"/><w:tblCellSpacing w:w="50" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cases.map(() => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cases
+            .map((cse) => {
+              const v = cse.enfants.find((y) => y.tag === "span");
+              const lib = texteDe(cse).replace(v ? texteDe(v) : "", "").trim();
+              return tc(w, `<w:tcBorders><w:top w:val="single" w:sz="18" w:space="0" w:color="${OR}"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${NUIT}"/><w:tcMar><w:top w:w="140" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/>`, P({ jc: "center" }, run(v ? texteDe(v).trim() : "", { gras: true, couleur: "FFFFFF", taille: 20 })) + P({ jc: "center" }, run(lib, { maj: true, couleur: "C9D6E8", taille: 7 })));
+            })
+            .join("")}</w:tr></w:tbl>`
+        );
+      }
+      const corpsHaut = tc(W2, `<w:tcMar><w:top w:w="760" w:type="dxa"/><w:left w:w="${MG}" w:type="dxa"/><w:right w:w="${MD}" w:type="dxa"/></w:tcMar><w:vAlign w:val="top"/>`, corps.join("") + P({}, ""));
+
+      // Bas : établi par / destinataires
+      const auteur = trouver(n, (y) => a(y, "auteur-couverture"))[0];
+      const cols = auteur ? auteur.enfants.filter((y) => y.tag) : [];
+      const wA = Math.round(WI * 0.56);
+      const colonne = (col, i) => {
+        const ps = trouver(col, (y) => y.tag === "p");
+        const xml = ps
+          .map((p) => {
+            const t = texteDe(p).replace(/\s+/g, " ").trim();
+            if (!t) return "";
+            if (a(p, "etiquette")) return P({ apres: 100 }, `<w:r><w:rPr><w:b/><w:color w:val="A8741A"/><w:spacing w:val="30"/><w:sz w:val="15"/><w:szCs w:val="15"/></w:rPr><w:t xml:space="preserve">${x(t.toLocaleUpperCase("fr-FR"))}</w:t></w:r>`);
+            if (a(p, "nom")) return P({ apres: 40 }, run(t, { gras: true, couleur: "111827", taille: 12 }));
+            if (a(p, "date-couverture")) return P({ avant: 160 }, run(t, { gras: true, couleur: "111827", taille: 9.5 }));
+            return P({ apres: 30 }, run(t, { couleur: "374151", taille: 9.5 }));
+          })
+          .join("");
+        return tc(i ? WI - wA : wA, i ? `<w:tcBorders><w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tcBorders><w:tcMar><w:left w:w="280" w:type="dxa"/></w:tcMar>` : "", xml || P({}, ""));
+      };
+      const bas = cols.length
+        ? P({ apres: 240, bordures: bordure("top", "E2E8F0", 4, 1) }, "") + tblSimple([wA, WI - wA], `<w:tr>${cols.slice(0, 2).map(colonne).join("")}</w:tr>`) + P({}, "")
+        : P({}, "");
+      const corpsBas = tc(W2, `<w:tcMar><w:left w:w="${MG}" w:type="dxa"/><w:right w:w="${MD}" w:type="dxa"/><w:bottom w:w="820" w:type="dxa"/></w:tcMar><w:vAlign w:val="bottom"/>`, bas);
+
+      const H1 = 12050;
+      const H2 = 3800;
+      const couv = `<w:tbl><w:tblPr><w:tblW w:w="11906" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${W1}"/><w:gridCol w:w="${W2}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${H1}" w:hRule="exact"/></w:trPr>${bandeHaut}${corpsHaut}</w:tr><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${H2}" w:hRule="exact"/></w:trPr>${bandeBas}${corpsBas}</w:tr></w:tbl>`;
+      // Fin de la section de couverture (pleine page, sans en-tête ni pied de page).
+      const finSection = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:r></w:p>`;
+      apresCouverture = true;
+      return [couv + finSection];
     }
 
     function grilleTuiles(n, ctx) {
@@ -534,8 +674,11 @@
       const sansBordure = a(tab, "couverture-infos");
       const taille = a(tab, "annexe") ? 8 : sansBordure ? 10.5 : 9;
       let rangCorps = 0;
+      // Ne pas scinder : un tableau court reste d'un bloc (et avec son titre) ; un long garde au moins ses premières lignes.
+      const garderTout = lignes.length <= 28;
       const rangees = lignes
-        .map((l) => {
+        .map((l, iLigne) => {
+          const garder = garderTout ? iLigne < lignes.length - 1 : iLigne < 3;
           const pair = !l.entete && rangCorps++ % 2 === 1;
           let col = 0;
           const cellules = l.cellules
@@ -559,7 +702,7 @@
               if (st.background) fond = couleur(st.background) || fond;
               if (st.color) F.couleur = couleur(st.color) || F.couleur;
               const jc = a(c, "num") ? (a(tab, "croise") ? "center" : "right") : "left";
-              const contenu = blocs(c.enfants, { p: { jc, apres: 0, avant: 0 }, f: F }).join("") || paragraphe({ apres: 0 }, "");
+              const contenu = blocs(c.enfants, { p: { jc, apres: 0, avant: 0, keepNext: garder }, f: F }).join("") || paragraphe({ apres: 0, keepNext: garder }, "");
               const bords = sansBordure ? "" : a(l.tr, "total") ? `<w:tcBorders>${bordure("top", BLEU, 12)}</w:tcBorders>` : a(c, "reponse") ? `<w:tcBorders>${bordure("left", "CBD5E1", 4)}</w:tcBorders>` : "";
               return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ""}${bords}${fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${fond}"/>` : ""}${l.entete ? '<w:vAlign w:val="bottom"/>' : ""}</w:tcPr>${contenu}</w:tc>`;
             })
@@ -665,8 +808,10 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
     const conv = Convertisseur(images);
     const corps = conv.corps(arbre);
-    const piedTexte = titreDoc.length > 95 ? titreDoc.slice(0, 94) + "…" : titreDoc;
-    const document = `${ENTETE_XML}<w:document ${NS_DOC}><w:body>${corps}<w:sectPr><w:headerReference w:type="default" r:id="rIdEntete"/><w:footerReference w:type="default" r:id="rIdPied"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1077" w:right="907" w:bottom="1134" w:left="907" w:header="510" w:footer="510" w:gutter="0"/><w:cols w:space="708"/><w:titlePg/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
+    const metaPied = (/<meta name="pied-de-page" content="([^"]*)"/i.exec(html) || [])[1];
+    const piedBrut = metaPied ? decoder(metaPied).trim() : titreDoc;
+    const piedTexte = piedBrut.length > 120 ? piedBrut.slice(0, 119) + "…" : piedBrut;
+    const document = `${ENTETE_XML}<w:document ${NS_DOC}><w:body>${corps}<w:sectPr><w:headerReference w:type="default" r:id="rIdEntete"/><w:footerReference w:type="default" r:id="rIdPied"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1077" w:right="907" w:bottom="1134" w:left="907" w:header="510" w:footer="510" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
     const maintenant = new Date().toISOString().replace(/\.\d+Z$/, "Z");
     const fichiers = [
       {
