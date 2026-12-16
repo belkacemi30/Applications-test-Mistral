@@ -498,6 +498,62 @@
 
   /* ------------------------------------------------------------------ document */
   /**
+   * Questions du procès-verbal de synthèse, dans l'ordre et avec la numérotation du document :
+   * prioritaires (P1, P2…), puis questions retenues par thème et questions du commissaire enquêteur (1, 2…).
+   * Chaque question a une clé stable (cleQuestion) qui relie le PV remis au maître d'ouvrage et le PV finalisé.
+   */
+  function questionsPV(s, synthese, selection) {
+    const sel = selection || {};
+    const exclues = new Set(sel.exclues || []);
+    const relevees = regrouperQuestions(s);
+    const ajoutees = (sel.ajoutees || [])
+      .filter((q) => q && String(q.texte || "").trim())
+      .map((q) => ({ texte: String(q.texte).trim(), refs: [], theme: q.theme || "Questions du commissaire enquêteur", ajoutee: true }));
+    const prioRelevees = synthese ? synthese.questions_prioritaires || [] : [];
+    const prioritaires = prioRelevees
+      .filter((q) => !exclues.has(cleQuestion(q, true)))
+      .map((q, i) => ({ cle: cleQuestion(q, true), num: "P" + (i + 1), texte: q, theme: "Questions prioritaires", refs: [], prioritaire: true }));
+    const questions = relevees
+      .filter((q) => !exclues.has(cleQuestion(q.texte)))
+      .concat(ajoutees)
+      .map((q, i) => Object.assign({}, q, { cle: cleQuestion(q.texte), num: String(i + 1) }));
+    return { prioritaires, questions, relevees, prioRelevees, ajoutees, nbEcartees: relevees.length - (questions.length - ajoutees.length) };
+  }
+
+  /** Texte d'un fragment WordprocessingML : paragraphes séparés par des retours à la ligne. */
+  function texteWord(xml) {
+    const ent = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&amp;/g, "&");
+    return (xml.match(/<w:p[ >][\s\S]*?<\/w:p>|<w:p\/>/g) || [])
+      .map((p) => ent((p.match(/<w:t(?: [^>]*)?>[\s\S]*?<\/w:t>|<w:tab\/>|<w:br\/>/g) || []).map((r) => (r === "<w:tab/>" ? " " : r === "<w:br/>" ? "\n" : r.replace(/<[^>]+>/g, ""))).join("")))
+      .join("\n")
+      .replace(/[ \t]+\n/g, "\n")
+      .trim();
+  }
+  /**
+   * Réponses lues dans le Word du procès-verbal renvoyé par le maître d'ouvrage (word/document.xml) :
+   * tableaux dont une colonne d'en-tête contient « Réponse ». [{ num, question, reponse, appreciation }].
+   */
+  function reponsesDepuisDocumentXML(xml) {
+    const res = [];
+    for (const tbl of String(xml).match(/<w:tbl>[\s\S]*?<\/w:tbl>/g) || []) {
+      const lignes = (tbl.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g) || []).map((tr) => (tr.match(/<w:tc>[\s\S]*?<\/w:tc>/g) || []).map(texteWord));
+      if (!lignes.length) continue;
+      const entete = lignes[0].map((c) => c.toLowerCase());
+      const iRep = entete.findIndex((c) => /r[ée]ponse/.test(c));
+      if (iRep < 0) continue;
+      const iApp = entete.findIndex((c) => /appr[ée]ciation/.test(c));
+      const iQ = entete.findIndex((c) => /^question/.test(c));
+      for (const l of lignes.slice(1)) {
+        if (l.length <= iRep) continue; // ligne de regroupement (thème)
+        const num = String(l[0] || "").trim();
+        if (!/^P?\d+$/i.test(num)) continue;
+        res.push({ num: num.toUpperCase(), question: iQ >= 0 ? l[iQ] : l[1] || "", reponse: l[iRep] || "", appreciation: iApp >= 0 ? l[iApp] || "" : "" });
+      }
+    }
+    return res;
+  }
+
+  /**
    * d.partie : "complet" (défaut, un seul document), "rapport" (synthèse thématique, sans les contributions)
    * ou "annexes" (tableau récapitulatif, fiches et textes intégraux, index). d.lienAnnexes / d.lienRapport :
    * nom du fichier de l'autre document, pour les liens croisés (null : références sans lien, ex. PDF).
@@ -521,6 +577,7 @@
     rangsCourants = new Map(s.lignes.map((l) => [l.e.id, l.rang]));
     const controles = controler(infos, s);
     const provisoire = controles.some((c) => c.niveau === "erreur");
+    // (le PV finalisé non encore validé porte sa propre mention, plus bas)
     const outil = d.outil || {};
     const genere = outil.genereLe ? new Date(outil.genereLe) : new Date();
     const dateGeneration = genere.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -530,12 +587,17 @@
     const orales = s.total - ecrites;
     const synthese = d.synthese && (d.synthese.bilan || (d.synthese.themes || []).length) ? d.synthese : null;
     // Questions : celles que le commissaire enquêteur a retenues, plus celles qu'il a ajoutées.
-    const sel = d.selectionQuestions || {};
-    const exclues = new Set(sel.exclues || []);
-    const questionsRelevees = regrouperQuestions(s);
-    const ajoutees = (sel.ajoutees || []).filter((q) => q && String(q.texte || "").trim()).map((q) => ({ texte: String(q.texte).trim(), refs: [], theme: q.theme || "Questions du commissaire enquêteur", ajoutee: true }));
-    const questions = questionsRelevees.filter((q) => !exclues.has(cleQuestion(q.texte))).concat(ajoutees);
-    const nbEcartees = questionsRelevees.length - (questions.length - ajoutees.length);
+    const qpv = questionsPV(s, synthese, d.selectionQuestions);
+    const { questions, ajoutees, nbEcartees, prioritaires } = qpv;
+    const questionsRelevees = qpv.relevees;
+    // Étape du procès-verbal : « remise » au maître d'ouvrage (colonne réponse vide) ou « finalise »
+    // (mémoire en réponse intégré, appréciations et validation du commissaire enquêteur).
+    const finalise = d.etape === "finalise";
+    const reponses = d.reponses || {};
+    const fin = d.finalisation || {};
+    const repDe = (q) => reponses[q.cle] || {};
+    const nbRepondues = prioritaires.concat(questions).filter((q) => String(repDe(q).reponse || "").trim()).length;
+    const valide = finalise && !!fin.valide;
     const demandes = regrouperListe(s, "demandes");
     const points = regrouperListe(s, "points");
     const nonVide = (v) => (v && String(v).trim() ? esc(v) : '<span class="a-completer">à compléter</span>');
@@ -681,8 +743,7 @@
     );
 
     /* 6. Procès-verbal de synthèse */
-    const prioritairesRelevees = synthese ? synthese.questions_prioritaires || [] : [];
-    const prioritaires = prioritairesRelevees.filter((q) => !exclues.has(cleQuestion(q, true)));
+    const prioritairesRelevees = qpv.prioRelevees;
     const mentionChoix =
       nbEcartees + (prioritairesRelevees.length - prioritaires.length) + ajoutees.length
         ? `<p class="note">Questions retenues par le commissaire enquêteur : ${fr(questions.length + prioritaires.length)}${nbEcartees + prioritairesRelevees.length - prioritaires.length ? ` (${fr(nbEcartees + prioritairesRelevees.length - prioritaires.length)} question(s) relevée(s) dans les contributions n’ont pas été reprises)` : ""}${ajoutees.length ? ` ; dont ${fr(ajoutees.length)} formulée(s) par le commissaire enquêteur` : ""}. Toutes les questions du public restent consultables dans les fiches des contributions (${ANX.fiches}${ANX.doc}).</p>`
@@ -709,33 +770,44 @@
             : "";
         })()
       : "";
-    let numero = 0;
+    // Cellules « Réponse » et « Appréciation » : vides dans le PV remis, remplies dans le PV finalisé.
+    const texteCellule = (v, defaut) => (String(v || "").trim() ? esc(String(v).trim()).replace(/\n/g, "<br>") : `<em class="vide">${defaut}</em>`);
+    const cellulesReponse = (q) =>
+      finalise
+        ? `<td class="reponse-remplie">${texteCellule(repDe(q).reponse, "Pas de réponse du maître d’ouvrage")}</td><td class="reponse-remplie appreciation">${texteCellule(repDe(q).appreciation, "—")}</td>`
+        : `<td class="reponse"></td>`;
+    const entetesReponse = finalise ? "<th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th>" : "<th>Réponse du maître d’ouvrage</th>";
+    const nbCol = finalise ? 5 : 4;
     const lignesQuestions = [];
     let themeCourant = null;
     for (const q of questions) {
       if (q.theme !== themeCourant) {
         themeCourant = q.theme;
-        lignesQuestions.push(`<tr class="groupe"><td colspan="5">${esc(q.theme)}</td></tr>`);
+        lignesQuestions.push(`<tr class="groupe"><td colspan="${nbCol}">${esc(q.theme)}</td></tr>`);
       }
-      lignesQuestions.push(`<tr><td class="num">${++numero}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td><td class="reponse"></td><td class="reponse"></td></tr>`);
+      lignesQuestions.push(`<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td>${cellulesReponse(q)}</tr>`);
     }
+    const introQuestions = finalise
+      ? `<p>Le responsable du projet a produit ses observations en réponse${fin.dateMemoire ? " le " + esc(dateLongue(fin.dateMemoire)) : ""} (mémoire en réponse, code de l’environnement, art. R.123-18). Elles sont reproduites ci-dessous en regard de chaque question : ${fr(nbRepondues)} question${nbRepondues > 1 ? "s" : ""} sur ${fr(questions.length + prioritaires.length)} ${nbRepondues > 1 ? "ont" : "a"} reçu une réponse. L’appréciation du commissaire enquêteur accompagne chaque réponse.</p>`
+      : `<p>Conformément à l’article R.123-18 du code de l’environnement, les observations écrites et orales du public sont communiquées au responsable du projet, qui dispose d’un délai de <strong>quinze jours</strong> pour produire ses observations en réponse. Les questions ci-dessous en sont issues ; s’y ajoutent, le cas échéant, celles du commissaire enquêteur.</p>
+      <div class="encadre"><p><strong>Mode de réponse.</strong> Complétez la colonne « Réponse du maître d’ouvrage » directement dans la version Word de ce procès-verbal, puis retournez-la au commissaire enquêteur par courriel, <strong>datée et signée au format PDF, ainsi qu’au format Word</strong>. Vous pouvez répondre question par question ou de façon globale par thème. Le commissaire enquêteur intégrera vos réponses, accompagnées de son appréciation, dans le procès-verbal de synthèse finalisé.</p></div>`;
     section(
       "s-questions",
-      "6. Questions au maître d’ouvrage (projet de procès-verbal de synthèse)",
-      `<p>Les questions ci-dessous sont issues des contributions du public. Elles sont présentées en vue de leur communication au responsable du projet dans le procès-verbal de synthèse (code de l’environnement, art. R.123-18) ; les colonnes « Réponse » et « Appréciation » sont destinées à être complétées.</p>
+      finalise ? "6. Questions au maître d’ouvrage, réponses et appréciations" : "6. Questions au maître d’ouvrage",
+      `${introQuestions}
       ${mentionChoix}
       ${blocParTheme}
       ${
         prioritaires.length
           ? `<h3>6.1 Questions prioritaires</h3>${legendeTableau("Questions prioritaires dégagées de l’ensemble des contributions")}
-        <table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th></tr></thead><tbody>
-        ${prioritaires.map((q, i) => `<tr><td class="num">P${i + 1}</td><td>${esc(q)}</td><td class="reponse"></td><td class="reponse"></td></tr>`).join("")}</tbody></table>`
+        <table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>
+        ${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>`
           : ""
       }
       <h3>${prioritaires.length ? "6.2 " : ""}Questions ${ajoutees.length ? "retenues" : "issues des contributions"}, par thème (${fr(questions.length)} questions distinctes)</h3>
       ${
         questions.length
-          ? `${legendeTableau("Questions du public, dédoublonnées et classées par thème")}<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th><th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th></tr></thead><tbody>${lignesQuestions.join("")}</tbody></table>`
+          ? `${legendeTableau("Questions du public, dédoublonnées et classées par thème")}<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${lignesQuestions.join("")}</tbody></table>`
           : `<p class="vide">${questionsRelevees.length ? "Aucune question n’a été retenue." : "Aucune question n’a été relevée dans les fiches d’analyse."}</p>`
       }`
     );
@@ -750,12 +822,30 @@
       ${points.length ? `${legendeTableau("Points du dossier à vérifier, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Point à vérifier</th><th>Contributions</th></tr></thead><tbody>${points.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
       <h3>${vigilance.length ? "7.3 " : ""}Demandes explicites du public (${fr(demandes.length)})</h3>
       ${demandes.length ? `${legendeTableau("Demandes explicites, par fréquence")}<table class="tableau"><thead><tr><th>N°</th><th>Demande</th><th>Contributions</th></tr></thead><tbody>${demandes.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.texte)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">—</p>'}
+      ${
+        finalise
+          ? `<div class="encadre validation${valide ? "" : " attente"}"><p><strong>${valide ? "Procès-verbal de synthèse finalisé, validé par " + (infos.civilite === "Madame" ? "la" : "le") + " commissaire enquêteur" + (fin.dateValidation ? " le " + esc(dateLongue(fin.dateValidation)) : "") : "Procès-verbal finalisé en attente de validation par le commissaire enquêteur"}.</strong> ${fin.dateMemoire ? "Mémoire en réponse du responsable du projet reçu le " + esc(dateLongue(fin.dateMemoire)) + ". " : ""}Ce document est destiné à être joint au rapport d’enquête publique.</p></div>
       <div class="signature">
-        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+        <p>Fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${valide && fin.dateValidation ? esc(dateLongue(fin.dateValidation)) : "…………………………"}</p>
         <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
         <p class="nom">${esc(tx.ce)}</p>
         <div class="cadre-signature">Signature</div>
       </div>`
+          : `<div class="signatures-remise">
+        <div class="signature">
+          <p>Procès-verbal fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+          <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
+          <p class="nom">${esc(tx.ce)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        <div class="signature">
+          <p>Procès-verbal reçu le …………………………</p>
+          <p class="qualite">Pour le responsable du projet</p>
+          <p class="nom">${vide(infos.maitreOuvrage) ? "" : esc(infos.maitreOuvrage)}</p>
+          <div class="cadre-signature">Nom, qualité et signature</div>
+        </div>
+      </div>`
+      }`
     );
 
     /* Annexe A */
@@ -849,6 +939,7 @@
         })()}</td></tr>
         ${separe ? `<tr><th>Document annexe</th><td>« Annexes — Contributions du public » (${esc(nomAnnexes)}) : tableau récapitulatif, fiches détaillées${options.textesIntegraux ? " et textes intégraux" : ""}, index ; même empreinte SHA-256</td></tr>` : ""}
         <tr><th>Questions au maître d’ouvrage</th><td>${fr(questions.length + prioritaires.length)} retenue(s) par le commissaire enquêteur sur ${fr(questionsRelevees.length + prioritairesRelevees.length)} relevée(s)${ajoutees.length ? ", dont " + fr(ajoutees.length) + " ajoutée(s)" : ""}</td></tr>
+        ${finalise ? `<tr><th>Mémoire en réponse</th><td>${fin.dateMemoire ? "reçu le " + esc(dateCourte(fin.dateMemoire)) + " — " : ""}${fr(nbRepondues)} réponse(s) sur ${fr(questions.length + prioritaires.length)} question(s)</td></tr><tr><th>Validation du commissaire enquêteur</th><td>${valide ? "validé" + (fin.dateValidation ? " le " + esc(dateCourte(fin.dateValidation)) : "") : '<span class="a-completer">en attente</span>'}</td></tr>` : ""}
         <tr><th>Synthèse générale automatisée</th><td>${synthese ? "oui (sections 5 et 6.1, à valider)" : "non"}</td></tr>
         <tr><th>Empreinte SHA-256 des données</th><td class="empreinte">${esc(d.empreinte || "non calculée")}</td></tr>
         <tr><th>Outil</th><td>Kit « Analyse des observations » version ${esc(outil.version || "?")} — Campus IAlès (logiciel exécuté localement, sans télémétrie)</td></tr>
@@ -861,13 +952,13 @@
       const lien = (cible, texte) => (cible ? `<a href="${esc(cible)}">${esc(texte)}</a>` : `« ${esc(texte)} »`);
       const encart =
         partie === "rapport"
-          ? `<div class="encadre doc-lie"><p><strong>Document annexe.</strong> Les ${fr(s.total)} contributions — tableau récapitulatif, fiches détaillées${options.textesIntegraux ? ", textes intégraux" : ""} et index — figurent dans un document séparé : ${lien(d.lienAnnexes, "Annexes — Contributions du public" + (d.lienAnnexes || d.nomAnnexes ? " (" + (d.lienAnnexes || d.nomAnnexes) + ")" : ""))}. Les références des contributions citées dans ce rapport (« O12 », « E4 »…) renvoient à leur fiche dans ce document. Les deux documents doivent être communiqués ensemble.</p></div>`
-          : `<div class="encadre doc-lie"><p><strong>Document principal.</strong> Ces annexes accompagnent le ${lien(d.lienRapport, "rapport de synthèse des observations du public" + (d.lienRapport || d.nomRapport ? " (" + (d.lienRapport || d.nomRapport) + ")" : ""))}, qui présente la participation, les positions, l’analyse thématique et les questions au maître d’ouvrage. Les contributions y sont reproduites dans leur version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée)" : "anonymisée"} ; aucune donnée nominative n’y figure.</p></div>`;
+          ? `<div class="encadre doc-lie"><p><strong>Document annexe.</strong> Les ${fr(s.total)} contributions — tableau récapitulatif, fiches détaillées${options.textesIntegraux ? ", textes intégraux" : ""} et index — figurent dans un document séparé : ${lien(d.lienAnnexes, "Annexes — Contributions du public" + (d.lienAnnexes || d.nomAnnexes ? " (" + (d.lienAnnexes || d.nomAnnexes) + ")" : ""))}. Les références des contributions citées dans ce procès-verbal (« O12 », « E4 »…) renvoient à leur fiche dans ce document. Les deux documents doivent être communiqués ensemble.</p></div>`
+          : `<div class="encadre doc-lie"><p><strong>Document principal.</strong> Ces annexes accompagnent le ${lien(d.lienRapport, "procès-verbal de synthèse des observations du public" + (d.lienRapport || d.nomRapport ? " (" + (d.lienRapport || d.nomRapport) + ")" : ""))}, qui présente la participation, les positions, l’analyse thématique et les questions au maître d’ouvrage. Les contributions y sont reproduites dans leur version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée)" : "anonymisée"} ; aucune donnée nominative n’y figure.</p></div>`;
       sections.unshift(encart);
     }
-    const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : "Synthèse des observations du public";
+    const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : finalise ? "Procès-verbal de synthèse finalisé" : "Procès-verbal de synthèse";
     const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
-    const css = CSS.replace("__PIED__", titreCourt.replace(/["\\]/g, "").slice(0, 110));
+    const css = CSS.replace("__PIED__", titreCourt.replace(/["\\]/g, "").slice(0, 110)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -880,9 +971,10 @@
 <div class="ecran-seulement barre">Pour obtenir le PDF : <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, marges par défaut, graphiques d’arrière-plan activés).</div>
 <main class="document">
 <section class="couverture">
-  ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : ""}
+  ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : finalise && !valide && partie !== "annexes" ? '<p class="provisoire">Projet — en attente de validation du commissaire enquêteur</p>' : ""}
   <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
   <h1>${esc(titreDoc)}</h1>
+  ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : "des observations du public, à l’attention du responsable du projet (art. R.123-18 du code de l’environnement)"}</p>`}
   <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
   ${vide(infos.communes) ? "" : `<p class="communes">${esc(infos.communes)}</p>`}
   <div class="filet"></div>
@@ -907,8 +999,9 @@
     </div>
     <div class="destinataires">
       <p><strong>Destinataires</strong></p>
+      ${finalise || partie === "annexes" ? "" : `<p>${vide(infos.maitreOuvrage) ? "Responsable du projet" : esc(infos.maitreOuvrage)}</p>`}
       <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
-      <p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>
+      ${finalise || partie === "annexes" ? `<p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>` : ""}
       <p class="date-couverture">${esc(tx.dateRapport || dateGeneration)}</p>
     </div>
   </div>
@@ -923,7 +1016,7 @@ ${sections.join("\n")}
 
   const CSS = `
 @page{size:A4;margin:18mm 16mm 20mm 16mm;
-  @top-right{content:"Synthèse des observations du public";font:8pt Arial,sans-serif;color:#6B7280}
+  @top-right{content:"__ENTETE__";font:8pt Arial,sans-serif;color:#6B7280}
   @bottom-left{content:"__PIED__";font:8pt Arial,sans-serif;color:#6B7280}
   @bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#6B7280}}
 @page couverture{margin:0;@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
@@ -983,7 +1076,12 @@ figcaption .source{display:block;color:#6B7280;font-style:italic}
 .tableau .total td{font-weight:700;border-top:2px solid ${BLEU}}
 .tableau.croise td.num{text-align:center}.tableau.croise td.gris{color:#6B7280;background:#F1F4F8 !important}.tableau.croise td.zero{color:#A0AEC0}
 .tableau .groupe td{background:#E7EDF5 !important;font-weight:700;color:${BLEU}}
-.tableau.questions td.reponse{width:30mm;background:#fff !important;border-left:1px dotted #CBD5E1}
+.tableau.questions td.reponse{width:62mm;height:14mm;background:#fff !important;border-left:1px dotted #CBD5E1}
+.tableau.questions td.reponse-remplie{background:#FFFDF6 !important;border-left:2px solid #C58A1C}
+.tableau.questions td.appreciation{background:#F4F7FB !important;border-left:2px solid #1F3A5F}
+.sous-titre-doc{font-size:12pt;color:#3B6A9E;margin:-3mm 0 6mm}
+.validation{border-left-color:#2E7D5B;background:#EEF7F2;margin-top:8mm}.validation.attente{border-left-color:#B5413B;background:#FBEFEE}
+.signatures-remise{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:10mm}.signatures-remise .signature{width:auto;margin:0}
 .tableau.annexe{font-size:8pt}
 .refs{font-size:8pt;color:#4B5563}
 .refs-bloc{font-size:9pt;color:#374151}
@@ -1025,5 +1123,5 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
+  return { construire, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
 });

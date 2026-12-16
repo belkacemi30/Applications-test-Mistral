@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================================
- * Export Word (.docx) du rapport de synthèse
+ * Export Word (.docx) du procès-verbal de synthèse
  *
  * Convertit le document HTML produit par js/rapport.js (balisage connu et
  * maîtrisé) en document Office Open XML natif : styles de titres (volet de

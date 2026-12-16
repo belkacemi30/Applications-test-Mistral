@@ -419,7 +419,7 @@
     else if (!fait1) [libelle, cibleReprendre] = ["Reprendre : " + (aVerifier ? "relire " + aVerifier + " contribution" + (aVerifier > 1 ? "s" : "") + " à vérifier" : "terminer l’anonymisation"), "anonymiser"];
     else if (analysees < total) [libelle, cibleReprendre] = ["Reprendre : analyser les " + (total - analysees) + " contributions restantes", "analyse"];
     else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
-    else [libelle, cibleReprendre] = ["Établir le rapport de synthèse", "export"];
+    else [libelle, cibleReprendre] = ["Établir le procès-verbal de synthèse", "export"];
     $("btn-reprendre").textContent = libelle + " →";
     majEcheances();
     majNouveautes();
@@ -2152,7 +2152,7 @@
    * Démarrage
    * ========================================================================= */
   /* =========================================================================
-   * Rapport de synthèse des observations (autorité organisatrice, tribunal administratif)
+   * Procès-verbal de synthèse des observations (remis au responsable du projet, puis finalisé)
    * ========================================================================= */
   const CLE_RAPPORT = "iales.rapport.infos";
   const RS = () => window.RapportSynthese;
@@ -2406,6 +2406,7 @@
         );
       });
     }
+    rendrePVFinal();
   }
   function toutesQuestions(retenir) {
     const { src, liste } = questionsRelevees();
@@ -2430,7 +2431,7 @@
    * Rapport HTML. partie : "complet", "rapport" ou "annexes" ; noms : { rapport, annexes } (fichiers liés,
    * ou null pour des références sans lien entre fichiers, cas du PDF).
    */
-  async function produireRapport(format, partie, noms) {
+  async function produireRapport(format, partie, noms, etape) {
     if (!RS() || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
     const src = $("rapport-source").value;
     const d = IA().donneesRapport(src);
@@ -2448,11 +2449,14 @@
         lienRapport: n.lien === false ? null : n.rapport,
         nomAnnexes: n.annexes,
         nomRapport: n.rapport,
-        selectionQuestions: selectionQuestions(d.source)
+        selectionQuestions: selectionQuestions(d.source),
+        etape: etape === "finalise" ? "finalise" : "remise",
+        reponses: etape === "finalise" ? pvFinal(d.source).reponses : undefined,
+        finalisation: etape === "finalise" ? pvFinal(d.source) : undefined
       })
     );
     if (partie !== "annexes")
-      journal("Rapport de synthèse établi — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+      journal((etape === "finalise" ? "Procès-verbal de synthèse finalisé établi" + (pvFinal(d.source).valide ? " (validé)" : " (projet non validé)") : "Procès-verbal de synthèse établi") + " — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
     return html;
   }
   /** Classeur Excel d'analyse : tableau de bord, graphiques, tableaux croisés dynamiques, questions retenues. */
@@ -2484,26 +2488,34 @@
   $("btn-classeur").addEventListener("click", (ev) => avecBouton(ev.currentTarget, () => telechargerClasseur($("rapport-source").value)));
 
   /** Les deux documents (rapport + annexes) ou le document unique, selon l'option. */
-  async function produireDocuments(format, ext, lien) {
-    if (!$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext), html: await produireRapport(format, "complet") }];
-    const noms = { rapport: nomRapport(ext), annexes: nomRapport(ext).replace(/\.\w+$/, "-annexes." + ext), lien };
+  async function produireDocuments(format, ext, lien, etape) {
+    if (!$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext, etape), html: await produireRapport(format, "complet", null, etape) }];
+    const noms = { rapport: nomRapport(ext, etape), annexes: nomRapport(ext, etape).replace(/\.\w+$/, "-annexes." + ext), lien };
     return [
-      { nom: noms.rapport, html: await produireRapport(format, "rapport", noms) },
-      { nom: noms.annexes, html: await produireRapport(format, "annexes", noms) }
+      { nom: noms.rapport, html: await produireRapport(format, "rapport", noms, etape) },
+      { nom: noms.annexes, html: await produireRapport(format, "annexes", noms, etape) }
     ];
   }
   /** Avertit si la fiche comporte des erreurs : le document serait « provisoire ». */
-  async function accordExport() {
+  async function accordExport(etape) {
     rendreControleRapport();
+    if (etape === "finalise" && !pvFinal(sourcePV()).valide) {
+      const ok = await confirmer({
+        titre: "Procès-verbal finalisé non validé",
+        texte: "Vous n’avez pas encore validé le procès-verbal de synthèse finalisé. Le document portera la mention « Projet — en attente de validation du commissaire enquêteur ». Produire quand même ce projet ?",
+        bouton: "Produire le projet"
+      });
+      if (!ok) return false;
+    }
     const n = dernierControle.filter((c) => c.niveau === "erreur").length;
     if (!n) return true;
     return confirmer({
       titre: "Fiche de l’enquête incomplète",
-      texte: n + " élément(s) obligatoire(s) manquent ou sont incohérents (voir la liste des contrôles). Le rapport sera marqué « document provisoire » sur sa page de garde. Produire quand même ce document de travail ?",
+      texte: n + " élément(s) obligatoire(s) manquent ou sont incohérents (voir la liste des contrôles). Le procès-verbal sera marqué « document provisoire » sur sa page de garde. Produire quand même ce document de travail ?",
       bouton: "Produire le document provisoire"
     });
   }
-  const nomRapport = (ext) => "synthese-observations-" + dateFichier() + "." + ext;
+  const nomRapport = (ext, etape) => (etape === "finalise" ? "proces-verbal-synthese-finalise-" : "proces-verbal-synthese-") + dateFichier() + "." + ext;
   function ouvrirApercu(html, fenetre) {
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     if (fenetre) fenetre.location.href = url;
@@ -2517,69 +2529,236 @@
     try {
       await travail();
     } catch (e) {
-      toast("Rapport impossible : " + e.message);
+      toast("Document impossible : " + e.message);
     } finally {
       bouton.disabled = false;
       bouton.textContent = libelle;
     }
   }
-  $("btn-rapport-ouvrir").addEventListener("click", async () => {
-    // Fenêtres ouvertes immédiatement (sinon bloquées comme fenêtres surgissantes), puis remplies.
-    const separe = $("rapport-annexes-separees").checked;
-    const fenetres = [window.open("", "_blank")].concat(separe ? [window.open("", "_blank")] : []);
+  /** Boutons d'export (aperçu, HTML, Word, PDF) du PV remis (préfixe « rapport ») et du PV finalisé (« pvf »). */
+  function brancherExports(prefixe, etape) {
+    const libelle = etape === "finalise" ? "PV finalisé" : "Procès-verbal";
+    $("btn-" + prefixe + "-ouvrir").addEventListener("click", async () => {
+      // Fenêtres ouvertes immédiatement (sinon bloquées comme fenêtres surgissantes), puis remplies.
+      const separe = $("rapport-annexes-separees").checked;
+      const fenetres = [window.open("", "_blank")].concat(separe ? [window.open("", "_blank")] : []);
+      try {
+        const docs = await produireDocuments("aperçu", "html", false, etape);
+        docs.forEach((doc, i) => ouvrirApercu(doc.html, fenetres[i]));
+      } catch (e) {
+        fenetres.forEach((f) => f && f.close());
+        toast("Document impossible : " + e.message);
+      }
+    });
+    $("btn-" + prefixe + "-telecharger").addEventListener("click", (ev) =>
+      avecBouton(ev.currentTarget, async () => {
+        if (!(await accordExport(etape))) return;
+        const docs = await produireDocuments("HTML", "html", undefined, etape);
+        for (const doc of docs) telecharger(doc.nom, doc.html, "text/html;charset=utf-8");
+        if (docs.length > 1) toast(libelle + " et annexes enregistrés dans vos téléchargements : gardez les deux fichiers dans le même dossier (liens entre eux).");
+      })
+    );
+    $("btn-" + prefixe + "-word").addEventListener("click", (ev) =>
+      avecBouton(ev.currentTarget, async () => {
+        if (!window.ExportDOCX) throw new Error("module Word indisponible");
+        if (!(await accordExport(etape))) return;
+        const docs = await produireDocuments("Word", "docx", undefined, etape);
+        for (const doc of docs) {
+          const octets = await window.ExportDOCX.versDOCX(doc.html, { rasteriser: window.ExportDOCX.rasteriserNavigateur });
+          telecharger(doc.nom, new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+        }
+        toast(docs.length > 1 ? libelle + " et annexes Word enregistrés : gardez les deux fichiers dans le même dossier (liens entre eux)." : "Document Word enregistré dans vos téléchargements.");
+      })
+    );
+    $("btn-" + prefixe + "-pdf").addEventListener("click", (ev) =>
+      avecBouton(ev.currentTarget, async () => {
+        if (!(await accordExport(etape))) return;
+        // PDF : les liens d'un fichier à l'autre ne sont pas fiables ; le PV cite le nom du document annexe.
+        const docs = await produireDocuments("PDF", "pdf", false, etape);
+        if (kit.actif) {
+          try {
+            const pdfs = [];
+            for (const doc of docs) {
+              const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: doc.html });
+              if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
+              pdfs.push({ nom: doc.nom, blob: await r.blob() });
+            }
+            for (const p of pdfs) telecharger(p.nom, p.blob);
+            toast(pdfs.length > 1 ? libelle + " et annexes PDF enregistrés dans vos téléchargements." : "PDF enregistré dans vos téléchargements.");
+            return;
+          } catch (e) {
+            /* repli ci-dessous */
+          }
+        }
+        // Repli (version en ligne, ou ni Edge ni Chrome sur le poste) : impression par le navigateur.
+        for (const doc of docs) ouvrirApercu(doc.html, null);
+        toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF »" + (docs.length > 1 ? " (pour le procès-verbal puis pour les annexes)." : "."));
+      })
+    );
+  }
+  brancherExports("rapport", "remise");
+  brancherExports("pvf", "finalise");
+
+  /* ---------- Procès-verbal de synthèse finalisé : mémoire en réponse, appréciations, validation ---------- */
+  var pvFinals = null; // chargé à la première utilisation (la fonction peut servir avant cette ligne)
+  function chargerPV() {
+    if (!pvFinals) {
+      try {
+        pvFinals = JSON.parse(localStorage.getItem("iales.pv.finalise") || "{}") || {};
+      } catch (e) {
+        pvFinals = {};
+      }
+    }
+    return pvFinals;
+  }
+  const sourcePV = () => ($("rapport-source").value === "dossier" ? "dossier" : "registre");
+  function pvFinal(src) {
+    const tous = chargerPV();
+    const p = tous[src] || (tous[src] = {});
+    p.reponses = p.reponses || {};
+    return p;
+  }
+  function enregistrerPV() {
     try {
-      const docs = await produireDocuments("aperçu", "html", false);
-      docs.forEach((doc, i) => ouvrirApercu(doc.html, fenetres[i]));
+      localStorage.setItem("iales.pv.finalise", JSON.stringify(chargerPV()));
     } catch (e) {
-      fenetres.forEach((f) => f && f.close());
-      toast("Rapport impossible : " + e.message);
+      /* stockage indisponible */
+    }
+  }
+  /** Questions du PV dans l'ordre et la numérotation du document remis au maître d'ouvrage. */
+  function questionsDuPV() {
+    const st = statsRapport();
+    if (!st || !RS().questionsPV) return null;
+    const q = RS().questionsPV(st.s, st.d.synthese && (st.d.synthese.bilan || (st.d.synthese.themes || []).length) ? st.d.synthese : null, selectionQuestions(st.d.source));
+    return { src: st.d.source, liste: q.prioritaires.concat(q.questions) };
+  }
+  /** Toute modification après validation retire la validation. */
+  function modifierPV(p) {
+    if (p.valide) {
+      p.valide = false;
+      p.dateValidation = "";
+      toast("Modification après validation : le procès-verbal finalisé devra être validé de nouveau.");
+    }
+    enregistrerPV();
+    majValidationPV();
+  }
+  function majValidationPV() {
+    const info = questionsDuPV();
+    if (!info) return;
+    const p = pvFinal(info.src);
+    const total = info.liste.length;
+    const examinees = info.liste.filter((q) => (p.reponses[q.cle] || {}).examinee).length;
+    const repondues = info.liste.filter((q) => String((p.reponses[q.cle] || {}).reponse || "").trim()).length;
+    $("pv-resume").textContent = total
+      ? repondues + " réponse" + (repondues > 1 ? "s" : "") + " du maître d’ouvrage sur " + total + " question" + (total > 1 ? "s" : "") + " · " + examinees + " examinée" + (examinees > 1 ? "s" : "") + " par vous."
+      : "Aucune question retenue pour l’instant : choisissez d’abord les questions du procès-verbal (carte ci-dessus).";
+    const caseV = $("pv-valider");
+    caseV.checked = !!p.valide;
+    caseV.disabled = !total || (!p.valide && examinees < total);
+    $("pv-validation-etat").textContent = p.valide
+      ? "Validé le " + new Date(p.dateValidation + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + "."
+      : examinees < total
+        ? "Cochez « Examinée » pour chaque question avant de valider (" + (total - examinees) + " restante" + (total - examinees > 1 ? "s" : "") + ")."
+        : "Toutes les questions sont examinées : vous pouvez valider.";
+  }
+  function rendrePVFinal() {
+    const zone = $("pv-liste-reponses");
+    if (!zone || !RS() || !RS().questionsPV) return;
+    const info = questionsDuPV();
+    if (!info) return;
+    const p = pvFinal(info.src);
+    $("pv-date-memoire").value = p.dateMemoire || "";
+    zone.innerHTML = "";
+    let theme = null;
+    for (const q of info.liste) {
+      if (q.theme !== theme) {
+        theme = q.theme;
+        zone.appendChild(el("p", { classe: "theme-questions", texte: theme }));
+      }
+      const r = p.reponses[q.cle] || (p.reponses[q.cle] = {});
+      const champ = (cle, libelle, aide) => {
+        const ta = el("textarea", { rows: "3", placeholder: aide });
+        ta.value = r[cle] || "";
+        ta.addEventListener("change", () => {
+          r[cle] = ta.value.trim();
+          modifierPV(p);
+        });
+        return el("label", { classe: "champ" }, [el("span", { classe: "libelle", texte: libelle }), ta]);
+      };
+      const caseE = el("input", { type: "checkbox" });
+      caseE.checked = !!r.examinee;
+      caseE.addEventListener("change", () => {
+        r.examinee = caseE.checked;
+        modifierPV(p);
+      });
+      zone.appendChild(
+        el("article", { classe: "pv-question" + (r.examinee ? " examinee" : "") }, [
+          el("header", {}, [el("span", { classe: "pv-num", texte: q.num }), el("span", { classe: "pv-texte", texte: q.texte })]),
+          el("div", { classe: "grille-2" }, [
+            champ("reponse", "Réponse du maître d’ouvrage", "Collée depuis le mémoire en réponse, ou importée du Word"),
+            champ("appreciation", "Appréciation du commissaire enquêteur", "Votre commentaire sur la réponse (facultatif)")
+          ]),
+          el("label", { classe: "case" }, [caseE, el("span", { texte: "Examinée" })])
+        ])
+      );
+      caseE.addEventListener("change", () => caseE.closest(".pv-question").classList.toggle("examinee", caseE.checked));
+    }
+    majValidationPV();
+  }
+  $("pv-date-memoire").addEventListener("change", () => {
+    const p = pvFinal(sourcePV());
+    p.dateMemoire = $("pv-date-memoire").value;
+    modifierPV(p);
+  });
+  $("pv-valider").addEventListener("change", () => {
+    const p = pvFinal(sourcePV());
+    p.valide = $("pv-valider").checked;
+    p.dateValidation = p.valide ? new Date().toISOString().slice(0, 10) : "";
+    enregistrerPV();
+    journal(p.valide ? "Procès-verbal de synthèse finalisé validé par le commissaire enquêteur" : "Validation du procès-verbal finalisé retirée");
+    majValidationPV();
+  });
+  $("btn-pv-importer").addEventListener("click", () => $("pv-fichier-memoire").click());
+  $("pv-fichier-memoire").addEventListener("change", async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!f) return;
+    try {
+      if (!window.Formats || !window.Formats.lireZIP) throw new Error("module de lecture indisponible");
+      const zip = window.Formats.lireZIP(new Uint8Array(await f.arrayBuffer()));
+      const brut = await zip.lire("word/document.xml");
+      if (!brut) throw new Error("ce fichier n’est pas un document Word (.docx)");
+      const lues = RS().reponsesDepuisDocumentXML(new TextDecoder("utf-8").decode(brut));
+      const info = questionsDuPV();
+      if (!info) throw new Error("aucune question dans le procès-verbal");
+      const p = pvFinal(info.src);
+      const parCle = new Map(info.liste.map((q) => [q.cle, q]));
+      const parNum = new Map(info.liste.map((q) => [q.num, q]));
+      let importees = 0;
+      let inconnues = 0;
+      for (const l of lues) {
+        // D'abord le texte de la question (robuste si la sélection a changé), sinon le numéro.
+        const q = parCle.get(RS().cleQuestion(l.question, /^P/.test(l.num))) || parNum.get(l.num);
+        if (!q) {
+          inconnues++;
+          continue;
+        }
+        const r = p.reponses[q.cle] || (p.reponses[q.cle] = {});
+        if (l.reponse.trim()) {
+          r.reponse = l.reponse.trim();
+          importees++;
+        }
+        if (l.appreciation && l.appreciation.trim() && !r.appreciation) r.appreciation = l.appreciation.trim();
+      }
+      if (!lues.length) throw new Error("aucun tableau « Réponse du maître d’ouvrage » trouvé dans ce document");
+      modifierPV(p);
+      rendrePVFinal();
+      journal("Mémoire en réponse importé (" + importees + " réponse(s))");
+      toast(importees + " réponse" + (importees > 1 ? "s" : "") + " importée" + (importees > 1 ? "s" : "") + (inconnues ? " · " + inconnues + " ligne(s) non reconnue(s) : vérifiez la sélection des questions" : "") + ". Relisez-les, puis cochez « Examinée ».");
+    } catch (e) {
+      toast("Import impossible : " + e.message);
     }
   });
-  $("btn-rapport-telecharger").addEventListener("click", (ev) =>
-    avecBouton(ev.currentTarget, async () => {
-      if (!(await accordExport())) return;
-      const docs = await produireDocuments("HTML", "html");
-      for (const doc of docs) telecharger(doc.nom, doc.html, "text/html;charset=utf-8");
-      if (docs.length > 1) toast("Rapport et annexes enregistrés dans vos téléchargements : gardez les deux fichiers dans le même dossier (liens entre eux).");
-    })
-  );
-  $("btn-rapport-word").addEventListener("click", (ev) =>
-    avecBouton(ev.currentTarget, async () => {
-      if (!window.ExportDOCX) throw new Error("module Word indisponible");
-      if (!(await accordExport())) return;
-      const docs = await produireDocuments("Word", "docx");
-      for (const doc of docs) {
-        const octets = await window.ExportDOCX.versDOCX(doc.html, { rasteriser: window.ExportDOCX.rasteriserNavigateur });
-        telecharger(doc.nom, new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
-      }
-      toast(docs.length > 1 ? "Rapport et annexes Word enregistrés : gardez les deux fichiers dans le même dossier (liens entre eux)." : "Document Word enregistré dans vos téléchargements.");
-    })
-  );
-  $("btn-rapport-pdf").addEventListener("click", (ev) =>
-    avecBouton(ev.currentTarget, async () => {
-      if (!(await accordExport())) return;
-      // PDF : les liens d'un fichier à l'autre ne sont pas fiables ; le rapport cite le nom du document annexe.
-      const docs = await produireDocuments("PDF", "pdf", false);
-      if (kit.actif) {
-        try {
-          const pdfs = [];
-          for (const doc of docs) {
-            const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: doc.html });
-            if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
-            pdfs.push({ nom: doc.nom, blob: await r.blob() });
-          }
-          for (const p of pdfs) telecharger(p.nom, p.blob);
-          toast(pdfs.length > 1 ? "Rapport et annexes PDF enregistrés dans vos téléchargements." : "PDF enregistré dans vos téléchargements.");
-          return;
-        } catch (e) {
-          /* repli ci-dessous */
-        }
-      }
-      // Repli (version en ligne, ou ni Edge ni Chrome sur le poste) : impression par le navigateur.
-      for (const doc of docs) ouvrirApercu(doc.html, null);
-      toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF »" + (docs.length > 1 ? " (pour le rapport puis pour les annexes)." : "."));
-    })
-  );
 
   /** Interventions orales (onglet « Réunions publiques ») ajoutées au dossier de travail, comme des observations
       à traiter : elles passent par l’anonymisation ou la pseudonymisation avant toute analyse. */

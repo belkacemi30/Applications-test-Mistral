@@ -718,9 +718,9 @@
       </section>
       <section class="carte" aria-labelledby="titre-rapport-synthese">
         <div class="carte-entete">
-          <h2 id="titre-rapport-synthese">Rapport de synthèse des observations du public</h2>
+          <h2 id="titre-rapport-synthese">Procès-verbal de synthèse des observations du public</h2>
         </div>
-        <p>Document A4 mis en page pour l’autorité organisatrice et le tribunal administratif : page de garde, note méthodologique, chiffres clés et graphiques de participation, positions exprimées, analyse thématique, <strong>projet de procès-verbal de synthèse</strong> (questions au maître d’ouvrage avec colonnes de réponse), points à vérifier, fiches détaillées et textes intégraux, traçabilité (empreinte SHA-256). Seule la version traitée des contributions est utilisée ; aucun avis n’est formulé sur le projet.</p>
+        <p>Procès-verbal à <strong>remettre au responsable du projet</strong> dans les 8 jours suivant la clôture de l’enquête (art. R.123-18) : page de garde, note méthodologique, chiffres clés et graphiques de participation, positions exprimées, analyse thématique, <strong>questions au maître d’ouvrage</strong> avec une colonne « Réponse » à compléter dans la version Word, points à vérifier, fiches détaillées et textes intégraux, double signature (remise et réception), traçabilité (empreinte SHA-256). Seule la version traitée des contributions est utilisée ; aucun avis n’est formulé sur le projet. Une fois le mémoire en réponse reçu, établissez le <strong>procès-verbal de synthèse finalisé</strong> ci-dessous.</p>
         <div class="grille-2">
           <div class="champ">
             <label for="rapport-source">Contributions</label>
@@ -732,7 +732,7 @@
           <div class="champ">
             <span class="libelle">Contenu</span>
             <label class="case"><input type="checkbox" id="rapport-annexes-separees" checked> <span><strong>Contributions dans un document annexe séparé</strong>
-              <span class="precision">Le rapport ne garde que la synthèse (participation, positions, thèmes, questions) ; les fiches et textes des contributions forment un second document, relié au rapport.</span></span></label>
+              <span class="precision">Le procès-verbal ne garde que la synthèse (participation, positions, thèmes, questions) ; les fiches et textes des contributions forment un second document, relié au procès-verbal.</span></span></label>
             <label class="case"><input type="checkbox" id="rapport-textes" checked> Reproduire le texte intégral de chaque contribution dans les fiches</label>
             <label class="case"><input type="checkbox" id="rapport-pv-themes" checked> <span><strong>Procès-verbal de synthèse présenté par thème</strong>
               <span class="precision">En tête du chapitre 6 : pour chaque thème, les 5 idées principales au plus (demandes et questions les plus fréquentes) avec les numéros des contributions.</span></span></label>
@@ -755,7 +755,7 @@
         <details class="rapport-infos" open>
           <summary>Fiche de l’enquête (page de garde, chapitre 1, signature)</summary>
           <div id="rapport-champs"></div>
-          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le rapport porte alors la mention « document provisoire ».</p>
+          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le procès-verbal porte alors la mention « document provisoire ».</p>
         </details>
         <div class="controle-rapport" id="rapport-controle" aria-live="polite"></div>
         <p id="rapport-resume" class="note-normale" role="status"></p>
@@ -767,6 +767,42 @@
           <button type="button" class="doux" id="btn-classeur">Classeur Excel d’analyse (.xlsx)</button>
         </div>
         <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+      <section class="carte" aria-labelledby="titre-pv-finalise">
+        <div class="carte-entete">
+          <h2 id="titre-pv-finalise">Procès-verbal de synthèse finalisé</h2>
+        </div>
+        <p>Après réception du <strong>mémoire en réponse</strong> du responsable du projet (15 jours après la remise du procès-verbal), ce second document reprend chaque question avec <strong>la réponse du maître d’ouvrage</strong> et <strong>votre appréciation</strong>. Une fois validé par vous, il est prêt à être joint au rapport d’enquête publique.</p>
+        <ol class="etapes-pv">
+          <li><strong>Importez le Word</strong> renvoyé par le maître d’ouvrage (colonne « Réponse » complétée), ou saisissez ses réponses ci-dessous.</li>
+          <li><strong>Relisez chaque réponse</strong>, ajoutez votre appréciation et cochez « Examinée ».</li>
+          <li><strong>Validez</strong> le procès-verbal finalisé, puis téléchargez-le.</li>
+        </ol>
+        <div class="grille-2">
+          <div class="champ">
+            <label for="pv-date-memoire">Date de réception du mémoire en réponse</label>
+            <input type="date" id="pv-date-memoire">
+          </div>
+          <div class="champ">
+            <span class="libelle">Réponses du maître d’ouvrage</span>
+            <div class="boutons">
+              <button type="button" class="doux" id="btn-pv-importer">Importer le Word du maître d’ouvrage (.docx)</button>
+              <input type="file" id="pv-fichier-memoire" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+            </div>
+          </div>
+        </div>
+        <p id="pv-resume" class="note-normale" role="status"></p>
+        <div id="pv-liste-reponses" class="pv-liste-reponses"></div>
+        <div class="validation-pv">
+          <label class="case"><input type="checkbox" id="pv-valider"> <span><strong>Je valide le procès-verbal de synthèse finalisé</strong>
+            <span class="precision" id="pv-validation-etat">Cochez « Examinée » pour chaque question avant de valider.</span></span></label>
+        </div>
+        <div class="boutons export-rapport">
+          <button type="button" id="btn-pvf-pdf">Télécharger le PV finalisé en PDF</button>
+          <button type="button" class="doux" id="btn-pvf-word">Télécharger en Word (.docx)</button>
+          <button type="button" class="doux" id="btn-pvf-telecharger">Télécharger en HTML</button>
+          <button type="button" class="doux" id="btn-pvf-ouvrir">Aperçu / impression</button>
+        </div>
+        <p class="aide">Les réponses et appréciations sont mémorisées sur ce poste uniquement. Toute modification après validation retire la validation : il faut alors valider de nouveau. Tant qu’il n’est pas validé, le document porte la mention « Projet — en attente de validation du commissaire enquêteur ».</p>
       </section>
     </section>
 

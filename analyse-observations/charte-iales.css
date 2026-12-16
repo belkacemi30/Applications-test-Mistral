@@ -969,3 +969,17 @@ html body main .carte .jur-cas h5::before { content: ""; display: inline-block; 
 html body .maj-installer-haut { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; }
 html body .maj-installer-haut[hidden] { display: none; }
 html body #btn-installer-maj-haut { font-size: 1rem; padding: 10px 20px; }
+
+/* =====================================================================
+ * 3.17.0 — Procès-verbal de synthèse finalisé : réponses du maître d'ouvrage et appréciations
+ * ===================================================================== */
+html body .etapes-pv { margin: 4px 0 14px; padding-left: 22px; }
+html body .etapes-pv li { margin-bottom: 4px; }
+html body .pv-liste-reponses { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 14px; }
+html body .pv-question { border: 1px solid var(--bord, #D6DCE5); border-left: 4px solid #E8891C; border-radius: 10px; padding: 10px 14px; background: var(--carte, #fff); }
+html body .pv-question.examinee { border-left-color: #1F9D6B; }
+html body .pv-question header { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; font-weight: 600; }
+html body .pv-question .pv-num { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.8rem; color: #fff; background: #2F6FDB; border-radius: 6px; padding: 1px 7px; flex: none; }
+html body .pv-question .grille-2 { gap: 10px 16px; }
+html body .pv-question textarea { width: 100%; min-height: 64px; }
+html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padding: 10px 14px; margin: 6px 0 14px; }

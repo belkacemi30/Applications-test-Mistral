@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.17.0 — 2026-12-16
+
+- **« Procès-verbal de synthèse »** remplace « rapport de synthèse » partout où il désignait le document remis au maître d’ouvrage (onglet Rapport, document, guide). Le document précise la consigne de réponse (15 jours, réponse datée et signée en PDF et en Word, question par question ou par thème), ne garde qu’une colonne « Réponse du maître d’ouvrage » à compléter et porte une double signature (remise et réception).
+- **Nouveau : procès-verbal de synthèse finalisé.** Après le mémoire en réponse, le commissaire enquêteur importe le Word complété par le maître d’ouvrage (ou colle ses réponses), ajoute son appréciation, coche chaque question « Examinée », puis valide. Le PV finalisé (PDF, Word, HTML) reprend chaque question avec la réponse et l’appréciation ; il est prêt à être joint au rapport d’enquête. Sans validation, il porte la mention « Projet — en attente de validation ».
+
 ## 3.16.2 — 2026-12-15
 
 - **Mise à jour plus claire** : quand une nouvelle version est annoncée, le bouton « Installer la mise à jour maintenant » apparaît en haut de l’onglet, sous le message « cliquez sur Installer ». La procédure « Installer à la main » (dossier autres-outils) n’est plus affichée sur les postes où le bouton fonctionne ; elle réapparaît seulement si le bouton échoue.

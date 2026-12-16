@@ -135,7 +135,8 @@ test("rapport communicable : page de garde, mention provisoire, index en annexe 
   assert.ok(!complet.includes("Document provisoire"));
   assert.ok(complet.includes("Madame Prénom Nom"));
   assert.ok(complet.includes("ce@exemple.test"));
-  assert.ok(complet.includes("Tribunal administratif de Montpellier"));
+  assert.ok(complet.includes("Société"), "PV remis : destinataire = responsable du projet");
+  assert.ok(rapport({ etape: "finalise", infos: ficheComplete }).includes("Tribunal administratif de Montpellier"), "PV finalisé : autorité et tribunal");
   assert.ok(complet.includes("Décision n° E24000123/34 du 30 septembre 2024"));
   assert.ok(complet.includes("Annexe D — Index des contributions"));
   assert.ok(complet.includes("O1 à O13"), "permanence du 12/11 en plage");
@@ -249,4 +250,54 @@ test("PV par thème : 5 idées au plus par thème, avec les contributions (3.14.
   assert.ok(i > 0);
   const tableau = html.slice(i, html.indexOf("</table>", i));
   assert.ok((tableau.match(/<tr><td>/g) || []).length <= 5 * (tableau.match(/class="groupe"/g) || []).length);
+});
+
+test("procès-verbal de synthèse : remis au maître d’ouvrage, puis finalisé avec réponses et validation (3.17.0)", async () => {
+  const D = require("../js/docx.js");
+  const F = require("../js/formats.js");
+  const analyses = { O1: exemple("O1", "favorable"), O2: exemple("O2", "défavorable", { questions: ["Quel coût de raccordement ?"] }) };
+  const synthese = { bilan: "Bilan.", themes: [], questions_prioritaires: ["Quelles garanties financières ?"], points_vigilance: [] };
+  const selection = { exclues: [], ajoutees: [{ texte: "Pourquoi ne pas avoir balisé le site ?" }] };
+  const base = { analyses, synthese, selectionQuestions: selection, infos: ficheComplete };
+
+  // Numérotation commune aux deux documents.
+  const s = R.calculer({ entrees, analyses, themes: app.THEMES, infos: ficheComplete });
+  const q = R.questionsPV(s, synthese, selection);
+  assert.deepStrictEqual(q.prioritaires.map((x) => x.num), ["P1"]);
+  assert.deepStrictEqual(q.questions.map((x) => x.num), ["1", "2", "3"]);
+  assert.ok(q.questions[2].ajoutee && q.questions[2].texte.startsWith("Pourquoi"));
+
+  // 1. PV remis : titre, consigne de réponse (15 jours, PDF signé et Word), colonne réponse vide, double signature.
+  const remis = rapport(base);
+  assert.ok(remis.includes("<h1>Procès-verbal de synthèse</h1>"));
+  assert.ok(remis.includes("quinze jours") && remis.includes("datée et signée au format PDF, ainsi qu’au format Word"));
+  assert.ok(remis.includes("<th>Réponse du maître d’ouvrage</th></tr>") && !remis.includes("Appréciation du commissaire enquêteur</th>"));
+  assert.ok(remis.includes("Pour le responsable du projet"));
+  assert.ok(!remis.includes("Synthèse des observations du public"), "ancien intitulé retiré");
+
+  // 2. Le Word remis, complété par le maître d'ouvrage, est relu : les lignes sont retrouvées par numéro.
+  const octets = await D.versDOCX(remis, { rasteriser: async () => new Uint8Array() });
+  const zip = F.lireZIP(octets);
+  const xml = new TextDecoder().decode(await zip.lire("word/document.xml"));
+  const lues = R.reponsesDepuisDocumentXML(xml);
+  assert.deepStrictEqual(lues.map((l) => l.num), ["P1", "1", "2", "3"]);
+  assert.ok(lues.every((l) => l.reponse === ""), "colonne vide à la remise");
+  assert.ok(lues[0].question.includes("garanties financières"));
+  const complete = xml.replace(/(<w:tc>(?:(?!<\/w:tc>)[\s\S])*?Quelles garanties financières \?[\s\S]*?<\/w:tc>)(<w:tc>[\s\S]*?)<w:p\b([^>]*)\/?>(?:<\/w:p>)?/, (m, a, b, attrs) => a + b + `<w:p${attrs}><w:r><w:t>Une garantie bancaire &amp; un fonds dédié.</w:t></w:r></w:p>`);
+  const rep = R.reponsesDepuisDocumentXML(complete).find((l) => l.num === "P1");
+  assert.strictEqual(rep.reponse, "Une garantie bancaire & un fonds dédié.");
+
+  // 3. PV finalisé : réponses, appréciations, mention d'attente puis de validation.
+  const reponses = { [q.prioritaires[0].cle]: { reponse: "Une garantie bancaire.", appreciation: "Réponse satisfaisante." } };
+  const attente = rapport({ ...base, etape: "finalise", reponses, finalisation: { dateMemoire: "2025-01-05" } });
+  assert.ok(attente.includes("<h1>Procès-verbal de synthèse finalisé</h1>"));
+  assert.ok(attente.includes("en attente de validation du commissaire enquêteur"));
+  assert.ok(attente.includes("Une garantie bancaire.") && attente.includes("Réponse satisfaisante."));
+  assert.ok(attente.includes("Pas de réponse du maître d’ouvrage"), "question restée sans réponse signalée");
+  assert.ok(attente.includes("1 question sur 4 ont reçu une réponse") || attente.includes("1 question sur 4"));
+  assert.ok(attente.includes("5 janvier 2025"));
+  const valide = rapport({ ...base, etape: "finalise", reponses, finalisation: { dateMemoire: "2025-01-05", valide: true, dateValidation: "2025-01-08" } });
+  assert.ok(!valide.includes("en attente de validation"));
+  assert.ok(valide.includes("validé par la commissaire enquêteur le 8 janvier 2025"));
+  assert.ok(!valide.includes("Document provisoire"));
 });
