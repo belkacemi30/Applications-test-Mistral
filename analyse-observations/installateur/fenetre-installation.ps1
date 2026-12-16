@@ -259,7 +259,7 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
           <Button x:Name="BtnLog" Content="Voir le journal" Style="{StaticResource Ghost}" Margin="0,0,12,0" Visibility="Collapsed"/>
           <Button x:Name="BtnFinish" Content="Fermer" Style="{StaticResource Ghost}" Margin="0,0,12,0"/>
-          <Button x:Name="BtnLaunch" Content="Ouvrir le kit  →" Style="{StaticResource Btn}"/>
+          <Button x:Name="BtnLaunch" Content="Ouvrir Observ’IA  →" Style="{StaticResource Btn}"/>
         </StackPanel>
       </Grid>
     </Grid>
@@ -647,7 +647,7 @@ function Terminer {
     (E "BadgeCircle").Stroke = "#F59E0B"; (E "BadgeCircle").Fill = "#12F59E0B"; (E "BadgeMark").Stroke = "#F59E0B"; (E "BtnLog").Visibility = "Visible"
     (E "DoneSub").Text = ($sync.Warnings -join "`n")
     if ($sync.Fatal) { (E "BtnLaunch").Visibility = "Collapsed" }
-  } else { (E "DoneSub").Text = "Le kit est installé sur ce poste, avec son IA locale ($Modele) et la transcription des réunions. L'icône IAlès vous attend sur le Bureau." }
+  } else { (E "DoneSub").Text = "Le kit est installé sur ce poste, avec son IA locale ($Modele) et la transcription des réunions. L'icône Observ’IA vous attend sur le Bureau." }
   $tips = if ($sync.Fatal) { @("Relancez l'installateur : il reprendra où il s'est arrêté, sans tout retélécharger.") } else {
     @("Pour ouvrir le kit, double-cliquez sur l'icône « Observ’IA » du Bureau.",
       "Les mises à jour se font ensuite depuis l'application, onglet « Mise à jour ».",
