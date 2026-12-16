@@ -2,8 +2,8 @@
   Campus IAlès — Raccourci « Analyse des observations — IAlès » sur le Bureau (Windows).
   Le raccourci lance demarrer.bat du kit qui contient ce script.
     -Etat      : indique seulement si le raccourci existe et vers quel kit il pointe (JSON).
-    -Auto      : appelé au démarrage du kit. Crée le raccourci la première fois (une seule fois : si vous le
-                 supprimez, il n'est pas recréé) et, s'il existe, le fait pointer vers ce kit (après une mise à jour).
+    -Auto      : appelé au démarrage du kit. Crée le raccourci s'il manque (y compris s'il a été effacé)
+                 et, s'il existe, le fait pointer vers ce kit (après une mise à jour).
     (aucun)    : crée ou recrée le raccourci (bouton de l'application).
   Écrit une ligne JSON sur la sortie : { ok, existe, chemin, cible, a_jour, message }.
 #>
@@ -31,9 +31,6 @@ try {
   if (-not (Test-Path -LiteralPath $Demarrer)) { throw "demarrer.bat introuvable dans $Kit" }
   if ($Auto) {
     if ($aJour) { Sortie @{ ok = $true; existe = $true; chemin = $Lnk; cible = $cible; a_jour = $true; message = "déjà à jour" }; exit 0 }
-    if (-not $cible -and (Test-Path -LiteralPath $Drapeau)) {
-      Sortie @{ ok = $true; existe = $false; chemin = $Lnk; a_jour = $false; message = "raccourci supprimé par l'utilisateur : non recréé" }; exit 0
-    }
   }
   $s = $sh.CreateShortcut($Lnk)
   $s.TargetPath = $Demarrer

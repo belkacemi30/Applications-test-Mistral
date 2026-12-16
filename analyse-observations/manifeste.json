@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.18.0",
+ "version": "3.18.1",
  "date": "2026-12-17",
- "nouveautes": "- **« Procès-verbal de synthèse » partout dans l’application** : l’onglet « Rapport et exports » devient « Procès-verbal de synthèse » (accueil, avancement, accès rapides, guide, messages). « Rapport » ne désigne plus que le rapport d’enquête du commissaire enquêteur.\n- **Nouveau : procès-verbal de fin d’enquête, au modèle de la compagnie.** Préambule (R.123-18, réponse sous 15 jours), 1. Statistiques, 2. Analyse des observations, 3. Observations par thème, 4. Thèmes par contribution, 5. Synthèse par thème, 6. Questions au maître d’ouvrage par thème, 7. Observations du commissaire enquêteur (CE1, CE2…), double signature. En PDF, Word (modifiable) et HTML ; le Word complété par le maître d’ouvrage s’importe dans le PV finalisé.\n- **Sommaire professionnel à trois niveaux, avec numéros de page**, dans tous les procès-verbaux. PDF : numéros calculés automatiquement (deuxième passage d’après les signets du PDF). Word : vraie table des matières Word, mise à jour à l’ouverture. Les questions au maître d’ouvrage sont regroupées par thème (6.2.1, 6.2.2…).\n- **Word : même page de garde que le PDF** (bande bleu nuit « Enquête publique », dates, référence du tribunal administratif, tableau d’informations, chiffres clés, « Établi par » et destinataires), sur une page à part sans en-tête ni pied de page. Les majuscules gardent leurs accents.\n- **Pied de page** : document · référence du tribunal administratif · « Commissaire enquêteur : … » · Page x / y, dans le PDF comme dans le Word.\n- **Sommaire à trois niveaux dans tous les chapitres** (sous-parties numérotées automatiquement : 2.1, 2.2… ; 6.2.1…) et **saut de page après le sommaire**.\n- **Questions transmises au maître d’ouvrage au choix du commissaire enquêteur** : compteur « Questions transmises : x sur y » et bouton « Choisir les questions transmises » dans chaque carte ; case par thème ; « Ne rien transmettre (puis cocher) » pour partir d’une liste vide. Seules les questions cochées figurent dans les procès-verbaux.\n- **Aucun paragraphe coupé entre deux pages** (ni ligne de tableau, figure, encadré, signature) ; un thème, un groupe de questions ou un tableau court reste sur une même page ; un tableau long continue page suivante avec son en-tête répété ; titres jamais isolés en bas de page. Pied de page : document, référence du tribunal administratif, commissaire enquêteur.",
+ "nouveautes": "- **Icône du Bureau toujours présente** : si l’icône « Analyse des observations — IAlès » a disparu du Bureau, le kit la recrée à son lancement suivant (auparavant, une icône effacée n’était plus jamais recréée automatiquement).",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,13 +38,13 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "5f06bbb54888704842e09fcb63cb7ee65fe87d5e315174bab1cad05e00c3ff2c",
-   "taille": 42333
+   "sha256": "c35bf8712367af755cf61b45328070887e20c282b4c454c70d66343e665986bf",
+   "taille": 42608
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "16f9921768206ce7a5b5dfff0e133c4ff8d19146be39fc6f48f1bd39c60ef720",
+   "sha256": "7f153dc1e2d40af38afe009eb0a0ada0ed5896edd6df1868cb2d120f857b7268",
    "taille": 7
   },
   {
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "16f9921768206ce7a5b5dfff0e133c4ff8d19146be39fc6f48f1bd39c60ef720",
+   "sha256": "7f153dc1e2d40af38afe009eb0a0ada0ed5896edd6df1868cb2d120f857b7268",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "5f06bbb54888704842e09fcb63cb7ee65fe87d5e315174bab1cad05e00c3ff2c",
-   "taille": 42333
+   "sha256": "c35bf8712367af755cf61b45328070887e20c282b4c454c70d66343e665986bf",
+   "taille": 42608
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -188,7 +188,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "a63dd03848186efed51b1921f43225b054cc9da9ac1b25a2656980ec58444123",
+   "sha256": "5bee08117fa16259724c21cab0556cdbf53469dd44b3e9ef04f2c3690b161187",
    "taille": 272
   },
   {
@@ -254,8 +254,8 @@
   {
    "source": "kit/raccourci-bureau.ps1",
    "cible": "application/kit/raccourci-bureau.ps1",
-   "sha256": "f560431e420330ef584fc6d7f82b2b2b760cd2ea9b9e3b07026647b02719dfc2",
-   "taille": 3219
+   "sha256": "f686a85d0f01280f9f4b9f54f748fa9b3069d314340423b900926a80b71c6c1d",
+   "taille": 2960
   },
   {
    "source": "kit/racine/arreter.bat",
@@ -332,7 +332,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "5f01c0a62bdb702003ee573e791bedf2d08a60466c9cf96244b60b1283bdc91b",
+   "sha256": "7c91adae151b89ce29227df50e87dee9512a761282eaf7722f327502d97da94f",
    "taille": 488736
   },
   {
@@ -344,25 +344,25 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "cd9f199cfdee835c7307e763e8835f9b8571b303823867bccac0afdf019073b7",
-   "taille": 519865
+   "sha256": "c0d58b33ec66474e75f357f08a14d78906b572e21a194a8c0f72ae43079b90c1",
+   "taille": 519904
   },
   {
    "source": "docs/GUIDE_INSTALLATION.md",
    "cible": "application/docs/GUIDE_INSTALLATION.md",
-   "sha256": "bc489e5f021e42d24bd59fb89181aaf01469257acc93b17c7ba9361acc60c855",
-   "taille": 16164
+   "sha256": "caffe94e6a40e2fb2c465bcff70448890393ca566613af1c48b2123fa8b16274",
+   "taille": 16203
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "9c0df8d627cae0377bab0e8524390bf0e8c2e9d8165a85a57b4c3d143025131a",
+   "sha256": "b1546da6cb58f184d9c392ef4378a51e7e68ca98631fea39deba7cc066eefea6",
    "taille": 547514
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "590386b7b6dbebf6a9115ce78657022bd5c4509a3facfd25ca7e45e37d0e3201",
+   "sha256": "b6c143d193153ddaf2b448ea1830a793d7ceab15fbe4d38186d39a194009e391",
    "taille": 42255
   },
   {
@@ -416,7 +416,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "9ec81842a8ab6c877ea77cdffe0ac21ca6552c36814587e34f0a833e1a8cb43c",
+   "sha256": "48e10cbdd545663a1cc7691552cf7ce22723daef2453ed2537826290496c5b02",
    "taille": 490920
   },
   {

@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.18.1 — 2026-12-17
+
+- **Icône du Bureau toujours présente** : si l’icône « Analyse des observations — IAlès » a disparu du Bureau, le kit la recrée à son lancement suivant (auparavant, une icône effacée n’était plus jamais recréée automatiquement).
+
 ## 3.18.0 — 2026-12-17
 
 - **« Procès-verbal de synthèse » partout dans l’application** : l’onglet « Rapport et exports » devient « Procès-verbal de synthèse » (accueil, avancement, accès rapides, guide, messages). « Rapport » ne désigne plus que le rapport d’enquête du commissaire enquêteur.
