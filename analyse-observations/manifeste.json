@@ -2,7 +2,7 @@
  "application": "Kit « Analyse des observations » — Campus IAlès",
  "version": "3.17.0",
  "date": "2026-12-16",
- "nouveautes": "- **« Procès-verbal de synthèse »** remplace « rapport de synthèse » partout où il désignait le document remis au maître d’ouvrage (onglet Rapport, document, guide). Le document précise la consigne de réponse (15 jours, réponse datée et signée en PDF et en Word, question par question ou par thème), ne garde qu’une colonne « Réponse du maître d’ouvrage » à compléter et porte une double signature (remise et réception).\n- **Nouveau : procès-verbal de synthèse finalisé.** Après le mémoire en réponse, le commissaire enquêteur importe le Word complété par le maître d’ouvrage (ou colle ses réponses), ajoute son appréciation, coche chaque question « Examinée », puis valide. Le PV finalisé (PDF, Word, HTML) reprend chaque question avec la réponse et l’appréciation ; il est prêt à être joint au rapport d’enquête. Sans validation, il porte la mention « Projet — en attente de validation ».",
+ "nouveautes": "- **« Procès-verbal de synthèse »** remplace « rapport de synthèse » partout où il désignait le document remis au maître d’ouvrage (onglet Rapport, document, guide). Le document précise la consigne de réponse (15 jours, réponse datée et signée en PDF et en Word, question par question ou par thème), ne garde qu’une colonne « Réponse du maître d’ouvrage » à compléter et porte une double signature (remise et réception).\n- **Nouveau : procès-verbal de synthèse finalisé.** Après le mémoire en réponse, le commissaire enquêteur importe le Word complété par le maître d’ouvrage (ou colle ses réponses), ajoute son appréciation, coche chaque question « Examinée », puis valide. Le PV finalisé (PDF, Word, HTML) reprend chaque question avec la réponse et l’appréciation ; il est prêt à être joint au rapport d’enquête. Sans validation, il porte la mention « Projet — en attente de validation ».\n- **Présentation haut de gamme des procès-verbaux.** Nouvelle page de garde (bandeau bleu nuit « Enquête publique » avec les dates, référence du tribunal administratif en cartouche, titre en grand, chiffres clés), et nouvelle page **« Tableau de bord de l’enquête »** à la manière d’un tableau Power BI : six indicateurs (contributions, durée, permanences, avis défavorables, thèmes, questions) et six visuels (positions, thèmes, chronologie, canaux, questions par thème ou taux de réponse du maître d’ouvrage, carte thèmes × positions). Titres de chapitres soulignés d’un filet or. Le tableau de bord figure aussi dans le Word.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "963ead68f45014378c6afc6c4ad61a676e29733a4452fc61d8790508865adc84",
-   "taille": 37755
+   "sha256": "fef95399072225b095e13b17e6d3a5434fdd3f372fb8b93e18e95e323726a1bf",
+   "taille": 38734
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "57f587688ba4f4d42653281630a1a1b02f9fe93e0f6472033baaa1447ff2c35f",
+   "sha256": "94d83ccbb569a55bb3ab8e477730032f40e26cf9ff5697ab432dde12c1e7157f",
    "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "9d3bad06fa135266fa16b9352049edaf77758f93409060bdde8c4148b47d2ca3",
-   "taille": 81092
+   "sha256": "69997af5c580772e60259df8af28e6b54a9080274852d388003338303f5d8233",
+   "taille": 84278
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "233e818c0d787c4073723a39458fdc95c561893b643825032aa378a0f2eabd61",
-   "taille": 75589
+   "sha256": "0f5bb7efc730b5f6cd16308128d1eb6eddb9496fe5c30c223a3ec20ec8df0906",
+   "taille": 76843
   },
   {
    "source": "app.js",
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "57f587688ba4f4d42653281630a1a1b02f9fe93e0f6472033baaa1447ff2c35f",
+   "sha256": "94d83ccbb569a55bb3ab8e477730032f40e26cf9ff5697ab432dde12c1e7157f",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "963ead68f45014378c6afc6c4ad61a676e29733a4452fc61d8790508865adc84",
-   "taille": 37755
+   "sha256": "fef95399072225b095e13b17e6d3a5434fdd3f372fb8b93e18e95e323726a1bf",
+   "taille": 38734
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -128,8 +128,8 @@
   {
    "source": "js/docx.js",
    "cible": "application/js/docx.js",
-   "sha256": "cbf1773232f33542a864210eadcb7285dc3fcaa617c8d815c1399866e91ef1db",
-   "taille": 43572
+   "sha256": "bc3a3a08ab6f1385e7058edbe85c0e6f4d3660fc6b9f08708fd50b7119205565",
+   "taille": 43579
   },
   {
    "source": "js/formats.js",
@@ -152,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "6d0125b57dfc88529859c990b54a8ffaa35ef3347bbf2253e48bf6218ac93ee5",
-   "taille": 151406
+   "sha256": "8177ff195c44a1f5e124e34405baa86fae85433e8af53ccda3fce5380fa3f6e5",
+   "taille": 160708
   },
   {
    "source": "js/markdown.js",
@@ -164,8 +164,8 @@
   {
    "source": "js/rapport.js",
    "cible": "application/js/rapport.js",
-   "sha256": "a29d33597ab1f48bb656aa6b4d7a037dea60878636a1bcf00954219338344adf",
-   "taille": 77108
+   "sha256": "33faba45e557e7d5f9a000a0aa92fa1c13d8f06362dd7b1b663a055b93d74ffe",
+   "taille": 85614
   },
   {
    "source": "js/reunions.js",
@@ -188,7 +188,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "44036f0f2b25179b21def7d407999854516a6ead0f183449f1086610efe68d90",
+   "sha256": "87433203031679c1f6e66465e12408e4cbb5d2c69c6ee1a58d5eb11221ea5f02",
    "taille": 272
   },
   {
@@ -332,7 +332,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "e7fd8dba9d93cb2a092e6cd85f5cf310ee690fdce422726fce17d3ec4495939b",
+   "sha256": "c0c01e5dd3102ed4105679a6cd0c4dbc5a5cac912ce9bb2dccae144cd9c1afa8",
    "taille": 488736
   },
   {
@@ -344,7 +344,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "92b2718a65e157bab09f6607a5a47cb519a741f7123942adca8f8070d6b57731",
+   "sha256": "23b8f2cd60c70ed5f801f0de9ed4ddf4a8c702ce8108bc0d80257b013e77ee82",
    "taille": 519865
   },
   {
@@ -356,14 +356,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "9844531a7ab816c097c433e1bb8905457cd1c270daf0d347dfc5f8b6475eb95c",
-   "taille": 542544
+   "sha256": "ddf6cfcf918e31262c53a2d87cca9e89b21ab9692d91aee90926f4c3fe9a3b0d",
+   "taille": 545233
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "77811fe0693bb1a9f16ed451c654966166ac415f6348f1781a7c2dde45a4dd6c",
-   "taille": 38293
+   "sha256": "53eb29745542be91c5656f9aee8411af4e57a3fb4172c0ef6fbd0ea90fa5a1d2",
+   "taille": 40465
   },
   {
    "source": "docs/imprimer.js",
@@ -416,7 +416,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "2c4209bec68db423148be9cbdb0847a0ab8965bd0b5b99e038e0717bfe1d0d03",
+   "sha256": "3061d31b6e734d0c039ee86a74847dd1bb1502b80d3e460a93b8629e153c95b2",
    "taille": 490920
   },
   {

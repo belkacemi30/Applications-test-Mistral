@@ -4,6 +4,7 @@
 
 - **« Procès-verbal de synthèse »** remplace « rapport de synthèse » partout où il désignait le document remis au maître d’ouvrage (onglet Rapport, document, guide). Le document précise la consigne de réponse (15 jours, réponse datée et signée en PDF et en Word, question par question ou par thème), ne garde qu’une colonne « Réponse du maître d’ouvrage » à compléter et porte une double signature (remise et réception).
 - **Nouveau : procès-verbal de synthèse finalisé.** Après le mémoire en réponse, le commissaire enquêteur importe le Word complété par le maître d’ouvrage (ou colle ses réponses), ajoute son appréciation, coche chaque question « Examinée », puis valide. Le PV finalisé (PDF, Word, HTML) reprend chaque question avec la réponse et l’appréciation ; il est prêt à être joint au rapport d’enquête. Sans validation, il porte la mention « Projet — en attente de validation ».
+- **Présentation haut de gamme des procès-verbaux.** Nouvelle page de garde (bandeau bleu nuit « Enquête publique » avec les dates, référence du tribunal administratif en cartouche, titre en grand, chiffres clés), et nouvelle page **« Tableau de bord de l’enquête »** à la manière d’un tableau Power BI : six indicateurs (contributions, durée, permanences, avis défavorables, thèmes, questions) et six visuels (positions, thèmes, chronologie, canaux, questions par thème ou taux de réponse du maître d’ouvrage, carte thèmes × positions). Titres de chapitres soulignés d’un filet or. Le tableau de bord figure aussi dans le Word.
 
 ## 3.16.2 — 2026-12-15
 

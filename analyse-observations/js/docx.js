@@ -261,7 +261,7 @@
       const c = classes(n);
       const p = (extra) => Object.assign({}, ctx.p, extra);
       const f = (extra) => Object.assign({}, ctx.f, extra);
-      if (a(n, "ecran-seulement")) return [];
+      if (a(n, "ecran-seulement") || a(n, "deco")) return [];
       switch (n.tag) {
         case "article": {
           // Fiche de contribution : signet (cible des références cliquables).
@@ -318,6 +318,7 @@
       const c = classes(n);
       const P = Object.assign({}, ctx.p);
       const F = Object.assign({}, ctx.f);
+      if (c.includes("visuel-titre")) return paragraphe({ keepNext: true, avant: 200, apres: 60, jc: "left", bordures: bordure("bottom", "E2E8F0", 4, 1) }, runs(n.enfants, { gras: true, couleur: BLEU, taille: 9.5 }));
       if (c.includes("legende-tableau")) return paragraphe({ style: "Legende", keepNext: true, avant: 160, jc: "left" }, runs(n.enfants, {}));
       if (c.includes("surtitre")) return paragraphe({ fond: BLEU, avant: 0, apres: 480, jc: "left" }, runs(n.enfants, { gras: true, maj: true, couleur: "FFFFFF", taille: 11 }));
       if (c.includes("objet")) Object.assign(F, { taille: 15, couleur: "111827" }), Object.assign(P, { jc: "left", apres: 120 });
@@ -354,6 +355,13 @@
       }
       if (c.includes("filet")) return [paragraphe({ droite: 7500, bordures: bordure("bottom", "C58A1C", 18, 1), avant: 120, apres: 360 }, "")];
       if (c.includes("tuiles") || c.includes("chiffres-couverture")) return [grilleTuiles(n, ctx)];
+      if (c.includes("kpi-grille")) {
+        // Indicateurs du tableau de bord : deux rangées de trois tuiles.
+        const cartes = n.enfants.filter((e) => e.tag);
+        const rangees = [];
+        for (let i = 0; i < cartes.length; i += 3) rangees.push(grilleTuiles(Object.assign({}, n, { enfants: cartes.slice(i, i + 3) }), ctx));
+        return rangees;
+      }
       if (c.includes("auteur-couverture")) return [grilleColonnes(n.enfants.filter((e) => e.tag), sous, { haut: true })];
       if (c.includes("encadre")) {
         sous.p = Object.assign({}, sous.p, { fond: "F4F7FB", gauche: 113, bordures: bordure("left", BLEU, 24, 6) });
@@ -610,7 +618,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const o = Object.assign({ rasteriser: null }, options);
     const arbre = analyser(html);
     const titre = (/<title>([\s\S]*?)<\/title>/i.exec(html) || [])[1];
-    const titreDoc = titre ? decoder(titre).trim() : "Synthèse des observations du public";
+    const titreDoc = titre ? decoder(titre).trim() : "Procès-verbal de synthèse";
     // Graphiques : conversion préalable (asynchrone) en PNG.
     const svgs = trouver(arbre, (n) => n.tag === "svg");
     const images = new Map();
@@ -649,7 +657,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       },
       {
         nom: "docProps/core.xml",
-        contenu: `${ENTETE_XML}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(titreDoc)}</dc:title><dc:subject>Synthèse des observations du public — enquête publique</dc:subject><dc:language>fr-FR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:modified></cp:coreProperties>`
+        contenu: `${ENTETE_XML}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(titreDoc)}</dc:title><dc:subject>Procès-verbal de synthèse des observations du public — enquête publique</dc:subject><dc:language>fr-FR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:modified></cp:coreProperties>`
       },
       {
         nom: "docProps/app.xml",
@@ -666,7 +674,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         nom: "word/settings.xml",
         contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
       },
-      { nom: "word/header1.xml", contenu: entete("Synthèse des observations du public") },
+      { nom: "word/header1.xml", contenu: entete(titreDoc.split(" — ")[0] || "Procès-verbal de synthèse") },
       { nom: "word/footer1.xml", contenu: pied(piedTexte) }
     ].concat(medias.map((m) => ({ nom: m.nom, contenu: m.contenu })));
     return Formats.creerZIP(fichiers);

@@ -10695,6 +10695,53 @@ if (typeof document !== "undefined") {
     return s + "</svg>";
   }
 
+  /** Anneau compact (tableau de bord, demi-largeur) : légende à droite, texte lisible une fois réduit. */
+  function svgAnneauCompact(items, centre, sousCentre) {
+    const total = items.reduce((t, i) => t + i.valeur, 0) || 1;
+    const cx = 92, cy = 96, r = 80, ep = 30;
+    let angle = -Math.PI / 2;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 192" width="100%" role="img" aria-label="Répartition" ${POLICE}>`;
+    for (const it of items) {
+      if (!it.valeur) continue;
+      const a = (2 * Math.PI * it.valeur) / total;
+      if (it.valeur === total) s += `<circle cx="${cx}" cy="${cy}" r="${r - ep / 2}" fill="none" stroke="${it.couleur}" stroke-width="${ep}"/>`;
+      else {
+        const p = (t, rr) => [cx + rr * Math.cos(t), cy + rr * Math.sin(t)].map((v) => v.toFixed(2)).join(" ");
+        const grand = a > Math.PI ? 1 : 0;
+        s += `<path d="M ${p(angle, r)} A ${r} ${r} 0 ${grand} 1 ${p(angle + a, r)} L ${p(angle + a, r - ep)} A ${r - ep} ${r - ep} 0 ${grand} 0 ${p(angle, r - ep)} Z" fill="${it.couleur}" stroke="#fff" stroke-width="2"/>`;
+      }
+      angle += a;
+    }
+    s += `<text x="${cx}" y="${cy + 6}" font-size="30" font-weight="700" fill="${BLEU}" text-anchor="middle">${esc(centre)}</text>`;
+    s += `<text x="${cx}" y="${cy + 26}" font-size="13" fill="#4B5563" text-anchor="middle">${esc(sousCentre)}</text>`;
+    const visibles = items.filter((it) => it.valeur);
+    const pasL = Math.min(34, 170 / Math.max(1, visibles.length));
+    visibles.forEach((it, i) => {
+      const y = 96 - (visibles.length * pasL) / 2 + i * pasL + 6;
+      s += `<rect x="200" y="${y.toFixed(1)}" width="14" height="14" rx="3" fill="${it.couleur}"/>`;
+      s += `<text x="222" y="${(y + 12).toFixed(1)}" font-size="14" fill="#1F2937">${esc(it.libelle.length > 17 ? it.libelle.slice(0, 16) + "…" : it.libelle)}</text>`;
+      s += `<text x="398" y="${(y + 12).toFixed(1)}" font-size="14" fill="#1F2937" text-anchor="end"><tspan font-weight="700">${fr(it.valeur)}</tspan> · ${pct(it.valeur, total)}</text>`;
+    });
+    return s + "</svg>";
+  }
+  /** Barres horizontales compactes (tableau de bord, demi-largeur). */
+  function svgBarresCompact(items, couleur) {
+    const L = 400, hb = 17, ec = 8, g = 150, zone = L - g - 52;
+    const max = Math.max(1, ...items.map((i) => i.valeur));
+    const H = items.length * (hb + ec) + 6;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L} ${H}" width="100%" role="img" aria-label="Classement" ${POLICE}>`;
+    items.forEach((it, i) => {
+      const y = 3 + i * (hb + ec);
+      const w = Math.max(it.valeur ? 3 : 0, (zone * it.valeur) / max);
+      const lib = it.libelle.length > 21 ? it.libelle.slice(0, 20) + "…" : it.libelle;
+      s += `<text x="${g - 8}" y="${y + hb / 2 + 5}" font-size="13" fill="#1F2937" text-anchor="end">${esc(lib)}</text>`;
+      s += `<rect x="${g}" y="${y}" width="${zone}" height="${hb}" rx="3" fill="#EEF2F7"/>`;
+      s += `<rect x="${g}" y="${y}" width="${w.toFixed(1)}" height="${hb}" rx="3" fill="${it.couleur || couleur || BLEU}"/>`;
+      s += `<text x="${g + zone + 6}" y="${y + hb / 2 + 5}" font-size="13" font-weight="700" fill="#1F2937">${fr(it.valeur)}</text>`;
+    });
+    return s + "</svg>";
+  }
+
   function svgChronologie(s) {
     if (!s.debut || !s.fin) return "";
     const jours = joursEntre(s.debut, s.fin);
@@ -10916,6 +10963,56 @@ if (typeof document !== "undefined") {
       sommaire.push([id, titre]);
       sections.push(`<section class="section" id="${id}"><h2>${esc(titre)}</h2>${corps}</section>`);
     };
+
+    /* Tableau de bord (présentation de type « Power BI ») : indicateurs clés et visuels de synthèse. */
+    {
+      const exprimees = s.parPosition.filter((p) => p.cle !== "non analysée" && p.n);
+      const defav = s.parPosition.find((p) => p.cle === "défavorable");
+      const fav = s.parPosition.find((p) => p.cle === "favorable");
+      const nbJours = s.debut && s.fin ? joursEntre(s.debut, s.fin).length : 0;
+      const nbQ = questions.length + prioritaires.length;
+      const kpi = (valeur, libelle, detail, accent) =>
+        `<div class="kpi-carte" style="border-top-color:${accent}"><span class="valeur">${valeur}</span><span class="libelle">${esc(libelle)}</span>${detail ? `<span class="detail">${esc(detail)}</span>` : ""}</div>`;
+      const visuel = (titre, contenu, large) => `<div class="visuel${large ? " large" : ""}"><p class="visuel-titre">${esc(titre)}</p>${contenu}</div>`;
+      const topThemes = s.themes.filter((t) => t.n).slice(0, 8);
+      const POS_EXPR = POSITIONS.filter((p) => p.cle !== "non analysée");
+      const maxT = Math.max(1, ...topThemes.flatMap((t) => POS_EXPR.map((p) => t.positions[p.cle])));
+      const carte = topThemes.length
+        ? `<table class="tableau carte-chaleur"><thead><tr><th>Thème</th>${POS_EXPR.map((p) => `<th>${esc(p.libelle.replace(" / avec réserves", ""))}</th>`).join("")}</tr></thead><tbody>${topThemes
+            .map((t) => `<tr><td>${esc(t.nom.length > 60 ? t.nom.slice(0, 59) + "…" : t.nom)}</td>${POS_EXPR.map((p) => cellulesIntensite(t.positions[p.cle], maxT)).join("")}</tr>`)
+            .join("")}</tbody></table>`
+        : '<p class="vide">—</p>';
+      const sixieme = finalise
+        ? visuel("Mémoire en réponse du maître d’ouvrage", svgAnneauCompact([{ libelle: "Avec réponse", valeur: nbRepondues, couleur: "#2F7D5A" }, { libelle: "Sans réponse", valeur: nbQ - nbRepondues, couleur: "#D5DAE1" }], pct(nbRepondues, nbQ).replace(",0", ""), "questions"))
+        : visuel("Questions au maître d’ouvrage, par thème", (() => {
+            const m = new Map();
+            for (const q of questions) m.set(q.theme, (m.get(q.theme) || 0) + 1);
+            const it = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([l, n]) => ({ libelle: l, valeur: n }));
+            if (prioritaires.length) it.unshift({ libelle: "Prioritaires", valeur: prioritaires.length, couleur: "#C58A1C" });
+            return it.length ? svgBarresCompact(it, "#B5413B") : '<p class="vide">Aucune question retenue.</p>';
+          })());
+      section(
+        "s-tableau-de-bord",
+        "Tableau de bord de l’enquête",
+        `<div class="kpi-grille">
+          ${kpi(fr(s.total), "contributions", ecrites + " écrites · " + orales + " orales", "#1F3A5F")}
+          ${kpi(nbJours ? fr(nbJours) : "—", "jours d’enquête", s.debut && s.fin ? dateCourte(s.debut) + " → " + dateCourte(s.fin) : "", "#3B6A9E")}
+          ${kpi(fr(s.permanences.length), "permanences", s.permanences.reduce((t, p) => t + p.n, 0) + " dépositions orales", "#5B7C99")}
+          ${kpi(defav && totalAnalyse ? pct(defav.n, totalAnalyse) : "—", "d’avis défavorables", fav && totalAnalyse ? pct(fav.n, totalAnalyse) + " favorables" : "", "#B5413B")}
+          ${kpi(fr(s.themes.filter((t) => t.n).length), "thèmes abordés", topThemes[0] ? "1er : " + topThemes[0].nom : "", "#C58A1C")}
+          ${kpi(fr(nbQ), "questions au maître d’ouvrage", finalise ? fr(nbRepondues) + " avec réponse" : ajoutees.length ? "dont " + ajoutees.length + " du commissaire enquêteur" : "", "#2F7D5A")}
+        </div>
+        <div class="tdb-grille">
+          ${visuel("Positions exprimées", exprimees.length ? svgAnneauCompact(exprimees.map((p) => ({ libelle: p.libelle.replace(" / avec réserves", ""), valeur: p.n, couleur: p.couleur })), fr(totalAnalyse), "analysées") : '<p class="vide">Analyse non encore réalisée.</p>')}
+          ${visuel("Thèmes les plus abordés", topThemes.length ? svgBarresCompact(topThemes.map((t) => ({ libelle: t.nom, valeur: t.n }))) : '<p class="vide">—</p>')}
+          ${visuel("Chronologie des dépôts", svgChronologie(s) || '<p class="vide">Dates non renseignées.</p>', true)}
+          ${visuel("Canaux de dépôt", svgBarresCompact(s.parCanal.map(([l, n], i) => ({ libelle: l, valeur: n, couleur: BLEUS[i % BLEUS.length] }))))}
+          ${sixieme}
+          ${visuel("Thèmes × positions (nombre de contributions)", carte, true)}
+        </div>
+        <p class="note tdb-note">Indicateurs calculés sur les ${fr(s.total)} contributions${partiel ? ` ; positions établies sur les ${fr(s.analysees)} contributions analysées (${couverture} %)` : ""}. Le détail figure dans les chapitres suivants.</p>`
+      );
+    }
 
     /* Note méthodologique */
     section(
@@ -11275,38 +11372,51 @@ if (typeof document !== "undefined") {
 <div class="ecran-seulement barre">Pour obtenir le PDF : <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, marges par défaut, graphiques d’arrière-plan activés).</div>
 <main class="document">
 <section class="couverture">
-  ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : finalise && !valide && partie !== "annexes" ? '<p class="provisoire">Projet — en attente de validation du commissaire enquêteur</p>' : ""}
-  <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
-  <h1>${esc(titreDoc)}</h1>
-  ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : "des observations du public, à l’attention du responsable du projet (art. R.123-18 du code de l’environnement)"}</p>`}
-  <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
-  ${vide(infos.communes) ? "" : `<p class="communes">${esc(infos.communes)}</p>`}
-  <div class="filet"></div>
-  <table class="couverture-infos"><tbody>
-    <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}</td></tr>
-    <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}${vide(tx.arrete) ? "" : `<span class="detail">${esc(tx.arrete)}</span>`}</td></tr>
-    <tr><th>Responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
-    <tr><th>Désignation</th><td>${nonVide(tx.designation)}</td></tr>
-  </tbody></table>
-  <div class="chiffres-couverture">
-    <div><span>${fr(s.total)}</span>contributions</div>
-    ${partie === "annexes" ? `<div><span>${fr(s.analysees)}</span>fiches d’analyse</div>` : `<div><span>${fr(s.permanences.length)}</span>permanences</div>
-    <div><span>${fr(s.themes.filter((t) => t.n).length)}</span>thèmes</div>
-    <div><span>${fr(questions.length + prioritaires.length)}</span>questions</div>`}
-  </div>
-  <div class="auteur-couverture">
-    <div>
-      <p>Document établi par ${infos.civilite === "Madame" ? "la" : "le"} commissaire enquêteur</p>
-      <p class="nom">${tx.ce ? esc(tx.ce) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
-      ${vide(infos.qualite) ? "" : `<p>${esc(infos.qualite)}</p>`}
-      ${infos.coordonneesCouverture && tx.coordonnees.length ? `<p class="coordonnees">${tx.coordonnees.map((c) => esc(c).replace(/\n/g, ", ")).join("<br>")}</p>` : ""}
+  <div class="bande deco" aria-hidden="true">
+    <svg class="motif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 1120" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 18 }, (_, k) => `<line x1="${-200 + k * 40}" y1="1120" x2="${300 + k * 40}" y2="0" stroke="#FFFFFF" stroke-opacity="${(0.035 + (k % 3) * 0.02).toFixed(3)}" stroke-width="${k % 4 ? 1 : 3}"/>`).join("")}<circle cx="110" cy="250" r="150" fill="none" stroke="#C58A1C" stroke-opacity=".35" stroke-width="1.2"/><circle cx="110" cy="250" r="118" fill="none" stroke="#FFFFFF" stroke-opacity=".12"/></svg>
+    <p class="bande-titre">Enquête publique</p>
+    <div class="bande-bas">
+      ${s.debut ? `<p class="bande-chiffre">${esc(dateCourte(s.debut))}</p><p class="bande-fleche">→</p><p class="bande-chiffre">${esc(dateCourte(s.fin))}</p>` : ""}
+      <p class="bande-mention">Code de l’environnement<br>art. L.123-15 et R.123-18</p>
     </div>
-    <div class="destinataires">
-      <p><strong>Destinataires</strong></p>
-      ${finalise || partie === "annexes" ? "" : `<p>${vide(infos.maitreOuvrage) ? "Responsable du projet" : esc(infos.maitreOuvrage)}</p>`}
-      <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
-      ${finalise || partie === "annexes" ? `<p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>` : ""}
-      <p class="date-couverture">${esc(tx.dateRapport || dateGeneration)}</p>
+  </div>
+  <div class="couverture-corps">
+    ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : finalise && !valide && partie !== "annexes" ? '<p class="provisoire">Projet — en attente de validation du commissaire enquêteur</p>' : ""}
+    <div class="couverture-haut">
+      <p class="lieu-haut">${vide(infos.communes) ? "" : esc(infos.communes)}</p>
+      ${vide(infos.decisionNumero) ? "" : `<p class="ref-ta">Tribunal administratif${vide(infos.tribunal) ? "" : " de " + esc(infos.tribunal)}<span class="sep"> — </span><strong>${esc(infos.decisionNumero)}</strong></p>`}
+    </div>
+    <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
+    <h1>${esc(titreDoc)}</h1>
+    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : "des observations du public, à l’attention du responsable du projet"}</p>`}
+    <div class="filet"></div>
+    <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
+    <table class="couverture-infos"><tbody>
+      <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}</td></tr>
+      <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}${vide(tx.arrete) ? "" : `<span class="detail">${esc(tx.arrete)}</span>`}</td></tr>
+      <tr><th>Responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+      <tr><th>Désignation</th><td>${nonVide(tx.designation)}</td></tr>
+    </tbody></table>
+    <div class="chiffres-couverture">
+      <div><span>${fr(s.total)}</span>contributions</div>
+      ${partie === "annexes" ? `<div><span>${fr(s.analysees)}</span>fiches d’analyse</div>` : `<div><span>${fr(s.permanences.length)}</span>permanences</div>
+      <div><span>${fr(s.themes.filter((t) => t.n).length)}</span>thèmes</div>
+      <div><span>${fr(questions.length + prioritaires.length)}</span>questions</div>`}
+    </div>
+    <div class="auteur-couverture">
+      <div>
+        <p class="etiquette">Établi par</p>
+        <p class="nom">${tx.ce ? esc(tx.ce) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
+        <p>${vide(infos.qualite) ? "Commissaire enquêteur" : esc(infos.qualite)}</p>
+        ${infos.coordonneesCouverture && tx.coordonnees.length ? `<p class="coordonnees">${tx.coordonnees.map((c) => esc(c).replace(/\n/g, ", ")).join("<br>")}</p>` : ""}
+      </div>
+      <div class="destinataires">
+        <p class="etiquette">Destinataires</p>
+        ${finalise || partie === "annexes" ? "" : `<p>${vide(infos.maitreOuvrage) ? "Responsable du projet" : esc(infos.maitreOuvrage)}</p>`}
+        <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
+        ${finalise || partie === "annexes" ? `<p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>` : ""}
+        <p class="date-couverture">${infos.lieuRapport ? esc(infos.lieuRapport) + ", le " : ""}${esc(tx.dateRapport || dateGeneration)}</p>
+      </div>
     </div>
   </div>
 </section>
@@ -11410,11 +11520,59 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
 .texte-integral{background:#F8FAFC;border-left:3px solid #CBD5E1;padding:2mm 3mm;font-size:9pt;text-align:justify}
 .pieces{font-size:8.5pt;color:#4B5563}
 .empreinte{font-family:Consolas,monospace;font-size:8pt;word-break:break-all}
+/* ---- Présentation « haut de gamme » (3.17.0) : page de garde, tableau de bord type Power BI ---- */
+.couverture{display:grid;grid-template-columns:62mm 1fr;padding:0 !important;border-top:0 !important;min-height:297mm;background:#fff}
+.bande{position:relative;overflow:hidden;background:linear-gradient(165deg,#0B1F3A 0%,#14325C 55%,#1F3A5F 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:22mm 8mm 16mm}
+.bande .motif{position:absolute;inset:0;width:100%;height:100%}
+.bande-titre{position:relative;writing-mode:vertical-rl;transform:rotate(180deg);font-size:30pt;font-weight:300;letter-spacing:.28em;text-transform:uppercase;margin:0 auto;color:#fff;opacity:.95}
+.bande-bas{position:relative;text-align:left}
+.bande-chiffre{font-size:15pt;font-weight:700;margin:0;color:#fff;text-align:left}
+.bande-fleche{color:#E3B04B;font-size:14pt;margin:0;text-align:left}
+.bande-mention{font-size:7.5pt;letter-spacing:.06em;text-transform:uppercase;color:#C9D6E8;margin:8mm 0 0;text-align:left;line-height:1.5}
+.couverture-corps{position:relative;display:flex;flex-direction:column;padding:14mm 16mm 12mm 15mm;min-height:297mm;box-sizing:border-box}
+.auteur-couverture{margin-top:auto !important}
+.couverture-haut{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:1px solid #E2E8F0;padding-bottom:4mm;margin-bottom:12mm}
+.lieu-haut{font-size:9pt;text-transform:uppercase;letter-spacing:.14em;color:#4B5563;margin:0;text-align:left}
+.ref-ta{font-size:8pt;color:#4B5563;text-align:right;margin:0;border:1px solid #CBD5E1;border-radius:1.5mm;padding:1.5mm 3mm;white-space:nowrap}
+.ref-ta .sep{display:none}.ref-ta strong{display:block;margin-top:.5mm;font-size:10pt;color:#0B1F3A;letter-spacing:.04em}
+.couverture .surtitre{color:#A8741A;letter-spacing:.22em;font-size:9.5pt;margin:0 0 4mm}
+.couverture h1{font-size:31pt;line-height:1.05;letter-spacing:-.01em;color:#0B1F3A;margin:0 0 3mm;font-weight:800}
+.couverture .sous-titre-doc{font-size:12pt;color:#3B6A9E;margin:0;text-align:left}
+.couverture .filet{width:28mm;height:3px;background:linear-gradient(90deg,#C58A1C,#E3B04B);margin:6mm 0 5mm}
+.couverture .objet{font-size:17pt;line-height:1.3;color:#111827;font-weight:600;margin:0 0 6mm;text-align:left}
+.couverture-infos{background:#F7F9FC;border-left:3px solid #1F3A5F}
+.couverture-infos th{padding:1.8mm 4mm 1.8mm 5mm !important;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#6B7280 !important;width:46mm !important}
+.couverture-infos td{padding:1.8mm 4mm 1.8mm 0 !important;font-size:10.5pt}
+.chiffres-couverture{grid-template-columns:repeat(4,1fr);gap:3mm;margin:7mm 0 0 !important}
+.chiffres-couverture div{background:#0B1F3A;border:0 !important;border-top:3px solid #E3B04B !important;border-radius:2mm;color:#C9D6E8 !important;font-size:8.5pt !important;text-transform:uppercase;letter-spacing:.05em;padding:4mm 2mm !important}
+.chiffres-couverture span{color:#fff !important;font-size:22pt !important;letter-spacing:0;text-transform:none;margin-bottom:1mm}
+.auteur-couverture{border-top:1px solid #E2E8F0 !important;padding-top:6mm !important}
+.auteur-couverture .destinataires p{text-align:left !important}
+.auteur-couverture .etiquette{font-size:7.5pt;text-transform:uppercase;letter-spacing:.16em;color:#A8741A;font-weight:700;margin-bottom:2mm !important}
+.couverture .provisoire{top:5mm;right:18mm}
+.section h2{position:relative;font-size:16pt;color:#0B1F3A;border-bottom:1px solid #CBD5E1 !important;padding:0 0 2.5mm 5mm}
+.section h2::before{content:"";position:absolute;left:0;top:1.2mm;bottom:3.2mm;width:2mm;background:linear-gradient(180deg,#C58A1C,#E3B04B);border-radius:1mm}
+.section h3{color:#14325C}
+.kpi-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin:2mm 0 5mm}
+.kpi-carte{background:#fff;border:1px solid #E2E8F0;border-top:4px solid #1F3A5F;border-radius:2mm;padding:3.5mm 4mm;box-shadow:0 1.5px 4px rgba(15,30,60,.08)}
+.kpi-carte .valeur{display:block;font-size:22pt;font-weight:800;color:#0B1F3A;line-height:1.1}
+.kpi-carte .libelle{display:block;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#374151;font-weight:700;margin-top:1mm}
+.kpi-carte .detail{display:block;font-size:8pt;color:#6B7280;margin-top:.8mm}
+.tdb-grille{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.visuel{background:#fff;border:1px solid #E2E8F0;border-radius:2mm;padding:3mm 3.5mm 2.5mm;box-shadow:0 1.5px 4px rgba(15,30,60,.08);break-inside:avoid}
+.visuel.large{grid-column:1 / -1}
+.visuel-titre{font-size:8.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#14325C;margin:0 0 2mm;padding-bottom:1.5mm;border-bottom:1px solid #EEF2F7;text-align:left}
+.visuel svg{display:block;max-width:100%;height:auto}
+.tableau.carte-chaleur{font-size:8.5pt;margin:0;width:100%;table-layout:fixed}.tableau.carte-chaleur th:first-child,.tableau.carte-chaleur td:first-child{width:44%}.tableau.carte-chaleur th{font-size:7.5pt;padding:1.2mm 1.5mm;background:#14325C}.tableau.carte-chaleur td{padding:1.1mm 1.5mm}.tableau.carte-chaleur td.num{text-align:center}
+.tdb-note{margin-top:3mm}
+#s-tableau-de-bord{background:linear-gradient(180deg,#F3F6FA 0,#fff 60mm)}
 @media print{
   html,body{background:#fff}
   .ecran-seulement{display:none}
   .document{max-width:none;margin:0;box-shadow:none;padding:0}
-  .couverture{page:couverture;height:297mm;min-height:297mm;padding:34mm 24mm 22mm;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .couverture{page:couverture;height:297mm;min-height:297mm;padding:0 !important;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kpi-carte,.visuel{box-shadow:none}
+  #s-tableau-de-bord{background:none}
   .sommaire{break-after:page;padding:0}
   .section{padding:0}
   .section{break-before:page}
@@ -11695,7 +11853,7 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       const c = classes(n);
       const p = (extra) => Object.assign({}, ctx.p, extra);
       const f = (extra) => Object.assign({}, ctx.f, extra);
-      if (a(n, "ecran-seulement")) return [];
+      if (a(n, "ecran-seulement") || a(n, "deco")) return [];
       switch (n.tag) {
         case "article": {
           // Fiche de contribution : signet (cible des références cliquables).
@@ -11752,6 +11910,7 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       const c = classes(n);
       const P = Object.assign({}, ctx.p);
       const F = Object.assign({}, ctx.f);
+      if (c.includes("visuel-titre")) return paragraphe({ keepNext: true, avant: 200, apres: 60, jc: "left", bordures: bordure("bottom", "E2E8F0", 4, 1) }, runs(n.enfants, { gras: true, couleur: BLEU, taille: 9.5 }));
       if (c.includes("legende-tableau")) return paragraphe({ style: "Legende", keepNext: true, avant: 160, jc: "left" }, runs(n.enfants, {}));
       if (c.includes("surtitre")) return paragraphe({ fond: BLEU, avant: 0, apres: 480, jc: "left" }, runs(n.enfants, { gras: true, maj: true, couleur: "FFFFFF", taille: 11 }));
       if (c.includes("objet")) Object.assign(F, { taille: 15, couleur: "111827" }), Object.assign(P, { jc: "left", apres: 120 });
@@ -11788,6 +11947,13 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       }
       if (c.includes("filet")) return [paragraphe({ droite: 7500, bordures: bordure("bottom", "C58A1C", 18, 1), avant: 120, apres: 360 }, "")];
       if (c.includes("tuiles") || c.includes("chiffres-couverture")) return [grilleTuiles(n, ctx)];
+      if (c.includes("kpi-grille")) {
+        // Indicateurs du tableau de bord : deux rangées de trois tuiles.
+        const cartes = n.enfants.filter((e) => e.tag);
+        const rangees = [];
+        for (let i = 0; i < cartes.length; i += 3) rangees.push(grilleTuiles(Object.assign({}, n, { enfants: cartes.slice(i, i + 3) }), ctx));
+        return rangees;
+      }
       if (c.includes("auteur-couverture")) return [grilleColonnes(n.enfants.filter((e) => e.tag), sous, { haut: true })];
       if (c.includes("encadre")) {
         sous.p = Object.assign({}, sous.p, { fond: "F4F7FB", gauche: 113, bordures: bordure("left", BLEU, 24, 6) });
@@ -12044,7 +12210,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const o = Object.assign({ rasteriser: null }, options);
     const arbre = analyser(html);
     const titre = (/<title>([\s\S]*?)<\/title>/i.exec(html) || [])[1];
-    const titreDoc = titre ? decoder(titre).trim() : "Synthèse des observations du public";
+    const titreDoc = titre ? decoder(titre).trim() : "Procès-verbal de synthèse";
     // Graphiques : conversion préalable (asynchrone) en PNG.
     const svgs = trouver(arbre, (n) => n.tag === "svg");
     const images = new Map();
@@ -12083,7 +12249,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       },
       {
         nom: "docProps/core.xml",
-        contenu: `${ENTETE_XML}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(titreDoc)}</dc:title><dc:subject>Synthèse des observations du public — enquête publique</dc:subject><dc:language>fr-FR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:modified></cp:coreProperties>`
+        contenu: `${ENTETE_XML}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${x(titreDoc)}</dc:title><dc:subject>Procès-verbal de synthèse des observations du public — enquête publique</dc:subject><dc:language>fr-FR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${maintenant}</dcterms:modified></cp:coreProperties>`
       },
       {
         nom: "docProps/app.xml",
@@ -12100,7 +12266,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         nom: "word/settings.xml",
         contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
       },
-      { nom: "word/header1.xml", contenu: entete("Synthèse des observations du public") },
+      { nom: "word/header1.xml", contenu: entete(titreDoc.split(" — ")[0] || "Procès-verbal de synthèse") },
       { nom: "word/footer1.xml", contenu: pied(piedTexte) }
     ].concat(medias.map((m) => ({ nom: m.nom, contenu: m.contenu })));
     return Formats.creerZIP(fichiers);
