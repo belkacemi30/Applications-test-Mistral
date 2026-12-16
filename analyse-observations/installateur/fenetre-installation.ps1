@@ -189,7 +189,10 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
               <TextBlock Text="Civilité" Style="{StaticResource Lib}"/>
-              <ComboBox x:Name="PCivilite" Margin="0,4,0,12" FontSize="14" Padding="8,6"><ComboBoxItem Content=""/><ComboBoxItem Content="Madame"/><ComboBoxItem Content="Monsieur"/></ComboBox>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,16">
+                <RadioButton x:Name="PMadame" GroupName="Civ" Content="Madame" Foreground="#F3F6FB" FontSize="14" Margin="0,0,24,0"/>
+                <RadioButton x:Name="PMonsieur" GroupName="Civ" Content="Monsieur" Foreground="#F3F6FB" FontSize="14"/>
+              </StackPanel>
               <TextBlock Text="Prénom et nom *" Style="{StaticResource Lib}"/>
               <TextBox x:Name="PNom" Style="{StaticResource Champ}"/>
               <TextBlock Text="Qualité / profession" Style="{StaticResource Lib}"/>
@@ -205,13 +208,13 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
             </StackPanel>
           </Grid>
         </ScrollViewer>
-        <Grid Grid.Row="2" Margin="0,8,0,0">
-          <CheckBox x:Name="PCouverture" IsChecked="True" Foreground="#B7C3D6" FontSize="12.5" VerticalAlignment="Center" Content="Faire figurer mes coordonnées sur la page de garde"/>
+        <StackPanel Grid.Row="2" Margin="0,4,0,0">
+          <CheckBox x:Name="PCouverture" IsChecked="True" Foreground="#B7C3D6" FontSize="13" Margin="0,0,0,14" Content="Faire figurer mes coordonnées (adresse, téléphone, courriel) sur la page de garde"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="BtnRetour" Content="←  Retour" Style="{StaticResource Ghost}" Margin="0,0,12,0"/>
             <Button x:Name="BtnLancer" Content="Lancer l'installation  →" Style="{StaticResource Btn}"/>
           </StackPanel>
-        </Grid>
+        </StackPanel>
       </Grid>
 
       <!-- ÉCRAN 2 : progression -->
@@ -695,7 +698,7 @@ function Profil-Precedent {
     (E "PNom").Text = [string]$p.commissaire; (E "PQualite").Text = [string]$p.qualite; (E "PAdresse").Text = [string]$p.adresse
     (E "PTelephone").Text = [string]$p.telephone; (E "PCourriel").Text = [string]$p.courriel
     (E "PCouverture").IsChecked = [bool]$p.coordonneesCouverture
-    foreach ($it in (E "PCivilite").Items) { if ($it.Content -eq [string]$p.civilite) { (E "PCivilite").SelectedItem = $it } }
+    (E "PMadame").IsChecked = ([string]$p.civilite -eq "Madame"); (E "PMonsieur").IsChecked = ([string]$p.civilite -eq "Monsieur")
   }
   $etat.Phase = "profil"; Montrer "Profil"; (E "PNom").Focus() | Out-Null
 })
@@ -703,7 +706,7 @@ function Profil-Precedent {
 (E "BtnLancer").Add_Click({
   $nom = (E "PNom").Text.Trim()
   if (-not $nom) { [Windows.MessageBox]::Show($win, "Indiquez votre prénom et votre nom : ils figurent sur la page de garde et en pied de page des procès-verbaux.", "Kit Campus IAlès", "OK", "Information") | Out-Null; (E "PNom").Focus() | Out-Null; return }
-  $civ = if ((E "PCivilite").SelectedItem) { [string](E "PCivilite").SelectedItem.Content } else { "" }
+  $civ = if ((E "PMadame").IsChecked) { "Madame" } elseif ((E "PMonsieur").IsChecked) { "Monsieur" } else { "" }
   $sync.Profil = ConvertTo-Json -Compress -InputObject ([ordered]@{
     civilite = $civ; commissaire = $nom; qualite = (E "PQualite").Text.Trim(); adresse = (E "PAdresse").Text.Trim()
     telephone = (E "PTelephone").Text.Trim(); courriel = (E "PCourriel").Text.Trim(); coordonneesCouverture = [bool](E "PCouverture").IsChecked
@@ -742,7 +745,7 @@ $win.Add_ContentRendered({
     $script:ct.Add_Tick({
       $script:cap++
       switch ($script:cap) {
-        1 { Capture "1-accueil"; (E "BtnInstall").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))); (E "PNom").Text = "Jean Exemple"; (E "PQualite").Text = "Ingénieur honoraire"; (E "PCourriel").Text = "ce@exemple.fr" }
+        1 { Capture "1-accueil"; (E "BtnInstall").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))); (E "PMonsieur").IsChecked = $true; (E "PNom").Text = "Jean Exemple"; (E "PAdresse").Text = "1 rue de l'Exemple`n11000 Ville-Exemple"; (E "PQualite").Text = "Ingénieur honoraire"; (E "PCourriel").Text = "ce@exemple.fr" }
         2 { Capture "1b-coordonnees"; (E "BtnLancer").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))) }
         4 { Capture "2-progression" }
         { $_ -gt 4 -and $etat.Phase -eq "done" } { $script:ct.Stop(); $script:t2 = New-Object Windows.Threading.DispatcherTimer; $script:t2.Interval = [TimeSpan]::FromMilliseconds(1800); $script:t2.Add_Tick({ $script:t2.Stop(); Capture "3-termine"; $win.Close() }); $script:t2.Start() }
