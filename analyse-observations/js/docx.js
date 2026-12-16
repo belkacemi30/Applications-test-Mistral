@@ -566,6 +566,17 @@
             if (a(p, "etiquette")) return P({ apres: 100 }, `<w:r><w:rPr><w:b/><w:color w:val="A8741A"/><w:spacing w:val="30"/><w:sz w:val="15"/><w:szCs w:val="15"/></w:rPr><w:t xml:space="preserve">${x(t.toLocaleUpperCase("fr-FR"))}</w:t></w:r>`);
             if (a(p, "nom")) return P({ apres: 40 }, run(t, { gras: true, couleur: "111827", taille: 12 }));
             if (a(p, "date-couverture")) return P({ avant: 160 }, run(t, { gras: true, couleur: "111827", taille: 9.5 }));
+            if (a(p, "coordonnees")) {
+              // Une ligne par coordonnée (adresse, téléphone, courriel).
+              const lignes = [];
+              let cour = "";
+              for (const e of p.enfants) {
+                if (e.tag === "br") (lignes.push(cour), (cour = ""));
+                else cour += texteDe(e);
+              }
+              lignes.push(cour);
+              return lignes.map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).map((l, i) => P({ avant: i ? 0 : 80, apres: 20 }, run(l, { couleur: "4B5563", taille: 8.5 }))).join("");
+            }
             return P({ apres: 30 }, run(t, { couleur: "374151", taille: 9.5 }));
           })
           .join("");

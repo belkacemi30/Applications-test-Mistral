@@ -4077,7 +4077,7 @@ html body .liste-questions-mo label.theme-questions { display: flex; gap: 8px; a
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.18.1", date: "2026-12-17" };
+var VERSION_KIT = { numero: "3.19.0", date: "2026-12-17" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -12520,6 +12520,17 @@ tr{break-inside:avoid}thead{display:table-header-group}
             if (a(p, "etiquette")) return P({ apres: 100 }, `<w:r><w:rPr><w:b/><w:color w:val="A8741A"/><w:spacing w:val="30"/><w:sz w:val="15"/><w:szCs w:val="15"/></w:rPr><w:t xml:space="preserve">${x(t.toLocaleUpperCase("fr-FR"))}</w:t></w:r>`);
             if (a(p, "nom")) return P({ apres: 40 }, run(t, { gras: true, couleur: "111827", taille: 12 }));
             if (a(p, "date-couverture")) return P({ avant: 160 }, run(t, { gras: true, couleur: "111827", taille: 9.5 }));
+            if (a(p, "coordonnees")) {
+              // Une ligne par coordonnée (adresse, téléphone, courriel).
+              const lignes = [];
+              let cour = "";
+              for (const e of p.enfants) {
+                if (e.tag === "br") (lignes.push(cour), (cour = ""));
+                else cour += texteDe(e);
+              }
+              lignes.push(cour);
+              return lignes.map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).map((l, i) => P({ avant: i ? 0 : 80, apres: 20 }, run(l, { couleur: "4B5563", taille: 8.5 }))).join("");
+            }
             return P({ apres: 30 }, run(t, { couleur: "374151", taille: 9.5 }));
           })
           .join("");
@@ -15819,6 +15830,51 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
   }
 
+  /* Profil du commissaire enquêteur (donnees/profil-ce.json) : saisi à l'installation ou dans la fiche,
+     il pré-remplit le groupe « Commissaire enquêteur » de chaque enquête (page de garde, pied de page). */
+  const CHAMPS_PROFIL = ["civilite", "commissaire", "qualite", "adresse", "telephone", "courriel", "coordonneesCouverture"];
+  let minuterieProfil = null;
+  function enregistrerProfilCE() {
+    if (!kit.actif) return;
+    clearTimeout(minuterieProfil);
+    minuterieProfil = setTimeout(() => {
+      const p = { saisiLe: new Date().toISOString().slice(0, 10) };
+      for (const k of CHAMPS_PROFIL) p[k] = infosRapport[k] == null ? (k === "coordonneesCouverture" ? false : "") : infosRapport[k];
+      Stockage.ecrire("profil-ce.json", p).catch(() => {});
+    }, 800);
+  }
+  async function appliquerProfilCE() {
+    if (!kit.actif) return;
+    let p = null;
+    try {
+      p = await Stockage.lire("profil-ce.json");
+    } catch (e) {
+      return;
+    }
+    if (!p || typeof p !== "object") {
+      // Pas encore de profil : celui de la fiche (s'il est rempli) devient le profil.
+      if (infosRapport.commissaire) enregistrerProfilCE();
+      return;
+    }
+    let change = false;
+    for (const k of CHAMPS_PROFIL) {
+      const vide = k === "coordonneesCouverture" ? infosRapport[k] == null : !String(infosRapport[k] || "").trim();
+      if (vide && p[k] != null && p[k] !== "") {
+        infosRapport[k] = p[k];
+        change = true;
+        const champ = $("rf-" + k);
+        if (champ) {
+          if (k === "coordonneesCouverture") champ.checked = Boolean(p[k]);
+          else champ.value = p[k];
+        }
+      }
+    }
+    if (change) {
+      enregistrerInfosRapport();
+      majControleRapport();
+    }
+  }
+
   /** Formulaire construit à partir de la définition unique des champs (js/rapport.js). */
   (function construireFicheEnquete() {
     const zone = $("rapport-champs");
@@ -15846,6 +15902,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const maj = () => {
         infosRapport[c.cle] = c.type === "case" ? champ.checked : champ.value.trim();
         enregistrerInfosRapport();
+        if (CHAMPS_PROFIL.includes(c.cle)) enregistrerProfilCE();
         majControleRapport();
       };
       champ.addEventListener(c.type === "case" || c.type === "choix" || c.type === "date" ? "change" : "input", maj);
@@ -16461,6 +16518,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
 
   (async () => {
     await detecterKit();
+    appliquerProfilCE();
     $("bandeau-vitrine").hidden = kit.actif;
     if (kit.actif && kit.info && kit.info.dossier_synchronise) {
       const s = kit.info.dossier_synchronise;

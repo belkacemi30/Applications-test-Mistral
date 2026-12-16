@@ -89,6 +89,12 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
         </ControlTemplate>
       </Setter.Value></Setter>
     </Style>
+    <Style x:Key="Champ" TargetType="TextBox">
+      <Setter Property="Background" Value="#0E1A2E"/><Setter Property="Foreground" Value="#F3F6FB"/><Setter Property="BorderBrush" Value="#2C4266"/>
+      <Setter Property="BorderThickness" Value="1.5"/><Setter Property="Padding" Value="8,6"/><Setter Property="FontSize" Value="14"/><Setter Property="CaretBrush" Value="#00E5FF"/>
+      <Setter Property="Margin" Value="0,4,0,12"/>
+    </Style>
+    <Style x:Key="Lib" TargetType="TextBlock"><Setter Property="Foreground" Value="#B7C3D6"/><Setter Property="FontSize" Value="12.5"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
     <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Btn}">
       <Setter Property="Background" Value="#14213A"/><Setter Property="Foreground" Value="#DCE4F0"/>
     </Style>
@@ -170,6 +176,44 @@ $PourQui = if ($Modele -eq "ministral-3:8b") { "adapté à votre carte graphique
         </StackPanel>
       </Grid>
 
+      <!-- ÉCRAN 1 bis : coordonnées du commissaire enquêteur -->
+      <Grid Grid.Column="1" x:Name="Profil" Margin="44,56,48,30" Visibility="Collapsed">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+          <TextBlock Text="Vos coordonnées" Foreground="{StaticResource Cyan}" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock Text="Commissaire enquêteur" Foreground="{StaticResource Ink}" FontSize="26" FontWeight="Bold" Margin="0,4,0,0"/>
+          <TextBlock Foreground="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,14" Text="Votre nom figurera sur la page de garde et en pied de page des procès-verbaux ; vos coordonnées sur la page de garde si vous le souhaitez. Ces informations restent sur ce poste. Vous pourrez les modifier dans le kit (Procès-verbal de synthèse › Fiche de l'enquête)."/>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Civilité" Style="{StaticResource Lib}"/>
+              <ComboBox x:Name="PCivilite" Margin="0,4,0,12" FontSize="14" Padding="8,6"><ComboBoxItem Content=""/><ComboBoxItem Content="Madame"/><ComboBoxItem Content="Monsieur"/></ComboBox>
+              <TextBlock Text="Prénom et nom *" Style="{StaticResource Lib}"/>
+              <TextBox x:Name="PNom" Style="{StaticResource Champ}"/>
+              <TextBlock Text="Qualité / profession" Style="{StaticResource Lib}"/>
+              <TextBox x:Name="PQualite" Style="{StaticResource Champ}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Adresse postale" Style="{StaticResource Lib}"/>
+              <TextBox x:Name="PAdresse" Style="{StaticResource Champ}" AcceptsReturn="True" Height="62" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+              <TextBlock Text="Téléphone" Style="{StaticResource Lib}"/>
+              <TextBox x:Name="PTelephone" Style="{StaticResource Champ}"/>
+              <TextBlock Text="Courriel" Style="{StaticResource Lib}"/>
+              <TextBox x:Name="PCourriel" Style="{StaticResource Champ}"/>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+        <Grid Grid.Row="2" Margin="0,8,0,0">
+          <CheckBox x:Name="PCouverture" IsChecked="True" Foreground="#B7C3D6" FontSize="12.5" VerticalAlignment="Center" Content="Faire figurer mes coordonnées sur la page de garde"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BtnRetour" Content="←  Retour" Style="{StaticResource Ghost}" Margin="0,0,12,0"/>
+            <Button x:Name="BtnLancer" Content="Lancer l'installation  →" Style="{StaticResource Btn}"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+
       <!-- ÉCRAN 2 : progression -->
       <Grid Grid.Column="1" x:Name="Progress" Margin="44,70,48,36" Visibility="Collapsed">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -248,7 +292,7 @@ function Entree($el, $delayMs = 0, $dy = 18) {
   $tt.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $y)
 }
 function Montrer($name) {
-  foreach ($n in "Welcome", "Progress", "Done") { (E $n).Visibility = if ($n -eq $name) { "Visible" } else { "Collapsed" } }
+  foreach ($n in "Welcome", "Profil", "Progress", "Done") { (E $n).Visibility = if ($n -eq $name) { "Visible" } else { "Collapsed" } }
   Entree (E $name) 0 24
 }
 
@@ -439,6 +483,12 @@ $travail = {
       $sync.Detail = "Copie de vos données ($($avecDonnees.Name))…"
       Copy-Item -Path (Join-Path $avecDonnees.FullName "donnees\*") -Destination $donnees -Recurse -Force
       Journal "Données copiées depuis $($avecDonnees.Name) (l'original est conservé)"
+    }
+    if ($sync.Profil) {
+      # Coordonnées du commissaire enquêteur saisies dans l'installateur (prioritaires sur celles d'une version précédente).
+      New-Item -ItemType Directory -Force -Path $donnees | Out-Null
+      [IO.File]::WriteAllText((Join-Path $donnees "profil-ce.json"), $sync.Profil, (New-Object Text.UTF8Encoding($false)))
+      Journal "Coordonnées du commissaire enquêteur enregistrées (donnees\profil-ce.json)"
     }
     $sync.Sub = 0.6
     $besoin = [long]0
@@ -631,7 +681,36 @@ function Demarrer {
   [void]$script:ps.BeginInvoke(); $timer.Start()
 }
 
-(E "BtnInstall").Add_Click({ Demarrer })
+# Coordonnées : pré-remplies avec celles d'une installation précédente
+function Profil-Precedent {
+  foreach ($d in @(Get-ChildItem -LiteralPath $Racine -Directory -Filter "kit-campus-iales-v*" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)) {
+    $f = Join-Path $d.FullName "donnees\profil-ce.json"
+    if (Test-Path -LiteralPath $f) { try { return (Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { } }
+  }
+  return $null
+}
+(E "BtnInstall").Add_Click({
+  $p = Profil-Precedent
+  if ($p) {
+    (E "PNom").Text = [string]$p.commissaire; (E "PQualite").Text = [string]$p.qualite; (E "PAdresse").Text = [string]$p.adresse
+    (E "PTelephone").Text = [string]$p.telephone; (E "PCourriel").Text = [string]$p.courriel
+    (E "PCouverture").IsChecked = [bool]$p.coordonneesCouverture
+    foreach ($it in (E "PCivilite").Items) { if ($it.Content -eq [string]$p.civilite) { (E "PCivilite").SelectedItem = $it } }
+  }
+  $etat.Phase = "profil"; Montrer "Profil"; (E "PNom").Focus() | Out-Null
+})
+(E "BtnRetour").Add_Click({ $etat.Phase = "welcome"; Montrer "Welcome" })
+(E "BtnLancer").Add_Click({
+  $nom = (E "PNom").Text.Trim()
+  if (-not $nom) { [Windows.MessageBox]::Show($win, "Indiquez votre prénom et votre nom : ils figurent sur la page de garde et en pied de page des procès-verbaux.", "Kit Campus IAlès", "OK", "Information") | Out-Null; (E "PNom").Focus() | Out-Null; return }
+  $civ = if ((E "PCivilite").SelectedItem) { [string](E "PCivilite").SelectedItem.Content } else { "" }
+  $sync.Profil = ConvertTo-Json -Compress -InputObject ([ordered]@{
+    civilite = $civ; commissaire = $nom; qualite = (E "PQualite").Text.Trim(); adresse = (E "PAdresse").Text.Trim()
+    telephone = (E "PTelephone").Text.Trim(); courriel = (E "PCourriel").Text.Trim(); coordonneesCouverture = [bool](E "PCouverture").IsChecked
+    saisiLe = (Get-Date -Format "yyyy-MM-dd")
+  })
+  Demarrer
+})
 (E "BtnCancel").Add_Click({
   if ([Windows.MessageBox]::Show($win, "Annuler l'installation du kit ?", "Kit Campus IAlès", "YesNo", "Question") -eq "Yes") {
     $un = Join-Path $Racine "unins000.exe"; if (-not $Apercu -and (Test-Path $un)) { Start-Process $un -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" }
@@ -639,7 +718,7 @@ function Demarrer {
   } })
 (E "BtnClose").Add_Click({
   if ($etat.Phase -eq "run") { if ([Windows.MessageBox]::Show($win, "L'installation est en cours. La fermer quand même ? Relancez ensuite l'installateur : il reprendra où il s'est arrêté.", "Kit Campus IAlès", "YesNo", "Warning") -ne "Yes") { return } }
-  elseif ($etat.Phase -eq "welcome") { (E "BtnCancel").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))); return }
+  elseif ($etat.Phase -eq "welcome" -or $etat.Phase -eq "profil") { (E "BtnCancel").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))); return }
   $win.Close() })
 (E "BtnFinish").Add_Click({ $win.Close() })
 (E "BtnLog").Add_Click({ if (Test-Path $log) { Start-Process notepad.exe $log } })
@@ -663,9 +742,10 @@ $win.Add_ContentRendered({
     $script:ct.Add_Tick({
       $script:cap++
       switch ($script:cap) {
-        1 { Capture "1-accueil"; Demarrer }
-        3 { Capture "2-progression" }
-        { $_ -gt 3 -and $etat.Phase -eq "done" } { $script:ct.Stop(); $script:t2 = New-Object Windows.Threading.DispatcherTimer; $script:t2.Interval = [TimeSpan]::FromMilliseconds(1800); $script:t2.Add_Tick({ $script:t2.Stop(); Capture "3-termine"; $win.Close() }); $script:t2.Start() }
+        1 { Capture "1-accueil"; (E "BtnInstall").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))); (E "PNom").Text = "Jean Exemple"; (E "PQualite").Text = "Ingénieur honoraire"; (E "PCourriel").Text = "ce@exemple.fr" }
+        2 { Capture "1b-coordonnees"; (E "BtnLancer").RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent))) }
+        4 { Capture "2-progression" }
+        { $_ -gt 4 -and $etat.Phase -eq "done" } { $script:ct.Stop(); $script:t2 = New-Object Windows.Threading.DispatcherTimer; $script:t2.Interval = [TimeSpan]::FromMilliseconds(1800); $script:t2.Add_Tick({ $script:t2.Stop(); Capture "3-termine"; $win.Close() }); $script:t2.Start() }
       }
     }); $script:ct.Start()
   }

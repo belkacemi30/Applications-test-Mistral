@@ -2206,6 +2206,51 @@
     }
   }
 
+  /* Profil du commissaire enquêteur (donnees/profil-ce.json) : saisi à l'installation ou dans la fiche,
+     il pré-remplit le groupe « Commissaire enquêteur » de chaque enquête (page de garde, pied de page). */
+  const CHAMPS_PROFIL = ["civilite", "commissaire", "qualite", "adresse", "telephone", "courriel", "coordonneesCouverture"];
+  let minuterieProfil = null;
+  function enregistrerProfilCE() {
+    if (!kit.actif) return;
+    clearTimeout(minuterieProfil);
+    minuterieProfil = setTimeout(() => {
+      const p = { saisiLe: new Date().toISOString().slice(0, 10) };
+      for (const k of CHAMPS_PROFIL) p[k] = infosRapport[k] == null ? (k === "coordonneesCouverture" ? false : "") : infosRapport[k];
+      Stockage.ecrire("profil-ce.json", p).catch(() => {});
+    }, 800);
+  }
+  async function appliquerProfilCE() {
+    if (!kit.actif) return;
+    let p = null;
+    try {
+      p = await Stockage.lire("profil-ce.json");
+    } catch (e) {
+      return;
+    }
+    if (!p || typeof p !== "object") {
+      // Pas encore de profil : celui de la fiche (s'il est rempli) devient le profil.
+      if (infosRapport.commissaire) enregistrerProfilCE();
+      return;
+    }
+    let change = false;
+    for (const k of CHAMPS_PROFIL) {
+      const vide = k === "coordonneesCouverture" ? infosRapport[k] == null : !String(infosRapport[k] || "").trim();
+      if (vide && p[k] != null && p[k] !== "") {
+        infosRapport[k] = p[k];
+        change = true;
+        const champ = $("rf-" + k);
+        if (champ) {
+          if (k === "coordonneesCouverture") champ.checked = Boolean(p[k]);
+          else champ.value = p[k];
+        }
+      }
+    }
+    if (change) {
+      enregistrerInfosRapport();
+      majControleRapport();
+    }
+  }
+
   /** Formulaire construit à partir de la définition unique des champs (js/rapport.js). */
   (function construireFicheEnquete() {
     const zone = $("rapport-champs");
@@ -2233,6 +2278,7 @@
       const maj = () => {
         infosRapport[c.cle] = c.type === "case" ? champ.checked : champ.value.trim();
         enregistrerInfosRapport();
+        if (CHAMPS_PROFIL.includes(c.cle)) enregistrerProfilCE();
         majControleRapport();
       };
       champ.addEventListener(c.type === "case" || c.type === "choix" || c.type === "date" ? "change" : "input", maj);
@@ -2848,6 +2894,7 @@
 
   (async () => {
     await detecterKit();
+    appliquerProfilCE();
     $("bandeau-vitrine").hidden = kit.actif;
     if (kit.actif && kit.info && kit.info.dossier_synchronise) {
       const s = kit.info.dossier_synchronise;

@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.19.0 — 2026-12-17
+
+- **Vos coordonnées de commissaire enquêteur, saisies une fois** : l’installateur demande civilité, prénom et nom (obligatoire), qualité, adresse, téléphone et courriel, et si les coordonnées doivent figurer sur la page de garde. Elles sont enregistrées sur le poste (donnees/profil-ce.json) et pré-remplissent la fiche de chaque enquête : nom et coordonnées sur la page de garde, nom en pied de page des procès-verbaux. Toute modification dans la fiche (groupe « Commissaire enquêteur ») met le profil à jour.
+- **Word** : les coordonnées s’affichent ligne par ligne sous « Établi par » sur la page de garde, comme dans le PDF.
+
 ## 3.18.1 — 2026-12-17
 
 - **Icône du Bureau toujours présente** : si l’icône « Analyse des observations — IAlès » a disparu du Bureau, le kit la recrée à son lancement suivant (auparavant, une icône effacée n’était plus jamais recréée automatiquement).
