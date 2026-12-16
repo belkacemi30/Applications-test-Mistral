@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "fef95399072225b095e13b17e6d3a5434fdd3f372fb8b93e18e95e323726a1bf",
-   "taille": 38734
+   "sha256": "b5fa3bdc55b08906c6a98619e7ab321ca82cd26e4ffbcd24d723a12f416dd2d4",
+   "taille": 39394
   },
   {
    "source": "VERSION",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "fef95399072225b095e13b17e6d3a5434fdd3f372fb8b93e18e95e323726a1bf",
-   "taille": 38734
+   "sha256": "b5fa3bdc55b08906c6a98619e7ab321ca82cd26e4ffbcd24d723a12f416dd2d4",
+   "taille": 39394
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -128,8 +128,8 @@
   {
    "source": "js/docx.js",
    "cible": "application/js/docx.js",
-   "sha256": "bc3a3a08ab6f1385e7058edbe85c0e6f4d3660fc6b9f08708fd50b7119205565",
-   "taille": 43579
+   "sha256": "9276082c717106c82c801683ab8c30b542a5fd07eb37845d3331dd13dde8920f",
+   "taille": 44214
   },
   {
    "source": "js/formats.js",
@@ -164,8 +164,8 @@
   {
    "source": "js/rapport.js",
    "cible": "application/js/rapport.js",
-   "sha256": "33faba45e557e7d5f9a000a0aa92fa1c13d8f06362dd7b1b663a055b93d74ffe",
-   "taille": 85614
+   "sha256": "cd103ef08ae1781b29ea4e377f830b3fcf103c19c7a2c3d6d734386bf4568270",
+   "taille": 100213
   },
   {
    "source": "js/reunions.js",
