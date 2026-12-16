@@ -1,8 +1,8 @@
 {
  "application": "Kit « Analyse des observations » — Campus IAlès",
- "version": "3.17.0",
+ "version": "3.17.1",
  "date": "2026-12-16",
- "nouveautes": "- **« Procès-verbal de synthèse »** remplace « rapport de synthèse » partout où il désignait le document remis au maître d’ouvrage (onglet Rapport, document, guide). Le document précise la consigne de réponse (15 jours, réponse datée et signée en PDF et en Word, question par question ou par thème), ne garde qu’une colonne « Réponse du maître d’ouvrage » à compléter et porte une double signature (remise et réception).\n- **Nouveau : procès-verbal de synthèse finalisé.** Après le mémoire en réponse, le commissaire enquêteur importe le Word complété par le maître d’ouvrage (ou colle ses réponses), ajoute son appréciation, coche chaque question « Examinée », puis valide. Le PV finalisé (PDF, Word, HTML) reprend chaque question avec la réponse et l’appréciation ; il est prêt à être joint au rapport d’enquête. Sans validation, il porte la mention « Projet — en attente de validation ».\n- **Présentation haut de gamme des procès-verbaux.** Nouvelle page de garde (bandeau bleu nuit « Enquête publique » avec les dates, référence du tribunal administratif en cartouche, titre en grand, chiffres clés), et nouvelle page **« Tableau de bord de l’enquête »** à la manière d’un tableau Power BI : six indicateurs (contributions, durée, permanences, avis défavorables, thèmes, questions) et six visuels (positions, thèmes, chronologie, canaux, questions par thème ou taux de réponse du maître d’ouvrage, carte thèmes × positions). Titres de chapitres soulignés d’un filet or. Le tableau de bord figure aussi dans le Word.",
+ "nouveautes": "- **Correctif : les onglets Installation, Réunions publiques, Questions juridiques, Territoire, Guide d’usage et Mise à jour s’affichaient vides en 3.17.0.** Une balise de la carte « Procès-verbal de synthèse » n’était pas refermée : ces onglets se retrouvaient à l’intérieur de l’onglet Rapport. Un test automatique vérifie désormais que chaque onglet est bien indépendant.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "b5fa3bdc55b08906c6a98619e7ab321ca82cd26e4ffbcd24d723a12f416dd2d4",
-   "taille": 39394
+   "sha256": "1dd8af1d43c5fe0fbe2d0c5ca5408d9f2668a19d15c7b676e84c26e9f1238ee3",
+   "taille": 39819
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "94d83ccbb569a55bb3ab8e477730032f40e26cf9ff5697ab432dde12c1e7157f",
+   "sha256": "bc8310a43c820f9b0e7068103ee5452f698e1ccce8aaa1ac37c529fc9f40a02f",
    "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "69997af5c580772e60259df8af28e6b54a9080274852d388003338303f5d8233",
-   "taille": 84278
+   "sha256": "385022f92cf0630837634730a1787f96c28a2544bd7e2a185b24605f7b242527",
+   "taille": 84296
   },
   {
    "source": "styles.css",
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "94d83ccbb569a55bb3ab8e477730032f40e26cf9ff5697ab432dde12c1e7157f",
+   "sha256": "bc8310a43c820f9b0e7068103ee5452f698e1ccce8aaa1ac37c529fc9f40a02f",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "b5fa3bdc55b08906c6a98619e7ab321ca82cd26e4ffbcd24d723a12f416dd2d4",
-   "taille": 39394
+   "sha256": "1dd8af1d43c5fe0fbe2d0c5ca5408d9f2668a19d15c7b676e84c26e9f1238ee3",
+   "taille": 39819
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -188,7 +188,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "87433203031679c1f6e66465e12408e4cbb5d2c69c6ee1a58d5eb11221ea5f02",
+   "sha256": "872473285d083ddac62c5090c5abeb169ddbf45c4f59766e876412233856f639",
    "taille": 272
   },
   {
@@ -332,7 +332,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "c0c01e5dd3102ed4105679a6cd0c4dbc5a5cac912ce9bb2dccae144cd9c1afa8",
+   "sha256": "5b3b20cff1dbd884f6c98168b49e66885400bc30aebae5854960530fb0698e4f",
    "taille": 488736
   },
   {
@@ -344,7 +344,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "23b8f2cd60c70ed5f801f0de9ed4ddf4a8c702ce8108bc0d80257b013e77ee82",
+   "sha256": "078861057362a74af253a24717af5551388653746798efb4c7787eb9234596d4",
    "taille": 519865
   },
   {
@@ -356,13 +356,13 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "ddf6cfcf918e31262c53a2d87cca9e89b21ab9692d91aee90926f4c3fe9a3b0d",
+   "sha256": "25e04c6cce03069c12f00cf63325d6ddcbd3215e235654721f8560f1573f1331",
    "taille": 545233
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "53eb29745542be91c5656f9aee8411af4e57a3fb4172c0ef6fbd0ea90fa5a1d2",
+   "sha256": "f0933fc03e8f410e286950532ea4ebbc5d1e08b967df3414a82fe80bc295f813",
    "taille": 40465
   },
   {
@@ -416,7 +416,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "3061d31b6e734d0c039ee86a74847dd1bb1502b80d3e460a93b8629e153c95b2",
+   "sha256": "61f4491fea8e9e122a44787876511f7c805e170fb3bd222d490353892048d2da",
    "taille": 490920
   },
   {

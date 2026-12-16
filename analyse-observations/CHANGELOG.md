@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.17.1 — 2026-12-16
+
+- **Correctif : les onglets Installation, Réunions publiques, Questions juridiques, Territoire, Guide d’usage et Mise à jour s’affichaient vides en 3.17.0.** Une balise de la carte « Procès-verbal de synthèse » n’était pas refermée : ces onglets se retrouvaient à l’intérieur de l’onglet Rapport. Un test automatique vérifie désormais que chaque onglet est bien indépendant.
+
 ## 3.17.0 — 2026-12-16
 
 - **« Procès-verbal de synthèse »** remplace « rapport de synthèse » partout où il désignait le document remis au maître d’ouvrage (onglet Rapport, document, guide). Le document précise la consigne de réponse (15 jours, réponse datée et signée en PDF et en Word, question par question ou par thème), ne garde qu’une colonne « Réponse du maître d’ouvrage » à compléter et porte une double signature (remise et réception).

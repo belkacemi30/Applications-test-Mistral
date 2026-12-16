@@ -434,3 +434,23 @@ test("Registre de démonstration : 204 entrées, aucun courriel ni téléphone e
   assert.strictEqual((tout.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).length, 0);
   assert.strictEqual(A.detecterParRegles(tout).filter((e) => e.type === "TELEPHONE" || e.type === "COURRIEL").length, 0);
 });
+
+test("index.html : chaque onglet (panneau-…) est au premier niveau de <main>, balises équilibrées", () => {
+  const html = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+  const corps = html.slice(html.indexOf('<main id="contenu"'), html.indexOf("</main>"));
+  const pile = [];
+  const panneaux = [];
+  for (const m of corps.matchAll(/<(\/?)(section|div|details)\b([^>]*)>/g)) {
+    if (m[1]) {
+      const haut = pile.pop();
+      assert.ok(haut && haut.tag === m[2], `balise </${m[2]}> sans ouverture correspondante (dans ${haut && (haut.id || haut.tag)})`);
+    } else {
+      const id = (/\bid="([^"]+)"/.exec(m[3]) || [])[1] || "";
+      if (/^panneau-/.test(id)) panneaux.push({ id, profondeur: pile.length });
+      pile.push({ tag: m[2], id });
+    }
+  }
+  assert.equal(pile.length, 0, "balises non fermées : " + pile.map((p) => p.id || p.tag).join(", "));
+  assert.ok(panneaux.length >= 10, "onglets trouvés : " + panneaux.length);
+  for (const p of panneaux) assert.equal(p.profondeur, 0, `${p.id} est imbriqué dans un autre onglet`);
+});
