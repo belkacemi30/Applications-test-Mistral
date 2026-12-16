@@ -294,6 +294,8 @@
         }
         case "h3":
           return [paragraphe({ style: "Titre2" }, runs(n.enfants, {}))];
+        case "h4":
+          return [paragraphe({ style: "Titre3" }, runs(n.enfants, {}))];
         case "summary":
           return [paragraphe(p({ keepNext: true, jc: "left", avant: 80, apres: 40 }), runs(n.enfants, f({ gras: true })))];
         case "figcaption":
@@ -398,11 +400,28 @@
       if (c.includes("cadre-signature")) return [paragraphe({ jc: "center", gauche: 5200, avant: 120 }, run("Signature", { couleur: "A0AEC0", taille: 8 })), paragraphe({}, ""), paragraphe({}, ""), paragraphe({}, "")];
       if (c.includes("theme")) avant = [paragraphe({ apres: 0, bordures: bordure("top", "E2E8F0", 4, 1) }, "")];
       if (n.tag === "nav") {
-        // Sommaire : titres, puis liste des chapitres.
+        // Sommaire : titre (hors table des matières), puis champ TOC de Word sur 3 niveaux, avec les entrées
+        // déjà écrites (Word recalcule les numéros de page à l'ouverture : « Mettre à jour les champs »).
         const res = [];
+        const texteDe = (e) => (!e.tag ? e.texte || "" : (e.enfants || []).map(texteDe).join(""));
         for (const e of n.enfants) {
-          if (e.tag === "h2") res.push(paragraphe({ style: "Titre1", saut: true }, runs(e.enfants, {})));
-          else if (e.tag === "ul")
+          if (e.tag === "h2") res.push(paragraphe({ saut: true, keepNext: true, avant: 0, apres: 240, bordures: bordure("bottom", BLEU, 12, 4) }, runs(e.enfants, { gras: true, couleur: BLEU, taille: 15 })));
+          else if (e.tag === "ol" && a(e, "toc")) {
+            const lis = e.enfants.filter((y) => y.tag === "li");
+            lis.forEach((li, i) => {
+              const niv = a(li, "toc-n3") ? 3 : a(li, "toc-n2") ? 2 : 1;
+              const lienA = li.enfants.find((y) => y.tag === "a") || li;
+              const spans = (lienA.enfants || []).filter((y) => y.tag === "span");
+              const titreT = spans.find((y) => a(y, "toc-titre"));
+              const pageT = spans.find((y) => a(y, "toc-pg"));
+              let contenu = (i === 0 ? '<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' : "") +
+                run(titreT ? texteDe(titreT).trim() : texteDe(li).trim(), niv === 1 ? { gras: true } : {}) +
+                "<w:r><w:tab/></w:r>" +
+                run(pageT ? texteDe(pageT).trim() : "", niv === 1 ? { gras: true } : {});
+              if (i === lis.length - 1) contenu += '<w:r><w:fldChar w:fldCharType="end"/></w:r>';
+              res.push(paragraphe({ style: niv === 1 ? "Sommaire" : "Sommaire" + niv }, contenu));
+            });
+          } else if (e.tag === "ul")
             for (const li of e.enfants.filter((y) => y.tag === "li"))
               res.push(paragraphe({ style: "Sommaire", gauche: a(li, "annexe") ? 284 : 0 }, runs(li.enfants, a(li, "annexe") ? { couleur: "374151", taille: 10 } : {})));
           else if (e.tag) res.push(...bloc(e, sous));
@@ -582,12 +601,15 @@
       `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nom}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/>${extra || ""}${niveau != null ? `<w:outlineLvl w:val="${niveau}"/>` : ""}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${BLEU}"/><w:sz w:val="${taille * 2}"/><w:szCs w:val="${taille * 2}"/></w:rPr></w:style>`;
     return `${ENTETE_XML}<w:styles ${NS}>
 <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:color w:val="1F2937"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="fr-FR" w:eastAsia="fr-FR" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
-<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl/></w:pPr></w:style>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:keepLines/><w:widowControl/></w:pPr></w:style>
 ${titre("Titre", "Title", 28, '<w:spacing w:before="120" w:after="240"/>')}
 ${titre("Titre1", "heading 1", 15, `<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${BLEU}"/></w:pBdr><w:spacing w:before="360" w:after="200"/>`, 0)}
 ${titre("Titre2", "heading 2", 12, '<w:spacing w:before="280" w:after="100"/>', 1)}
+${titre("Titre3", "heading 3", 10.5, '<w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="C58A1C"/></w:pBdr><w:spacing w:before="220" w:after="80"/><w:ind w:left="120"/>', 2)}
 <w:style w:type="paragraph" w:styleId="Legende"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="60" w:after="160"/></w:pPr><w:rPr><w:color w:val="374151"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
-<w:style w:type="paragraph" w:styleId="Sommaire"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:pPr><w:pBdr><w:bottom w:val="dotted" w:sz="4" w:space="2" w:color="CBD5E1"/></w:pBdr><w:spacing w:after="80"/></w:pPr><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${LARGEUR}"/></w:tabs><w:spacing w:before="140" w:after="40"/></w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${BLEU}"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire2"><w:name w:val="toc 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${LARGEUR}"/></w:tabs><w:spacing w:after="30"/><w:ind w:left="400"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire3"><w:name w:val="toc 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${LARGEUR}"/></w:tabs><w:spacing w:after="20"/><w:ind w:left="800"/></w:pPr><w:rPr><w:color w:val="4B5563"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="EnTete"><w:name w:val="header"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:color w:val="6B7280"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="PiedDePage"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:color w:val="6B7280"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>
 <w:style w:type="table" w:default="1" w:styleId="TableauNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
@@ -672,7 +694,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       { nom: "word/numbering.xml", contenu: numerotation(conv.instancesNum()) },
       {
         nom: "word/settings.xml",
-        contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
+        contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:updateFields w:val="true"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
       },
       { nom: "word/header1.xml", contenu: entete(titreDoc.split(" — ")[0] || "Procès-verbal de synthèse") },
       { nom: "word/footer1.xml", contenu: pied(piedTexte) }

@@ -126,7 +126,7 @@ function Produire-Pdf([byte[]]$html) {
     [IO.File]::WriteAllBytes($source, $html)
     $url = ([Uri]$source).AbsoluteUri
     $arguments = @("--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync",
-      "`"--user-data-dir=$(Join-Path $dossier 'profil')`"", "--no-pdf-header-footer", "`"--print-to-pdf=$sortie`"", $url)
+      "`"--user-data-dir=$(Join-Path $dossier 'profil')`"", "--no-pdf-header-footer", "--generate-pdf-document-outline", "`"--print-to-pdf=$sortie`"", $url)
     $p = Start-Process -FilePath $nav -ArgumentList $arguments -WindowStyle Hidden -PassThru
     if (-not $p.WaitForExit(180000)) { try { $p.Kill() } catch {} }
     Start-Sleep -Milliseconds 200

@@ -192,7 +192,7 @@ function produirePDF(html) {
     const sortie = path.join(dossier, "rapport.pdf");
     fs.writeFileSync(source, html);
     const args = ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync",
-      "--user-data-dir=" + path.join(dossier, "profil"), "--no-pdf-header-footer", "--print-to-pdf=" + sortie, require("url").pathToFileURL(source).href];
+      "--user-data-dir=" + path.join(dossier, "profil"), "--no-pdf-header-footer", "--generate-pdf-document-outline", "--print-to-pdf=" + sortie, require("url").pathToFileURL(source).href];
     execFile(nav, args, { timeout: 180000, windowsHide: true }, () => {
       let pdf = null;
       try {

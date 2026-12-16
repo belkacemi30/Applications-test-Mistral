@@ -301,3 +301,45 @@ test("procès-verbal de synthèse : remis au maître d’ouvrage, puis finalisé
   assert.ok(valide.includes("validé par la commissaire enquêteur le 8 janvier 2025"));
   assert.ok(!valide.includes("Document provisoire"));
 });
+
+test("sommaire à 3 niveaux, numéros de page lus dans les signets du PDF (3.18.0)", () => {
+  const { html, entrees } = R.titresNumerotes('<h2>1. Cadre</h2><h3>1.1 Objet</h3><h3>Sans numéro</h3><h4>1.1.1 Détail</h4><h2>2. Suite &amp; fin</h2>');
+  assert.deepStrictEqual(entrees.map((e) => [e.niveau, e.texte]), [[1, "1. Cadre"], [2, "1.1 Objet"], [3, "1.1.1 Détail"], [1, "2. Suite & fin"]]);
+  assert.ok(/<h4 id="t\d+">1\.1\.1 Détail<\/h4>/.test(html));
+  // Mini-PDF : arbre de pages imbriqué, signets en chaîne littérale, hexadécimale UTF-16 et PDFDocEncoding.
+  const pdf = [
+    "1 0 obj\n<</Type /Catalog /Pages 2 0 R /Outlines 20 0 R>>\nendobj",
+    "2 0 obj\n<</Type /Pages /Count 3 /Kids [3 0 R 5 0 R]>>\nendobj",
+    "3 0 obj\n<</Type /Pages /Count 2 /Kids [10 0 R 11 0 R] /Parent 2 0 R>>\nendobj",
+    "5 0 obj\n<</Type /Pages /Count 1 /Kids [12 0 R] /Parent 3 0 R>>\nendobj",
+    "10 0 obj\n<</Type /Page /Parent 3 0 R>>\nendobj",
+    "11 0 obj\n<</Type /Page /Parent 3 0 R>>\nendobj",
+    "12 0 obj\n<</Type /Page /Parent 5 0 R>>\nendobj",
+    "20 0 obj\n<</Type /Outlines /First 21 0 R>>\nendobj",
+    "21 0 obj\n<</Title (1. Cadre)\n/Dest [11 0 R /XYZ 45 700 0] /First 22 0 R /Next 24 0 R>>\nendobj",
+    "22 0 obj\n<</Title <FEFF0031002E00310020004F0062006A00650074>\n/Dest [11 0 R /XYZ 45 500 0] /Next 23 0 R>>\nendobj",
+    "23 0 obj\n<</Title (1.1.1 D\\351tail)\n/Dest [12 0 R /XYZ 45 700 0]>>\nendobj",
+    "24 0 obj\n<</Title (2. Suite & fin)\n/Dest [12 0 R /XYZ 45 300 0]>>\nendobj"
+  ].join("\n");
+  const signets = R.pagesDepuisPDF(new Uint8Array(Buffer.from(pdf, "latin1")));
+  assert.deepStrictEqual(signets, [{ titre: "1. Cadre", page: 2 }, { titre: "1.1 Objet", page: 2 }, { titre: "1.1.1 Détail", page: 3 }, { titre: "2. Suite & fin", page: 3 }]);
+  const toc = entrees.map((e) => `<span class="toc-pg" data-page-de="${e.id}"></span>`).join("");
+  const r = R.insererPages(toc + html, signets);
+  assert.strictEqual(r.trouves, 4);
+  assert.deepStrictEqual([...r.html.matchAll(/data-page-de="[^"]+">(\d+)</g)].map((m) => +m[1]), [2, 2, 3, 3]);
+});
+
+test("PV de fin d’enquête (modèle de la compagnie) : chapitres, questions par thème, CE1, sommaire (3.18.0)", () => {
+  const analyses = {};
+  entrees.slice(0, 8).forEach((e, i) => (analyses[e.id] = exemple(e.id, i % 2 ? "défavorable" : "favorable", { questions: ["Question " + i + " ?"] })));
+  const html = rapport({ analyses, etape: "fin", selectionQuestions: { exclues: [], ajoutees: [{ texte: "Pourquoi le site n’a-t-il pas été balisé ?" }] } });
+  for (const t of ["Procès-verbal de fin d’enquête publique", "1. Statistiques de l’enquête publique", "2. Analyse des observations du public", "3. Observations du public par thème", "4. Thèmes par contribution", "5. Synthèse des observations du public", "6. Questions au maître d’ouvrage", "7. Observations du commissaire enquêteur"])
+    assert.ok(html.includes(t), t);
+  assert.ok(/<h4 id="[^"]+">6\.1\.1 /.test(html), "questions par thème au 3e niveau");
+  assert.ok(html.includes('<td class="num">CE1</td>'), "question du commissaire enquêteur CE1");
+  assert.ok(html.includes('class="toc-n3"') && html.includes('data-page-de="'), "sommaire à 3 niveaux");
+  assert.ok(!html.includes("Tableau de bord de l’enquête"), "pas de chapitres du PV standard");
+  assert.ok(html.includes("Procès-verbal reçu le"), "double signature");
+  // Les questions du public restent lisibles par l'import du Word du maître d'ouvrage.
+  assert.ok(html.includes("<th>Réponse du maître d’ouvrage</th>"));
+});

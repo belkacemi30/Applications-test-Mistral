@@ -1,18 +1,18 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.17.1 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.18.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
 
-Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, suit l’ordre du travail : **1 Anonymiser, 2 Dépouiller, 3 Rapport et exports** ; une étape terminée est cochée en vert. En bas de la barre : l’aide (guide, installation, mise à jour). Sur une tablette ou une petite fenêtre, la barre passe en haut de la page. Tout se passe sur votre ordinateur.
+Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, suit l’ordre du travail : **1 Anonymiser, 2 Dépouiller, 3 Procès-verbal de synthèse** ; une étape terminée est cochée en vert. En bas de la barre : l’aide (guide, installation, mise à jour). Sur une tablette ou une petite fenêtre, la barre passe en haut de la page. Tout se passe sur votre ordinateur.
 
 | Onglet | À quoi il sert | Quand l’utiliser |
 |---|---|---|
 | **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), **prochaines échéances** (procès-verbal de synthèse, mémoire en réponse, remise du rapport, calculées d’après la fiche de l’enquête), accès rapides, conseil du jour, nouveautés, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
 | **1 Anonymiser** (ou pseudonymiser) | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
 | **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
-| **3 Rapport et exports** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **procès-verbal de synthèse** (PDF, Word, HTML) avec ses annexes, puis **PV finalisé** après le mémoire en réponse. | À la fin, ou à tout moment pour un état d’avancement. |
+| **3 Procès-verbal de synthèse** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **procès-verbal de synthèse** (PDF, Word, HTML) avec ses annexes, puis **PV finalisé** après le mémoire en réponse. | À la fin, ou à tout moment pour un état d’avancement. |
 | **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
 | **Réunions publiques** (outils du commissaire) | Enregistrer une réunion publique **sur ce poste**, la **transcrire sur ce poste**, découper la transcription en interventions et **verser** celles du public au dossier, pour qu’elles soient anonymisées et dépouillées comme les observations écrites. Voir § 11. | Avant, pendant et après chaque réunion publique. |
 | **Questions juridiques** (outils du commissaire) | Poser une question de procédure : première analyse par l’IA **locale**, recherches préparées sur Légifrance et dans la jurisprudence administrative, textes de référence, **cas vécus** de la compagnie. Voir § 12. | Quand un point de droit se pose pendant l’enquête. |
@@ -25,8 +25,8 @@ Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, s
 1. **Accueil** : vérifiez que « Votre IA locale » est prête ; ensuite, « Reprendre » vous guide d’étape en étape.
 2. **1 Anonymiser** : choisissez le traitement (1), importez le fichier (2), lancez le traitement par lots (3), relisez les observations « À vérifier » et validez (4), regroupez les contributions d’une même personne (5).
 3. **2 Dépouiller** : choisissez « Mon dossier », cliquez « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale**.
-4. **3 Rapport et exports › Procès-verbal de synthèse** : remplissez la fiche de l’enquête, choisissez les **questions à retenir** pour le maître d’ouvrage, puis téléchargez le **rapport** et son **document annexe**.
-5. **3 Rapport et exports** : téléchargez le **classeur Excel d’analyse** pour votre travail personnel et le **CSV** pour l’archivage.
+4. **3 Procès-verbal de synthèse › Procès-verbal de synthèse** : remplissez la fiche de l’enquête, choisissez les **questions à retenir** pour le maître d’ouvrage, puis téléchargez le **rapport** et son **document annexe**.
+5. **3 Procès-verbal de synthèse** : téléchargez le **classeur Excel d’analyse** pour votre travail personnel et le **CSV** pour l’archivage.
 
 > Le bouton **⚙ Paramètres IA** (en haut de la page) ouvre les **paramètres de l’IA** : moteur local utilisé et, seulement pour des contributions déjà anonymisées et validées, une IA externe.
 > Vos travaux sont enregistrés au fur et à mesure : vous pouvez fermer le kit et reprendre plus tard là où vous en étiez.
@@ -182,6 +182,19 @@ Contenu du procès-verbal : page de garde et sommaire ; avertissement et note m�
 
 Seule la version **traitée** des contributions est utilisée : aucune donnée nominative n’apparaît dans le procès-verbal. Relisez les fiches d’analyse avant toute diffusion : elles sont produites par l’IA et restent sous votre responsabilité.
 
+## 9 ter. Procès-verbal de fin d’enquête (modèle de la compagnie)
+
+Une autre présentation du procès-verbal, construite sur le modèle des PV de fin d’enquête de la compagnie. Carte « Procès-verbal de fin d’enquête » de l’onglet **3 Procès-verbal de synthèse** :
+
+1. **Préambule** : rappel de l’article R.123-18, réponse attendue sous 15 jours (PDF signé et Word), analyse rapide ;
+2. **1. Statistiques** (chiffres clés par canal, permanences, dépositions journalières), **2. Analyse des observations** (thèmes évoqués, propositions du public, orientation des avis) ;
+3. **3. Observations par thème**, **4. Thèmes par contribution**, **5. Synthèse par thème** (demandes, points à vérifier) et synthèse générale ;
+4. **6. Questions au maître d’ouvrage**, regroupées par thème (6.1.1, 6.1.2…), avec une colonne « Réponse » à compléter ; **7. Observations du commissaire enquêteur** (CE1, CE2…) et double signature.
+
+Téléchargez-le de préférence en **Word** : complétez l’analyse rapide et la synthèse générale, puis transmettez-le au maître d’ouvrage (ou à toute autre personne) pour réponse. Le Word renvoyé s’importe ensuite dans le PV finalisé (§ 9 bis).
+
+**Sommaire et mise en page (tous les procès-verbaux).** Le sommaire comporte **trois niveaux** (chapitres, sous-parties, rubriques) avec les **numéros de page** : dans le PDF, ils sont calculés automatiquement ; dans le Word, acceptez « Mettre à jour les champs » à l’ouverture (ou clic droit sur le sommaire › Mettre à jour les champs). Les paragraphes, lignes de tableau, figures et encadrés ne sont jamais coupés entre deux pages ; un titre n’est jamais laissé seul en bas de page.
+
 ## 9 bis. Établir le procès-verbal de synthèse finalisé
 
 Onglet **Export des contributions** › carte **Procès-verbal de synthèse finalisé**, une fois le **mémoire en réponse** du responsable du projet reçu.
@@ -208,7 +221,7 @@ Onglet **Export des contributions** › carte **Classeur Excel d’analyse** (ou
 | **Questions MO** | Les questions au maître d’ouvrage, avec la colonne « Retenue » (Oui / Non, reprise de votre choix dans le kit) et des colonnes pour noter la réponse et votre appréciation. |
 | **Méthode** | Source, date, version du kit, empreinte des données, rappel de la protection des données. |
 
-Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donnée nominative ; comme le rapport, il reste un **document de travail** sous la responsabilité du commissaire enquêteur.
+Le classeur s’ouvre avec Excel ou LibreOffice Calc. Il ne contient aucune donnée nominative ; comme le procès-verbal de synthèse, il reste un **document de travail** sous la responsabilité du commissaire enquêteur.
 
 ## 11. Réunions publiques : enregistrer, transcrire, analyser
 

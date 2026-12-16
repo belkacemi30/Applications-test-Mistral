@@ -132,7 +132,7 @@ def produire_pdf(html):
         source.write_bytes(html)
         args = [nav, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
                 "--disable-background-networking", "--disable-component-update", "--disable-sync",
-                "--user-data-dir=" + str(Path(dossier) / "profil"), "--no-pdf-header-footer", "--print-to-pdf=" + str(sortie), source.as_uri()]
+                "--user-data-dir=" + str(Path(dossier) / "profil"), "--no-pdf-header-footer", "--generate-pdf-document-outline", "--print-to-pdf=" + str(sortie), source.as_uri()]
         try:
             subprocess.run(args, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired):

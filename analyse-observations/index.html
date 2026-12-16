@@ -31,8 +31,8 @@
         <p class="intro-k">Kit du commissaire enquêteur · <span id="intro-version"></span></p>
         <h2 class="intro-titre">Analyse des<br>observations</h2>
         <p class="intro-r">Campus IAlès · Université populaire de l’IA</p>
-        <p class="intro-q">Anonymiser les observations du public, les dépouiller avec une IA locale, préparer le procès-verbal de synthèse et le rapport. Tout fonctionne sur votre ordinateur : aucune observation n’est envoyée en ligne.</p>
-        <div class="intro-etiquettes"><span>🛡 Anonymiser</span><span>🧠 Dépouiller</span><span>📄 Rapport</span><span>🎙 Réunions publiques</span><span>⚖ Questions juridiques</span></div>
+        <p class="intro-q">Anonymiser les observations du public, les dépouiller avec une IA locale, préparer le procès-verbal de synthèse et votre rapport d’enquête. Tout fonctionne sur votre ordinateur : aucune observation n’est envoyée en ligne.</p>
+        <div class="intro-etiquettes"><span>🛡 Anonymiser</span><span>🧠 Dépouiller</span><span>📄 Procès-verbal de synthèse</span><span>🎙 Réunions publiques</span><span>⚖ Questions juridiques</span></div>
         <div class="intro-boutons">
           <button type="button" class="intro-entrer" id="intro-entrer">Entrer dans le kit →</button>
           <button type="button" class="intro-secondaire" id="intro-guide">📘 Guide d’usage</button>
@@ -88,7 +88,7 @@
         <span class="groupe-onglets" aria-hidden="true">Parcours de l’enquête</span>
         <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
         <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
-        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
+        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Procès-verbal <small>de synthèse</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
@@ -253,7 +253,7 @@
           <ol class="avancement" id="avancement-enquete">
             <li id="avancement-1"><span class="avancement-tete"><span class="numero-etape">1</span><span class="avancement-nom">Anonymiser</span><span class="avancement-chiffre" id="avancement-1-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-1-jauge"></span></span></li>
             <li id="avancement-2"><span class="avancement-tete"><span class="numero-etape">2</span><span class="avancement-nom">Dépouiller</span><span class="avancement-chiffre" id="avancement-2-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-2-jauge"></span></span></li>
-            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Rapport et exports</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
+            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Procès-verbal de synthèse</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
           </ol>
           <div class="boutons"><button type="button" class="principal" id="btn-reprendre">Commencer : importer les contributions →</button></div>
         </section>
@@ -263,7 +263,7 @@
             <div class="grille-usages">
               <button type="button" class="carte-usage" data-aller="anonymiser"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Importer</strong></button>
               <button type="button" class="carte-usage" data-aller="analyse"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16"/><path d="M7 16V10"/><path d="M12 16V6"/><path d="M17 16v-4"/></svg><strong>Dépouiller</strong></button>
-              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Rapport</strong></button>
+              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Procès-verbal de synthèse</strong></button>
               <button type="button" class="carte-usage" data-aller="guide"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><strong>Se former</strong></button>
             </div>
           </section>
@@ -334,7 +334,7 @@
             <input type="radio" name="mode-traitement" value="pseudonymisation" checked>
             <span>
               <strong>Pseudonymisation</strong> — noms, courriels, téléphones et adresses remplacés par des pseudonymes stables
-              (<code>[PSEUDO-01]</code>…). Pour l’analyse interne et l’aide à la rédaction du rapport.
+              (<code>[PSEUDO-01]</code>…). Pour l’analyse interne et l’aide à la rédaction du rapport d’enquête.
             </span>
           </label>
           <label class="carte-choix">
@@ -534,13 +534,13 @@
           L’IA lit chaque observation (<strong>uniquement la version anonymisée ou pseudonymisée</strong> issue de l’onglet
           « Anonymiser ») et propose une <strong>fiche</strong> : position de l’auteur, thèmes, synthèse neutre, demandes,
           questions à poser au maître d’ouvrage, points à vérifier dans le dossier. Une <strong>synthèse globale</strong>
-          regroupe ensuite toutes les fiches, puis le <strong>rapport</strong> les met en forme.
+          regroupe ensuite toutes les fiches, puis le <strong>procès-verbal de synthèse</strong> les met en forme.
         </p>
         <ol class="etapes-depouillement">
           <li>Choisissez la source : votre dossier importé, ou le registre de démonstration.</li>
           <li>« Analyser les observations restantes » : une fiche par observation (interruption et reprise possibles).</li>
           <li>Relisez les fiches (« Détail ») : ce sont des <strong>propositions à vérifier</strong>, le commissaire enquêteur reste seul responsable.</li>
-          <li>Lancez la synthèse globale, complétez la fiche de l’enquête et exportez le rapport.</li>
+          <li>Lancez la synthèse globale, complétez la fiche de l’enquête et établissez le procès-verbal de synthèse.</li>
         </ol>
       </section>
       <section class="carte" aria-labelledby="titre-saisie">
@@ -767,6 +767,20 @@
           <button type="button" class="doux" id="btn-classeur">Classeur Excel d’analyse (.xlsx)</button>
         </div>
         <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-pv-fin">
+        <div class="carte-entete">
+          <h2 id="titre-pv-fin">Procès-verbal de fin d’enquête (modèle de la compagnie)</h2>
+        </div>
+        <p>Une autre présentation du même procès-verbal, sur le modèle des PV de fin d’enquête de la compagnie : <strong>statistiques de l’enquête</strong>, analyse des observations (thèmes, propositions, orientation des avis), <strong>observations par thème</strong>, thèmes par contribution, <strong>synthèse par thème</strong>, questions au maître d’ouvrage par thème, puis <strong>observations du commissaire enquêteur</strong> (CE1, CE2…) et double signature.</p>
+        <p class="aide">Il reprend la fiche de l’enquête, vos questions et les options ci-dessus. La version <strong>Word</strong> est modifiable : complétez l’analyse rapide et la synthèse générale avant de la transmettre au maître d’ouvrage (ou à toute autre personne) pour réponse. Le maître d’ouvrage répond dans la colonne « Réponse » ; vous pourrez importer ce Word dans le PV finalisé ci-dessous.</p>
+        <div class="boutons export-rapport">
+          <button type="button" id="btn-pvm-pdf">Télécharger en PDF</button>
+          <button type="button" class="doux" id="btn-pvm-word">Télécharger en Word (.docx)</button>
+          <button type="button" class="doux" id="btn-pvm-telecharger">Télécharger en HTML</button>
+          <button type="button" class="doux" id="btn-pvm-ouvrir">Aperçu / impression</button>
+        </div>
       </section>
 
       <section class="carte" aria-labelledby="titre-pv-finalise">

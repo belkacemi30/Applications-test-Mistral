@@ -384,7 +384,7 @@
     "Une IA externe (Mistral…) ne reçoit que des contributions anonymisées de façon irréversible et validées.",
     "Les fiches de l’IA sont des propositions : le commissaire enquêteur reste seul responsable de son rapport.",
     "Toutes les questions relevées par l’IA ne sont pas à poser : choisissez celles du procès-verbal de synthèse.",
-    "Gardez le rapport et son document annexe dans le même dossier : les références restent cliquables.",
+    "Gardez le procès-verbal et son document annexe dans le même dossier : les références restent cliquables.",
     "Le classeur Excel d’analyse contient des tableaux croisés dynamiques : cliquez dedans pour les réorganiser."
   ];
   $("conseil-du-jour").textContent = CONSEILS[Math.floor(Math.random() * CONSEILS.length)];
@@ -2267,7 +2267,7 @@
       dernierControle.unshift({
         niveau: "alerte",
         champ: "",
-        message: "Dossier traité en profil « enquête parcellaire » : les analyses peuvent citer des noms de propriétaires. Relisez le rapport avant toute diffusion ; ne le publiez pas en ligne sans anonymisation."
+        message: "Dossier traité en profil « enquête parcellaire » : les analyses peuvent citer des noms de propriétaires. Relisez le procès-verbal avant toute diffusion ; ne le publiez pas en ligne sans anonymisation."
       });
     }
     const n = (niv) => dernierControle.filter((c) => c.niveau === niv).length;
@@ -2277,7 +2277,7 @@
     }
     zone.textContent = "";
     const titre = n("erreur")
-      ? "✗ " + n("erreur") + " élément(s) à corriger avant communication — le rapport porterait la mention « document provisoire »"
+      ? "✗ " + n("erreur") + " élément(s) à corriger avant communication — le procès-verbal porterait la mention « document provisoire »"
       : "✓ Fiche complète" + (n("alerte") ? " — " + n("alerte") + " point(s) d’attention" : " et cohérente");
     zone.className = "controle-rapport " + (n("erreur") ? "ko" : n("alerte") ? "attention" : "ok");
     const icones = { erreur: "✗", alerte: "⚠", info: "ℹ", ok: "✓" };
@@ -2312,7 +2312,7 @@
     }
     zone.textContent =
       n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
-      (a < n ? " — le rapport sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
+      (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
   }
   $("rapport-source").addEventListener("change", majResumeRapport);
   $("bloc-questions-mo").addEventListener("toggle", rendreQuestionsMO);
@@ -2450,13 +2450,13 @@
         nomAnnexes: n.annexes,
         nomRapport: n.rapport,
         selectionQuestions: selectionQuestions(d.source),
-        etape: etape === "finalise" ? "finalise" : "remise",
+        etape: etape === "finalise" || etape === "fin" ? etape : "remise",
         reponses: etape === "finalise" ? pvFinal(d.source).reponses : undefined,
         finalisation: etape === "finalise" ? pvFinal(d.source) : undefined
       })
     );
     if (partie !== "annexes")
-      journal((etape === "finalise" ? "Procès-verbal de synthèse finalisé établi" + (pvFinal(d.source).valide ? " (validé)" : " (projet non validé)") : "Procès-verbal de synthèse établi") + " — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+      journal((etape === "finalise" ? "Procès-verbal de synthèse finalisé établi" + (pvFinal(d.source).valide ? " (validé)" : " (projet non validé)") : etape === "fin" ? "Procès-verbal de fin d’enquête établi" : "Procès-verbal de synthèse établi") + " — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
     return html;
   }
   /** Classeur Excel d'analyse : tableau de bord, graphiques, tableaux croisés dynamiques, questions retenues. */
@@ -2515,7 +2515,7 @@
       bouton: "Produire le document provisoire"
     });
   }
-  const nomRapport = (ext, etape) => (etape === "finalise" ? "proces-verbal-synthese-finalise-" : "proces-verbal-synthese-") + dateFichier() + "." + ext;
+  const nomRapport = (ext, etape) => (etape === "finalise" ? "proces-verbal-synthese-finalise-" : etape === "fin" ? "proces-verbal-fin-enquete-" : "proces-verbal-synthese-") + dateFichier() + "." + ext;
   function ouvrirApercu(html, fenetre) {
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     if (fenetre) fenetre.location.href = url;
@@ -2537,7 +2537,7 @@
   }
   /** Boutons d'export (aperçu, HTML, Word, PDF) du PV remis (préfixe « rapport ») et du PV finalisé (« pvf »). */
   function brancherExports(prefixe, etape) {
-    const libelle = etape === "finalise" ? "PV finalisé" : "Procès-verbal";
+    const libelle = etape === "finalise" ? "PV finalisé" : etape === "fin" ? "PV de fin d’enquête" : "Procès-verbal";
     $("btn-" + prefixe + "-ouvrir").addEventListener("click", async () => {
       // Fenêtres ouvertes immédiatement (sinon bloquées comme fenêtres surgissantes), puis remplies.
       const separe = $("rapport-annexes-separees").checked;
@@ -2579,9 +2579,22 @@
           try {
             const pdfs = [];
             for (const doc of docs) {
-              const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: doc.html });
-              if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
-              pdfs.push({ nom: doc.nom, blob: await r.blob() });
+              const versPDF = async (html) => {
+                const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: html });
+                if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
+                return new Uint8Array(await r.arrayBuffer());
+              };
+              let octets = await versPDF(doc.html);
+              // Seconde passe : les numéros de page du sommaire, lus dans les signets du premier PDF.
+              if (doc.html.includes('data-page-de="')) {
+                try {
+                  const r2 = window.RapportSynthese.insererPages(doc.html, window.RapportSynthese.pagesDepuisPDF(octets));
+                  if (r2.trouves) octets = await versPDF(r2.html);
+                } catch (e) {
+                  /* sommaire sans numéros de page */
+                }
+              }
+              pdfs.push({ nom: doc.nom, blob: new Blob([octets], { type: "application/pdf" }) });
             }
             for (const p of pdfs) telecharger(p.nom, p.blob);
             toast(pdfs.length > 1 ? libelle + " et annexes PDF enregistrés dans vos téléchargements." : "PDF enregistré dans vos téléchargements.");
@@ -2598,6 +2611,7 @@
   }
   brancherExports("rapport", "remise");
   brancherExports("pvf", "finalise");
+  brancherExports("pvm", "fin");
 
   /* ---------- Procès-verbal de synthèse finalisé : mémoire en réponse, appréciations, validation ---------- */
   var pvFinals = null; // chargé à la première utilisation (la fonction peut servir avant cette ligne)

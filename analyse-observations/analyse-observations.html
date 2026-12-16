@@ -2903,8 +2903,8 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
         <p class="intro-k">Kit du commissaire enquêteur · <span id="intro-version"></span></p>
         <h2 class="intro-titre">Analyse des<br>observations</h2>
         <p class="intro-r">Campus IAlès · Université populaire de l’IA</p>
-        <p class="intro-q">Anonymiser les observations du public, les dépouiller avec une IA locale, préparer le procès-verbal de synthèse et le rapport. Tout fonctionne sur votre ordinateur : aucune observation n’est envoyée en ligne.</p>
-        <div class="intro-etiquettes"><span>🛡 Anonymiser</span><span>🧠 Dépouiller</span><span>📄 Rapport</span><span>🎙 Réunions publiques</span><span>⚖ Questions juridiques</span></div>
+        <p class="intro-q">Anonymiser les observations du public, les dépouiller avec une IA locale, préparer le procès-verbal de synthèse et votre rapport d’enquête. Tout fonctionne sur votre ordinateur : aucune observation n’est envoyée en ligne.</p>
+        <div class="intro-etiquettes"><span>🛡 Anonymiser</span><span>🧠 Dépouiller</span><span>📄 Procès-verbal de synthèse</span><span>🎙 Réunions publiques</span><span>⚖ Questions juridiques</span></div>
         <div class="intro-boutons">
           <button type="button" class="intro-entrer" id="intro-entrer">Entrer dans le kit →</button>
           <button type="button" class="intro-secondaire" id="intro-guide">📘 Guide d’usage</button>
@@ -2960,7 +2960,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
         <span class="groupe-onglets" aria-hidden="true">Parcours de l’enquête</span>
         <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
         <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
-        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Rapport <small>et exports</small></span></button>
+        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Procès-verbal <small>de synthèse</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
@@ -3125,7 +3125,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
           <ol class="avancement" id="avancement-enquete">
             <li id="avancement-1"><span class="avancement-tete"><span class="numero-etape">1</span><span class="avancement-nom">Anonymiser</span><span class="avancement-chiffre" id="avancement-1-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-1-jauge"></span></span></li>
             <li id="avancement-2"><span class="avancement-tete"><span class="numero-etape">2</span><span class="avancement-nom">Dépouiller</span><span class="avancement-chiffre" id="avancement-2-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-2-jauge"></span></span></li>
-            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Rapport et exports</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
+            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Procès-verbal de synthèse</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
           </ol>
           <div class="boutons"><button type="button" class="principal" id="btn-reprendre">Commencer : importer les contributions →</button></div>
         </section>
@@ -3135,7 +3135,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
             <div class="grille-usages">
               <button type="button" class="carte-usage" data-aller="anonymiser"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Importer</strong></button>
               <button type="button" class="carte-usage" data-aller="analyse"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16"/><path d="M7 16V10"/><path d="M12 16V6"/><path d="M17 16v-4"/></svg><strong>Dépouiller</strong></button>
-              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Rapport</strong></button>
+              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Procès-verbal de synthèse</strong></button>
               <button type="button" class="carte-usage" data-aller="guide"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><strong>Se former</strong></button>
             </div>
           </section>
@@ -3206,7 +3206,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
             <input type="radio" name="mode-traitement" value="pseudonymisation" checked>
             <span>
               <strong>Pseudonymisation</strong> — noms, courriels, téléphones et adresses remplacés par des pseudonymes stables
-              (<code>[PSEUDO-01]</code>…). Pour l’analyse interne et l’aide à la rédaction du rapport.
+              (<code>[PSEUDO-01]</code>…). Pour l’analyse interne et l’aide à la rédaction du rapport d’enquête.
             </span>
           </label>
           <label class="carte-choix">
@@ -3406,13 +3406,13 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
           L’IA lit chaque observation (<strong>uniquement la version anonymisée ou pseudonymisée</strong> issue de l’onglet
           « Anonymiser ») et propose une <strong>fiche</strong> : position de l’auteur, thèmes, synthèse neutre, demandes,
           questions à poser au maître d’ouvrage, points à vérifier dans le dossier. Une <strong>synthèse globale</strong>
-          regroupe ensuite toutes les fiches, puis le <strong>rapport</strong> les met en forme.
+          regroupe ensuite toutes les fiches, puis le <strong>procès-verbal de synthèse</strong> les met en forme.
         </p>
         <ol class="etapes-depouillement">
           <li>Choisissez la source : votre dossier importé, ou le registre de démonstration.</li>
           <li>« Analyser les observations restantes » : une fiche par observation (interruption et reprise possibles).</li>
           <li>Relisez les fiches (« Détail ») : ce sont des <strong>propositions à vérifier</strong>, le commissaire enquêteur reste seul responsable.</li>
-          <li>Lancez la synthèse globale, complétez la fiche de l’enquête et exportez le rapport.</li>
+          <li>Lancez la synthèse globale, complétez la fiche de l’enquête et établissez le procès-verbal de synthèse.</li>
         </ol>
       </section>
       <section class="carte" aria-labelledby="titre-saisie">
@@ -3639,6 +3639,20 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
           <button type="button" class="doux" id="btn-classeur">Classeur Excel d’analyse (.xlsx)</button>
         </div>
         <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+      </section>
+
+      <section class="carte" aria-labelledby="titre-pv-fin">
+        <div class="carte-entete">
+          <h2 id="titre-pv-fin">Procès-verbal de fin d’enquête (modèle de la compagnie)</h2>
+        </div>
+        <p>Une autre présentation du même procès-verbal, sur le modèle des PV de fin d’enquête de la compagnie : <strong>statistiques de l’enquête</strong>, analyse des observations (thèmes, propositions, orientation des avis), <strong>observations par thème</strong>, thèmes par contribution, <strong>synthèse par thème</strong>, questions au maître d’ouvrage par thème, puis <strong>observations du commissaire enquêteur</strong> (CE1, CE2…) et double signature.</p>
+        <p class="aide">Il reprend la fiche de l’enquête, vos questions et les options ci-dessus. La version <strong>Word</strong> est modifiable : complétez l’analyse rapide et la synthèse générale avant de la transmettre au maître d’ouvrage (ou à toute autre personne) pour réponse. Le maître d’ouvrage répond dans la colonne « Réponse » ; vous pourrez importer ce Word dans le PV finalisé ci-dessous.</p>
+        <div class="boutons export-rapport">
+          <button type="button" id="btn-pvm-pdf">Télécharger en PDF</button>
+          <button type="button" class="doux" id="btn-pvm-word">Télécharger en Word (.docx)</button>
+          <button type="button" class="doux" id="btn-pvm-telecharger">Télécharger en HTML</button>
+          <button type="button" class="doux" id="btn-pvm-ouvrir">Aperçu / impression</button>
+        </div>
       </section>
 
       <section class="carte" aria-labelledby="titre-pv-finalise">
@@ -4057,7 +4071,7 @@ html body .validation-pv { border: 2px dashed #1F9D6B; border-radius: 10px; padd
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.17.1", date: "2026-12-16" };
+var VERSION_KIT = { numero: "3.18.0", date: "2026-12-17" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -10849,6 +10863,151 @@ if (typeof document !== "undefined") {
     return `<td class="num" style="background:rgba(31,58,95,${a.toFixed(2)});color:${a > 0.5 ? "#fff" : "#111"}">${n}</td>`;
   }
 
+  /* ------------------------------------------------------------------ sommaire et numéros de page */
+  /**
+   * Titres du document pour le sommaire à 3 niveaux : h2 (chapitres), h3 et h4 numérotés (« 5.1 », « 6.2.1 »).
+   * Ajoute un identifiant aux titres qui n'en ont pas. → { html, entrees: [{ id, niveau, texte }] }
+   */
+  function titresNumerotes(html) {
+    const entrees = [];
+    let n = 0;
+    const res = String(html).replace(/<(h[234])((?:\s[^>]*)?)>([\s\S]*?)<\/\1>/g, (m, h, attrs, contenu) => {
+      const texte = decoderEntites(contenu.replace(/<span class="compte">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+      const niveau = h === "h2" ? 1 : h === "h3" ? 2 : 3;
+      if (!texte || (niveau > 1 && !/^(\d+(\.\d+)+|Annexe)\b/.test(texte))) return m;
+      let id = (/\sid="([^"]+)"/.exec(attrs) || [])[1];
+      if (!id) {
+        id = "t" + ++n;
+        attrs = (attrs || "") + ` id="${id}"`;
+      }
+      entrees.push({ id, niveau, texte });
+      return `<${h}${attrs}>${contenu}</${h}>`;
+    });
+    return { html: res, entrees };
+  }
+  function decoderEntites(s) {
+    return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+  }
+  const normaliserTitre = (s) => String(s).normalize("NFC").replace(/[\u00a0\s]+/g, " ").trim().toLowerCase();
+
+  /**
+   * Signets d'un PDF produit par Edge / Chrome (option --generate-pdf-document-outline) :
+   * [{ titre, page }] dans l'ordre du document (page comptée à partir de 1, page de garde comprise).
+   */
+  function pagesDepuisPDF(octets) {
+    const b = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
+    let s = "";
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    const objets = new Map();
+    const re = /(\d+) 0 obj\b([\s\S]*?)endobj/g;
+    let m;
+    while ((m = re.exec(s))) objets.set(+m[1], m[2]);
+    const ref = (corps, cle) => {
+      const r = new RegExp("/" + cle + "\\s+(\\d+) 0 R").exec(corps);
+      return r ? +r[1] : null;
+    };
+    // Ordre des pages : arbre /Pages depuis la racine.
+    const pages = new Map();
+    let racine = null;
+    for (const [num, corps] of objets) if (/\/Type\s*\/Pages\b/.test(corps) && !/\/Parent\s/.test(corps)) racine = num;
+    const parcourir = (num, prof) => {
+      if (prof > 50) return;
+      const corps = objets.get(num) || "";
+      if (/\/Type\s*\/Pages\b/.test(corps)) {
+        const kids = /\/Kids\s*\[([^\]]*)\]/.exec(corps);
+        for (const k of kids ? kids[1].match(/\d+ 0 R/g) || [] : []) parcourir(parseInt(k, 10), prof + 1);
+      } else pages.set(num, pages.size + 1);
+    };
+    if (racine != null) parcourir(racine, 0);
+    // Signets : arbre /Outlines (/First, /Next), parcours en profondeur = ordre du document.
+    let plan = null;
+    for (const [num, corps] of objets) if (/\/Type\s*\/Outlines\b/.test(corps)) plan = num;
+    const res = [];
+    const vus = new Set();
+    const visiter = (num) => {
+      while (num != null && !vus.has(num)) {
+        vus.add(num);
+        const corps = objets.get(num) || "";
+        const titre = lireChainePDF(corps);
+        const dest = /\/Dest\s*\[\s*(\d+) 0 R/.exec(corps);
+        if (titre != null && dest && pages.has(+dest[1])) res.push({ titre, page: pages.get(+dest[1]) });
+        const premier = ref(corps, "First");
+        if (premier != null) visiter(premier);
+        num = ref(corps, "Next");
+      }
+    };
+    if (plan != null) visiter(ref(objets.get(plan), "First"));
+    return res;
+  }
+  /** Chaîne /Title d'un objet PDF : littérale (avec échappements) ou hexadécimale ; UTF-16BE ou PDFDocEncoding. */
+  function lireChainePDF(corps) {
+    const i = corps.indexOf("/Title");
+    if (i < 0) return null;
+    let j = i + 6;
+    while (/\s/.test(corps[j])) j++;
+    const octets = [];
+    if (corps[j] === "<") {
+      const fin = corps.indexOf(">", j);
+      const hex = corps.slice(j + 1, fin).replace(/\s+/g, "");
+      for (let k = 0; k + 1 < hex.length; k += 2) octets.push(parseInt(hex.substr(k, 2), 16));
+    } else if (corps[j] === "(") {
+      let prof = 0;
+      for (j = j + 1; j < corps.length; j++) {
+        const c = corps[j];
+        if (c === "\\") {
+          const n = corps[++j];
+          const echap = { n: 10, r: 13, t: 9, b: 8, f: 12, "(": 40, ")": 41, "\\": 92 };
+          if (n in echap) octets.push(echap[n]);
+          else if (/[0-7]/.test(n)) {
+            let o = n;
+            while (o.length < 3 && /[0-7]/.test(corps[j + 1])) o += corps[++j];
+            octets.push(parseInt(o, 8) & 255);
+          } else if (n === "\r" || n === "\n") {
+            if (n === "\r" && corps[j + 1] === "\n") j++;
+          } else octets.push(n.charCodeAt(0));
+        } else if (c === "(") {
+          prof++;
+          octets.push(40);
+        } else if (c === ")") {
+          if (!prof) break;
+          prof--;
+          octets.push(41);
+        } else octets.push(c.charCodeAt(0) & 255);
+      }
+    } else return null;
+    if (octets[0] === 0xfe && octets[1] === 0xff) {
+      let r = "";
+      for (let k = 2; k + 1 < octets.length; k += 2) r += String.fromCharCode((octets[k] << 8) | octets[k + 1]);
+      return r;
+    }
+    const PDFDOC = { 0x80: "•", 0x81: "†", 0x82: "‡", 0x83: "…", 0x84: "—", 0x85: "–", 0x86: "ƒ", 0x87: "⁄", 0x88: "‹", 0x89: "›", 0x8a: "−", 0x8b: "‰", 0x8c: "„", 0x8d: "“", 0x8e: "”", 0x8f: "‘", 0x90: "’", 0x91: "‚", 0x92: "™", 0x93: "ﬁ", 0x94: "ﬂ", 0x95: "Ł", 0x96: "Œ", 0x97: "Š", 0x98: "Ÿ", 0x99: "Ž", 0x9a: "ı", 0x9b: "ł", 0x9c: "œ", 0x9d: "š", 0x9e: "ž", 0xa0: "€" };
+    return octets.map((o) => PDFDOC[o] || String.fromCharCode(o)).join("");
+  }
+  /**
+   * Inscrit les numéros de page dans le sommaire (<span class="toc-pg" data-page-de="id">) d'après les
+   * signets du PDF. Les titres sont appariés dans l'ordre du document. Renvoie { html, trouves }.
+   */
+  function insererPages(html, signets) {
+    const titres = new Map();
+    const reT = /<h[1-6]\b[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/h[1-6]>/g;
+    let m;
+    while ((m = reT.exec(html))) titres.set(m[1], normaliserTitre(decoderEntites(m[2].replace(/<[^>]+>/g, ""))));
+    const liste = (signets || []).map((x) => ({ t: normaliserTitre(x.titre), page: x.page }));
+    let k = 0;
+    let trouves = 0;
+    const res = html.replace(/<span class="toc-pg" data-page-de="([^"]+)"><\/span>/g, (tout, id) => {
+      const cible = titres.get(id);
+      if (!cible) return tout;
+      let j = k;
+      while (j < liste.length && liste[j].t !== cible) j++;
+      if (j >= liste.length) return tout;
+      k = j + 1;
+      trouves++;
+      return `<span class="toc-pg" data-page-de="${id}">${liste[j].page}</span>`;
+    });
+    return { html: res, trouves };
+  }
+
   /* ------------------------------------------------------------------ document */
   /**
    * Questions du procès-verbal de synthèse, dans l'ordre et avec la numérotation du document :
@@ -10899,7 +11058,7 @@ if (typeof document !== "undefined") {
       for (const l of lignes.slice(1)) {
         if (l.length <= iRep) continue; // ligne de regroupement (thème)
         const num = String(l[0] || "").trim();
-        if (!/^P?\d+$/i.test(num)) continue;
+        if (!/^(P|CE)?\d+$/i.test(num)) continue;
         res.push({ num: num.toUpperCase(), question: iQ >= 0 ? l[iQ] : l[1] || "", reponse: l[iRep] || "", appreciation: iApp >= 0 ? l[iApp] || "" : "" });
       }
     }
@@ -10960,8 +11119,11 @@ if (typeof document !== "undefined") {
     const sections = [];
     const sommaire = [];
     // doc : "r" (rapport) ou "a" (annexes) ; le document complet reprend tout.
+    // Étape « fin » : procès-verbal de fin d'enquête au modèle de la compagnie (sections « f- », puis annexes).
+    const modeleFin = d.etape === "fin";
     const section = (id, titre, corps, doc) => {
       if (separe && (doc || "r") !== partie[0]) return;
+      if (modeleFin && !/^(f-|s-annexe)/.test(id)) return;
       sommaire.push([id, titre]);
       sections.push(`<section class="section" id="${id}"><h2>${esc(titre)}</h2>${corps}</section>`);
     };
@@ -11181,15 +11343,21 @@ if (typeof document !== "undefined") {
         : `<td class="reponse"></td>`;
     const entetesReponse = finalise ? "<th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th>" : "<th>Réponse du maître d’ouvrage</th>";
     const nbCol = finalise ? 5 : 4;
-    const lignesQuestions = [];
-    let themeCourant = null;
-    for (const q of questions) {
-      if (q.theme !== themeCourant) {
-        themeCourant = q.theme;
-        lignesQuestions.push(`<tr class="groupe"><td colspan="${nbCol}">${esc(q.theme)}</td></tr>`);
+    const ligneQuestion = (q) =>
+      `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td>${cellulesReponse(q)}</tr>`;
+    /** Questions regroupées par thème : un titre de 3e niveau (ex. 6.2.1) et un tableau par thème. */
+    const tableauxParTheme = (prefixe, liste) => {
+      const groupes = [];
+      for (const q of liste) {
+        const g = groupes.find((x) => x.theme === q.theme);
+        if (g) g.q.push(q);
+        else groupes.push({ theme: q.theme, q: [q] });
       }
-      lignesQuestions.push(`<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td>${cellulesReponse(q)}</tr>`);
-    }
+      return groupes
+        .map((g, k) => `<div class="groupe-questions"><h4>${prefixe}.${k + 1} ${esc(g.theme)} <span class="compte">(${fr(g.q.length)} question${g.q.length > 1 ? "s" : ""})</span></h4><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${g.q.map(ligneQuestion).join("")}</tbody></table></div>`)
+        .join("");
+    };
+    const numQ = prioritaires.length ? 2 : 1;
     const introQuestions = finalise
       ? `<p>Le responsable du projet a produit ses observations en réponse${fin.dateMemoire ? " le " + esc(dateLongue(fin.dateMemoire)) : ""} (mémoire en réponse, code de l’environnement, art. R.123-18). Elles sont reproduites ci-dessous en regard de chaque question : ${fr(nbRepondues)} question${nbRepondues > 1 ? "s" : ""} sur ${fr(questions.length + prioritaires.length)} ${nbRepondues > 1 ? "ont" : "a"} reçu une réponse. L’appréciation du commissaire enquêteur accompagne chaque réponse.</p>`
       : `<p>Conformément à l’article R.123-18 du code de l’environnement, les observations écrites et orales du public sont communiquées au responsable du projet, qui dispose d’un délai de <strong>quinze jours</strong> pour produire ses observations en réponse. Les questions ci-dessous en sont issues ; s’y ajoutent, le cas échéant, celles du commissaire enquêteur.</p>
@@ -11207,13 +11375,130 @@ if (typeof document !== "undefined") {
         ${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>`
           : ""
       }
-      <h3>${prioritaires.length ? "6.2 " : ""}Questions ${ajoutees.length ? "retenues" : "issues des contributions"}, par thème (${fr(questions.length)} questions distinctes)</h3>
+      <h3>6.${numQ} Questions ${ajoutees.length ? "retenues" : "issues des contributions"}, par thème (${fr(questions.length)} questions distinctes)</h3>
       ${
         questions.length
-          ? `${legendeTableau("Questions du public, dédoublonnées et classées par thème")}<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${lignesQuestions.join("")}</tbody></table>`
+          ? `<p class="note">Questions du public, dédoublonnées et classées par thème${ajoutees.length ? " ; les questions du commissaire enquêteur figurent dans leur propre rubrique" : ""}.</p>${tableauxParTheme("6." + numQ, questions)}`
           : `<p class="vide">${questionsRelevees.length ? "Aucune question n’a été retenue." : "Aucune question n’a été relevée dans les fiches d’analyse."}</p>`
       }`
     );
+
+    /* ------------------------------------------------------------------
+     * Procès-verbal de fin d'enquête publique, au modèle de la compagnie (étape « fin ») :
+     * statistiques, analyse et observations par thème, thèmes par contribution, synthèse,
+     * questions au maître d'ouvrage (réponse attendue sous 15 jours), observations du commissaire enquêteur.
+     * ------------------------------------------------------------------ */
+    if (modeleFin) {
+      const themesVus = s.themes.filter((t) => t.n);
+      const nomCE = tx.ce || "le commissaire enquêteur";
+      const mo = vide(infos.maitreOuvrage) ? "le responsable du projet" : esc(infos.maitreOuvrage);
+      section(
+        "f-preambule",
+        "Procès-verbal de fin d’enquête publique",
+        `<p>Conformément à l’article R.123-18 du code de l’environnement, ${esc(nomCE)}, commissaire enquêteur, communique au responsable du projet les observations écrites et orales du public consignées dans le présent procès-verbal de synthèse. Les questions ci-dessous reprennent les observations déposées par le public et celles du commissaire enquêteur.</p>
+        <div class="encadre"><p><strong>Réponse attendue sous quinze jours.</strong> Une réponse de ${mo} est souhaitée dans le délai réglementaire de 15 jours à compter de la remise du présent procès-verbal. Elle sera adressée au commissaire enquêteur par courriel, <strong>datée et signée au format PDF, ainsi qu’au format Word</strong>. Les réponses peuvent être apportées question par question, ou globalement par thème, dans la colonne « Réponse du maître d’ouvrage » de la version Word.</p></div>
+        <h3>Analyse rapide</h3>
+        ${synthese && synthese.bilan ? `<p>${esc(synthese.bilan)}</p>` : `<p>L’enquête a recueilli <strong>${fr(s.total)} contributions</strong> (${fr(ecrites)} écrites, ${fr(orales)} dépositions orales) sur ${fr(themesVus.length)} thèmes. <span class="a-completer">Appréciation d’ensemble du commissaire enquêteur à compléter.</span></p>`}
+        <p class="note">Méthode : chaque contribution a été dépouillée avec l’aide d’un outil d’analyse exécuté sur le poste du commissaire enquêteur, à partir de la version anonymisée du registre ; les analyses ont été vérifiées par le commissaire enquêteur, seul responsable de leur contenu.${partiel ? ` Dépouillement partiel : ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) disposent d’une analyse.` : ""}</p>`
+      );
+      const totalCanaux = s.parCanal.reduce((x, [, n]) => x + n, 0);
+      section(
+        "f-statistiques",
+        "1. Statistiques de l’enquête publique",
+        `<h3>1.1 Chiffres clés</h3>
+        ${legendeTableau("Contributions recueillies, par canal de dépôt")}
+        <table class="tableau"><thead><tr><th>Canal de dépôt</th><th>Contributions</th><th>Part</th></tr></thead><tbody>
+        ${s.parCanal.map(([l, n]) => `<tr><td>${esc(l)}</td><td class="num">${fr(n)}</td><td class="num">${pct(n, totalCanaux)}</td></tr>`).join("")}
+        <tr class="total"><td><strong>Total</strong></td><td class="num"><strong>${fr(totalCanaux)}</strong></td><td class="num">100 %</td></tr></tbody></table>
+        <h3>1.2 Permanences du commissaire enquêteur</h3>
+        ${s.permanences.length ? `${legendeTableau("Dépositions orales recueillies lors des permanences")}<table class="tableau"><thead><tr><th>Date</th><th>Permanence</th><th>Dépositions orales</th><th>Références</th></tr></thead><tbody>${s.permanences.map((pm) => `<tr><td>${esc(pm.date ? dateLongue(pm.date) : "date inconnue")}</td><td>${esc(pm.libelle || "—")}</td><td class="num">${fr(pm.n)}</td><td class="refs">${refs(pm.refs, 6)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">Aucune déposition orale enregistrée.</p>'}
+        <h3>1.3 Dépositions journalières</h3>
+        ${figure(svgChronologie(s), "Nombre de contributions déposées chaque jour de l’enquête", "dates de dépôt figurant au registre") || '<p class="vide">Dates de dépôt non renseignées.</p>'}`
+      );
+      section(
+        "f-analyse",
+        "2. Analyse des observations du public",
+        `<h3>2.1 Thèmes évoqués</h3>
+        ${figure(svgBarres(themesVus.map((t) => ({ libelle: t.nom, valeur: t.n })), { titre: "Contributions par thème", total: s.total }), "Nombre de contributions abordant chaque thème (une contribution peut relever de plusieurs thèmes)", fr(s.total) + " contributions")}
+        <h3>2.2 Propositions du public</h3>
+        ${demandes.length ? `${legendeTableau("Propositions et demandes du public, par fréquence")}<table class="tableau"><thead><tr><th>Proposition</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>${demandes.slice(0, 25).map((x) => `<tr><td>${esc(x.texte)}</td><td class="num">${fr(x.refs.length)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>${demandes.length > 25 ? `<p class="note">${fr(demandes.length - 25)} autres demandes figurent dans les fiches des contributions.</p>` : ""}` : '<p class="vide">Aucune proposition relevée dans les fiches d’analyse.</p>'}
+        <h3>2.3 Orientation des avis</h3>
+        ${positionsAnalysees.some((p) => p.n) ? figure(svgAnneau(positionsAnalysees.filter((p) => p.n).map((p) => ({ libelle: p.libelle, valeur: p.n, couleur: p.couleur })), fr(totalAnalyse), "contributions analysées"), "Orientation des avis exprimés", fr(totalAnalyse) + " contributions analysées") : '<p class="vide">Analyse non encore réalisée.</p>'}`
+      );
+      const POS_EXPR = POSITIONS.filter((p) => p.cle !== "non analysée");
+      section(
+        "f-observations",
+        "3. Observations du public par thème",
+        `<p>Les contributions sont désignées par leur référence au registre, attribuée dans l’ordre chronologique de dépôt. Pour chaque thème, le tableau indique l’orientation de l’avis exprimé et les contributions concernées.</p>
+        ${legendeTableau("Orientation des avis par thème")}
+        <table class="tableau"><thead><tr><th>Thème</th>${POS_EXPR.map((p) => `<th>${esc(p.libelle)}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+        ${themesVus.map((t) => `<tr><td>${esc(t.nom)}</td>${POS_EXPR.map((p) => `<td class="num">${fr(t.positions[p.cle] || 0)}</td>`).join("")}<td class="num"><strong>${fr(t.n)}</strong></td></tr>`).join("")}</tbody></table>
+        ${themesVus
+          .map((t, k) => {
+            const lignesPos = POSITIONS.filter((p) => t.lignes.some((l) => l.position === p.cle)).map((p) => {
+              const ids = t.lignes.filter((l) => l.position === p.cle).map((l) => l.e.id);
+              return `<tr><td>${pastille(p.cle)}</td><td class="num">${fr(ids.length)}</td><td class="refs">${refs(ids, 14)}</td></tr>`;
+            });
+            return `<div class="theme"><h3>3.${k + 1} ${esc(t.nom)}</h3><p><strong>${fr(t.n)} contribution${t.n > 1 ? "s" : ""}</strong> (${pct(t.n, s.total)} du total).</p><table class="tableau"><thead><tr><th>Orientation de l’avis</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>${lignesPos.join("")}</tbody></table></div>`;
+          })
+          .join("")}`
+      );
+      section(
+        "f-themes-contributions",
+        "4. Thèmes par contribution",
+        `${legendeTableau("Thèmes abordés par chaque contribution")}
+        <table class="tableau"><thead><tr><th>Réf.</th><th>Date</th><th>Canal</th><th>Orientation</th><th>Thèmes</th></tr></thead><tbody>
+        ${s.lignes.map((l) => `<tr><td class="num">${lierPlage(l.e.id)}</td><td>${esc(l.date ? dateCourte(l.date) : "—")}</td><td>${esc(l.canal)}</td><td>${pastille(l.position)}</td><td>${esc(l.themes.join(", ") || "—")}</td></tr>`).join("")}</tbody></table>`
+      );
+      section(
+        "f-synthese",
+        "5. Synthèse des observations du public",
+        `${themesVus
+          .map((t, k) => {
+            const dem = regrouperListe({ lignes: t.lignes }, "demandes").slice(0, 6);
+            const pts = regrouperListe({ lignes: t.lignes }, "points").slice(0, 6);
+            const resume = synthese && (synthese.themes || []).find((x) => normaliserQuestion(x.theme || "") === normaliserQuestion(t.nom));
+            return `<div class="theme"><h3>5.${k + 1} ${esc(t.nom)}</h3>
+              ${resume && resume.resume ? `<p>${esc(resume.resume)}</p>` : `<p>${fr(t.n)} contribution${t.n > 1 ? "s abordent" : " aborde"} ce thème.</p>`}
+              ${dem.length ? `<h4>5.${k + 1}.1 Demandes et propositions</h4><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}
+              ${pts.length ? `<h4>5.${k + 1}.${dem.length ? 2 : 1} Points à vérifier dans le dossier</h4><ul>${pts.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}</div>`;
+          })
+          .join("")}
+        <h3>5.${themesVus.length + 1} Synthèse générale</h3>
+        ${synthese && synthese.bilan ? `<p>${esc(synthese.bilan)}</p>` : '<p><span class="a-completer">Synthèse générale du commissaire enquêteur à compléter.</span></p>'}
+        ${synthese && (synthese.points_vigilance || []).length ? `<ol>${synthese.points_vigilance.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`
+      );
+      const duPublic = questions.filter((q) => !q.ajoutee);
+      const duCE = questions.filter((q) => q.ajoutee).map((q, i) => Object.assign({}, q, { num: "CE" + (i + 1) }));
+      let nSous = 0;
+      section(
+        "f-questions",
+        "6. Questions au maître d’ouvrage",
+        `<p>Les questions ci-dessous sont issues des observations du public, dédoublonnées et classées par thème. La colonne « Réponse du maître d’ouvrage » est à compléter dans la version Word du présent procès-verbal.</p>
+        ${prioritaires.length ? `<h3>6.${++nSous} Questions prioritaires</h3><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>` : ""}
+        ${duPublic.length ? `<h3>6.${++nSous} Questions issues des observations du public</h3>${tableauxParTheme("6." + nSous, duPublic)}` : '<p class="vide">Aucune question retenue.</p>'}`
+      );
+      section(
+        "f-ce",
+        "7. Observations du commissaire enquêteur",
+        `${duCE.length ? `<table class="tableau questions"><thead><tr><th>N°</th><th>Question du commissaire enquêteur</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${duCE.map(ligneQuestion).join("")}</tbody></table>` : '<p class="vide">Aucune question complémentaire du commissaire enquêteur (à ajouter dans la carte « Questions au maître d’ouvrage — votre sélection »).</p>'}
+        <div class="signatures-remise">
+        <div class="signature">
+          <p>Procès-verbal fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+          <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
+          <p class="nom">${esc(tx.ce)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        <div class="signature">
+          <p>Procès-verbal reçu le …………………………</p>
+          <p class="qualite">Pour le responsable du projet</p>
+          <p class="nom">${vide(infos.maitreOuvrage) ? "" : esc(infos.maitreOuvrage)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        </div>
+        ${partie === "rapport" ? `<p class="note">Le texte intégral des observations déposées figure dans le document annexe « ${esc(nomAnnexes)} ».</p>` : partie === "complet" ? `<p class="note">Le texte intégral des observations déposées figure dans les annexes ci-après.</p>` : ""}`
+      );
+    }
 
     /* 7. Points de vigilance */
     const vigilance = synthese ? synthese.points_vigilance || [] : [];
@@ -11350,6 +11635,7 @@ if (typeof document !== "undefined") {
       <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
     );
 
+    let encartLie = "";
     if (separe) {
       // Le rapport annonce son document annexe ; les annexes renvoient au rapport.
       const lien = (cible, texte) => (cible ? `<a href="${esc(cible)}">${esc(texte)}</a>` : `« ${esc(texte)} »`);
@@ -11357,11 +11643,15 @@ if (typeof document !== "undefined") {
         partie === "rapport"
           ? `<div class="encadre doc-lie"><p><strong>Document annexe.</strong> Les ${fr(s.total)} contributions — tableau récapitulatif, fiches détaillées${options.textesIntegraux ? ", textes intégraux" : ""} et index — figurent dans un document séparé : ${lien(d.lienAnnexes, "Annexes — Contributions du public" + (d.lienAnnexes || d.nomAnnexes ? " (" + (d.lienAnnexes || d.nomAnnexes) + ")" : ""))}. Les références des contributions citées dans ce procès-verbal (« O12 », « E4 »…) renvoient à leur fiche dans ce document. Les deux documents doivent être communiqués ensemble.</p></div>`
           : `<div class="encadre doc-lie"><p><strong>Document principal.</strong> Ces annexes accompagnent le ${lien(d.lienRapport, "procès-verbal de synthèse des observations du public" + (d.lienRapport || d.nomRapport ? " (" + (d.lienRapport || d.nomRapport) + ")" : ""))}, qui présente la participation, les positions, l’analyse thématique et les questions au maître d’ouvrage. Les contributions y sont reproduites dans leur version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée)" : "anonymisée"} ; aucune donnée nominative n’y figure.</p></div>`;
-      sections.unshift(encart);
+      // Placé à la fin du sommaire (et non seul sur une page).
+      encartLie = encart;
     }
     const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : finalise ? "Procès-verbal de synthèse finalisé" : "Procès-verbal de synthèse";
     const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
-    const css = CSS.replace("__PIED__", titreCourt.replace(/["\\]/g, "").slice(0, 110)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
+    // Pied de page : document, référence du tribunal administratif, commissaire enquêteur.
+    const pied = [titreCourt.slice(0, 80), vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce || ""].filter(Boolean).join("  ·  ");
+    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(sections.join("\n"));
+    const css = CSS.replace("__PIED__", pied.replace(/["\\]/g, "").slice(0, 150)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -11390,7 +11680,7 @@ if (typeof document !== "undefined") {
     </div>
     <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
     <h1>${esc(titreDoc)}</h1>
-    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : "des observations du public, à l’attention du responsable du projet"}</p>`}
+    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : modeleFin ? "Procès-verbal de fin d’enquête publique — observations du public et questions au responsable du projet" : "des observations du public, à l’attention du responsable du projet"}</p>`}
     <div class="filet"></div>
     <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
     <table class="couverture-infos"><tbody>
@@ -11422,9 +11712,9 @@ if (typeof document !== "undefined") {
     </div>
   </div>
 </section>
-<nav class="sommaire"><h2>Sommaire</h2><ul>${sommaire.map(([id, t]) => `<li${/^Annexe/.test(t) ? ' class="annexe"' : ""}><a href="#${id}">${esc(t)}</a></li>`).join("")}</ul>
-<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p></nav>
-${sections.join("\n")}
+<nav class="sommaire"><h2>Sommaire</h2><ol class="toc">${entreesSommaire.map((e) => `<li class="toc-n${e.niveau}${/^Annexe/.test(e.texte) ? " annexe" : ""}"><a href="#${e.id}"><span class="toc-titre">${esc(e.texte)}</span><span class="toc-pg" data-page-de="${e.id}"></span></a></li>`).join("")}</ol>
+<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p>${encartLie}</nav>
+${corpsSections}
 </main>
 </body>
 </html>`;
@@ -11522,6 +11812,26 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
 .texte-integral{background:#F8FAFC;border-left:3px solid #CBD5E1;padding:2mm 3mm;font-size:9pt;text-align:justify}
 .pieces{font-size:8.5pt;color:#4B5563}
 .empreinte{font-family:Consolas,monospace;font-size:8pt;word-break:break-all}
+/* ---- Sommaire à 3 niveaux, titres de 3e niveau, paragraphes non coupés (3.18.0) ---- */
+.sommaire ol.toc{list-style:none;padding:0;margin:0 0 6mm;font-size:10.5pt;line-height:1.35}
+.sommaire ol.toc li{border:0 !important;margin:0;break-inside:avoid}
+.sommaire ol.toc a{display:flex;align-items:baseline;color:#1F2937;text-decoration:none;padding:1.2mm 0}
+.sommaire ol.toc .toc-titre{flex:0 1 auto}
+.sommaire ol.toc a::after{content:"";order:1;flex:1 1 8mm;border-bottom:1px dotted #9AA5B4;margin:0 2mm;transform:translateY(-1mm)}
+.sommaire ol.toc .toc-pg{order:2;min-width:7mm;text-align:right;font-variant-numeric:tabular-nums;color:#0B1F3A}
+.sommaire ol.toc .toc-pg:empty{min-width:0}
+.sommaire ol.toc .toc-n1>a{font-weight:700;color:#0B1F3A;font-size:11pt;margin-top:2.6mm;padding-bottom:1mm}
+.sommaire ol.toc .toc-n1>a .toc-pg{font-weight:700}
+.sommaire ol.toc .toc-n2>a{padding-left:7mm;font-size:10pt}
+.sommaire ol.toc .toc-n3>a{padding-left:14mm;font-size:9pt;color:#4B5563}
+.sommaire ol.toc li.annexe>a{color:#374151}
+.section h4{font-size:10.5pt;color:#14325C;margin:5mm 0 2mm;padding-left:3mm;border-left:2.5px solid #C58A1C;break-after:avoid}
+.section h4 .compte{font-weight:400;color:#6B7280;font-size:9pt}
+.groupe-questions{break-inside:auto}
+p,li,figure,.encadre,.visuel,.kpi-carte,blockquote,.citation,.signature,.signatures-remise,.legende-tableau{break-inside:avoid}
+p,li{orphans:3;widows:3}
+h2,h3,h4,.legende-tableau,.sous-titre-liste{break-after:avoid}
+tr{break-inside:avoid}thead{display:table-header-group}
 /* ---- Présentation « haut de gamme » (3.17.0) : page de garde, tableau de bord type Power BI ---- */
 .couverture{display:grid;grid-template-columns:62mm 1fr;padding:0 !important;border-top:0 !important;min-height:297mm;background:#fff}
 .bande{position:relative;overflow:hidden;background:linear-gradient(165deg,#0B1F3A 0%,#14325C 55%,#1F3A5F 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:22mm 8mm 16mm}
@@ -11587,7 +11897,7 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
+  return { construire, titresNumerotes, pagesDepuisPDF, insererPages, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
 });
 
 </script>
@@ -11888,6 +12198,8 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
         }
         case "h3":
           return [paragraphe({ style: "Titre2" }, runs(n.enfants, {}))];
+        case "h4":
+          return [paragraphe({ style: "Titre3" }, runs(n.enfants, {}))];
         case "summary":
           return [paragraphe(p({ keepNext: true, jc: "left", avant: 80, apres: 40 }), runs(n.enfants, f({ gras: true })))];
         case "figcaption":
@@ -11992,11 +12304,28 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       if (c.includes("cadre-signature")) return [paragraphe({ jc: "center", gauche: 5200, avant: 120 }, run("Signature", { couleur: "A0AEC0", taille: 8 })), paragraphe({}, ""), paragraphe({}, ""), paragraphe({}, "")];
       if (c.includes("theme")) avant = [paragraphe({ apres: 0, bordures: bordure("top", "E2E8F0", 4, 1) }, "")];
       if (n.tag === "nav") {
-        // Sommaire : titres, puis liste des chapitres.
+        // Sommaire : titre (hors table des matières), puis champ TOC de Word sur 3 niveaux, avec les entrées
+        // déjà écrites (Word recalcule les numéros de page à l'ouverture : « Mettre à jour les champs »).
         const res = [];
+        const texteDe = (e) => (!e.tag ? e.texte || "" : (e.enfants || []).map(texteDe).join(""));
         for (const e of n.enfants) {
-          if (e.tag === "h2") res.push(paragraphe({ style: "Titre1", saut: true }, runs(e.enfants, {})));
-          else if (e.tag === "ul")
+          if (e.tag === "h2") res.push(paragraphe({ saut: true, keepNext: true, avant: 0, apres: 240, bordures: bordure("bottom", BLEU, 12, 4) }, runs(e.enfants, { gras: true, couleur: BLEU, taille: 15 })));
+          else if (e.tag === "ol" && a(e, "toc")) {
+            const lis = e.enfants.filter((y) => y.tag === "li");
+            lis.forEach((li, i) => {
+              const niv = a(li, "toc-n3") ? 3 : a(li, "toc-n2") ? 2 : 1;
+              const lienA = li.enfants.find((y) => y.tag === "a") || li;
+              const spans = (lienA.enfants || []).filter((y) => y.tag === "span");
+              const titreT = spans.find((y) => a(y, "toc-titre"));
+              const pageT = spans.find((y) => a(y, "toc-pg"));
+              let contenu = (i === 0 ? '<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' : "") +
+                run(titreT ? texteDe(titreT).trim() : texteDe(li).trim(), niv === 1 ? { gras: true } : {}) +
+                "<w:r><w:tab/></w:r>" +
+                run(pageT ? texteDe(pageT).trim() : "", niv === 1 ? { gras: true } : {});
+              if (i === lis.length - 1) contenu += '<w:r><w:fldChar w:fldCharType="end"/></w:r>';
+              res.push(paragraphe({ style: niv === 1 ? "Sommaire" : "Sommaire" + niv }, contenu));
+            });
+          } else if (e.tag === "ul")
             for (const li of e.enfants.filter((y) => y.tag === "li"))
               res.push(paragraphe({ style: "Sommaire", gauche: a(li, "annexe") ? 284 : 0 }, runs(li.enfants, a(li, "annexe") ? { couleur: "374151", taille: 10 } : {})));
           else if (e.tag) res.push(...bloc(e, sous));
@@ -12176,12 +12505,15 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
       `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nom}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/>${extra || ""}${niveau != null ? `<w:outlineLvl w:val="${niveau}"/>` : ""}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${BLEU}"/><w:sz w:val="${taille * 2}"/><w:szCs w:val="${taille * 2}"/></w:rPr></w:style>`;
     return `${ENTETE_XML}<w:styles ${NS}>
 <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:color w:val="1F2937"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="fr-FR" w:eastAsia="fr-FR" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
-<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl/></w:pPr></w:style>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:keepLines/><w:widowControl/></w:pPr></w:style>
 ${titre("Titre", "Title", 28, '<w:spacing w:before="120" w:after="240"/>')}
 ${titre("Titre1", "heading 1", 15, `<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${BLEU}"/></w:pBdr><w:spacing w:before="360" w:after="200"/>`, 0)}
 ${titre("Titre2", "heading 2", 12, '<w:spacing w:before="280" w:after="100"/>', 1)}
+${titre("Titre3", "heading 3", 10.5, '<w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="C58A1C"/></w:pBdr><w:spacing w:before="220" w:after="80"/><w:ind w:left="120"/>', 2)}
 <w:style w:type="paragraph" w:styleId="Legende"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="60" w:after="160"/></w:pPr><w:rPr><w:color w:val="374151"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
-<w:style w:type="paragraph" w:styleId="Sommaire"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:pPr><w:pBdr><w:bottom w:val="dotted" w:sz="4" w:space="2" w:color="CBD5E1"/></w:pBdr><w:spacing w:after="80"/></w:pPr><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${LARGEUR}"/></w:tabs><w:spacing w:before="140" w:after="40"/></w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${BLEU}"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire2"><w:name w:val="toc 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${LARGEUR}"/></w:tabs><w:spacing w:after="30"/><w:ind w:left="400"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Sommaire3"><w:name w:val="toc 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${LARGEUR}"/></w:tabs><w:spacing w:after="20"/><w:ind w:left="800"/></w:pPr><w:rPr><w:color w:val="4B5563"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="EnTete"><w:name w:val="header"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:color w:val="6B7280"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="PiedDePage"><w:name w:val="footer"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:color w:val="6B7280"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>
 <w:style w:type="table" w:default="1" w:styleId="TableauNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
@@ -12266,7 +12598,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       { nom: "word/numbering.xml", contenu: numerotation(conv.instancesNum()) },
       {
         nom: "word/settings.xml",
-        contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
+        contenu: `${ENTETE_XML}<w:settings ${NS}><w:zoom w:percent="100"/><w:updateFields w:val="true"/><w:defaultTabStop w:val="708"/><w:hyphenationZone w:val="425"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="fr-FR"/></w:settings>`
       },
       { nom: "word/header1.xml", contenu: entete(titreDoc.split(" — ")[0] || "Procès-verbal de synthèse") },
       { nom: "word/footer1.xml", contenu: pied(piedTexte) }
@@ -13470,7 +13802,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     "Une IA externe (Mistral…) ne reçoit que des contributions anonymisées de façon irréversible et validées.",
     "Les fiches de l’IA sont des propositions : le commissaire enquêteur reste seul responsable de son rapport.",
     "Toutes les questions relevées par l’IA ne sont pas à poser : choisissez celles du procès-verbal de synthèse.",
-    "Gardez le rapport et son document annexe dans le même dossier : les références restent cliquables.",
+    "Gardez le procès-verbal et son document annexe dans le même dossier : les références restent cliquables.",
     "Le classeur Excel d’analyse contient des tableaux croisés dynamiques : cliquez dedans pour les réorganiser."
   ];
   $("conseil-du-jour").textContent = CONSEILS[Math.floor(Math.random() * CONSEILS.length)];
@@ -15353,7 +15685,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       dernierControle.unshift({
         niveau: "alerte",
         champ: "",
-        message: "Dossier traité en profil « enquête parcellaire » : les analyses peuvent citer des noms de propriétaires. Relisez le rapport avant toute diffusion ; ne le publiez pas en ligne sans anonymisation."
+        message: "Dossier traité en profil « enquête parcellaire » : les analyses peuvent citer des noms de propriétaires. Relisez le procès-verbal avant toute diffusion ; ne le publiez pas en ligne sans anonymisation."
       });
     }
     const n = (niv) => dernierControle.filter((c) => c.niveau === niv).length;
@@ -15363,7 +15695,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
     zone.textContent = "";
     const titre = n("erreur")
-      ? "✗ " + n("erreur") + " élément(s) à corriger avant communication — le rapport porterait la mention « document provisoire »"
+      ? "✗ " + n("erreur") + " élément(s) à corriger avant communication — le procès-verbal porterait la mention « document provisoire »"
       : "✓ Fiche complète" + (n("alerte") ? " — " + n("alerte") + " point(s) d’attention" : " et cohérente");
     zone.className = "controle-rapport " + (n("erreur") ? "ko" : n("alerte") ? "attention" : "ok");
     const icones = { erreur: "✗", alerte: "⚠", info: "ℹ", ok: "✓" };
@@ -15398,7 +15730,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
     zone.textContent =
       n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
-      (a < n ? " — le rapport sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
+      (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
   }
   $("rapport-source").addEventListener("change", majResumeRapport);
   $("bloc-questions-mo").addEventListener("toggle", rendreQuestionsMO);
@@ -15536,13 +15868,13 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         nomAnnexes: n.annexes,
         nomRapport: n.rapport,
         selectionQuestions: selectionQuestions(d.source),
-        etape: etape === "finalise" ? "finalise" : "remise",
+        etape: etape === "finalise" || etape === "fin" ? etape : "remise",
         reponses: etape === "finalise" ? pvFinal(d.source).reponses : undefined,
         finalisation: etape === "finalise" ? pvFinal(d.source) : undefined
       })
     );
     if (partie !== "annexes")
-      journal((etape === "finalise" ? "Procès-verbal de synthèse finalisé établi" + (pvFinal(d.source).valide ? " (validé)" : " (projet non validé)") : "Procès-verbal de synthèse établi") + " — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
+      journal((etape === "finalise" ? "Procès-verbal de synthèse finalisé établi" + (pvFinal(d.source).valide ? " (validé)" : " (projet non validé)") : etape === "fin" ? "Procès-verbal de fin d’enquête établi" : "Procès-verbal de synthèse établi") + " — " + (format || "HTML") + (partie === "rapport" ? " avec document annexe" : "") + " (" + (src === "dossier" ? "dossier" : "registre") + ", " + d.entrees.length + " contributions, " + Object.keys(d.analyses).length + " analysées)");
     return html;
   }
   /** Classeur Excel d'analyse : tableau de bord, graphiques, tableaux croisés dynamiques, questions retenues. */
@@ -15601,7 +15933,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       bouton: "Produire le document provisoire"
     });
   }
-  const nomRapport = (ext, etape) => (etape === "finalise" ? "proces-verbal-synthese-finalise-" : "proces-verbal-synthese-") + dateFichier() + "." + ext;
+  const nomRapport = (ext, etape) => (etape === "finalise" ? "proces-verbal-synthese-finalise-" : etape === "fin" ? "proces-verbal-fin-enquete-" : "proces-verbal-synthese-") + dateFichier() + "." + ext;
   function ouvrirApercu(html, fenetre) {
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     if (fenetre) fenetre.location.href = url;
@@ -15623,7 +15955,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
   /** Boutons d'export (aperçu, HTML, Word, PDF) du PV remis (préfixe « rapport ») et du PV finalisé (« pvf »). */
   function brancherExports(prefixe, etape) {
-    const libelle = etape === "finalise" ? "PV finalisé" : "Procès-verbal";
+    const libelle = etape === "finalise" ? "PV finalisé" : etape === "fin" ? "PV de fin d’enquête" : "Procès-verbal";
     $("btn-" + prefixe + "-ouvrir").addEventListener("click", async () => {
       // Fenêtres ouvertes immédiatement (sinon bloquées comme fenêtres surgissantes), puis remplies.
       const separe = $("rapport-annexes-separees").checked;
@@ -15665,9 +15997,22 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
           try {
             const pdfs = [];
             for (const doc of docs) {
-              const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: doc.html });
-              if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
-              pdfs.push({ nom: doc.nom, blob: await r.blob() });
+              const versPDF = async (html) => {
+                const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: html });
+                if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
+                return new Uint8Array(await r.arrayBuffer());
+              };
+              let octets = await versPDF(doc.html);
+              // Seconde passe : les numéros de page du sommaire, lus dans les signets du premier PDF.
+              if (doc.html.includes('data-page-de="')) {
+                try {
+                  const r2 = window.RapportSynthese.insererPages(doc.html, window.RapportSynthese.pagesDepuisPDF(octets));
+                  if (r2.trouves) octets = await versPDF(r2.html);
+                } catch (e) {
+                  /* sommaire sans numéros de page */
+                }
+              }
+              pdfs.push({ nom: doc.nom, blob: new Blob([octets], { type: "application/pdf" }) });
             }
             for (const p of pdfs) telecharger(p.nom, p.blob);
             toast(pdfs.length > 1 ? libelle + " et annexes PDF enregistrés dans vos téléchargements." : "PDF enregistré dans vos téléchargements.");
@@ -15684,6 +16029,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
   brancherExports("rapport", "remise");
   brancherExports("pvf", "finalise");
+  brancherExports("pvm", "fin");
 
   /* ---------- Procès-verbal de synthèse finalisé : mémoire en réponse, appréciations, validation ---------- */
   var pvFinals = null; // chargé à la première utilisation (la fonction peut servir avant cette ligne)

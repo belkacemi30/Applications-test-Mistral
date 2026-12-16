@@ -1,5 +1,12 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.18.0 — 2026-12-17
+
+- **« Procès-verbal de synthèse » partout dans l’application** : l’onglet « Rapport et exports » devient « Procès-verbal de synthèse » (accueil, avancement, accès rapides, guide, messages). « Rapport » ne désigne plus que le rapport d’enquête du commissaire enquêteur.
+- **Nouveau : procès-verbal de fin d’enquête, au modèle de la compagnie.** Préambule (R.123-18, réponse sous 15 jours), 1. Statistiques, 2. Analyse des observations, 3. Observations par thème, 4. Thèmes par contribution, 5. Synthèse par thème, 6. Questions au maître d’ouvrage par thème, 7. Observations du commissaire enquêteur (CE1, CE2…), double signature. En PDF, Word (modifiable) et HTML ; le Word complété par le maître d’ouvrage s’importe dans le PV finalisé.
+- **Sommaire professionnel à trois niveaux, avec numéros de page**, dans tous les procès-verbaux. PDF : numéros calculés automatiquement (deuxième passage d’après les signets du PDF). Word : vraie table des matières Word, mise à jour à l’ouverture. Les questions au maître d’ouvrage sont regroupées par thème (6.2.1, 6.2.2…).
+- **Aucun paragraphe coupé entre deux pages** (ni ligne de tableau, figure, encadré, signature) ; titres jamais isolés en bas de page ; en-têtes de tableau répétés. Pied de page : document, référence du tribunal administratif, commissaire enquêteur.
+
 ## 3.17.1 — 2026-12-16
 
 - **Correctif : les onglets Installation, Réunions publiques, Questions juridiques, Territoire, Guide d’usage et Mise à jour s’affichaient vides en 3.17.0.** Une balise de la carte « Procès-verbal de synthèse » n’était pas refermée : ces onglets se retrouvaient à l’intérieur de l’onglet Rapport. Un test automatique vérifie désormais que chaque onglet est bien indépendant.

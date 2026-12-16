@@ -543,6 +543,151 @@
     return `<td class="num" style="background:rgba(31,58,95,${a.toFixed(2)});color:${a > 0.5 ? "#fff" : "#111"}">${n}</td>`;
   }
 
+  /* ------------------------------------------------------------------ sommaire et numéros de page */
+  /**
+   * Titres du document pour le sommaire à 3 niveaux : h2 (chapitres), h3 et h4 numérotés (« 5.1 », « 6.2.1 »).
+   * Ajoute un identifiant aux titres qui n'en ont pas. → { html, entrees: [{ id, niveau, texte }] }
+   */
+  function titresNumerotes(html) {
+    const entrees = [];
+    let n = 0;
+    const res = String(html).replace(/<(h[234])((?:\s[^>]*)?)>([\s\S]*?)<\/\1>/g, (m, h, attrs, contenu) => {
+      const texte = decoderEntites(contenu.replace(/<span class="compte">[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+      const niveau = h === "h2" ? 1 : h === "h3" ? 2 : 3;
+      if (!texte || (niveau > 1 && !/^(\d+(\.\d+)+|Annexe)\b/.test(texte))) return m;
+      let id = (/\sid="([^"]+)"/.exec(attrs) || [])[1];
+      if (!id) {
+        id = "t" + ++n;
+        attrs = (attrs || "") + ` id="${id}"`;
+      }
+      entrees.push({ id, niveau, texte });
+      return `<${h}${attrs}>${contenu}</${h}>`;
+    });
+    return { html: res, entrees };
+  }
+  function decoderEntites(s) {
+    return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+  }
+  const normaliserTitre = (s) => String(s).normalize("NFC").replace(/[\u00a0\s]+/g, " ").trim().toLowerCase();
+
+  /**
+   * Signets d'un PDF produit par Edge / Chrome (option --generate-pdf-document-outline) :
+   * [{ titre, page }] dans l'ordre du document (page comptée à partir de 1, page de garde comprise).
+   */
+  function pagesDepuisPDF(octets) {
+    const b = octets instanceof Uint8Array ? octets : new Uint8Array(octets);
+    let s = "";
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    const objets = new Map();
+    const re = /(\d+) 0 obj\b([\s\S]*?)endobj/g;
+    let m;
+    while ((m = re.exec(s))) objets.set(+m[1], m[2]);
+    const ref = (corps, cle) => {
+      const r = new RegExp("/" + cle + "\\s+(\\d+) 0 R").exec(corps);
+      return r ? +r[1] : null;
+    };
+    // Ordre des pages : arbre /Pages depuis la racine.
+    const pages = new Map();
+    let racine = null;
+    for (const [num, corps] of objets) if (/\/Type\s*\/Pages\b/.test(corps) && !/\/Parent\s/.test(corps)) racine = num;
+    const parcourir = (num, prof) => {
+      if (prof > 50) return;
+      const corps = objets.get(num) || "";
+      if (/\/Type\s*\/Pages\b/.test(corps)) {
+        const kids = /\/Kids\s*\[([^\]]*)\]/.exec(corps);
+        for (const k of kids ? kids[1].match(/\d+ 0 R/g) || [] : []) parcourir(parseInt(k, 10), prof + 1);
+      } else pages.set(num, pages.size + 1);
+    };
+    if (racine != null) parcourir(racine, 0);
+    // Signets : arbre /Outlines (/First, /Next), parcours en profondeur = ordre du document.
+    let plan = null;
+    for (const [num, corps] of objets) if (/\/Type\s*\/Outlines\b/.test(corps)) plan = num;
+    const res = [];
+    const vus = new Set();
+    const visiter = (num) => {
+      while (num != null && !vus.has(num)) {
+        vus.add(num);
+        const corps = objets.get(num) || "";
+        const titre = lireChainePDF(corps);
+        const dest = /\/Dest\s*\[\s*(\d+) 0 R/.exec(corps);
+        if (titre != null && dest && pages.has(+dest[1])) res.push({ titre, page: pages.get(+dest[1]) });
+        const premier = ref(corps, "First");
+        if (premier != null) visiter(premier);
+        num = ref(corps, "Next");
+      }
+    };
+    if (plan != null) visiter(ref(objets.get(plan), "First"));
+    return res;
+  }
+  /** Chaîne /Title d'un objet PDF : littérale (avec échappements) ou hexadécimale ; UTF-16BE ou PDFDocEncoding. */
+  function lireChainePDF(corps) {
+    const i = corps.indexOf("/Title");
+    if (i < 0) return null;
+    let j = i + 6;
+    while (/\s/.test(corps[j])) j++;
+    const octets = [];
+    if (corps[j] === "<") {
+      const fin = corps.indexOf(">", j);
+      const hex = corps.slice(j + 1, fin).replace(/\s+/g, "");
+      for (let k = 0; k + 1 < hex.length; k += 2) octets.push(parseInt(hex.substr(k, 2), 16));
+    } else if (corps[j] === "(") {
+      let prof = 0;
+      for (j = j + 1; j < corps.length; j++) {
+        const c = corps[j];
+        if (c === "\\") {
+          const n = corps[++j];
+          const echap = { n: 10, r: 13, t: 9, b: 8, f: 12, "(": 40, ")": 41, "\\": 92 };
+          if (n in echap) octets.push(echap[n]);
+          else if (/[0-7]/.test(n)) {
+            let o = n;
+            while (o.length < 3 && /[0-7]/.test(corps[j + 1])) o += corps[++j];
+            octets.push(parseInt(o, 8) & 255);
+          } else if (n === "\r" || n === "\n") {
+            if (n === "\r" && corps[j + 1] === "\n") j++;
+          } else octets.push(n.charCodeAt(0));
+        } else if (c === "(") {
+          prof++;
+          octets.push(40);
+        } else if (c === ")") {
+          if (!prof) break;
+          prof--;
+          octets.push(41);
+        } else octets.push(c.charCodeAt(0) & 255);
+      }
+    } else return null;
+    if (octets[0] === 0xfe && octets[1] === 0xff) {
+      let r = "";
+      for (let k = 2; k + 1 < octets.length; k += 2) r += String.fromCharCode((octets[k] << 8) | octets[k + 1]);
+      return r;
+    }
+    const PDFDOC = { 0x80: "•", 0x81: "†", 0x82: "‡", 0x83: "…", 0x84: "—", 0x85: "–", 0x86: "ƒ", 0x87: "⁄", 0x88: "‹", 0x89: "›", 0x8a: "−", 0x8b: "‰", 0x8c: "„", 0x8d: "“", 0x8e: "”", 0x8f: "‘", 0x90: "’", 0x91: "‚", 0x92: "™", 0x93: "ﬁ", 0x94: "ﬂ", 0x95: "Ł", 0x96: "Œ", 0x97: "Š", 0x98: "Ÿ", 0x99: "Ž", 0x9a: "ı", 0x9b: "ł", 0x9c: "œ", 0x9d: "š", 0x9e: "ž", 0xa0: "€" };
+    return octets.map((o) => PDFDOC[o] || String.fromCharCode(o)).join("");
+  }
+  /**
+   * Inscrit les numéros de page dans le sommaire (<span class="toc-pg" data-page-de="id">) d'après les
+   * signets du PDF. Les titres sont appariés dans l'ordre du document. Renvoie { html, trouves }.
+   */
+  function insererPages(html, signets) {
+    const titres = new Map();
+    const reT = /<h[1-6]\b[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/h[1-6]>/g;
+    let m;
+    while ((m = reT.exec(html))) titres.set(m[1], normaliserTitre(decoderEntites(m[2].replace(/<[^>]+>/g, ""))));
+    const liste = (signets || []).map((x) => ({ t: normaliserTitre(x.titre), page: x.page }));
+    let k = 0;
+    let trouves = 0;
+    const res = html.replace(/<span class="toc-pg" data-page-de="([^"]+)"><\/span>/g, (tout, id) => {
+      const cible = titres.get(id);
+      if (!cible) return tout;
+      let j = k;
+      while (j < liste.length && liste[j].t !== cible) j++;
+      if (j >= liste.length) return tout;
+      k = j + 1;
+      trouves++;
+      return `<span class="toc-pg" data-page-de="${id}">${liste[j].page}</span>`;
+    });
+    return { html: res, trouves };
+  }
+
   /* ------------------------------------------------------------------ document */
   /**
    * Questions du procès-verbal de synthèse, dans l'ordre et avec la numérotation du document :
@@ -593,7 +738,7 @@
       for (const l of lignes.slice(1)) {
         if (l.length <= iRep) continue; // ligne de regroupement (thème)
         const num = String(l[0] || "").trim();
-        if (!/^P?\d+$/i.test(num)) continue;
+        if (!/^(P|CE)?\d+$/i.test(num)) continue;
         res.push({ num: num.toUpperCase(), question: iQ >= 0 ? l[iQ] : l[1] || "", reponse: l[iRep] || "", appreciation: iApp >= 0 ? l[iApp] || "" : "" });
       }
     }
@@ -654,8 +799,11 @@
     const sections = [];
     const sommaire = [];
     // doc : "r" (rapport) ou "a" (annexes) ; le document complet reprend tout.
+    // Étape « fin » : procès-verbal de fin d'enquête au modèle de la compagnie (sections « f- », puis annexes).
+    const modeleFin = d.etape === "fin";
     const section = (id, titre, corps, doc) => {
       if (separe && (doc || "r") !== partie[0]) return;
+      if (modeleFin && !/^(f-|s-annexe)/.test(id)) return;
       sommaire.push([id, titre]);
       sections.push(`<section class="section" id="${id}"><h2>${esc(titre)}</h2>${corps}</section>`);
     };
@@ -875,15 +1023,21 @@
         : `<td class="reponse"></td>`;
     const entetesReponse = finalise ? "<th>Réponse du maître d’ouvrage</th><th>Appréciation du commissaire enquêteur</th>" : "<th>Réponse du maître d’ouvrage</th>";
     const nbCol = finalise ? 5 : 4;
-    const lignesQuestions = [];
-    let themeCourant = null;
-    for (const q of questions) {
-      if (q.theme !== themeCourant) {
-        themeCourant = q.theme;
-        lignesQuestions.push(`<tr class="groupe"><td colspan="${nbCol}">${esc(q.theme)}</td></tr>`);
+    const ligneQuestion = (q) =>
+      `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td>${cellulesReponse(q)}</tr>`;
+    /** Questions regroupées par thème : un titre de 3e niveau (ex. 6.2.1) et un tableau par thème. */
+    const tableauxParTheme = (prefixe, liste) => {
+      const groupes = [];
+      for (const q of liste) {
+        const g = groupes.find((x) => x.theme === q.theme);
+        if (g) g.q.push(q);
+        else groupes.push({ theme: q.theme, q: [q] });
       }
-      lignesQuestions.push(`<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td><td class="refs">${q.ajoutee ? "<em>commissaire enquêteur</em>" : refs(q.refs, 6)}</td>${cellulesReponse(q)}</tr>`);
-    }
+      return groupes
+        .map((g, k) => `<div class="groupe-questions"><h4>${prefixe}.${k + 1} ${esc(g.theme)} <span class="compte">(${fr(g.q.length)} question${g.q.length > 1 ? "s" : ""})</span></h4><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${g.q.map(ligneQuestion).join("")}</tbody></table></div>`)
+        .join("");
+    };
+    const numQ = prioritaires.length ? 2 : 1;
     const introQuestions = finalise
       ? `<p>Le responsable du projet a produit ses observations en réponse${fin.dateMemoire ? " le " + esc(dateLongue(fin.dateMemoire)) : ""} (mémoire en réponse, code de l’environnement, art. R.123-18). Elles sont reproduites ci-dessous en regard de chaque question : ${fr(nbRepondues)} question${nbRepondues > 1 ? "s" : ""} sur ${fr(questions.length + prioritaires.length)} ${nbRepondues > 1 ? "ont" : "a"} reçu une réponse. L’appréciation du commissaire enquêteur accompagne chaque réponse.</p>`
       : `<p>Conformément à l’article R.123-18 du code de l’environnement, les observations écrites et orales du public sont communiquées au responsable du projet, qui dispose d’un délai de <strong>quinze jours</strong> pour produire ses observations en réponse. Les questions ci-dessous en sont issues ; s’y ajoutent, le cas échéant, celles du commissaire enquêteur.</p>
@@ -901,13 +1055,130 @@
         ${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>`
           : ""
       }
-      <h3>${prioritaires.length ? "6.2 " : ""}Questions ${ajoutees.length ? "retenues" : "issues des contributions"}, par thème (${fr(questions.length)} questions distinctes)</h3>
+      <h3>6.${numQ} Questions ${ajoutees.length ? "retenues" : "issues des contributions"}, par thème (${fr(questions.length)} questions distinctes)</h3>
       ${
         questions.length
-          ? `${legendeTableau("Questions du public, dédoublonnées et classées par thème")}<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${lignesQuestions.join("")}</tbody></table>`
+          ? `<p class="note">Questions du public, dédoublonnées et classées par thème${ajoutees.length ? " ; les questions du commissaire enquêteur figurent dans leur propre rubrique" : ""}.</p>${tableauxParTheme("6." + numQ, questions)}`
           : `<p class="vide">${questionsRelevees.length ? "Aucune question n’a été retenue." : "Aucune question n’a été relevée dans les fiches d’analyse."}</p>`
       }`
     );
+
+    /* ------------------------------------------------------------------
+     * Procès-verbal de fin d'enquête publique, au modèle de la compagnie (étape « fin ») :
+     * statistiques, analyse et observations par thème, thèmes par contribution, synthèse,
+     * questions au maître d'ouvrage (réponse attendue sous 15 jours), observations du commissaire enquêteur.
+     * ------------------------------------------------------------------ */
+    if (modeleFin) {
+      const themesVus = s.themes.filter((t) => t.n);
+      const nomCE = tx.ce || "le commissaire enquêteur";
+      const mo = vide(infos.maitreOuvrage) ? "le responsable du projet" : esc(infos.maitreOuvrage);
+      section(
+        "f-preambule",
+        "Procès-verbal de fin d’enquête publique",
+        `<p>Conformément à l’article R.123-18 du code de l’environnement, ${esc(nomCE)}, commissaire enquêteur, communique au responsable du projet les observations écrites et orales du public consignées dans le présent procès-verbal de synthèse. Les questions ci-dessous reprennent les observations déposées par le public et celles du commissaire enquêteur.</p>
+        <div class="encadre"><p><strong>Réponse attendue sous quinze jours.</strong> Une réponse de ${mo} est souhaitée dans le délai réglementaire de 15 jours à compter de la remise du présent procès-verbal. Elle sera adressée au commissaire enquêteur par courriel, <strong>datée et signée au format PDF, ainsi qu’au format Word</strong>. Les réponses peuvent être apportées question par question, ou globalement par thème, dans la colonne « Réponse du maître d’ouvrage » de la version Word.</p></div>
+        <h3>Analyse rapide</h3>
+        ${synthese && synthese.bilan ? `<p>${esc(synthese.bilan)}</p>` : `<p>L’enquête a recueilli <strong>${fr(s.total)} contributions</strong> (${fr(ecrites)} écrites, ${fr(orales)} dépositions orales) sur ${fr(themesVus.length)} thèmes. <span class="a-completer">Appréciation d’ensemble du commissaire enquêteur à compléter.</span></p>`}
+        <p class="note">Méthode : chaque contribution a été dépouillée avec l’aide d’un outil d’analyse exécuté sur le poste du commissaire enquêteur, à partir de la version anonymisée du registre ; les analyses ont été vérifiées par le commissaire enquêteur, seul responsable de leur contenu.${partiel ? ` Dépouillement partiel : ${fr(s.analysees)} contributions sur ${fr(s.total)} (${couverture} %) disposent d’une analyse.` : ""}</p>`
+      );
+      const totalCanaux = s.parCanal.reduce((x, [, n]) => x + n, 0);
+      section(
+        "f-statistiques",
+        "1. Statistiques de l’enquête publique",
+        `<h3>1.1 Chiffres clés</h3>
+        ${legendeTableau("Contributions recueillies, par canal de dépôt")}
+        <table class="tableau"><thead><tr><th>Canal de dépôt</th><th>Contributions</th><th>Part</th></tr></thead><tbody>
+        ${s.parCanal.map(([l, n]) => `<tr><td>${esc(l)}</td><td class="num">${fr(n)}</td><td class="num">${pct(n, totalCanaux)}</td></tr>`).join("")}
+        <tr class="total"><td><strong>Total</strong></td><td class="num"><strong>${fr(totalCanaux)}</strong></td><td class="num">100 %</td></tr></tbody></table>
+        <h3>1.2 Permanences du commissaire enquêteur</h3>
+        ${s.permanences.length ? `${legendeTableau("Dépositions orales recueillies lors des permanences")}<table class="tableau"><thead><tr><th>Date</th><th>Permanence</th><th>Dépositions orales</th><th>Références</th></tr></thead><tbody>${s.permanences.map((pm) => `<tr><td>${esc(pm.date ? dateLongue(pm.date) : "date inconnue")}</td><td>${esc(pm.libelle || "—")}</td><td class="num">${fr(pm.n)}</td><td class="refs">${refs(pm.refs, 6)}</td></tr>`).join("")}</tbody></table>` : '<p class="vide">Aucune déposition orale enregistrée.</p>'}
+        <h3>1.3 Dépositions journalières</h3>
+        ${figure(svgChronologie(s), "Nombre de contributions déposées chaque jour de l’enquête", "dates de dépôt figurant au registre") || '<p class="vide">Dates de dépôt non renseignées.</p>'}`
+      );
+      section(
+        "f-analyse",
+        "2. Analyse des observations du public",
+        `<h3>2.1 Thèmes évoqués</h3>
+        ${figure(svgBarres(themesVus.map((t) => ({ libelle: t.nom, valeur: t.n })), { titre: "Contributions par thème", total: s.total }), "Nombre de contributions abordant chaque thème (une contribution peut relever de plusieurs thèmes)", fr(s.total) + " contributions")}
+        <h3>2.2 Propositions du public</h3>
+        ${demandes.length ? `${legendeTableau("Propositions et demandes du public, par fréquence")}<table class="tableau"><thead><tr><th>Proposition</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>${demandes.slice(0, 25).map((x) => `<tr><td>${esc(x.texte)}</td><td class="num">${fr(x.refs.length)}</td><td class="refs">${refs(x.refs, 8)}</td></tr>`).join("")}</tbody></table>${demandes.length > 25 ? `<p class="note">${fr(demandes.length - 25)} autres demandes figurent dans les fiches des contributions.</p>` : ""}` : '<p class="vide">Aucune proposition relevée dans les fiches d’analyse.</p>'}
+        <h3>2.3 Orientation des avis</h3>
+        ${positionsAnalysees.some((p) => p.n) ? figure(svgAnneau(positionsAnalysees.filter((p) => p.n).map((p) => ({ libelle: p.libelle, valeur: p.n, couleur: p.couleur })), fr(totalAnalyse), "contributions analysées"), "Orientation des avis exprimés", fr(totalAnalyse) + " contributions analysées") : '<p class="vide">Analyse non encore réalisée.</p>'}`
+      );
+      const POS_EXPR = POSITIONS.filter((p) => p.cle !== "non analysée");
+      section(
+        "f-observations",
+        "3. Observations du public par thème",
+        `<p>Les contributions sont désignées par leur référence au registre, attribuée dans l’ordre chronologique de dépôt. Pour chaque thème, le tableau indique l’orientation de l’avis exprimé et les contributions concernées.</p>
+        ${legendeTableau("Orientation des avis par thème")}
+        <table class="tableau"><thead><tr><th>Thème</th>${POS_EXPR.map((p) => `<th>${esc(p.libelle)}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+        ${themesVus.map((t) => `<tr><td>${esc(t.nom)}</td>${POS_EXPR.map((p) => `<td class="num">${fr(t.positions[p.cle] || 0)}</td>`).join("")}<td class="num"><strong>${fr(t.n)}</strong></td></tr>`).join("")}</tbody></table>
+        ${themesVus
+          .map((t, k) => {
+            const lignesPos = POSITIONS.filter((p) => t.lignes.some((l) => l.position === p.cle)).map((p) => {
+              const ids = t.lignes.filter((l) => l.position === p.cle).map((l) => l.e.id);
+              return `<tr><td>${pastille(p.cle)}</td><td class="num">${fr(ids.length)}</td><td class="refs">${refs(ids, 14)}</td></tr>`;
+            });
+            return `<div class="theme"><h3>3.${k + 1} ${esc(t.nom)}</h3><p><strong>${fr(t.n)} contribution${t.n > 1 ? "s" : ""}</strong> (${pct(t.n, s.total)} du total).</p><table class="tableau"><thead><tr><th>Orientation de l’avis</th><th>Nombre</th><th>Contributions</th></tr></thead><tbody>${lignesPos.join("")}</tbody></table></div>`;
+          })
+          .join("")}`
+      );
+      section(
+        "f-themes-contributions",
+        "4. Thèmes par contribution",
+        `${legendeTableau("Thèmes abordés par chaque contribution")}
+        <table class="tableau"><thead><tr><th>Réf.</th><th>Date</th><th>Canal</th><th>Orientation</th><th>Thèmes</th></tr></thead><tbody>
+        ${s.lignes.map((l) => `<tr><td class="num">${lierPlage(l.e.id)}</td><td>${esc(l.date ? dateCourte(l.date) : "—")}</td><td>${esc(l.canal)}</td><td>${pastille(l.position)}</td><td>${esc(l.themes.join(", ") || "—")}</td></tr>`).join("")}</tbody></table>`
+      );
+      section(
+        "f-synthese",
+        "5. Synthèse des observations du public",
+        `${themesVus
+          .map((t, k) => {
+            const dem = regrouperListe({ lignes: t.lignes }, "demandes").slice(0, 6);
+            const pts = regrouperListe({ lignes: t.lignes }, "points").slice(0, 6);
+            const resume = synthese && (synthese.themes || []).find((x) => normaliserQuestion(x.theme || "") === normaliserQuestion(t.nom));
+            return `<div class="theme"><h3>5.${k + 1} ${esc(t.nom)}</h3>
+              ${resume && resume.resume ? `<p>${esc(resume.resume)}</p>` : `<p>${fr(t.n)} contribution${t.n > 1 ? "s abordent" : " aborde"} ce thème.</p>`}
+              ${dem.length ? `<h4>5.${k + 1}.1 Demandes et propositions</h4><ul>${dem.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}
+              ${pts.length ? `<h4>5.${k + 1}.${dem.length ? 2 : 1} Points à vérifier dans le dossier</h4><ul>${pts.map((x) => `<li>${esc(x.texte)} <span class="refs">[${refs(x.refs, 5)}]</span></li>`).join("")}</ul>` : ""}</div>`;
+          })
+          .join("")}
+        <h3>5.${themesVus.length + 1} Synthèse générale</h3>
+        ${synthese && synthese.bilan ? `<p>${esc(synthese.bilan)}</p>` : '<p><span class="a-completer">Synthèse générale du commissaire enquêteur à compléter.</span></p>'}
+        ${synthese && (synthese.points_vigilance || []).length ? `<ol>${synthese.points_vigilance.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}`
+      );
+      const duPublic = questions.filter((q) => !q.ajoutee);
+      const duCE = questions.filter((q) => q.ajoutee).map((q, i) => Object.assign({}, q, { num: "CE" + (i + 1) }));
+      let nSous = 0;
+      section(
+        "f-questions",
+        "6. Questions au maître d’ouvrage",
+        `<p>Les questions ci-dessous sont issues des observations du public, dédoublonnées et classées par thème. La colonne « Réponse du maître d’ouvrage » est à compléter dans la version Word du présent procès-verbal.</p>
+        ${prioritaires.length ? `<h3>6.${++nSous} Questions prioritaires</h3><table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>${prioritaires.map((q) => `<tr><td class="num">${q.num}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>` : ""}
+        ${duPublic.length ? `<h3>6.${++nSous} Questions issues des observations du public</h3>${tableauxParTheme("6." + nSous, duPublic)}` : '<p class="vide">Aucune question retenue.</p>'}`
+      );
+      section(
+        "f-ce",
+        "7. Observations du commissaire enquêteur",
+        `${duCE.length ? `<table class="tableau questions"><thead><tr><th>N°</th><th>Question du commissaire enquêteur</th><th>Contributions</th>${entetesReponse}</tr></thead><tbody>${duCE.map(ligneQuestion).join("")}</tbody></table>` : '<p class="vide">Aucune question complémentaire du commissaire enquêteur (à ajouter dans la carte « Questions au maître d’ouvrage — votre sélection »).</p>'}
+        <div class="signatures-remise">
+        <div class="signature">
+          <p>Procès-verbal fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+          <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
+          <p class="nom">${esc(tx.ce)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        <div class="signature">
+          <p>Procès-verbal reçu le …………………………</p>
+          <p class="qualite">Pour le responsable du projet</p>
+          <p class="nom">${vide(infos.maitreOuvrage) ? "" : esc(infos.maitreOuvrage)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        </div>
+        ${partie === "rapport" ? `<p class="note">Le texte intégral des observations déposées figure dans le document annexe « ${esc(nomAnnexes)} ».</p>` : partie === "complet" ? `<p class="note">Le texte intégral des observations déposées figure dans les annexes ci-après.</p>` : ""}`
+      );
+    }
 
     /* 7. Points de vigilance */
     const vigilance = synthese ? synthese.points_vigilance || [] : [];
@@ -1044,6 +1315,7 @@
       <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
     );
 
+    let encartLie = "";
     if (separe) {
       // Le rapport annonce son document annexe ; les annexes renvoient au rapport.
       const lien = (cible, texte) => (cible ? `<a href="${esc(cible)}">${esc(texte)}</a>` : `« ${esc(texte)} »`);
@@ -1051,11 +1323,15 @@
         partie === "rapport"
           ? `<div class="encadre doc-lie"><p><strong>Document annexe.</strong> Les ${fr(s.total)} contributions — tableau récapitulatif, fiches détaillées${options.textesIntegraux ? ", textes intégraux" : ""} et index — figurent dans un document séparé : ${lien(d.lienAnnexes, "Annexes — Contributions du public" + (d.lienAnnexes || d.nomAnnexes ? " (" + (d.lienAnnexes || d.nomAnnexes) + ")" : ""))}. Les références des contributions citées dans ce procès-verbal (« O12 », « E4 »…) renvoient à leur fiche dans ce document. Les deux documents doivent être communiqués ensemble.</p></div>`
           : `<div class="encadre doc-lie"><p><strong>Document principal.</strong> Ces annexes accompagnent le ${lien(d.lienRapport, "procès-verbal de synthèse des observations du public" + (d.lienRapport || d.nomRapport ? " (" + (d.lienRapport || d.nomRapport) + ")" : ""))}, qui présente la participation, les positions, l’analyse thématique et les questions au maître d’ouvrage. Les contributions y sont reproduites dans leur version ${d.source === "dossier" ? "traitée (pseudonymisée ou anonymisée)" : "anonymisée"} ; aucune donnée nominative n’y figure.</p></div>`;
-      sections.unshift(encart);
+      // Placé à la fin du sommaire (et non seul sur une page).
+      encartLie = encart;
     }
     const titreDoc = partie === "annexes" ? "Annexes — Contributions du public" : finalise ? "Procès-verbal de synthèse finalisé" : "Procès-verbal de synthèse";
     const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
-    const css = CSS.replace("__PIED__", titreCourt.replace(/["\\]/g, "").slice(0, 110)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
+    // Pied de page : document, référence du tribunal administratif, commissaire enquêteur.
+    const pied = [titreCourt.slice(0, 80), vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce || ""].filter(Boolean).join("  ·  ");
+    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(sections.join("\n"));
+    const css = CSS.replace("__PIED__", pied.replace(/["\\]/g, "").slice(0, 150)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -1084,7 +1360,7 @@
     </div>
     <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
     <h1>${esc(titreDoc)}</h1>
-    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : "des observations du public, à l’attention du responsable du projet"}</p>`}
+    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : modeleFin ? "Procès-verbal de fin d’enquête publique — observations du public et questions au responsable du projet" : "des observations du public, à l’attention du responsable du projet"}</p>`}
     <div class="filet"></div>
     <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
     <table class="couverture-infos"><tbody>
@@ -1116,9 +1392,9 @@
     </div>
   </div>
 </section>
-<nav class="sommaire"><h2>Sommaire</h2><ul>${sommaire.map(([id, t]) => `<li${/^Annexe/.test(t) ? ' class="annexe"' : ""}><a href="#${id}">${esc(t)}</a></li>`).join("")}</ul>
-<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p></nav>
-${sections.join("\n")}
+<nav class="sommaire"><h2>Sommaire</h2><ol class="toc">${entreesSommaire.map((e) => `<li class="toc-n${e.niveau}${/^Annexe/.test(e.texte) ? " annexe" : ""}"><a href="#${e.id}"><span class="toc-titre">${esc(e.texte)}</span><span class="toc-pg" data-page-de="${e.id}"></span></a></li>`).join("")}</ol>
+<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p>${encartLie}</nav>
+${corpsSections}
 </main>
 </body>
 </html>`;
@@ -1216,6 +1492,26 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
 .texte-integral{background:#F8FAFC;border-left:3px solid #CBD5E1;padding:2mm 3mm;font-size:9pt;text-align:justify}
 .pieces{font-size:8.5pt;color:#4B5563}
 .empreinte{font-family:Consolas,monospace;font-size:8pt;word-break:break-all}
+/* ---- Sommaire à 3 niveaux, titres de 3e niveau, paragraphes non coupés (3.18.0) ---- */
+.sommaire ol.toc{list-style:none;padding:0;margin:0 0 6mm;font-size:10.5pt;line-height:1.35}
+.sommaire ol.toc li{border:0 !important;margin:0;break-inside:avoid}
+.sommaire ol.toc a{display:flex;align-items:baseline;color:#1F2937;text-decoration:none;padding:1.2mm 0}
+.sommaire ol.toc .toc-titre{flex:0 1 auto}
+.sommaire ol.toc a::after{content:"";order:1;flex:1 1 8mm;border-bottom:1px dotted #9AA5B4;margin:0 2mm;transform:translateY(-1mm)}
+.sommaire ol.toc .toc-pg{order:2;min-width:7mm;text-align:right;font-variant-numeric:tabular-nums;color:#0B1F3A}
+.sommaire ol.toc .toc-pg:empty{min-width:0}
+.sommaire ol.toc .toc-n1>a{font-weight:700;color:#0B1F3A;font-size:11pt;margin-top:2.6mm;padding-bottom:1mm}
+.sommaire ol.toc .toc-n1>a .toc-pg{font-weight:700}
+.sommaire ol.toc .toc-n2>a{padding-left:7mm;font-size:10pt}
+.sommaire ol.toc .toc-n3>a{padding-left:14mm;font-size:9pt;color:#4B5563}
+.sommaire ol.toc li.annexe>a{color:#374151}
+.section h4{font-size:10.5pt;color:#14325C;margin:5mm 0 2mm;padding-left:3mm;border-left:2.5px solid #C58A1C;break-after:avoid}
+.section h4 .compte{font-weight:400;color:#6B7280;font-size:9pt}
+.groupe-questions{break-inside:auto}
+p,li,figure,.encadre,.visuel,.kpi-carte,blockquote,.citation,.signature,.signatures-remise,.legende-tableau{break-inside:avoid}
+p,li{orphans:3;widows:3}
+h2,h3,h4,.legende-tableau,.sous-titre-liste{break-after:avoid}
+tr{break-inside:avoid}thead{display:table-header-group}
 /* ---- Présentation « haut de gamme » (3.17.0) : page de garde, tableau de bord type Power BI ---- */
 .couverture{display:grid;grid-template-columns:62mm 1fr;padding:0 !important;border-top:0 !important;min-height:297mm;background:#fff}
 .bande{position:relative;overflow:hidden;background:linear-gradient(165deg,#0B1F3A 0%,#14325C 55%,#1F3A5F 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:22mm 8mm 16mm}
@@ -1281,5 +1577,5 @@ details summary{font-weight:700;cursor:pointer;margin:1mm 0}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
+  return { construire, titresNumerotes, pagesDepuisPDF, insererPages, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
 });
