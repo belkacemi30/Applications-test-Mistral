@@ -1,8 +1,8 @@
 {
  "application": "Observ’IA — Campus IAlès",
- "version": "3.22.0",
+ "version": "3.23.0",
  "date": "2026-12-17",
- "nouveautes": "- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.\n- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).\n- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.\n- **Fiche de l’enquête remplie à partir des pièces** : bouton « 📄 Choisir l’arrêté et la décision du TA… » (PDF ou Word). Le texte est extrait sur le poste (nouveau module js/documents-enquete.js, sans aucun envoi) ; numéros, dates, durée, siège, permanences, registre dématérialisé, tribunal et commissaire désigné sont repérés automatiquement ; l’IA locale peut compléter l’objet, la nature, le responsable du projet, les modalités et la publicité. Le commissaire enquêteur relit et coche les valeurs à reprendre. Tests sur documents fictifs (tests/test_documents.js).\n- **Boutons nettement reconnaissables** : fond coloré, bordure franche, ombre et léger soulèvement au survol, dans les trois thèmes ; le bouton principal de chaque étape est plein (cyan en thème sombre). Le bouton d’import devient « 📂 Choisir le fichier des observations… ».\n- **Navigation plus lisible** : onglets de la barre latérale plus grands, sous-titres explicites (« Importer et anonymiser — les observations du public », « Dépouiller — analyser par l’IA locale »…), onglet actif marqué d’un liseré. Les blocs repliables (questions au maître d’ouvrage, avis institutionnels, journal, liste de contrôle, réglages…) deviennent des bandeaux cliquables avec une flèche et la mention « Afficher » / « Masquer ». En tête de l’onglet d’import, un encadré « Par où commencer ? » et un bouton **« 📥 Importer les observations »**.\n- **Onglet « Procès-verbal de synthèse » : sous-chapitres numérotés et visibles** dans les quatre cartes et dans le menu « Chapitres » (2.1 Contributions et présentation, 2.2 Fiche de l’enquête, 2.3 Questions au maître d’ouvrage, 2.4 Contrôle avant communication, 2.5 Télécharger… ; 4.1 Mémoire en réponse… 4.4 Validation et téléchargement). La fiche de l’enquête passe avant les questions ; ses groupes sont mieux signalés.",
+ "nouveautes": "- **Fiche de l’enquête remplie à partir des pièces** : bouton « 📄 Choisir l’arrêté et la décision du TA… » (PDF ou Word). Le texte est extrait sur le poste (nouveau module js/documents-enquete.js, sans aucun envoi) ; numéros, dates, durée, siège, permanences, registre dématérialisé, tribunal et commissaire désigné sont repérés automatiquement ; l’IA locale peut compléter l’objet, la nature, le responsable du projet, les modalités et la publicité. Le commissaire enquêteur relit et coche les valeurs à reprendre. Tests sur documents fictifs (tests/test_documents.js).\n- Encadré « Par où commencer ? » : formats d’import des observations corrigés (Excel, CSV, export du registre dématérialisé, texte).",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,13 +38,13 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "3abedd78bdf61f78b69b8830a4c949809f2d8d411b79072d8e062dc3f5fb1c5a",
-   "taille": 47591
+   "sha256": "1820a69136c152421054847752dc12b642287d38474c511edaeb0a27a3ebdae7",
+   "taille": 47761
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "46058ff89ee6dab89b7f99a6a21b117815ecf0e1f3967e51802d462c95f332fb",
+   "sha256": "efd9c4ad2a32228ae2480625dc063e102827dedd15e275943e72e6e5589613fb",
    "taille": 7
   },
   {
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "46058ff89ee6dab89b7f99a6a21b117815ecf0e1f3967e51802d462c95f332fb",
+   "sha256": "efd9c4ad2a32228ae2480625dc063e102827dedd15e275943e72e6e5589613fb",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "3abedd78bdf61f78b69b8830a4c949809f2d8d411b79072d8e062dc3f5fb1c5a",
-   "taille": 47591
+   "sha256": "1820a69136c152421054847752dc12b642287d38474c511edaeb0a27a3ebdae7",
+   "taille": 47761
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -194,7 +194,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "a64a4f07dbe8542a56d39b54e6198dbd591bdbd85a0863b27213bc271ae80c90",
+   "sha256": "65bf8e059b717400353bc5ecc0c4bc1d3acf4ffbbf735e52e32f39d5b669abc7",
    "taille": 272
   },
   {
@@ -338,7 +338,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "5cf08312a0ee4774ced0dabe3214e85fe8c94abd5fedaef639d8f3d4e1f431b3",
+   "sha256": "a06a82b1de2ed032fb8fc2b394a7e3bc753d72b343859463dcb648ff9fdb34bc",
    "taille": 488673
   },
   {
@@ -350,7 +350,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "c6bd530003e543638f2113c334d771b3195bd8766ef965612228c9817f9a1b68",
+   "sha256": "6bb6200eb5216fe6edf18800907649c738a0b7a7fb83c38db71c25d4bd89f60b",
    "taille": 520748
   },
   {
@@ -362,13 +362,13 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "d8b3ef6a8c6cb3e30470ad2e41a6923274b8bc06cfdcc61b6d3da6447078919a",
+   "sha256": "e2b73c77a81c3d50e3ccc98b68052faee59ba886bec05e0796c43a195ab50dab",
    "taille": 552380
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "f0f16c7ff960bb0e32f17acc3e54a3de60b929b4a47b88fcc74739156ca11390",
+   "sha256": "abee1b253bf77ab158f76eaa1c18d0539ccb378e10764a23f9e870341da4f6d5",
    "taille": 46283
   },
   {
@@ -422,7 +422,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "9a087cf7b1269cb856e7b626a16d440005f6b6b90c6d3cfbf5f2339c070f24e5",
+   "sha256": "f0c9f4db9cc16263868e707aae2986e8e603817efac9150976d698ac93217cd8",
    "taille": 490857
   },
   {
