@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.23.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.24.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -207,6 +207,14 @@ Onglet **Export des contributions** › carte **Procès-verbal de synthèse fina
 5. Téléchargez le PV finalisé en **PDF**, **Word** ou **HTML**. Il reprend le procès-verbal remis, avec pour chaque question la réponse du maître d’ouvrage (ou « Pas de réponse du maître d’ouvrage ») et votre appréciation, la date du mémoire en réponse et la mention de validation. Il est destiné à être **joint au rapport d’enquête publique**.
 
 Tant qu’il n’est pas validé, le document porte la mention « Projet — en attente de validation du commissaire enquêteur ». Les réponses et appréciations restent sur votre poste.
+
+## 9 bis B. Courriel d’envoi du procès-verbal au maître d’ouvrage
+
+Dans les cartes 2 et 3 de l’onglet **Procès-verbal**, le bouton **« ✉ Préparer le courriel au maître d’ouvrage »** rédige le courriel qui accompagne l’envoi du PV. Il est pré-rempli à partir de la fiche (objet, date de clôture, échéance de 15 jours après la date du PV, nombre de questions transmises, vos coordonnées).
+
+Le courriel demande au maître d’ouvrage de **répondre directement dans le Word joint**, dans la colonne « Réponse du maître d’ouvrage », sans modifier les tableaux, et de renvoyer le Word complété avec sa version PDF signée. Ses réponses s’importent ensuite dans le PV finalisé (carte 4) : il n’a pas à rédiger de mémoire séparé, et vous n’avez rien à recopier.
+
+Relisez et adaptez le texte, puis **« Copier le message »** ou **« Ouvrir dans ma messagerie »**. Observ’IA n’envoie rien lui-même : joignez le PV (Word et PDF) dans votre messagerie. Les éléments entre crochets [ ] sont à compléter si la fiche est incomplète.
 
 ## 9 bis A. Remplir la fiche de l’enquête à partir des pièces
 

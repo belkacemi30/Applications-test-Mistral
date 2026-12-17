@@ -2696,6 +2696,103 @@
   }
   $("btn-classeur").addEventListener("click", (ev) => avecBouton(ev.currentTarget, () => telechargerClasseur($("rapport-source").value)));
 
+  /* Courriel d'accompagnement du procès-verbal au maître d'ouvrage : texte pré-rempli à partir de la fiche,
+     à copier ou à ouvrir dans la messagerie du poste (rien n'est envoyé par Observ'IA). */
+  function texteCourrielMO() {
+    const inf = infosRapport;
+    const val = (k, defaut) => (inf[k] && String(inf[k]).trim()) || defaut;
+    const dateL = (iso) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    };
+    // Questions transmises : celles retenues dans la sélection, plus celles du commissaire enquêteur.
+    let nQ = null;
+    try {
+      const { src, liste } = questionsRelevees();
+      const sel = selectionQuestions(src);
+      const exclues = new Set(sel.exclues);
+      nQ = liste.filter((q) => !exclues.has(q.cle)).length + sel.ajoutees.length;
+    } catch (e) {
+      /* statistiques indisponibles */
+    }
+    // Échéance : 15 jours après la remise (date du procès-verbal), sinon à compléter.
+    let echeance = "[date]";
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(inf.dateRapport || ""));
+    if (m) {
+      const d = new Date(+m[1], +m[2] - 1, +m[3] + 15);
+      echeance = d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    }
+    const objet = val("objet", "[objet de l’enquête]").replace(/\s+/g, " ");
+    const nom = val("commissaire", "[Prénom Nom]");
+    const qualiteCE = inf.civilite === "Madame" ? "Commissaire enquêtrice" : "Commissaire enquêteur";
+    const contact = [val("telephone", ""), val("courriel", "")].filter(Boolean).join(" — ");
+    const questions =
+      nQ === 0
+        ? "Il ne comporte pas de question appelant une réponse de votre part ; vous pouvez néanmoins me faire part de vos observations éventuelles."
+        : "Il comporte " + (nQ == null ? "[nombre]" : nQ) + " question" + (nQ === 1 ? "" : "s") + " auxquelles je vous invite à répondre.";
+    const corps = [
+      "Madame, Monsieur,",
+      "",
+      "L’enquête publique « " + objet.replace(/\.$/, "") + " » s’est achevée le " + (dateL(inf.dateFin) || "[date de clôture]") + ". Conformément à l’article R.123-18 du code de l’environnement, je vous transmets ci-joint le procès-verbal de synthèse des observations écrites et orales du public. " + questions,
+      "",
+      "Vous disposez d’un délai de quinze jours, soit jusqu’au " + echeance + ", pour me faire parvenir vos observations éventuelles dans un mémoire en réponse.",
+      "",
+      "Afin de faciliter le traitement de vos réponses, je vous remercie de bien vouloir :",
+      "- répondre directement dans le document Word joint, dans la colonne « Réponse du maître d’ouvrage », en face de chaque question ;",
+      "- ne pas modifier la structure des tableaux : ne pas supprimer, fusionner ni renuméroter de lignes, et ne pas reformuler les questions ;",
+      "- pour une réponse longue ou illustrée, indiquer dans la colonne un renvoi vers une annexe (« voir annexe 2 ») et joindre cette annexe ;",
+      "- me retourner deux fichiers : le document Word complété (format .docx) et sa version PDF datée et signée, qui constituera votre mémoire en réponse officiel.",
+      "",
+      "Il n’est donc pas nécessaire de rédiger un mémoire séparé : le document joint, complété et signé, en tient lieu.",
+      "",
+      "Je reste à votre disposition pour tout renseignement.",
+      "",
+      "Veuillez agréer, Madame, Monsieur, l’expression de mes salutations distinguées.",
+      "",
+      nom,
+      qualiteCE,
+      contact,
+      "",
+      "Pièces jointes : procès-verbal de synthèse (format Word et format PDF)"
+    ]
+      .filter((l, i, tab) => !(l === "" && tab[i - 1] === "" ))
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n");
+    return { objet: "Enquête publique « " + objet.replace(/\.$/, "") + " » — Procès-verbal de synthèse des observations du public", corps, nQ };
+  }
+  for (const b of document.querySelectorAll("[data-courriel-mo]"))
+    b.addEventListener("click", () => {
+      const { objet, corps, nQ } = texteCourrielMO();
+      ouvrirDialogue("Courriel d’accompagnement au maître d’ouvrage", (zone, boutons, fermer) => {
+        zone.appendChild(el("p", { texte: "Ce texte accompagne l’envoi du procès-verbal. Il demande au maître d’ouvrage de répondre directement dans le Word, pour que ses réponses puissent être importées dans le PV finalisé (carte 4). Relisez-le et adaptez-le avant l’envoi : Observ’IA n’envoie rien lui-même." }));
+        const mo = infosRapport.maitreOuvrage ? " Destinataire : " + infosRapport.maitreOuvrage + "." : "";
+        if (nQ == null || /\[/.test(objet + corps)) zone.appendChild(el("p", { classe: "aide", texte: "Les éléments entre crochets [ ] sont à compléter (ou renseignez la fiche de l’enquête : objet, clôture, date du procès-verbal, vos coordonnées)." + mo }));
+        else if (mo) zone.appendChild(el("p", { classe: "aide", texte: mo.trim() }));
+        const champObjet = el("input", { type: "text", id: "courriel-objet" });
+        champObjet.value = objet;
+        const champCorps = el("textarea", { id: "courriel-corps", rows: "16" });
+        champCorps.value = corps;
+        zone.append(
+          el("div", { classe: "champ" }, [el("label", { for: "courriel-objet", texte: "Objet" }), champObjet]),
+          el("div", { classe: "champ" }, [el("label", { for: "courriel-corps", texte: "Message" }), champCorps])
+        );
+        const copier = boutonDialogue("Copier le message", "doux", async () => {
+          const texte = "Objet : " + champObjet.value + "\n\n" + champCorps.value;
+          try {
+            await navigator.clipboard.writeText(texte);
+          } catch (e) {
+            champCorps.select();
+            document.execCommand("copy");
+          }
+          copier.textContent = "✓ Copié";
+        });
+        const messagerie = boutonDialogue("Ouvrir dans ma messagerie", "principal", () => {
+          window.location.href = "mailto:?subject=" + encodeURIComponent(champObjet.value) + "&body=" + encodeURIComponent(champCorps.value);
+        });
+        boutons.append(boutonDialogue("Fermer", "doux", () => fermer(null)), copier, messagerie);
+      });
+    });
+
   /** Les deux documents (rapport + annexes) ou le document unique, selon l'option. */
   async function produireDocuments(format, ext, lien, etape) {
     const vide = IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length;

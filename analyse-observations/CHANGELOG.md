@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.24.0 — 2026-12-17
+
+- **Courriel d’envoi du PV au maître d’ouvrage** : bouton « ✉ Préparer le courriel au maître d’ouvrage » (cartes 2 et 3). Texte pré-rempli depuis la fiche (objet, clôture, échéance de 15 jours, nombre de questions, coordonnées du CE) qui demande de répondre directement dans le Word joint, sans modifier les tableaux, et de renvoyer le Word et le PDF signé. Copie ou ouverture dans la messagerie du poste ; rien n’est envoyé par Observ’IA.
+
 ## 3.23.0 — 2026-12-17
 
 - **Fiche de l’enquête remplie à partir des pièces** : bouton « 📄 Choisir l’arrêté et la décision du TA… » (PDF ou Word). Le texte est extrait sur le poste (nouveau module js/documents-enquete.js, sans aucun envoi) ; numéros, dates, durée, siège, permanences, registre dématérialisé, tribunal et commissaire désigné sont repérés automatiquement ; l’IA locale peut compléter l’objet, la nature, le responsable du projet, les modalités et la publicité. Le commissaire enquêteur relit et coche les valeurs à reprendre. Tests sur documents fictifs (tests/test_documents.js).
