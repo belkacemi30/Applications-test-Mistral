@@ -3481,7 +3481,7 @@
     return { ajoutees: nouvelles.length, deja: obs.length - nouvelles.length };
   }
 
-  window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, estLocal: () => kit.actif };
+  window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, choisirDossierVersement, verserDansDossier, ouvrirDossierTravail, estLocal: () => kit.actif };
 
   /* Menu ☰ (téléphone et tablette en portrait) : la barre latérale s’ouvre par-dessus le contenu. */
   (() => {
@@ -3727,6 +3727,91 @@
       });
     });
   }
+  /* Réunions publiques : les interventions vont dans un dossier réel choisi (jamais dans l'exemple fictif). */
+  function choisirDossierVersement(n, nomPropose) {
+    const reels = registreDossiers ? registreDossiers.liste.filter((d) => d.id !== ID_EXEMPLE).sort((a, b) => String(b.cree).localeCompare(String(a.cree))) : [];
+    const actif = dossierActif();
+    return ouvrirDialogue("Verser au dossier", (corps, boutons, fermer) => {
+      corps.appendChild(
+        el("p", {
+          texte: n + " intervention" + (n > 1 ? "s" : "") + " de la réunion publique " + (n > 1 ? "seront ajoutées" : "sera ajoutée") +
+            " comme observations du public. Dans quel dossier ?"
+        })
+      );
+      const sel = el("select", { id: "versement-dossier" });
+      for (const d of reels) {
+        const o = el("option", { texte: d.nom + (actif && actif.id === d.id ? " (dossier ouvert)" : "") + " — " + libelleEtat(d) });
+        o.value = d.id;
+        sel.appendChild(o);
+      }
+      const plus = el("option", { texte: "➕ Créer un nouveau dossier…" });
+      plus.value = "__nouveau";
+      sel.appendChild(plus);
+      sel.value = actif && actif.id !== ID_EXEMPLE ? actif.id : reels.length ? reels[0].id : "__nouveau";
+      corps.appendChild(el("div", { classe: "champ" }, [el("label", { for: "versement-dossier", texte: "Dossier de l’enquête" }), sel]));
+      const nom = el("input", { type: "text", id: "versement-nom", "aria-label": "Nom du nouveau dossier" });
+      nom.value = nomPropose || "Nouveau dossier";
+      const blocNom = el("div", { classe: "champ" }, [el("label", { for: "versement-nom", texte: "Nom du nouveau dossier (par exemple celui de l’enquête)" }), nom]);
+      corps.appendChild(blocNom);
+      const majNom = () => (blocNom.hidden = sel.value !== "__nouveau");
+      sel.addEventListener("change", majNom);
+      majNom();
+      corps.appendChild(
+        el("p", {
+          classe: "note",
+          texte: "Elles devront ensuite être anonymisées ou pseudonymisées (onglet 1) avant le dépouillement. L’exemple fictif ne peut pas recevoir d’interventions réelles."
+        })
+      );
+      boutons.append(
+        boutonDialogue("Annuler", "doux", () => fermer(null)),
+        boutonDialogue("Verser au dossier", "principal", () => fermer({ id: sel.value, nom: nom.value.trim() }))
+      );
+    });
+  }
+  async function verserDansDossier(choix, obs, source) {
+    const actif = dossierActif();
+    if (!registreDossiers || (actif && choix.id === actif.id && actif.id !== ID_EXEMPLE)) {
+      const r = await ajouterObservations(obs, source);
+      if (registreDossiers) {
+        majEtatActif();
+        await enregistrerRegistreDossiers();
+        rendreMenuDossiers();
+      }
+      return Object.assign(r, { id: actif ? actif.id : null, nom: actif ? actif.nom : "dossier de travail", actif: true });
+    }
+    let d;
+    let sauvegarde = null;
+    if (choix.id === "__nouveau") {
+      d = { id: nouvelId(), nom: choix.nom || "Nouveau dossier", cree: new Date().toISOString(), etat: { n: 0, traitees: 0, analysees: 0 } };
+      registreDossiers.liste.push(d);
+    } else {
+      d = registreDossiers.liste.find((x) => x.id === choix.id);
+      if (!d || d.id === ID_EXEMPLE) throw new Error("dossier introuvable");
+      sauvegarde = await Stockage.lire(nomSauvegarde(d.id)).catch(() => null);
+    }
+    sauvegarde = sauvegarde || { fichiers: {}, locaux: {} };
+    sauvegarde.fichiers = sauvegarde.fichiers || {};
+    sauvegarde.locaux = sauvegarde.locaux || {};
+    let dos = sauvegarde.fichiers["dossier.json"];
+    if (typeof dos === "string") dos = JSON.parse(dos);
+    if (!dos) dos = { version: 1, cree: new Date().toISOString(), source, mode: modeChoisi(), options: {}, observations: [], resultats: {}, sondage: [], compteur: 0 };
+    const vues = new Set(dos.observations.map((o) => o.reference));
+    const nouvelles = obs.filter((o) => !vues.has(o.reference));
+    dos.observations.push(...nouvelles);
+    sauvegarde.fichiers["dossier.json"] = dos;
+    await Stockage.ecrire(nomSauvegarde(d.id), sauvegarde);
+    d.etat = Object.assign({ traitees: 0, analysees: 0 }, d.etat, { n: dos.observations.length });
+    if (!d.fichier) d.fichier = source;
+    await enregistrerRegistreDossiers();
+    rendreMenuDossiers();
+    journal("Réunion publique : " + nouvelles.length + " intervention(s) versée(s) dans un autre dossier de travail");
+    return { ajoutees: nouvelles.length, deja: obs.length - nouvelles.length, id: d.id, nom: d.nom, actif: false };
+  }
+  async function ouvrirDossierTravail(id) {
+    if (!registreDossiers || id === registreDossiers.actif) return;
+    await basculerDossier(id, false);
+  }
+
   function brancherMenuDossiers() {
     const sel = $("dossier-travail");
     if (!sel) return;

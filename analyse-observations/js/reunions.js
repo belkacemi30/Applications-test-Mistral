@@ -741,26 +741,30 @@
       texte: it.texte.trim(),
       canal: "Réunion publique (oral)"
     }));
-    const ok = await K().confirmer({
-      titre: "Verser au dossier",
-      texte:
-        obs.length + " intervention" + (obs.length > 1 ? "s" : "") + " seront ajoutées au dossier de travail, comme des observations. " +
-        "Elles devront ensuite être anonymisées ou pseudonymisées (étape 1) avant le dépouillement.",
-      bouton: "Verser au dossier"
-    });
-    if (!ok) return;
+    const choix = await K().choisirDossierVersement(obs.length, "Réunion publique du " + quand);
+    if (!choix) return;
     try {
-      const res = await K().ajouterObservations(obs, "Réunion publique du " + quand);
+      const res = await K().verserDansDossier(choix, obs, "Réunion publique du " + quand);
       r.versees = Array.from(new Set(r.versees.concat(obs.map((o) => o.reference))));
-      sauver();
+      clearTimeout(minuterieSauvegarde);
+      await K().Stockage.ecrire(FICHIER, etat);
       remplirChoix();
-      K().toast("✓ " + res.ajoutees + " intervention(s) versée(s)" + (res.deja ? " — " + res.deja + " déjà présente(s), non dupliquée(s)" : ""));
-      const aller = await K().confirmer({
-        titre: "Interventions versées",
-        texte: "Les interventions sont dans le dossier. Passer maintenant à l’anonymisation ?",
-        bouton: "Aller à « 1 Anonymiser »"
-      });
-      if (aller) K().activerOnglet("anonymiser", true);
+      K().toast("✓ " + res.ajoutees + " intervention(s) versée(s) dans « " + res.nom + " »" + (res.deja ? " — " + res.deja + " déjà présente(s), non dupliquée(s)" : ""));
+      if (res.actif) {
+        const aller = await K().confirmer({
+          titre: "Interventions versées",
+          texte: "Les interventions sont dans le dossier « " + res.nom + " ». Passer maintenant à l’anonymisation ?",
+          bouton: "Aller à « 1 Importer et anonymiser »"
+        });
+        if (aller) K().activerOnglet("anonymiser", true);
+      } else {
+        const ouvrir = await K().confirmer({
+          titre: "Interventions versées",
+          texte: "Les interventions sont dans le dossier « " + res.nom + " », qui n’est pas le dossier ouvert. Ouvrir ce dossier maintenant pour les anonymiser ? (Le dossier en cours est enregistré tel quel.)",
+          bouton: "Ouvrir « " + res.nom + " »"
+        });
+        if (ouvrir) await K().ouvrirDossierTravail(res.id);
+      }
     } catch (e) {
       K().toast("Versement impossible : " + e.message);
     }
