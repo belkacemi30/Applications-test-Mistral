@@ -1,8 +1,8 @@
 {
  "application": "Observ’IA — Campus IAlès",
- "version": "3.21.0",
+ "version": "3.22.0",
  "date": "2026-12-17",
- "nouveautes": "- **PV de synthèse finalisé lisible, même avec plus de 130 questions** : tableau de bord (réponses du maître d’ouvrage, questions examinées, appréciations, réponses à vérifier, avec barres de progression) ; filtres (à traiter, sans réponse, avec réponse, à vérifier, examinées), choix du thème et recherche ; liste compacte regroupée par thème, une seule question ouverte à la fois ; boutons « Question suivante à traiter » et « ✓ Examinée — question suivante » ; action groupée « Marquer examinées les questions qui ont une réponse » (avec confirmation).\n- **Repérage des réponses à vérifier** : réponses absentes, très courtes ou réduites à un renvoi signalées automatiquement ; l’IA locale (Ollama uniquement, rien n’est envoyé en ligne) signale en lot les réponses partielles ou hors sujet, avec reprise après interruption. Simple aide à la relecture : l’appréciation reste celle du commissaire enquêteur.",
+ "nouveautes": "- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.\n- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).\n- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,13 +38,13 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "503e31e3bd42f0389c0eeaa2a1f2afcd2da26d99344428a386154d4ba70db9e4",
-   "taille": 44851
+   "sha256": "1f75860a92f9d2ee7183813854fb912d36fba4fed91ef539f05eec281e75296b",
+   "taille": 45641
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "6ed25779fb19fdab1aa720b59c911750e3c4c9208e0496bb72e2605302947616",
+   "sha256": "46058ff89ee6dab89b7f99a6a21b117815ecf0e1f3967e51802d462c95f332fb",
    "taille": 7
   },
   {
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "6ed25779fb19fdab1aa720b59c911750e3c4c9208e0496bb72e2605302947616",
+   "sha256": "46058ff89ee6dab89b7f99a6a21b117815ecf0e1f3967e51802d462c95f332fb",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "503e31e3bd42f0389c0eeaa2a1f2afcd2da26d99344428a386154d4ba70db9e4",
-   "taille": 44851
+   "sha256": "1f75860a92f9d2ee7183813854fb912d36fba4fed91ef539f05eec281e75296b",
+   "taille": 45641
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -152,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "2f94bf01fd1f250bc46a0662065f5d06ea8d01dbdb9bd357206ed62dd27e0692",
-   "taille": 179068
+   "sha256": "295a43c53cc39d7a1c66ef89d5abea0a46fd08d192f154ac05ae0ead8255eecc",
+   "taille": 180341
   },
   {
    "source": "js/markdown.js",
@@ -164,8 +164,8 @@
   {
    "source": "js/rapport.js",
    "cible": "application/js/rapport.js",
-   "sha256": "e8a1ec7c46517c6d997e609256f30424fca9bf2653386aa889c3ebf4f3d9e646",
-   "taille": 124534
+   "sha256": "8131d63a1554d6d7e6619cfe232d177ab6a32b82cc32637a2c1b7ea047b2efa4",
+   "taille": 133423
   },
   {
    "source": "js/reunions.js",
@@ -188,7 +188,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "f2e989cd26b9fe7b66384c8da1772736a174a1b12fb6c88a2098b6bf32f87274",
+   "sha256": "a64a4f07dbe8542a56d39b54e6198dbd591bdbd85a0863b27213bc271ae80c90",
    "taille": 272
   },
   {
@@ -332,7 +332,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "2c78402192aa6b44dc2695d49b606c6a3efdf3a0fa440388f174c1167491e2cb",
+   "sha256": "5cf08312a0ee4774ced0dabe3214e85fe8c94abd5fedaef639d8f3d4e1f431b3",
    "taille": 488673
   },
   {
@@ -344,7 +344,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "d8ce1b67b3a91321ace477e74c5c2353ac42e34c5237a50b837e16f877752356",
+   "sha256": "c6bd530003e543638f2113c334d771b3195bd8766ef965612228c9817f9a1b68",
    "taille": 520748
   },
   {
@@ -356,14 +356,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "c7ff8aa1ee602487a217bbe2c2d5916c57b6ecb2d5bcca864777e77761aa4e9e",
-   "taille": 548541
+   "sha256": "9b8697b91328d24fb976c22dab5507a9ff5f0f3253ceaa2fee3b7ec12622d57a",
+   "taille": 550283
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "536c48fcf5958f72c01b9a79ee86741b3e29717eabf8da260954926c06965dc1",
-   "taille": 43234
+   "sha256": "46eafae1f167676680a4bddbf39f443d765dc79a754ee258ca708860f5b1d0a6",
+   "taille": 44620
   },
   {
    "source": "docs/imprimer.js",
@@ -416,7 +416,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "dc6312ce7c586daa0040351af58d6e0875b66478fbcd48cd9dd7131f63a2afea",
+   "sha256": "9a087cf7b1269cb856e7b626a16d440005f6b6b90c6d3cfbf5f2339c070f24e5",
    "taille": 490857
   },
   {

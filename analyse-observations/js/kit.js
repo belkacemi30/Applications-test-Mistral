@@ -2353,7 +2353,7 @@
     rendreControleRapport();
     rendreQuestionsMO();
     if (!n) {
-      zone.textContent = "Aucune contribution dans cette source : importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
+      zone.textContent = "Aucune contribution dans cette source. Si l’enquête n’a reçu aucune observation du public, vous pouvez établir un procès-verbal de synthèse sans observation : complétez la fiche de l’enquête (groupe « Déroulement de l’enquête »), ajoutez si besoin vos questions au responsable du projet, puis utilisez les boutons du procès-verbal. Sinon, importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
       return;
     }
     zone.textContent =
@@ -2507,7 +2507,7 @@
     if (!RS() || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
     const src = $("rapport-source").value;
     const d = IA().donneesRapport(src);
-    if (!d.entrees.length) throw new Error("aucune contribution dans la source choisie");
+    const sansObservation = !d.entrees.length; // enquête sans aucune observation du public : PV « néant »
     const n = noms || {};
     const html = RS().construire(
       Object.assign({}, d, {
@@ -2523,6 +2523,7 @@
         nomRapport: n.rapport,
         selectionQuestions: selectionQuestions(d.source),
         etape: etape === "finalise" || etape === "fin" ? etape : "remise",
+        sansObservation,
         reponses: etape === "finalise" ? pvFinal(d.source).reponses : undefined,
         finalisation: etape === "finalise" ? pvFinal(d.source) : undefined
       })
@@ -2561,7 +2562,8 @@
 
   /** Les deux documents (rapport + annexes) ou le document unique, selon l'option. */
   async function produireDocuments(format, ext, lien, etape) {
-    if (!$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext, etape), html: await produireRapport(format, "complet", null, etape) }];
+    const vide = IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length;
+    if (vide || !$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext, etape), html: await produireRapport(format, "complet", null, etape) }];
     const noms = { rapport: nomRapport(ext, etape), annexes: nomRapport(ext, etape).replace(/\.\w+$/, "-annexes." + ext), lien };
     return [
       { nom: noms.rapport, html: await produireRapport(format, "rapport", noms, etape) },
@@ -2571,6 +2573,15 @@
   /** Avertit si la fiche comporte des erreurs : le document serait « provisoire ». */
   async function accordExport(etape) {
     rendreControleRapport();
+    if (IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length) {
+      const ok = await confirmer({
+        titre: "Procès-verbal sans observation du public",
+        texte: "La source choisie ne contient aucune contribution. Si l’enquête n’a effectivement reçu aucune observation du public, le document établi constate l’absence d’observation et reprend le cadre et le déroulement de l’enquête, ainsi que vos éventuelles questions au responsable du projet. Si vous avez des observations à traiter, annulez et importez-les d’abord (onglet « Anonymiser »).",
+        caseACocher: "L’enquête n’a reçu aucune observation du public",
+        bouton: "Établir le procès-verbal"
+      });
+      if (!ok) return false;
+    }
     if (etape === "finalise" && !pvFinal(sourcePV()).valide) {
       const ok = await confirmer({
         titre: "Procès-verbal finalisé non validé",

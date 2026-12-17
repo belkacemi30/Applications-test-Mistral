@@ -4160,7 +4160,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.21.0", date: "2026-12-17" };
+var VERSION_KIT = { numero: "3.22.0", date: "2026-12-17" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -10679,6 +10679,12 @@ if (typeof document !== "undefined") {
     { groupe: "Désignation par le tribunal administratif", cle: "tribunal", libelle: "Tribunal administratif de", aide: "Ex. : Montpellier", requis: true },
     { groupe: "Désignation par le tribunal administratif", cle: "decisionNumero", libelle: "N° de la décision de désignation", aide: "Ex. : E24000123/34", requis: true },
     { groupe: "Désignation par le tribunal administratif", cle: "decisionDate", libelle: "Date de la décision", type: "date", requis: true },
+    { groupe: "Déroulement de l’enquête", cle: "publicite", libelle: "Publicité de l’enquête", type: "zone", aide: "Avis dans la presse (journaux, dates), affichage en mairie et sur le site (certificat d’affichage), site internet…" },
+    { groupe: "Déroulement de l’enquête", cle: "registres", libelle: "Registres d’enquête papier", type: "zone", aide: "Nombre de registres et lieux de consultation (ex. : 1 registre en mairie de …)" },
+    { groupe: "Déroulement de l’enquête", cle: "registreElectronique", libelle: "Registre dématérialisé", aide: "Adresse du registre électronique ou adresse de courriel dédiée" },
+    { groupe: "Déroulement de l’enquête", cle: "nbPermanences", libelle: "Nombre de permanences tenues", aide: "Ex. : 3" },
+    { groupe: "Déroulement de l’enquête", cle: "frequentation", libelle: "Fréquentation", type: "zone", aide: "Personnes reçues aux permanences sans déposer d’observation, visites et téléchargements du dossier en ligne…" },
+    { groupe: "Déroulement de l’enquête", cle: "clotureRegistres", libelle: "Clôture des registres", aide: "Ex. : registres clos et signés par le commissaire enquêteur le 11/12/2024 à 17 h" },
     { groupe: "Commissaire enquêteur", cle: "civilite", libelle: "Civilité", type: "choix", choix: ["", "Madame", "Monsieur"], recommande: true },
     { groupe: "Commissaire enquêteur", cle: "commissaire", libelle: "Prénom et nom", requis: true },
     { groupe: "Commissaire enquêteur", cle: "qualite", libelle: "Qualité / profession", aide: "Ex. : ingénieur territorial honoraire", recommande: true },
@@ -11269,9 +11275,13 @@ if (typeof document !== "undefined") {
     // doc : "r" (rapport) ou "a" (annexes) ; le document complet reprend tout.
     // Étape « fin » : procès-verbal de fin d'enquête au modèle de la compagnie (sections « f- », puis annexes).
     const modeleFin = d.etape === "fin";
+    // Enquête sans aucune observation du public : procès-verbal de synthèse « néant » (constat, questions éventuelles du commissaire enquêteur).
+    const neant = !!d.sansObservation || !s.total;
     const section = (id, titre, corps, doc) => {
       if (separe && (doc || "r") !== partie[0]) return;
-      if (modeleFin && !/^(f-|s-annexe)/.test(id)) return;
+      if (neant) {
+        if (!/^(n-|s-cadre$|s-annexe-trace$)/.test(id)) return;
+      } else if (modeleFin && !/^(f-|s-annexe)/.test(id)) return;
       sommaire.push([id, titre]);
       sections.push(`<section class="section" id="${id}"><h2>${esc(titre)}</h2>${corps}</section>`);
     };
@@ -11653,6 +11663,73 @@ if (typeof document !== "undefined") {
       );
     }
 
+    /* ------------------------------------------------------------------
+     * Procès-verbal de synthèse sans observation du public (« néant »)
+     * ------------------------------------------------------------------ */
+    if (neant) {
+      const nomCE = tx.ce || "le commissaire enquêteur";
+      const mo = vide(infos.maitreOuvrage) ? "le responsable du projet" : esc(infos.maitreOuvrage);
+      const duCE = prioritaires.concat(questions).map((q, i) => Object.assign({}, q, { num: q.prioritaire ? q.num : q.ajoutee ? "CE" + (i + 1 - prioritaires.length) : q.num }));
+      const ligne = (th, v) => (vide(v) ? "" : `<tr><th>${th}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>`);
+      section(
+        "n-preambule",
+        "Préambule",
+        `<p>Conformément à l’article R.123-18 du code de l’environnement, ${esc(nomCE)}, commissaire enquêteur, rencontre le responsable du projet dans les huit jours suivant la clôture de l’enquête et lui communique le présent procès-verbal de synthèse.</p>
+        <div class="encadre"><p><strong>Aucune observation du public.</strong> Pendant toute la durée de l’enquête${tx.periode ? ", " + esc(tx.periode) : ""}, aucune observation écrite ou orale n’a été consignée dans les registres, déposée sur le registre dématérialisé, adressée par courriel ou par courrier, ni recueillie lors des permanences du commissaire enquêteur.</p></div>
+        ${duCE.length
+          ? `<p>Le commissaire enquêteur adresse néanmoins à ${mo} les questions figurant au chapitre 4. ${finalise ? "" : "Le responsable du projet dispose d’un délai de quinze jours pour produire ses observations éventuelles (art. R.123-18) ; sa réponse est souhaitée datée et signée, au format PDF ainsi qu’au format Word."}</p>`
+          : `<p>Le commissaire enquêteur n’adresse pas de question au responsable du projet. Celui-ci dispose d’un délai de quinze jours pour produire ses observations éventuelles (art. R.123-18).</p>`}`
+      );
+      section(
+        "n-deroulement",
+        "2. Déroulement de l’enquête",
+        `<h3>Information du public et modalités de participation</h3>${legendeTableau("Déroulement de l’enquête")}
+        <table class="tableau fiche"><tbody>
+          ${ligne("Publicité de l’enquête", infos.publicite)}
+          ${ligne("Registres d’enquête papier", infos.registres)}
+          ${ligne("Registre dématérialisé", infos.registreElectronique)}
+          ${ligne("Autres modalités de dépôt", infos.modalites)}
+          <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}${vide(infos.nbPermanences) ? "" : `<br><strong>${esc(infos.nbPermanences)} permanence${/^1$/.test(String(infos.nbPermanences).trim()) ? "" : "s"} tenue${/^1$/.test(String(infos.nbPermanences).trim()) ? "" : "s"}</strong>`}</td></tr>
+          ${ligne("Fréquentation", infos.frequentation)}
+          ${ligne("Clôture des registres", infos.clotureRegistres)}
+        </tbody></table>
+        ${vide(infos.publicite) && vide(infos.registres) && vide(infos.registreElectronique) ? '<p class="note"><span class="a-completer">Complétez dans la fiche de l’enquête le groupe « Déroulement de l’enquête » (publicité, registres, registre dématérialisé, fréquentation, clôture).</span></p>' : ""}`
+      );
+      const canaux = ["Registre(s) d’enquête papier", "Registre dématérialisé", "Courriel", "Courrier postal", "Dépositions orales lors des permanences"];
+      section(
+        "n-constat",
+        "3. Observations du public",
+        `<h3>Bilan de la participation</h3>${legendeTableau("Observations recueillies, par canal de dépôt")}
+        <table class="tableau"><thead><tr><th>Canal de dépôt</th><th>Observations</th></tr></thead><tbody>
+        ${canaux.map((c) => `<tr><td>${esc(c)}</td><td class="num">0</td></tr>`).join("")}
+        <tr class="total"><td><strong>Total</strong></td><td class="num"><strong>0</strong></td></tr></tbody></table>
+        <p>Le commissaire enquêteur constate qu’<strong>aucune observation du public</strong> n’a été recueillie pendant l’enquête. Le présent procès-verbal ne comporte donc ni analyse thématique ni question issue des observations du public.</p>`
+      );
+      section(
+        "n-questions",
+        "4. Questions du commissaire enquêteur au responsable du projet",
+        `<h3>Questions posées</h3>${duCE.length
+          ? `<table class="tableau questions"><thead><tr><th>N°</th><th>Question</th>${entetesReponse}</tr></thead><tbody>${duCE.map((q) => `<tr><td class="num">${esc(q.num)}</td><td>${esc(q.texte)}</td>${cellulesReponse(q)}</tr>`).join("")}</tbody></table>`
+          : '<p class="vide">Le commissaire enquêteur n’adresse pas de question au responsable du projet.</p>'}
+        ${finalise ? `<p>${fin.dateMemoire ? "Réponse du responsable du projet reçue le " + esc(dateCourte(fin.dateMemoire)) + "." : duCE.length ? '<span class="a-completer">Date de réception du mémoire en réponse à compléter.</span>' : ""}</p>` : ""}
+        <h3>Signatures</h3>
+        <div class="signatures-remise">
+        <div class="signature">
+          <p>Procès-verbal fait à ${infos.lieuRapport ? esc(infos.lieuRapport) : "…………………………"}, le ${tx.dateRapport ? esc(tx.dateRapport) : "…………………………"}</p>
+          <p class="qualite">${infos.civilite === "Madame" ? "La" : "Le"} commissaire enquêteur</p>
+          <p class="nom">${esc(tx.ce)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        <div class="signature">
+          <p>Procès-verbal reçu le …………………………</p>
+          <p class="qualite">Pour le responsable du projet</p>
+          <p class="nom">${vide(infos.maitreOuvrage) ? "" : esc(infos.maitreOuvrage)}</p>
+          <div class="cadre-signature">Signature</div>
+        </div>
+        </div>`
+      );
+    }
+
     /* 7. Points de vigilance */
     const vigilance = synthese ? synthese.points_vigilance || [] : [];
     section(
@@ -11766,7 +11843,7 @@ if (typeof document !== "undefined") {
     /* Annexe E — traçabilité */
     section(
       "s-annexe-trace",
-      (separe ? "Annexe B" : "Annexe E") + " — Traçabilité du document",
+      (neant ? "Annexe" : separe ? "Annexe B" : "Annexe E") + " — Traçabilité du document",
       `${legendeTableau("Éléments de traçabilité")}
       <table class="tableau fiche"><tbody>
         <tr><th>Document généré le</th><td>${esc(genere.toLocaleString("fr-FR"))}</td></tr>
@@ -11788,6 +11865,11 @@ if (typeof document !== "undefined") {
       <p class="note">L’empreinte SHA-256 est calculée sur les textes traités et les fiches d’analyse utilisés pour établir ce document : toute modification ultérieure de ces données produirait une empreinte différente.</p>`
     );
 
+    if (neant) {
+      // Le préambule ouvre le procès-verbal « néant », avant le cadre de l'enquête.
+      const i = sections.findIndex((x) => x.includes('id="n-preambule"'));
+      if (i > 0) sections.unshift(sections.splice(i, 1)[0]);
+    }
     let encartLie = "";
     if (separe) {
       // Le rapport annonce son document annexe ; les annexes renvoient au rapport.
@@ -11803,7 +11885,16 @@ if (typeof document !== "undefined") {
     const titreCourt = titreDoc + (infos.objet ? " — " + infos.objet : "");
     // Pied de page : document, référence du tribunal administratif, commissaire enquêteur.
     const pied = [titreDoc, vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce ? "Commissaire enquêteur : " + tx.ce : ""].filter(Boolean).join("  ·  ");
-    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(marquerLongs(sections.join("\n")));
+    // Figures et tableaux renumérotés dans l'ordre du document (des sections calculées peuvent être écartées).
+    let nFig = 0;
+    let nTab = 0;
+    const joint = sections
+      .join("\n")
+      .replace(/<strong>Figure \d+\.<\/strong>/g, () => `<strong>Figure ${++nFig}.</strong>`)
+      .replace(/<strong>Tableau \d+\.<\/strong>/g, () => `<strong>Tableau ${++nTab}.</strong>`);
+    compteurFigure = nFig;
+    compteurTableau = nTab;
+    const { html: corpsSections, entrees: entreesSommaire } = titresNumerotes(marquerLongs(joint));
     const css = CSS.replace("__PIED__", pied.replace(/["\\]/g, "").slice(0, 150)).replace("__ENTETE__", titreDoc.replace(/["\\]/g, ""));
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -11834,7 +11925,7 @@ if (typeof document !== "undefined") {
     </div>
     <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
     <h1>${esc(titreDoc)}</h1>
-    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : modeleFin ? "Procès-verbal de fin d’enquête publique — observations du public et questions au responsable du projet" : "des observations du public, à l’attention du responsable du projet"}</p>`}
+    ${partie === "annexes" ? "" : `<p class="sous-titre-doc">${neant ? "Enquête sans observation du public" + (finalise ? " — intégrant la réponse du responsable du projet" + (valide ? ", validé par le commissaire enquêteur" : "") : " — procès-verbal à l’attention du responsable du projet") : finalise ? "des observations du public, intégrant le mémoire en réponse du responsable du projet" + (valide ? " — validé par le commissaire enquêteur" : "") : modeleFin ? "Procès-verbal de fin d’enquête publique — observations du public et questions au responsable du projet" : "des observations du public, à l’attention du responsable du projet"}</p>`}
     <div class="filet"></div>
     <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
     <table class="couverture-infos"><tbody>
@@ -11845,7 +11936,9 @@ if (typeof document !== "undefined") {
     </tbody></table>
     <div class="chiffres-couverture">
       <div><span>${fr(s.total)}</span>contributions</div>
-      ${partie === "annexes" ? `<div><span>${fr(s.analysees)}</span>fiches d’analyse</div>` : `<div><span>${fr(s.permanences.length)}</span>permanences</div>
+      ${partie === "annexes" ? `<div><span>${fr(s.analysees)}</span>fiches d’analyse</div>` : neant ? `<div><span>${vide(infos.nbPermanences) ? "—" : esc(infos.nbPermanences)}</span>permanences</div>
+      <div><span>${tx.periode && infos.dateDebut && infos.dateFin ? fr(joursEntre(dateSaisie(infos.dateDebut), dateSaisie(infos.dateFin)).length) : "—"}</span>jours d’enquête</div>
+      <div><span>${fr(questions.length + prioritaires.length)}</span>questions</div>` : `<div><span>${fr(s.permanences.length)}</span>permanences</div>
       <div><span>${fr(s.themes.filter((t) => t.n).length)}</span>thèmes</div>
       <div><span>${fr(questions.length + prioritaires.length)}</span>questions</div>`}
     </div>
@@ -11867,7 +11960,7 @@ if (typeof document !== "undefined") {
   </div>
 </section>
 <nav class="sommaire"><h2>Sommaire</h2><ol class="toc">${entreesSommaire.map((e) => `<li class="toc-n${e.niveau}${/^Annexe/.test(e.texte) ? " annexe" : ""}"><a href="#${e.id}"><span class="toc-titre">${esc(e.texte)}</span><span class="toc-pg" data-page-de="${e.id}"></span></a></li>`).join("")}</ol>
-<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p>${encartLie}</nav>
+<p class="liste-figures">${partie === "annexes" ? `${fr(s.total)} fiches de contribution · ${fr(compteurTableau)} tableaux` : `${fr(compteurFigure)} figures · ${fr(compteurTableau)} tableaux${partie === "rapport" || neant ? "" : ` · ${fr(s.total)} fiches de contribution`}`}</p>${encartLie}</nav>
 ${corpsSections}
 </main>
 </body>
@@ -16084,7 +16177,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     rendreControleRapport();
     rendreQuestionsMO();
     if (!n) {
-      zone.textContent = "Aucune contribution dans cette source : importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
+      zone.textContent = "Aucune contribution dans cette source. Si l’enquête n’a reçu aucune observation du public, vous pouvez établir un procès-verbal de synthèse sans observation : complétez la fiche de l’enquête (groupe « Déroulement de l’enquête »), ajoutez si besoin vos questions au responsable du projet, puis utilisez les boutons du procès-verbal. Sinon, importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
       return;
     }
     zone.textContent =
@@ -16238,7 +16331,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     if (!RS() || !IA() || !IA().donneesRapport) throw new Error("module de rapport indisponible");
     const src = $("rapport-source").value;
     const d = IA().donneesRapport(src);
-    if (!d.entrees.length) throw new Error("aucune contribution dans la source choisie");
+    const sansObservation = !d.entrees.length; // enquête sans aucune observation du public : PV « néant »
     const n = noms || {};
     const html = RS().construire(
       Object.assign({}, d, {
@@ -16254,6 +16347,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         nomRapport: n.rapport,
         selectionQuestions: selectionQuestions(d.source),
         etape: etape === "finalise" || etape === "fin" ? etape : "remise",
+        sansObservation,
         reponses: etape === "finalise" ? pvFinal(d.source).reponses : undefined,
         finalisation: etape === "finalise" ? pvFinal(d.source) : undefined
       })
@@ -16292,7 +16386,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
 
   /** Les deux documents (rapport + annexes) ou le document unique, selon l'option. */
   async function produireDocuments(format, ext, lien, etape) {
-    if (!$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext, etape), html: await produireRapport(format, "complet", null, etape) }];
+    const vide = IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length;
+    if (vide || !$("rapport-annexes-separees").checked) return [{ nom: nomRapport(ext, etape), html: await produireRapport(format, "complet", null, etape) }];
     const noms = { rapport: nomRapport(ext, etape), annexes: nomRapport(ext, etape).replace(/\.\w+$/, "-annexes." + ext), lien };
     return [
       { nom: noms.rapport, html: await produireRapport(format, "rapport", noms, etape) },
@@ -16302,6 +16397,15 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   /** Avertit si la fiche comporte des erreurs : le document serait « provisoire ». */
   async function accordExport(etape) {
     rendreControleRapport();
+    if (IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length) {
+      const ok = await confirmer({
+        titre: "Procès-verbal sans observation du public",
+        texte: "La source choisie ne contient aucune contribution. Si l’enquête n’a effectivement reçu aucune observation du public, le document établi constate l’absence d’observation et reprend le cadre et le déroulement de l’enquête, ainsi que vos éventuelles questions au responsable du projet. Si vous avez des observations à traiter, annulez et importez-les d’abord (onglet « Anonymiser »).",
+        caseACocher: "L’enquête n’a reçu aucune observation du public",
+        bouton: "Établir le procès-verbal"
+      });
+      if (!ok) return false;
+    }
     if (etape === "finalise" && !pvFinal(sourcePV()).valide) {
       const ok = await confirmer({
         titre: "Procès-verbal finalisé non validé",

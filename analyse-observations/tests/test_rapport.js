@@ -344,3 +344,19 @@ test("PV de fin d’enquête (modèle de la compagnie) : chapitres, questions pa
   // Les questions du public restent lisibles par l'import du Word du maître d'ouvrage.
   assert.ok(html.includes("<th>Réponse du maître d’ouvrage</th>"));
 });
+
+test("PV de synthèse sans observation du public (3.22.0) : constat, déroulement, questions du CE, finalisé", () => {
+  const infos = { objet: "Projet de démonstration", commissaire: "Jean Exemple", dateDebut: "2024-11-12", dateFin: "2024-12-11", maitreOuvrage: "Société de démonstration", nbPermanences: "3", publicite: "Avis dans la presse les 25/10 et 14/11/2024", registres: "1 registre en mairie" };
+  const sel = { exclues: [], ajoutees: [{ texte: "Pouvez-vous préciser le calendrier des travaux ?" }] };
+  const html = R.construire({ entrees: [], analyses: {}, source: "dossier", sansObservation: true, infos, selectionQuestions: sel, etape: "remise" });
+  for (const t of ["Préambule", "Aucune observation du public", "1. Cadre de l’enquête", "2. Déroulement de l’enquête", "3. Observations du public", "4. Questions du commissaire enquêteur au responsable du projet", "Procès-verbal reçu le", "Enquête sans observation du public"])
+    assert.ok(html.includes(t), t);
+  assert.ok(html.includes('<td class="num">CE1</td>'), "question du commissaire enquêteur CE1");
+  assert.ok(!html.includes("Tableau de bord de l’enquête") && !html.includes("Analyse thématique"), "pas de chapitres d’analyse");
+  assert.ok(html.indexOf('id="n-preambule"') < html.indexOf('id="s-cadre"'), "le préambule ouvre le document");
+  assert.deepStrictEqual([...html.matchAll(/<strong>Tableau (\d+)\.<\/strong>/g)].map((m) => +m[1]), [1, 2, 3, 4], "tableaux numérotés sans trou");
+  // PV finalisé : réponse du responsable du projet en face de la question.
+  const cle = R.cleQuestion("Pouvez-vous préciser le calendrier des travaux ?");
+  const fin = R.construire({ entrees: [], analyses: {}, source: "dossier", sansObservation: true, infos, selectionQuestions: sel, etape: "finalise", reponses: { [cle]: { reponse: "Au printemps 2025." } }, finalisation: { valide: true, dateValidation: "2025-01-02" } });
+  assert.ok(fin.includes("Au printemps 2025.") && fin.includes("<th>Appréciation du commissaire enquêteur</th>"));
+});

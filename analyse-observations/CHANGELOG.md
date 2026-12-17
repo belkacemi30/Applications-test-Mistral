@@ -1,5 +1,11 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.22.0 — 2026-12-17
+
+- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.
+- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).
+- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.
+
 ## 3.21.0 — 2026-12-17
 
 - **PV de synthèse finalisé lisible, même avec plus de 130 questions** : tableau de bord (réponses du maître d’ouvrage, questions examinées, appréciations, réponses à vérifier, avec barres de progression) ; filtres (à traiter, sans réponse, avec réponse, à vérifier, examinées), choix du thème et recherche ; liste compacte regroupée par thème, une seule question ouverte à la fois ; boutons « Question suivante à traiter » et « ✓ Examinée — question suivante » ; action groupée « Marquer examinées les questions qui ont une réponse » (avec confirmation).

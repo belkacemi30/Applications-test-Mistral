@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.21.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.22.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -207,6 +207,16 @@ Onglet **Export des contributions** › carte **Procès-verbal de synthèse fina
 5. Téléchargez le PV finalisé en **PDF**, **Word** ou **HTML**. Il reprend le procès-verbal remis, avec pour chaque question la réponse du maître d’ouvrage (ou « Pas de réponse du maître d’ouvrage ») et votre appréciation, la date du mémoire en réponse et la mention de validation. Il est destiné à être **joint au rapport d’enquête publique**.
 
 Tant qu’il n’est pas validé, le document porte la mention « Projet — en attente de validation du commissaire enquêteur ». Les réponses et appréciations restent sur votre poste.
+
+## 9 quater. Enquête sans aucune observation du public
+
+Le procès-verbal de synthèse reste à établir et à remettre au responsable du projet (art. R.123-18), même si personne ne s’est exprimé. Observ’IA produit alors un **procès-verbal de synthèse sans observation du public** :
+
+1. Complétez la **fiche de l’enquête**, notamment le groupe **« Déroulement de l’enquête »** : publicité (avis dans la presse, affichage), registres papier, registre dématérialisé, nombre de permanences tenues, fréquentation (personnes reçues sans déposer, téléchargements du dossier), clôture des registres.
+2. Ajoutez si besoin **vos propres questions** au responsable du projet (« Choisir les questions transmises » › ajouter une question) : elles sont numérotées CE1, CE2…
+3. Choisissez la source **« Mon dossier »** (vide), puis téléchargez le procès-verbal (PDF ou Word). Observ’IA vous demande de confirmer que l’enquête n’a reçu aucune observation.
+
+Le document comprend la page de garde, un sommaire, un préambule constatant l’absence d’observation, le cadre et le déroulement de l’enquête, un tableau à zéro par canal de dépôt, vos questions éventuelles et la double signature. Si vous avez posé des questions, la réponse du responsable du projet s’intègre ensuite dans le **PV finalisé** (§ 9 bis), comme d’habitude.
 
 ## 10. Le classeur Excel d’analyse
 
