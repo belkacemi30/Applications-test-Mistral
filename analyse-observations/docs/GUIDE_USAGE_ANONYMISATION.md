@@ -208,6 +208,17 @@ Onglet **Export des contributions** › carte **Procès-verbal de synthèse fina
 
 Tant qu’il n’est pas validé, le document porte la mention « Projet — en attente de validation du commissaire enquêteur ». Les réponses et appréciations restent sur votre poste.
 
+## 9 bis A. Remplir la fiche de l’enquête à partir des pièces
+
+Dans l’onglet **Procès-verbal de synthèse**, chapitre **2.2 Fiche de l’enquête**, le bouton **« 📄 Choisir l’arrêté et la décision du TA… »** lit l’**arrêté d’ouverture** de l’autorité organisatrice et la **décision du tribunal administratif** qui vous désigne (PDF ou Word, un ou plusieurs fichiers à la fois).
+
+1. Observ’IA extrait le texte **sur votre ordinateur** : rien n’est envoyé en ligne.
+2. Il repère les numéros, les dates, la durée de l’enquête, le siège, les permanences, le registre dématérialisé, le tribunal et le commissaire enquêteur désigné (le titulaire, pas le suppléant).
+3. Si la case **« Compléter avec l’IA locale »** est cochée, l’IA locale lit aussi l’objet, la nature de l’enquête, le responsable du projet, les modalités de dépôt et la publicité. Comptez une à deux minutes par document ; ces valeurs sont marquées « IA locale, à relire ».
+4. Une fenêtre présente chaque valeur proposée à côté de la valeur actuelle : **corrigez si besoin, cochez celles à reprendre**, puis « Reprendre les valeurs cochées ». Une valeur déjà saisie n’est remplacée que si vous cochez sa ligne.
+
+**Limites.** Un document **numérisé** (image) ne contient pas de texte : demandez le PDF d’origine ou la version Word. La présentation des arrêtés varie d’une autorité à l’autre : relisez toujours les valeurs proposées. Les informations connues seulement après l’enquête (permanences tenues, fréquentation, clôture des registres, lieu et date du procès-verbal) restent à saisir.
+
 ## 9 quater. Enquête sans aucune observation du public
 
 Le procès-verbal de synthèse reste à établir et à remettre au responsable du projet (art. R.123-18), même si personne ne s’est exprimé. Observ’IA produit alors un **procès-verbal de synthèse sans observation du public** :

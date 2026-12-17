@@ -2293,6 +2293,134 @@
     }
   })();
 
+  /* Fiche de l'enquête remplie à partir des pièces (arrêté d'ouverture, décision du TA) : lecture sur le poste,
+     repérage par règles, complément facultatif par l'IA locale, puis reprise des valeurs cochées par le CE. */
+  (function brancherPiecesEnquete() {
+    const DE = window.DocumentsEnquete;
+    const bouton = $("btn-fiche-pieces");
+    if (!bouton || !DE || !RS()) return;
+    const entree = $("fiche-pieces-fichiers");
+    const etatP = $("fiche-pieces-etat");
+    const CHAMPS = RS().CHAMPS;
+    const DEF = Object.fromEntries(CHAMPS.map((c) => [c.cle, c]));
+    // Champs dont la pièce « propriétaire » fait foi en cas de valeurs différentes.
+    const DE_LA_DECISION = new Set(["tribunal", "decisionNumero", "decisionDate", "civilite", "commissaire", "qualite"]);
+    const NOM_TYPE = { arrete: "arrêté", decision: "décision du TA", autre: "document" };
+    bouton.addEventListener("click", () => entree.click());
+    entree.addEventListener("change", async () => {
+      const fichiers = [...entree.files];
+      entree.value = "";
+      if (!fichiers.length) return;
+      bouton.disabled = true;
+      const propositions = {}; // cle → { valeur, source, prioritaire }
+      const proposer = (cle, valeur, source, prioritaire) => {
+        if (!DEF[cle] || valeur == null || !String(valeur).trim()) return;
+        const p = propositions[cle];
+        if (!p || (prioritaire && !p.prioritaire)) propositions[cle] = { valeur: String(valeur).trim(), source, prioritaire };
+      };
+      const erreurs = [];
+      let iaNote = "";
+      try {
+        for (const f of fichiers) {
+          etatP.textContent = "Lecture de « " + f.name + " »…";
+          let texte;
+          try {
+            texte = await DE.texteDocument(new Uint8Array(await f.arrayBuffer()), f.name);
+          } catch (e) {
+            erreurs.push(f.name + " : " + e.message);
+            continue;
+          }
+          const { type, valeurs } = DE.reperer(texte);
+          for (const [cle, v] of Object.entries(valeurs)) proposer(cle, v, NOM_TYPE[type] + " (repéré)", (type === "decision") === DE_LA_DECISION.has(cle));
+          if ($("fiche-pieces-ia").checked && window.AnalyseIA && window.AnalyseIA.extraireFicheEnquete) {
+            const manquants = (DE.CHAMPS_IA[type] || []).filter((c) => !valeurs[c] && !(propositions[c] && propositions[c].prioritaire));
+            if (manquants.length) {
+              etatP.textContent = "IA locale : lecture de « " + f.name + " » (" + NOM_TYPE[type] + ")… cela peut prendre une à deux minutes.";
+              try {
+                const ia = await window.AnalyseIA.extraireFicheEnquete(texte, manquants);
+                for (const [cle, v] of Object.entries(ia)) proposer(cle, v, NOM_TYPE[type] + " (IA locale, à relire)", false);
+              } catch (e) {
+                iaNote = "IA locale indisponible (" + e.message + ") : seules les informations repérées automatiquement sont proposées.";
+              }
+            }
+          }
+        }
+      } finally {
+        bouton.disabled = false;
+      }
+      const cles = CHAMPS.map((c) => c.cle).filter((k) => propositions[k]);
+      etatP.textContent = (cles.length ? cles.length + " information(s) trouvée(s)." : "Aucune information reconnue.") + (erreurs.length ? " " + erreurs.join(" ; ") : "") + (iaNote ? " " + iaNote : "");
+      if (!cles.length) {
+        if (erreurs.length) toast("Lecture impossible : " + erreurs[0]);
+        return;
+      }
+      const champsDialogue = {};
+      const retenu = await ouvrirDialogue("Informations trouvées dans les pièces de l’enquête", (corps, boutonsD, fermer) => {
+        corps.appendChild(el("p", { texte: "Relisez chaque valeur proposée (vous pouvez la corriger), puis cochez celles à reprendre dans la fiche. Une valeur déjà saisie n’est remplacée que si vous cochez sa ligne." }));
+        if (iaNote) corps.appendChild(el("p", { classe: "aide", texte: iaNote }));
+        const tbody = el("tbody");
+        for (const k of cles) {
+          const def = DEF[k];
+          const p = propositions[k];
+          const actuel = infosRapport[k] == null ? "" : String(infosRapport[k]);
+          let champ;
+          if (def.type === "zone" || p.valeur.length > 70 || p.valeur.includes("\n")) champ = el("textarea", { rows: String(Math.min(5, Math.max(2, p.valeur.split("\n").length))) });
+          else if (def.type === "choix") {
+            champ = el("select");
+            for (const v of def.choix) champ.appendChild(el("option", { value: v, texte: v === "" ? "—" : v === "oui" ? "Oui" : v === "non" ? "Non" : v }));
+          } else champ = el("input", { type: def.type === "date" ? "date" : "text" });
+          champ.value = p.valeur;
+          champ.setAttribute("aria-label", def.libelle + " — valeur proposée");
+          const caseR = el("input", { type: "checkbox", "aria-label": "Reprendre : " + def.libelle });
+          caseR.checked = !actuel.trim() || actuel.trim() === p.valeur;
+          champsDialogue[k] = { champ, caseR };
+          const affActuel = !actuel.trim() ? "—" : def.type === "date" && RS().dateSaisie ? actuel : actuel;
+          tbody.appendChild(
+            el("tr", { classe: actuel.trim() && actuel.trim() !== p.valeur ? "pieces-diff" : "" }, [
+              el("td", {}, [caseR]),
+              el("th", { scope: "row", texte: def.libelle }),
+              el("td", { classe: "pieces-actuel", texte: affActuel.length > 160 ? affActuel.slice(0, 160) + "…" : affActuel }),
+              el("td", {}, [champ]),
+              el("td", { classe: "pieces-source", texte: p.source })
+            ])
+          );
+        }
+        corps.appendChild(
+          el("div", { classe: "tableau-conteneur" }, [
+            el("table", { classe: "tableau pieces-tableau" }, [
+              el("thead", {}, [el("tr", {}, [el("th", { texte: "Reprendre" }), el("th", { texte: "Rubrique" }), el("th", { texte: "Actuellement" }), el("th", { texte: "Valeur proposée" }), el("th", { texte: "Source" })])]),
+              tbody
+            ])
+          ])
+        );
+        boutonsD.append(
+          boutonDialogue("Annuler", "doux", () => fermer(null)),
+          boutonDialogue("Tout cocher", "doux", () => Object.values(champsDialogue).forEach((x) => (x.caseR.checked = true))),
+          boutonDialogue("Reprendre les valeurs cochées", "principal", () => fermer(true))
+        );
+      });
+      if (!retenu) return;
+      let n = 0;
+      let profil = false;
+      for (const [k, { champ, caseR }] of Object.entries(champsDialogue)) {
+        if (!caseR.checked) continue;
+        const v = champ.value.trim();
+        if (!v) continue;
+        infosRapport[k] = v;
+        const f = $("rf-" + k);
+        if (f) f.value = v;
+        if (CHAMPS_PROFIL.includes(k)) profil = true;
+        n++;
+      }
+      enregistrerInfosRapport();
+      if (profil) enregistrerProfilCE();
+      majControleRapport();
+      journal("Fiche de l’enquête : " + n + " information(s) reprise(s) depuis les pièces (" + fichiers.length + " fichier(s))");
+      toast(n + " information(s) reprise(s) dans la fiche de l’enquête. Vérifiez le contrôle avant communication (2.4).");
+      etatP.textContent = n + " information(s) reprise(s) dans la fiche.";
+    });
+  })();
+
   function statsRapport() {
     if (!IA() || !IA().donneesRapport || !RS()) return null;
     const d = IA().donneesRapport($("rapport-source").value);

@@ -2530,8 +2530,56 @@ if (typeof document !== "undefined") {
     return { statut, motif: String(r.motif || "").slice(0, 240), modele: etat.ollama.modele, date: new Date().toISOString().slice(0, 10) };
   }
 
+  /**
+   * Fiche de l'enquête : rubriques rédigées lues par l'IA LOCALE dans l'arrêté d'ouverture ou la décision
+   * du tribunal administratif (pièces nominatives : jamais envoyées en ligne). Renvoie { cle: valeur }.
+   */
+  const LIBELLES_FICHE_IA = {
+    objet: "objet de l’enquête publique (une phrase : nature du projet, lieu)",
+    nature: "nature juridique de l’enquête (ex. : enquête publique environnementale, enquête publique unique, enquête préalable à la DUP)",
+    autorite: "autorité organisatrice (ex. : Préfecture de l’Aude, Commune de …)",
+    maitreOuvrage: "responsable du projet / maître d’ouvrage / pétitionnaire",
+    communes: "commune(s) concernée(s), séparées par des virgules",
+    siege: "siège de l’enquête (lieu)",
+    permanences: "permanences du commissaire enquêteur : une ligne par permanence (lieu, date, horaires)",
+    modalites: "modalités de dépôt des observations (registre papier, registre dématérialisé, courriel, courrier)",
+    publicite: "mesures de publicité prévues (avis dans la presse, affichage, site internet)",
+    registres: "registres d’enquête papier (nombre, lieux)",
+    tribunal: "ville du tribunal administratif",
+    commissaire: "prénom et nom du commissaire enquêteur titulaire désigné (pas le suppléant)",
+    qualite: "qualité ou profession du commissaire enquêteur titulaire"
+  };
+  async function extraireFicheEnquete(texte, cles, signal) {
+    const demandees = (cles || []).filter((c) => LIBELLES_FICHE_IA[c]);
+    if (!demandees.length) return {};
+    const schema = "{" + demandees.map((c) => JSON.stringify(c) + ": \"…\"").join(", ") + "}";
+    const messages = [
+      {
+        role: "system",
+        content:
+          "Tu aides un commissaire enquêteur à remplir la fiche de son enquête publique à partir d’une pièce administrative " +
+          "(arrêté d’ouverture ou décision du tribunal administratif). Recopie les informations telles qu’elles figurent dans le document, " +
+          "sans rien inventer ni reformuler au-delà du nécessaire. Si une information est absente du document, mets une chaîne vide. " +
+          "Réponds uniquement en JSON, avec exactement ces clés et des valeurs en texte simple (pas de liste ni d’objet) : " + schema + ". Signification des clés : " +
+          demandees.map((c) => c + " = " + LIBELLES_FICHE_IA[c]).join(" ; ") + "."
+      },
+      { role: "user", content: "Document :\n" + String(texte).slice(0, 14000) }
+    ];
+    const r = (await appelOllama(messages, { maxTokens: 900, signal })) || {};
+    const res = {};
+    for (const c of demandees) {
+      const aplatir = (x) => (x == null ? "" : typeof x === "object" ? (Array.isArray(x) ? x : Object.values(x)).map(aplatir).filter(Boolean).join(Array.isArray(x) && c === "permanences" ? "\n" : ", ") : String(x));
+      let s = aplatir(r[c]);
+      // Valeur rendue sous forme de liste ou d'objet écrit en texte : on n'en garde que les valeurs.
+      if (/^\s*[[{]/.test(s)) s = s.replace(/\b[a-z_]+['"]?\s*:\s*/gi, "").replace(/[[\]{}'"]/g, "").replace(/\s*,\s*/g, ", ");
+      if (s.trim() && !/^(inconnu|non précisé|non mentionné|n\/a|aucun)\.?$/i.test(s.trim())) res[c] = s.trim().slice(0, 1200);
+    }
+    return res;
+  }
+
   window.AnalyseIA = {
     verifierReponseMO,
+    extraireFicheEnquete,
     etat,
     fournisseurActif,
     modeleActif,

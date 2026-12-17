@@ -1134,3 +1134,19 @@ html body main button.danger { border-width: 2px; }
 }
 /* Petits boutons de repli du menu « Chapitres » : restent discrets */
 html body main nav.sommaire-page button { background: none !important; border: none !important; box-shadow: none !important; transform: none !important; color: var(--texte-doux) !important; }
+
+/* 3.22.0 — Remplir la fiche à partir des pièces (arrêté, décision du TA) */
+html body .import-pieces {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center;
+  margin: 10px 0 6px; padding: 12px 16px; border: 1px solid var(--bord); border-left: 5px solid var(--bleu); border-radius: 10px; background: var(--ligne-paire);
+}
+html body .import-pieces .precision { display: block; margin: 4px 0 6px; color: var(--texte-doux); font-size: 0.88rem; }
+html body .import-pieces #fiche-pieces-etat { grid-column: 1 / -1; margin: 0; }
+html body .import-pieces #fiche-pieces-etat:empty { display: none; }
+@media (max-width: 760px) { html body .import-pieces { grid-template-columns: 1fr; } }
+html body dialog .pieces-tableau td, html body dialog .pieces-tableau th { vertical-align: top; }
+html body dialog .pieces-tableau input:not([type="checkbox"]), html body dialog .pieces-tableau textarea, html body dialog .pieces-tableau select { width: 100%; min-width: 220px; }
+html body dialog .pieces-tableau .pieces-actuel { color: var(--texte-doux); max-width: 220px; }
+html body dialog .pieces-tableau .pieces-source { font-size: 0.8rem; color: var(--texte-doux); white-space: nowrap; }
+html body dialog .pieces-tableau tr.pieces-diff .pieces-actuel { color: var(--orange); font-weight: 600; }
+html body dialog:has(.pieces-tableau) { max-width: min(1100px, 96vw); width: 96vw; }
