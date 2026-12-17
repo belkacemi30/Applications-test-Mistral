@@ -1173,3 +1173,19 @@ html body .choix-export .choix-compte.vide { color: var(--texte-pale, #8792A2) !
 html[data-theme="sombre"] body .choix-export.choisi, html[data-theme="sombre"] body .choix-export:hover { border-color: #00E5FF; box-shadow: 0 0 0 3px rgba(0,229,255,.22); }
 html[data-theme="sombre"] body .choix-export .choix-compte { color: #7DF2FF !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) body .choix-export.choisi { border-color: #00E5FF; } }
+
+/* 3.26.0 — Dossier de travail (bandeau) */
+html body .entete .bloc-dossier-travail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+html body .entete .bloc-dossier-travail[hidden] { display: none; }
+html body .entete .bloc-dossier-travail label { color: #E6EEF8; font-weight: 700; font-size: .85rem; }
+html body .entete .bloc-dossier-travail select { min-width: 280px; max-width: min(62vw, 640px); padding: 5px 30px 5px 10px; border: 2px solid #00E5FF; border-radius: 8px; background-color: #0B1626; color: #FFFFFF; font-weight: 600; font-size: .88rem; }
+html body .entete .bloc-dossier-travail button { padding: 4px 10px; font-size: .8rem; border-radius: 8px; border: 1px solid #5B7A9E; background: #14233D; color: #E6EEF8; cursor: pointer; }
+html body .entete .bloc-dossier-travail button:hover:not(:disabled) { border-color: #00E5FF; }
+html body .entete .bloc-dossier-travail button.danger { border-color: #D64545; color: #FFB4B4; background: #14233D; }
+html body .entete .bloc-dossier-travail button:disabled { opacity: .45; cursor: not-allowed; }
+html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px solid var(--bleu, #2F6FDB); background: var(--ligne-paire, #F3F6FA); border-radius: 6px; }
+@media (max-width: 767px) {
+  html body .entete .bloc-dossier-travail { display: flex !important; }
+  html body .entete .bloc-dossier-travail label { display: none; }
+  html body .entete .bloc-dossier-travail select { min-width: 0; flex: 1; }
+}

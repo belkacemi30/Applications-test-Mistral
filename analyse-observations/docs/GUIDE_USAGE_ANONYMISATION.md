@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.25.2 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.26.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -207,6 +207,16 @@ Onglet **Export des contributions** › carte **Procès-verbal de synthèse fina
 5. Téléchargez le PV finalisé en **PDF**, **Word** ou **HTML**. Il reprend le procès-verbal remis, avec pour chaque question la réponse du maître d’ouvrage (ou « Pas de réponse du maître d’ouvrage ») et votre appréciation, la date du mémoire en réponse et la mention de validation. Il est destiné à être **joint au rapport d’enquête publique**.
 
 Tant qu’il n’est pas validé, le document porte la mention « Projet — en attente de validation du commissaire enquêteur ». Les réponses et appréciations restent sur votre poste.
+
+## 9 bis C. Dossiers de travail : un dossier par enquête
+
+En haut de l’écran, le menu **« 📁 Dossier de travail »** liste vos dossiers, chacun avec son nom et son avancement (nombre d’observations, protégées, analysées), ainsi que l’**exemple fictif**. **Choisissez d’abord le dossier** : toute l’application le suit (anonymisation, dépouillement, fiche de l’enquête, questions, procès-verbal, PV finalisé, export).
+
+- **➕ Nouveau** : crée un dossier vide pour une autre enquête ou un autre fichier ; importez-y ensuite les observations (onglet 1). Le dossier précédent est conservé tel quel.
+- **✎ Renommer** : donnez au dossier le nom de l’enquête (par défaut, celui du fichier importé).
+- **🗑 Supprimer** : efface définitivement un dossier terminé, après confirmation. Exportez d’abord ce que vous voulez garder.
+
+Chaque dossier garde ses propres observations, sa version protégée, son analyse, sa fiche de l’enquête, ses questions et les réponses du maître d’ouvrage. Tout reste dans le dossier « donnees » du kit, sur votre ordinateur. Importer un fichier dans un dossier qui contient déjà des observations propose de **créer un nouveau dossier** plutôt que de remplacer.
 
 ## 9 bis B. Courriel d’envoi du procès-verbal au maître d’ouvrage
 

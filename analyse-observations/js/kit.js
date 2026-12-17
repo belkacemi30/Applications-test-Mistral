@@ -175,10 +175,24 @@
   };
 
   const minuteriesMiroir = {};
+  const enAttenteMiroir = {};
   function miroir(nom, valeur) {
     if (!kit.actif) return;
     clearTimeout(minuteriesMiroir[nom]);
-    minuteriesMiroir[nom] = setTimeout(() => Stockage.ecrire(nom, valeur).catch((e) => toast("Sauvegarde : " + e.message)), 600);
+    enAttenteMiroir[nom] = valeur;
+    minuteriesMiroir[nom] = setTimeout(() => {
+      delete enAttenteMiroir[nom];
+      Stockage.ecrire(nom, valeur).catch((e) => toast("Sauvegarde : " + e.message));
+    }, 600);
+  }
+  /** Écrit tout de suite les sauvegardes différées et attend la fin des écritures en cours. */
+  async function viderSauvegardes() {
+    for (const [nom, valeur] of Object.entries(enAttenteMiroir)) {
+      clearTimeout(minuteriesMiroir[nom]);
+      delete enAttenteMiroir[nom];
+      await Stockage.ecrire(nom, valeur);
+    }
+    await Promise.all(Object.values(Stockage.files).map((p) => p.catch(() => {})));
   }
 
   /* Journal local horodaté (sans aucune valeur personnelle), purgeable. */
@@ -746,6 +760,14 @@
 
   async function sauverDossier() {
     if (!dossier) return;
+    if (registreDossiers) {
+      const avant = JSON.stringify(dossierActif() || {});
+      majEtatActif();
+      if (JSON.stringify(dossierActif() || {}) !== avant) {
+        enregistrerRegistreDossiers().catch(() => {});
+        rendreMenuDossiers();
+      }
+    }
     if (table && !(dossier.options.tableConservee && phrasePasse)) dossier.compteur = table.compteur;
     await Stockage.ecrire(DOSSIER, dossier);
     if (table && dossier.options.tableConservee && phrasePasse) {
@@ -906,13 +928,20 @@
       toast("Aucune observation trouvée dans ce fichier");
       return;
     }
-    if (dossier && Object.keys(dossier.resultats).length) {
-      const ok = await confirmer({
-        titre: "Remplacer le dossier de travail",
-        texte: "Un dossier est déjà en cours (" + Object.keys(dossier.resultats).length + " observations traitées). L’importer remplace le dossier et ses résultats. Exportez-les d’abord si nécessaire.",
-        bouton: "Remplacer"
+    if (dossier && dossier.observations && dossier.observations.length) {
+      const nomActif = (dossierActif() && dossierActif().nom) || dossier.source || "en cours";
+      const choix = await ouvrirDialogue("Ce dossier contient déjà des observations", (corps, boutons, fermer) => {
+        corps.appendChild(el("p", { texte: "Le dossier « " + nomActif + " » contient déjà " + dossier.observations.length + " observation(s)." }));
+        corps.appendChild(el("p", { texte: registreDossiers ? "S’il s’agit d’une autre enquête ou d’un autre fichier, créez un nouveau dossier : celui-ci sera conservé tel quel. Vous choisirez ensuite à nouveau le fichier à importer." : "L’importer remplace le dossier et ses résultats. Exportez-les d’abord si nécessaire." }));
+        boutons.append(boutonDialogue("Annuler", "doux", () => fermer(null)));
+        if (registreDossiers) boutons.append(boutonDialogue("Créer un nouveau dossier", "principal", () => fermer("nouveau")));
+        boutons.append(boutonDialogue("Remplacer ce dossier", registreDossiers ? "doux" : "principal", () => fermer("remplacer")));
       });
-      if (!ok) return;
+      if (!choix) return;
+      if (choix === "nouveau") {
+        await nouveauDossier();
+        return;
+      }
     }
     // Avis des mairies et organismes publics : reconnus d'après l'organisme, la typologie ou l'auteur.
     for (const o of obs) {
@@ -1569,8 +1598,14 @@
     { cle: "date", titre: "Date de l’analyse" }
   ];
 
+  /** Source réelle de l'export : l'exemple fictif quand c'est lui le dossier de travail. */
+  function sourceExport() {
+    const v = $("export-source").value;
+    if (registreDossiers && registreDossiers.actif === "exemple") return /analyses/.test(v) ? "analyses-registre" : "registre";
+    return v;
+  }
   function donneesExport() {
-    const source = $("export-source").value;
+    const source = sourceExport();
     const valides = $("export-valides").checked;
     const auteur = $("export-auteur").checked;
     let colonnes = COLONNES_CONTRIB.slice();
@@ -1676,7 +1711,7 @@
   document.querySelectorAll("[data-format]").forEach((b) =>
     b.addEventListener("click", async () => {
       if (b.dataset.format === "classeur") {
-        const src = /registre/.test($("export-source").value) ? "registre" : "dossier";
+        const src = /registre/.test(sourceExport()) ? "registre" : "dossier";
         try {
           await telechargerClasseur(src);
         } catch (e) {
@@ -3473,6 +3508,258 @@
     });
   })();
 
+
+  /* =========================================================================
+   * Dossiers de travail : un dossier par enquête (ou par fichier d'observations), choisi dans le bandeau.
+   * Le dossier actif occupe les emplacements habituels (dossier.json, analyses-dossier.json, fiche…) ;
+   * les autres sont rangés chacun dans « dossier-sauve-<id>.json » (dossier « donnees » du kit).
+   * Passer d'un dossier à l'autre range l'actif, installe l'autre, puis recharge la page.
+   * ========================================================================= */
+  const REGISTRE_DOSSIERS = "dossiers.json";
+  const FICHIERS_DOSSIER = ["dossier.json", "correspondance.enc", "analyses-dossier.json", "synthese-dossier.json"];
+  const LOCAUX_DOSSIER = ["iales.rapport.infos", "iales.rapport.questions", "iales.pv.finalise"];
+  const ID_EXEMPLE = "exemple";
+  var registreDossiers = null; // var : lisible (null) même avant cette ligne
+  const nouvelId = () => "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const nomSauvegarde = (id) => "dossier-sauve-" + id + ".json";
+  const dossierActif = () => registreDossiers && registreDossiers.liste.find((d) => d.id === registreDossiers.actif);
+
+  /** État résumé d'un dossier (pour la liste) à partir de son dossier.json et de ses analyses. */
+  function etatDossier(dos, analyses) {
+    const n = dos && dos.observations ? dos.observations.length : 0;
+    const traitees = dos && dos.resultats ? Object.keys(dos.resultats).length : 0;
+    const analysees = analyses ? Object.keys(analyses).length : 0;
+    return { n, traitees, analysees };
+  }
+  function libelleEtat(d) {
+    if (d.id === ID_EXEMPLE) return "données fictives, pour s’entraîner";
+    const e = d.etat || {};
+    if (!e.n) return "vide — importez les observations (onglet 1)";
+    const morceaux = [e.n + " observation" + (e.n > 1 ? "s" : "")];
+    morceaux.push(e.traitees >= e.n ? "protégées" : e.traitees ? e.traitees + " protégée" + (e.traitees > 1 ? "s" : "") : "non protégées");
+    if (e.analysees) morceaux.push(e.analysees + " analysée" + (e.analysees > 1 ? "s" : ""));
+    return morceaux.join(" · ");
+  }
+  async function enregistrerRegistreDossiers() {
+    await Stockage.ecrire(REGISTRE_DOSSIERS, registreDossiers);
+  }
+  function majEtatActif() {
+    const d = dossierActif();
+    if (!d || d.id === ID_EXEMPLE) return;
+    d.etat = etatDossier(dossier, IA() ? IA().analysesDe("dossier") : null);
+    if (dossier && dossier.source && (!d.fichier || /^Nouveau dossier/.test(d.nom))) {
+      d.fichier = dossier.source;
+      if (/^Nouveau dossier/.test(d.nom)) d.nom = dossier.source.replace(/\.[a-z0-9]+$/i, "");
+    }
+  }
+
+  /** Lecture (ou création, à la première ouverture) de la liste des dossiers. */
+  async function chargerRegistreDossiers() {
+    if (!kit.actif) return;
+    try {
+      registreDossiers = await Stockage.lire(REGISTRE_DOSSIERS);
+    } catch (e) {
+      registreDossiers = null;
+    }
+    if (!registreDossiers || !Array.isArray(registreDossiers.liste) || !registreDossiers.liste.length) {
+      // Reprise de l'existant : le dossier en cours devient le premier de la liste, à côté de l'exemple fictif.
+      const liste = [];
+      const actifExemple = $("rapport-source").value === "registre" || !dossier;
+      if (dossier) liste.push({ id: nouvelId(), nom: (dossier.source || "Mon dossier").replace(/\.[a-z0-9]+$/i, ""), fichier: dossier.source || "", cree: dossier.cree || new Date().toISOString() });
+      liste.push({ id: ID_EXEMPLE, nom: "Exemple fictif (registre de démonstration)", cree: new Date().toISOString() });
+      registreDossiers = { version: 1, actif: actifExemple ? ID_EXEMPLE : liste[0].id, liste };
+      // Le dossier non actif garde une copie de la fiche et des choix actuels.
+      const inactif = liste.find((d) => d.id !== registreDossiers.actif);
+      if (inactif) {
+        const locaux = {};
+        for (const k of LOCAUX_DOSSIER) locaux[k] = localStorage.getItem(k);
+        const fichiers = {};
+        if (inactif.id !== ID_EXEMPLE) for (const f of FICHIERS_DOSSIER) fichiers[f] = await Stockage.lire(f).catch(() => null);
+        await Stockage.ecrire(nomSauvegarde(inactif.id), { fichiers, locaux });
+        if (registreDossiers.actif === ID_EXEMPLE && dossier) {
+          inactif.etat = etatDossier(dossier, IA() ? IA().analysesDe("dossier") : null);
+          for (const f of FICHIERS_DOSSIER) await Stockage.supprimer(f).catch(() => {});
+          dossier = null;
+          table = null;
+        }
+      }
+      majEtatActif();
+      await enregistrerRegistreDossiers();
+      journal("Dossiers de travail : liste créée (" + liste.length + " dossier(s)).");
+    }
+    // Le procès-verbal et l'export suivent le dossier choisi.
+    $("rapport-source").value = registreDossiers.actif === ID_EXEMPLE ? "registre" : "dossier";
+    majEtatActif();
+    rendreMenuDossiers();
+  }
+
+  function rendreMenuDossiers() {
+    const bloc = $("bloc-dossier-travail");
+    if (!bloc) return;
+    bloc.hidden = !registreDossiers;
+    if (!registreDossiers) return;
+    const sel = $("dossier-travail");
+    sel.innerHTML = "";
+    const tries = registreDossiers.liste.slice().sort((a, b) => (a.id === ID_EXEMPLE) - (b.id === ID_EXEMPLE) || String(b.cree).localeCompare(String(a.cree)));
+    for (const d of tries) {
+      const o = el("option", { texte: d.nom + " — " + libelleEtat(d) });
+      o.value = d.id;
+      sel.appendChild(o);
+    }
+    const plus = el("option", { texte: "➕ Nouveau dossier (autre enquête, autre fichier)…" });
+    plus.value = "__nouveau";
+    sel.appendChild(plus);
+    sel.value = registreDossiers.actif;
+    const actif = dossierActif();
+    $("btn-dossier-renommer").disabled = !actif || actif.id === ID_EXEMPLE;
+    $("btn-dossier-supprimer").disabled = !actif || actif.id === ID_EXEMPLE;
+    for (const n of document.querySelectorAll("[data-nom-dossier]")) n.textContent = actif ? actif.nom : "—";
+    // Procès-verbal (2.1) : le choix des contributions suit le dossier de travail.
+    const champSource = $("rapport-source").closest(".champ");
+    if (champSource) {
+      $("rapport-source").hidden = true;
+      let info = $("rapport-source-dossier");
+      if (!info) {
+        info = el("p", { id: "rapport-source-dossier", classe: "dossier-rappel" });
+        champSource.appendChild(info);
+      }
+      info.innerHTML = "";
+      info.append("📁 ", el("strong", { texte: actif ? actif.nom : "—" }), el("br"), el("span", { classe: "precision", texte: "Pour un autre dossier, changez « Dossier de travail » en haut de l’écran." }));
+    }
+  }
+
+  /** Range le dossier actif dans sa sauvegarde, installe le dossier « id », puis recharge la page. */
+  async function basculerDossier(id, nouveau) {
+    await viderSauvegardes();
+    await sauverDossier();
+    const actif = dossierActif();
+    majEtatActif();
+    const fichiers = {};
+    for (const f of FICHIERS_DOSSIER) fichiers[f] = actif && actif.id === ID_EXEMPLE ? null : await Stockage.lire(f).catch(() => null);
+    const locaux = {};
+    for (const k of LOCAUX_DOSSIER) locaux[k] = localStorage.getItem(k);
+    if (actif) await Stockage.ecrire(nomSauvegarde(actif.id), { fichiers, locaux });
+    let cible = { fichiers: {}, locaux: {} };
+    if (!nouveau) {
+      try {
+        cible = (await Stockage.lire(nomSauvegarde(id))) || cible;
+      } catch (e) {
+        throw new Error("dossier « " + id + " » illisible : " + e.message);
+      }
+    }
+    for (const f of FICHIERS_DOSSIER) {
+      const v = cible.fichiers ? cible.fichiers[f] : null;
+      if (v == null) await Stockage.supprimer(f).catch(() => {});
+      else await Stockage.ecrire(f, v);
+    }
+    for (const k of LOCAUX_DOSSIER) {
+      const v = cible.locaux ? cible.locaux[k] : null;
+      if (v == null) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
+    }
+    // La sauvegarde du dossier désormais actif n'a plus lieu d'être (pas de double copie des données).
+    await Stockage.supprimer(nomSauvegarde(id)).catch(() => {});
+    registreDossiers.actif = id;
+    await enregistrerRegistreDossiers();
+    journal("Dossier de travail : passage à un autre dossier.");
+    await viderSauvegardes();
+    location.reload();
+  }
+
+  async function nouveauDossier() {
+    const nom = await demanderNomDossier("Nouveau dossier de travail", "Nouveau dossier");
+    if (nom == null) return;
+    const d = { id: nouvelId(), nom: nom || "Nouveau dossier", cree: new Date().toISOString(), etat: { n: 0, traitees: 0, analysees: 0 } };
+    registreDossiers.liste.push(d);
+    await basculerDossier(d.id, true);
+  }
+  function demanderNomDossier(titre, valeur) {
+    return ouvrirDialogue(titre, (corps, boutons, fermer) => {
+      corps.appendChild(el("p", { texte: "Donnez au dossier un nom qui vous parle, par exemple celui de l’enquête (commune, projet). Vous pourrez le changer plus tard." }));
+      const champ = el("input", { type: "text", id: "nom-dossier-saisi", "aria-label": "Nom du dossier" });
+      champ.value = valeur || "";
+      corps.appendChild(el("div", { classe: "champ" }, [el("label", { for: "nom-dossier-saisi", texte: "Nom du dossier" }), champ]));
+      boutons.append(boutonDialogue("Annuler", "doux", () => fermer(null)), boutonDialogue("Valider", "principal", () => fermer(champ.value.trim())));
+      champ.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          fermer(champ.value.trim());
+        }
+      });
+    });
+  }
+  function brancherMenuDossiers() {
+    const sel = $("dossier-travail");
+    if (!sel) return;
+    sel.addEventListener("change", async () => {
+      const v = sel.value;
+      if (v === registreDossiers.actif) return;
+      if (v === "__nouveau") {
+        sel.value = registreDossiers.actif;
+        await nouveauDossier();
+        return;
+      }
+      const cible = registreDossiers.liste.find((d) => d.id === v);
+      const ok = await confirmer({
+        titre: "Changer de dossier de travail",
+        texte: "Ouvrir le dossier « " + (cible ? cible.nom : v) + " » ? Le dossier en cours est enregistré tel quel ; toute l’application (anonymisation, dépouillement, fiche de l’enquête, procès-verbal, export) passera sur le dossier choisi.",
+        bouton: "Ouvrir ce dossier"
+      });
+      if (!ok) {
+        sel.value = registreDossiers.actif;
+        return;
+      }
+      sel.disabled = true;
+      try {
+        await basculerDossier(v, false);
+      } catch (e) {
+        sel.disabled = false;
+        sel.value = registreDossiers.actif;
+        toast("Changement de dossier impossible : " + e.message);
+      }
+    });
+    $("btn-dossier-renommer").addEventListener("click", async () => {
+      const d = dossierActif();
+      if (!d || d.id === ID_EXEMPLE) return;
+      const nom = await demanderNomDossier("Renommer le dossier", d.nom);
+      if (!nom) return;
+      d.nom = nom;
+      await enregistrerRegistreDossiers();
+      rendreMenuDossiers();
+      toast("Dossier renommé.");
+    });
+    $("btn-dossier-nouveau").addEventListener("click", () => nouveauDossier().catch((e) => toast("Nouveau dossier impossible : " + e.message)));
+    $("btn-dossier-supprimer").addEventListener("click", async () => {
+      const d = dossierActif();
+      if (!d || d.id === ID_EXEMPLE) return;
+      const ok = await confirmer({
+        titre: "Supprimer le dossier « " + d.nom + " »",
+        texte: "Les observations de ce dossier (originales et protégées), leur analyse, la fiche de l’enquête, les questions et les réponses du maître d’ouvrage seront effacées de ce poste, sans retour possible. Exportez d’abord ce que vous voulez garder (onglet Procès-verbal, carte 1).",
+        caseACocher: "J’ai exporté ce que je voulais garder",
+        bouton: "Supprimer définitivement"
+      });
+      if (!ok) return;
+      registreDossiers.liste = registreDossiers.liste.filter((x) => x.id !== d.id);
+      const suivant = registreDossiers.liste.filter((x) => x.id !== ID_EXEMPLE).sort((a, b) => String(b.cree).localeCompare(String(a.cree)))[0] || registreDossiers.liste.find((x) => x.id === ID_EXEMPLE);
+      // Le dossier supprimé est vidé des emplacements actifs, sans être rangé.
+      for (const f of FICHIERS_DOSSIER) await Stockage.supprimer(f).catch(() => {});
+      for (const k of LOCAUX_DOSSIER) localStorage.removeItem(k);
+      registreDossiers.actif = null;
+      journal("Dossier de travail supprimé.");
+      if (suivant) {
+        const cible = (await Stockage.lire(nomSauvegarde(suivant.id)).catch(() => null)) || { fichiers: {}, locaux: {} };
+        for (const f of FICHIERS_DOSSIER) if (cible.fichiers && cible.fichiers[f] != null) await Stockage.ecrire(f, cible.fichiers[f]);
+        for (const k of LOCAUX_DOSSIER) if (cible.locaux && cible.locaux[k] != null) localStorage.setItem(k, cible.locaux[k]);
+        await Stockage.supprimer(nomSauvegarde(suivant.id)).catch(() => {});
+        registreDossiers.actif = suivant.id;
+      }
+      await enregistrerRegistreDossiers();
+      await viderSauvegardes();
+      location.reload();
+    });
+  }
+  brancherMenuDossiers();
+
   (async () => {
     await detecterKit();
     appliquerProfilCE();
@@ -3520,6 +3807,11 @@
           /* rien */
         }
       }
+    }
+    try {
+      await chargerRegistreDossiers();
+    } catch (e) {
+      toast("Liste des dossiers illisible : " + e.message);
     }
     majAvertissementMode();
     afficherImport();

@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.26.0 — 2026-12-17
+
+- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.
+- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».
+
 ## 3.25.2 — 2026-12-17
 
 - **Export des contributions limité à deux contenus** : « Les observations du public — version protégée » et « Le résultat de l’analyse par l’IA ». L’export des observations originales nominatives et ceux du jeu d’exemple fictif sont retirés ; les six formats de fichier sont conservés.

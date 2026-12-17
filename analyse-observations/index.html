@@ -71,6 +71,13 @@
         <p class="sur-titre">Analyse des observations · poste du commissaire enquêteur · <span id="version-kit">version —</span></p>
         <h1>Observ’IA</h1>
         <p class="sous-titre">Enquête publique — Projet agrivoltaïque du Pas de Mirepoix, Saint-Julien-de-Briola (Aude)</p>
+        <div class="bloc-dossier-travail" id="bloc-dossier-travail" hidden>
+          <label for="dossier-travail">📁 Dossier de travail</label>
+          <select id="dossier-travail"></select>
+          <button type="button" id="btn-dossier-renommer" title="Renommer le dossier de travail">✎ Renommer</button>
+          <button type="button" id="btn-dossier-nouveau" title="Créer un dossier pour une autre enquête ou un autre fichier">➕ Nouveau</button>
+          <button type="button" id="btn-dossier-supprimer" class="danger" title="Supprimer le dossier de travail">🗑 Supprimer</button>
+        </div>
       </div>
       <div class="entete-actions">
         <span class="badge badge-neutre" id="badge-local" role="status">Vérification…</span>
@@ -324,7 +331,7 @@
     <!-- ===================== ANONYMISER / PSEUDONYMISER ===================== -->
     <section id="panneau-anonymiser" role="tabpanel" aria-labelledby="onglet-anonymiser" class="panneau" hidden>
       <div class="raccourci-import" role="note">
-        <div><strong>Par où commencer ?</strong> <span>① Choisissez le traitement ci-dessous · ② <strong>importez vos observations</strong> (Excel, CSV, export du registre dématérialisé, texte) · ③ lancez le traitement, puis relisez et validez.</span></div>
+        <div><strong>Par où commencer ?</strong> <span>⓪ Vérifiez le <strong>dossier de travail</strong> en haut de l’écran (un dossier par enquête ; « ➕ Nouveau » pour une autre enquête) · ① Choisissez le traitement ci-dessous · ② <strong>importez vos observations</strong> (Excel, CSV, export du registre dématérialisé, texte) · ③ lancez le traitement, puis relisez et validez.</span></div>
         <button type="button" class="principal" id="btn-aller-import">📥 Importer les observations</button>
       </div>
       <section class="carte" aria-labelledby="titre-mode">
@@ -694,7 +701,7 @@
         <h2 id="titre-export">Export des contributions</h2>
         <p class="encadre-conseil" role="note"><strong>Le format CSV est le plus préconisé : il est pérenne, lisible par tous les tableurs, sans mise en forme parasite, et adapté à l'archivage et aux traitements ultérieurs.</strong></p>
         <h3>Que voulez-vous exporter ?</h3>
-        <p class="note-normale">Choisissez ce que contiendra le fichier, puis son format plus bas.</p>
+        <p class="note-normale">Dossier de travail : <strong data-nom-dossier>—</strong> (à changer en haut de l’écran). Choisissez ce que contiendra le fichier, puis son format plus bas.</p>
         <div class="choix-exports" role="radiogroup" aria-label="Contenu du fichier exporté">
             <label class="choix-export recommande"><input type="radio" name="export-quoi" value="dossier-traite"><span class="choix-texte"><strong>📄 Les observations du public — version protégée</strong><span>Le texte de chaque observation <strong>après anonymisation ou pseudonymisation</strong> (onglet 1), avec sa référence et sa date. Pour l’archivage, le dossier d’enquête ou une transmission. <em>Le choix habituel.</em></span><span class="choix-compte" data-compte="dossier-traite"></span></span></label>
             <label class="choix-export"><input type="radio" name="export-quoi" value="analyses-dossier"><span class="choix-texte"><strong>🧠 Le résultat de l’analyse par l’IA</strong><span>Pour chaque observation analysée (onglet 2) : position, thèmes, résumé, demandes, questions et points à vérifier. Pour retravailler le dépouillement dans un tableur.</span><span class="choix-compte" data-compte="analyses-dossier"></span></span></label>
