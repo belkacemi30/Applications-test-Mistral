@@ -21,7 +21,7 @@ Traitement réalisé par `outils/anonymiser.py` (règles déterministes, sans IA
 
 La version initiale de l’expression régulière des civilités (`M` sans point, insensible à la casse) supprimait le « m » initial de **tous** les mots (« mais » → « ais », « maire » → « aire », « Mirepoix » → « irepoix »). Conséquence secondaire : les fonctions du type « maire de … » n’étaient plus reconnues, et une mention identifiante n’était pas masquée. Le script a été corrigé (civilité `M` uniquement en majuscule suivie d’un point ou d’un nom), un contrôle automatique des mots tronqués a été ajouté, et le registre a été régénéré à partir de la version intacte de l’historique. Le texte est identique à l’original, hormis un masquage plus strict.
 
-## 2. Module d’anonymisation du kit (onglet « Anonymiser / Pseudonymiser »)
+## 2. Module d’anonymisation du kit (onglet 1 « Importer et anonymiser »)
 
 Code : `js/anonymisation.js` (logique, sans accès réseau) et `js/kit.js` (interface). Traitement **exclusivement local** : le modèle est servi par Ollama sur le poste (`http://localhost:11434`) ; le kit refuse toute autre adresse pour ce module, et la politique de sécurité du navigateur bloque toute connexion sortante.
 

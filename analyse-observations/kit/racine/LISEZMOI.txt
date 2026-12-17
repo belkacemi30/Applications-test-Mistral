@@ -1,5 +1,5 @@
 CAMPUS IALÈS EN OCCITANIE — « IAlès » – Université populaire de l'intelligence artificielle
-KIT « ANALYSE DES OBSERVATIONS » — POSTE DE TRAVAIL LOCAL DU COMMISSAIRE ENQUÊTEUR
+OBSERV’IA — ANALYSE DES OBSERVATIONS — POSTE DE TRAVAIL LOCAL DU COMMISSAIRE ENQUÊTEUR
 Version : voir le fichier VERSION ; historique : CHANGELOG.md
 
 RIEN À INSTALLER
@@ -14,7 +14,8 @@ OÙ PLACER LE KIT
   dans le cloud et les enregistrements du kit bloqués).
 
 DÉMARRER (Windows 10/11)
-  1. Double-cliquez sur  demarrer.bat
+  1. Double-cliquez sur l'icône « Observ’IA » du Bureau (créée au premier démarrage),
+     ou sur  demarrer.bat  dans ce dossier.
   2. Le navigateur s'ouvre sur http://localhost:3030. La fenêtre du kit reste réduite dans la barre
      des tâches : ne la fermez pas pendant l'utilisation.
   Ne pas ouvrir index.html directement.
@@ -28,8 +29,10 @@ VÉRIFIER LA COPIE DU KIT
   SOMMES-SHA256.txt).
 
 METTRE À JOUR
-  L'onglet « Mise à jour » indique si une nouvelle version existe. Pour l'installer : arrêtez le kit,
-  ouvrez le dossier  autres-outils , double-cliquez sur  mettre-a-jour.bat  et répondez O.
+  L'onglet « Mise à jour » indique si une nouvelle version existe. Pour l'installer, cliquez sur
+  « Installer la mise à jour maintenant » dans ce même onglet : tout se fait depuis l'application.
+  Solution de secours : arrêtez le kit, ouvrez le dossier  autres-outils , double-cliquez sur
+  mettre-a-jour.bat  et répondez O.
   La nouvelle version est installée dans un NOUVEAU dossier « kit-campus-iales-v<version> », à côté de
   celui-ci : vos données y sont copiées, l'IA intégrée y est déplacée. Seuls les fichiers modifiés sont
   téléchargés et contrôlés (SHA-256). L'ancien dossier n'est pas supprimé : supprimez-le vous-même
@@ -46,10 +49,15 @@ CONTENU
   outils-integres/  IA locale, modèles, Node.js, Python (ne pas modifier)
   donnees/          VOS données — copiées dans le nouveau dossier lors des mises à jour
 
+POUR COMMENCER
+  Choisissez ou créez votre dossier de travail (menu « Dossier de travail », en haut de l'écran :
+  un dossier par enquête), puis suivez les onglets 1 Importer et anonymiser, 2 Dépouiller,
+  3 Procès-verbal.
+
 GUIDES
   application/docs/GUIDE_INSTALLATION.html et GUIDE_USAGE_ANONYMISATION.html (aussi dans l'application).
 
 DONNÉES PERSONNELLES
   Les observations du public contiennent des données personnelles (RGPD). Ne les chargez jamais dans
   un service en ligne ; une IA externe ne reçoit que des contributions anonymisées irréversiblement
-  et validées. Purgez le dossier « donnees » à la clôture du dossier.
+  et validées. À la clôture de l'enquête, supprimez son dossier de travail (bouton 🗑 du menu « Dossier de travail »).

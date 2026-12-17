@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.26.0",
  "date": "2026-12-17",
- "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
+ "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Revue de cohérence de toute l’application** :\n  - **Import dans l’exemple fictif impossible** : si l’exemple est ouvert, Observ’IA propose de créer le dossier de l’enquête, puis l’import reprend aussitôt dans ce nouveau dossier (auparavant, les observations importées étaient perdues au changement de dossier). Même reprise quand on choisit « Créer un nouveau dossier » à l’import.\n  - **Accueil** : « Où en êtes-vous ? » rappelle le dossier de travail et suit l’exemple fictif (déjà anonymisé) ; étapes renommées « Importer et anonymiser » et « Procès-verbal » ; la carte « Nouveautés » résume la dernière version ; relance par l’icône « Observ’IA ».\n  - **« Vider ce dossier de travail »** (ancien « Purger ») : vide seulement le dossier ouvert (synthèse comprise), le garde dans la liste avec sa fiche, et ne bascule plus le dépouillement sur l’exemple ; indisponible pour l’exemple fictif.\n  - Anciens noms d’onglets (« Anonymiser / Pseudonymiser », « Mon dossier », « Export des contributions ») corrigés dans les messages, les guides, LISEZMOI et le rapport d’anonymisation ; aperçu PDF décrit tel qu’il fonctionne ; identifiant HTML en double corrigé.\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -32,14 +32,14 @@
   {
    "source": "kit/racine/LISEZMOI.txt",
    "cible": "LISEZMOI.txt",
-   "sha256": "2350e601194e2670f8922f0b24263ed104f8f13807d3d79f3c94c6cf89db9b8d",
-   "taille": 3158
+   "sha256": "823fa4789d4ba838851756f0f51ba4c8941d8a4620dba740e9377e2238553069",
+   "taille": 3684
   },
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "b22ffbd1010bcdafd00f33b275f88528b85dec613ae358b9f7d6af472681c90b",
-   "taille": 52098
+   "sha256": "52f6c63d702ff43f3517482dbbd309e15aaf4be60adfc7a3da4fa35bef12bd4f",
+   "taille": 53340
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "0dfc659ab6ade0f78c5f08cfbddca2f01ec9584aefbab31df4b85989616e492f",
-   "taille": 94406
+   "sha256": "b9b86f633426ad28b9f311d92122472ee9516c6aa02b6e9db12ae123a01b37eb",
+   "taille": 94644
   },
   {
    "source": "styles.css",
@@ -68,14 +68,14 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "2bc610be9ac940a9d3a6b3130cf0aa8131e090c0787e8ce5e86b7be7bae2241e",
-   "taille": 96998
+   "sha256": "f8b052508c9b70c16920bf4ef2a8672b18092f77fe9d3ec8789c7922b9d0aced",
+   "taille": 97130
   },
   {
    "source": "app.js",
    "cible": "application/app.js",
-   "sha256": "7b6303d438bf32772479c267689f5e33dcbc13720c845226ab9e6e4c082edc78",
-   "taille": 119226
+   "sha256": "bb7917e523958e48820385b2f76e38605c9f23e73dd2f9a2c81bbaad2e77dff0",
+   "taille": 119257
   },
   {
    "source": "VERSION",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "b22ffbd1010bcdafd00f33b275f88528b85dec613ae358b9f7d6af472681c90b",
-   "taille": 52098
+   "sha256": "52f6c63d702ff43f3517482dbbd309e15aaf4be60adfc7a3da4fa35bef12bd4f",
+   "taille": 53340
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -122,8 +122,8 @@
   {
    "source": "js/classeur.js",
    "cible": "application/js/classeur.js",
-   "sha256": "ac5cf474503ea513c0383418947b8c186f32c4955053e56b55c2498d082e7bcf",
-   "taille": 52463
+   "sha256": "ec974108181c7242da83fea8c1d0566843a9ac5c936eb0c956d0bff054f4c659",
+   "taille": 52471
   },
   {
    "source": "js/documents-enquete.js",
@@ -158,8 +158,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "686c6fe224cbfc2f70e16c02882f438ccb11557040b251fd203f64adc1ad0295",
-   "taille": 220251
+   "sha256": "6dbfd9bc12ff76168001e6e714ebcaee0da191d120b7b7645afad23778d3488a",
+   "taille": 224317
   },
   {
    "source": "js/markdown.js",
@@ -290,8 +290,8 @@
   {
    "source": "kit/racine/LISEZMOI.txt",
    "cible": "application/kit/racine/LISEZMOI.txt",
-   "sha256": "2350e601194e2670f8922f0b24263ed104f8f13807d3d79f3c94c6cf89db9b8d",
-   "taille": 3158
+   "sha256": "823fa4789d4ba838851756f0f51ba4c8941d8a4620dba740e9377e2238553069",
+   "taille": 3684
   },
   {
    "source": "kit/racine/mettre-a-jour.bat",
@@ -350,26 +350,26 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "3a3bb492285e0268134cb635c8ee68b41876f1686bba487f233275e2ed403a48",
-   "taille": 524335
+   "sha256": "ed2387a9e5ff425ddedf05e08b1c5c2ad13c58ac52014f904c93ca7ce5815691",
+   "taille": 524421
   },
   {
    "source": "docs/GUIDE_INSTALLATION.md",
    "cible": "application/docs/GUIDE_INSTALLATION.md",
-   "sha256": "f8d867688aa9d02df515b47d1e8ff01d8a5876ca99d86af10adb1662b97b8e18",
-   "taille": 19729
+   "sha256": "57dcfb39058f39020a90630388d33421f82de44169ca84521beffa9fa0764b0c",
+   "taille": 19802
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "6d73869a349dd6efb437859f535949714f7838cbe212cf38b178af471c5827bf",
-   "taille": 557625
+   "sha256": "d347d01e3905adf703585c5190f508ea76dfe802bf0363628d9af4d59768fd30",
+   "taille": 557688
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "6e937edabf0f4178be1b5040fd2eaccb90621c38307e014ab4e07ece75bdf517",
-   "taille": 51420
+   "sha256": "5d0b5da823808c12b00fc31545aba736923fb4d36560b997c6148eaf48bac102",
+   "taille": 51483
   },
   {
    "source": "docs/imprimer.js",
@@ -422,20 +422,20 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "dab5bda218647050ab0ccdc08b3aea339bdddd7cbadcdbeded3c871992b2325a",
-   "taille": 490857
+   "sha256": "fad8e3e40563ec07beb0b8b7cc2c6a9e7ef7f3b734c5b806c6f9bd246e14cca8",
+   "taille": 490853
   },
   {
    "source": "docs/RAPPORT_ANONYMISATION.md",
    "cible": "application/docs/RAPPORT_ANONYMISATION.md",
-   "sha256": "2b8752ed880618b81bf95bd5be918c495c330efb3a23348890bfb99a94c95b78",
-   "taille": 6739
+   "sha256": "1b781fd0ea172c4a1a0803985acc76a321c730f23cfbeffb13b260fa93116bd2",
+   "taille": 6737
   },
   {
    "source": "docs/video/transcription.md",
    "cible": "application/docs/video/transcription.md",
-   "sha256": "afdeb9b72f1961cb70edec1e9da72f07ab1f623d5e2564096b1c70ce8297e1a9",
-   "taille": 3615
+   "sha256": "3364a628be0525785fa41f7131186f78f492cf295fca821fa047e30396ec82df",
+   "taille": 3613
   },
   {
    "source": "docs/video/video-sensibilisation-affiche.jpg",

@@ -317,10 +317,10 @@ html body .carte-enquete { border-top: 3px solid var(--bleu); }
 html body .carte-rapide { border-top: 3px solid var(--sarcelle); }
 html body .carte-conseil { border-top: 3px solid var(--or); }
 html body [aria-labelledby="titre-echeances"].carte { border-top: 3px solid var(--orange); }
-html body [aria-labelledby="titre-outils"].carte { border-top: 3px solid var(--nuit-2); }
+html body [aria-labelledby="titre-outils"].carte, html body [aria-labelledby="titre-outils-anon"].carte { border-top: 3px solid var(--nuit-2); }
 html body [aria-labelledby="titre-nouveautes"].carte { border-top: 3px solid var(--vert); }
 html body [aria-labelledby="titre-ia-locale"].carte { border-top: 3px solid var(--violet); }
-:root[data-theme="sombre"] body [aria-labelledby="titre-outils"].carte { border-top-color: var(--cyan); }
+:root[data-theme="sombre"] body [aria-labelledby="titre-outils"].carte, :root[data-theme="sombre"] body [aria-labelledby="titre-outils-anon"].carte { border-top-color: var(--cyan); }
 /* Titres des cartes : petite barre orange devant, comme les rubriques GMAO */
 html body main .carte > h2:first-child, html body main .carte-entete > h2 { display: flex; align-items: center; gap: 9px; }
 html body main .carte > h2:first-child::before, html body main .carte-entete > h2::before {

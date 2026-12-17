@@ -2153,10 +2153,10 @@ html body .carte-enquete { border-top: 3px solid var(--bleu); }
 html body .carte-rapide { border-top: 3px solid var(--sarcelle); }
 html body .carte-conseil { border-top: 3px solid var(--or); }
 html body [aria-labelledby="titre-echeances"].carte { border-top: 3px solid var(--orange); }
-html body [aria-labelledby="titre-outils"].carte { border-top: 3px solid var(--nuit-2); }
+html body [aria-labelledby="titre-outils"].carte, html body [aria-labelledby="titre-outils-anon"].carte { border-top: 3px solid var(--nuit-2); }
 html body [aria-labelledby="titre-nouveautes"].carte { border-top: 3px solid var(--vert); }
 html body [aria-labelledby="titre-ia-locale"].carte { border-top: 3px solid var(--violet); }
-:root[data-theme="sombre"] body [aria-labelledby="titre-outils"].carte { border-top-color: var(--cyan); }
+:root[data-theme="sombre"] body [aria-labelledby="titre-outils"].carte, :root[data-theme="sombre"] body [aria-labelledby="titre-outils-anon"].carte { border-top-color: var(--cyan); }
 /* Titres des cartes : petite barre orange devant, comme les rubriques GMAO */
 html body main .carte > h2:first-child, html body main .carte-entete > h2 { display: flex; align-items: center; gap: 9px; }
 html body main .carte > h2:first-child::before, html body main .carte-entete > h2::before {
@@ -3335,10 +3335,11 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
         <section class="carte carte-enquete" aria-labelledby="titre-enquete-cours">
           <p class="sur-titre-carte">Votre enquête en cours</p>
           <h2 id="titre-enquete-cours">Où en êtes-vous ?</h2>
+          <p class="dossier-rappel">📁 Dossier de travail : <strong data-nom-dossier>—</strong></p>
           <ol class="avancement" id="avancement-enquete">
-            <li id="avancement-1"><span class="avancement-tete"><span class="numero-etape">1</span><span class="avancement-nom">Anonymiser</span><span class="avancement-chiffre" id="avancement-1-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-1-jauge"></span></span></li>
+            <li id="avancement-1"><span class="avancement-tete"><span class="numero-etape">1</span><span class="avancement-nom">Importer et anonymiser</span><span class="avancement-chiffre" id="avancement-1-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-1-jauge"></span></span></li>
             <li id="avancement-2"><span class="avancement-tete"><span class="numero-etape">2</span><span class="avancement-nom">Dépouiller</span><span class="avancement-chiffre" id="avancement-2-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-2-jauge"></span></span></li>
-            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Procès-verbal de synthèse</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
+            <li id="avancement-3"><span class="avancement-tete"><span class="numero-etape">3</span><span class="avancement-nom">Procès-verbal</span><span class="avancement-chiffre" id="avancement-3-chiffre">—</span></span><span class="jauge"><span class="jauge-remplie" id="avancement-3-jauge"></span></span></li>
           </ol>
           <div class="boutons"><button type="button" class="principal" id="btn-reprendre">Commencer : importer les contributions →</button></div>
         </section>
@@ -3348,7 +3349,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
             <div class="grille-usages">
               <button type="button" class="carte-usage" data-aller="anonymiser"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Importer</strong></button>
               <button type="button" class="carte-usage" data-aller="analyse"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16"/><path d="M7 16V10"/><path d="M12 16V6"/><path d="M17 16v-4"/></svg><strong>Dépouiller</strong></button>
-              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Procès-verbal de synthèse</strong></button>
+              <button type="button" class="carte-usage" data-aller="export"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><strong>Procès-verbal</strong></button>
               <button type="button" class="carte-usage" data-aller="guide"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/></svg><strong>Se former</strong></button>
             </div>
           </section>
@@ -3401,7 +3402,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
         </p>
         <div class="boutons" id="bloc-arreter-kit" hidden>
           <button type="button" id="btn-arreter-kit" class="danger">⏻ Arrêter le kit</button>
-          <span class="aide">Arrête le serveur local et l’IA intégrée (libère la mémoire). Vos données sont conservées. Pour relancer : <code>demarrer.bat</code>.</span>
+          <span class="aide">Arrête le serveur local et l’IA intégrée (libère la mémoire). Vos données sont conservées. Pour relancer : l’icône « Observ’IA » du Bureau (ou <code>demarrer.bat</code>).</span>
         </div>
       </section>
     </section>
@@ -3462,7 +3463,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
             <p class="aide large">La phrase de passe n’est enregistrée nulle part : si vous la perdez, le tableau est inutilisable.</p>
           </div>
         </div>
-        <p class="aide options-verrouillees" id="options-verrouillees" hidden>🔒 Ces choix sont fixés depuis le traitement des premières observations, pour que toutes soient traitées de la même façon. Pour les changer : « Purger le dossier de travail… » (bas de cette page), puis réimportez et relancez le traitement.</p>
+        <p class="aide options-verrouillees" id="options-verrouillees" hidden>🔒 Ces choix sont fixés depuis le traitement des premières observations, pour que toutes soient traitées de la même façon. Pour les changer : « Vider ce dossier de travail… » (bas de cette page), puis réimportez et relancez le traitement.</p>
         <div id="options-communes">
           <label class="case">
             <input type="checkbox" id="conserver-personnes-morales" checked>
@@ -3593,12 +3594,12 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
         </div>
       </section>
 
-      <section class="carte" aria-labelledby="titre-outils">
-        <h2 id="titre-outils">5. Outils et clôture</h2>
+      <section class="carte" aria-labelledby="titre-outils-anon">
+        <h2 id="titre-outils-anon">5. Outils et clôture</h2>
         <div class="boutons">
           <button type="button" id="btn-reidentifier">Réidentifier un texte pseudonymisé…</button>
           <button type="button" id="btn-detruire-table" class="danger">Détruire le tableau de correspondance…</button>
-          <button type="button" id="btn-purger-dossier" class="danger">Purger le dossier de travail…</button>
+          <button type="button" id="btn-purger-dossier" class="danger">Vider ce dossier de travail…</button>
         </div>
         <details class="liste-controle">
           <summary>Liste de contrôle avant diffusion d’un fichier anonymisé</summary>
@@ -3730,7 +3731,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
           <button type="button" id="btn-synthese">✦ Synthèse globale par l’IA</button>
           <button type="button" id="btn-export-csv">Exporter (CSV)</button>
           <button type="button" id="btn-export-json">Exporter (JSON)</button>
-          <button type="button" id="btn-import-json" class="doux" title="Recharger des analyses déjà produites (fichier JSON exporté par ce kit). Pour importer des observations, passez par l’onglet « Anonymiser »">Importer des analyses (JSON)</button>
+          <button type="button" id="btn-import-json" class="doux" title="Recharger des analyses déjà produites (fichier JSON exporté par ce kit). Pour importer des observations, passez par l’onglet 1 « Importer et anonymiser »">Importer des analyses (JSON)</button>
           <input type="file" id="fichier-import" accept="application/json,.json" hidden>
           <button type="button" id="btn-vider" class="doux">Supprimer les analyses enregistrées</button>
         </div>
@@ -3842,7 +3843,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
         <details class="rapport-infos" open>
           <summary>Afficher ou masquer la fiche</summary>
           <div id="rapport-champs"></div>
-          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le procès-verbal porte alors la mention « document provisoire ».</p>
+          <p class="aide">Ces informations sont propres au dossier de travail et restent sur ce poste (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le procès-verbal porte alors la mention « document provisoire ».</p>
         </details>
         <h3>Questions au maître d’ouvrage</h3>
         <details class="rapport-infos" id="bloc-questions-mo">
@@ -3872,7 +3873,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
           <button type="button" class="doux" id="btn-classeur">Classeur Excel d’analyse (.xlsx)</button>
           <button type="button" class="doux" data-courriel-mo="remise">✉ Préparer le courriel au maître d’ouvrage</button>
         </div>
-        <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+        <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, « Aperçu / impression » affiche le document dans une fenêtre d’Observ’IA : bouton « Imprimer / enregistrer en PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
       </section>
 
       <section class="carte" aria-labelledby="titre-pv-fin">
@@ -4147,7 +4148,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
         </div>
         <p class="aide">
           Seules les interventions cochées sont versées, comme des observations (provenance « Réunion publique (oral) »). Elles passent ensuite par
-          l’étape <strong>1 Anonymiser</strong> : les noms cités sont retirés comme dans les observations écrites.
+          l’étape <strong>1 Importer et anonymiser</strong> : les noms cités sont retirés comme dans les observations écrites.
         </p>
       </section>
 
@@ -9164,7 +9165,7 @@ if (typeof document !== "undefined") {
     throw erreurAvecStatut(
       "envoi refusé : une IA externe ne peut analyser que des contributions anonymisées de façon irréversible et validées. " +
         "Importez ce texte dans l’onglet 1 « Importer et anonymiser » (mode anonymisation irréversible), validez-le, puis analysez-le " +
-        "depuis « Mon dossier » ; ou choisissez un moteur local (Ollama), qui accepte tous les textes",
+        "dans l’onglet 2 « Dépouiller » (dossier de travail) ; ou choisissez un moteur local (Ollama), qui accepte tous les textes",
       451
     );
   }
@@ -10316,7 +10317,7 @@ if (typeof document !== "undefined") {
     if (!f) return;
     if (!/\.json$/i.test(f.name)) {
       afficherMessage(
-        "Ce bouton recharge des analyses déjà produites (fichier JSON exporté par le kit). Pour analyser un fichier d’observations (Excel, CSV…), importez-le d’abord dans l’onglet « Anonymiser » : il y est anonymisé ou pseudonymisé, puis apparaît ici dans la source « Mon dossier importé »."
+        "Ce bouton recharge des analyses déjà produites (fichier JSON exporté par le kit). Pour analyser un fichier d’observations (Excel, CSV…), importez-le d’abord dans l’onglet 1 « Importer et anonymiser » : il y est anonymisé ou pseudonymisé, puis il est analysé ici (dossier de travail)."
       );
       return;
     }
@@ -14223,7 +14224,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const fin = plage(0, 0, t.champs.length - 1, t.lignes.length);
     const definition =
       ENTETE +
-      `<pivotCacheDefinition xmlns="${NS_MAIN}" xmlns:r="${NS_R}" r:id="rId1" refreshOnLoad="1" refreshedBy="Kit Campus IAles" createdVersion="6" refreshedVersion="6" minRefreshableVersion="3" recordCount="${t.lignes.length}">` +
+      `<pivotCacheDefinition xmlns="${NS_MAIN}" xmlns:r="${NS_R}" r:id="rId1" refreshOnLoad="1" refreshedBy="Observ IA - Campus IAles" createdVersion="6" refreshedVersion="6" minRefreshableVersion="3" recordCount="${t.lignes.length}">` +
       `<cacheSource type="worksheet"><worksheetSource ref="${fin}" sheet="${x(t.feuille)}"/></cacheSource>` +
       `<cacheFields count="${t.champs.length}">` +
       t.champs.map(champCache).join("") +
@@ -15110,6 +15111,25 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     $("etape-" + n).title = fait ? "Étape " + n + " faite" : "Étape " + n;
   }
   function majAvancement() {
+    // Dossier de travail « exemple fictif » : registre de démonstration, déjà anonymisé.
+    if (registreDossiers && registreDossiers.actif === "exemple") {
+      const d = IA() && IA().donneesRapport ? IA().donneesRapport("registre") : null;
+      const total = d ? d.entrees.length : 0;
+      const analysees = d ? Object.keys(d.analyses).length : 0;
+      const synthese = Boolean(d && d.synthese);
+      const fait2 = total > 0 && analysees >= total && synthese;
+      etapeAvancement(1, total ? total + " observations fictives, déjà anonymisées" : "exemple fictif", 1, true);
+      etapeAvancement(2, total ? analysees + " / " + total + " analysées" + (synthese ? " · synthèse faite" : "") : "—", total ? (analysees + (synthese ? 1 : 0)) / (total + 1) : 0, fait2);
+      etapeAvancement(3, fait2 ? "prêt à établir" : "après la synthèse", 0, false);
+      let libelle;
+      if (analysees < total) [libelle, cibleReprendre] = ["Reprendre : analyser les " + (total - analysees) + " contributions restantes", "analyse"];
+      else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
+      else [libelle, cibleReprendre] = ["Établir le procès-verbal de synthèse", "export"];
+      $("btn-reprendre").textContent = libelle + " →";
+      majEcheances();
+      majNouveautes();
+      return;
+    }
     const res = resultatsListe();
     const n = dossier ? dossier.observations.length : 0;
     const traitees = res.filter((r) => r.statut === "traitee" || r.statut === "validee").length;
@@ -15188,9 +15208,13 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     nouveautesLues = true;
     try {
       const r = await fetch("CHANGELOG.md", { cache: "no-cache" });
-      const titre = ((await r.text()).match(/^## (.+)$/m) || [])[1] || "";
-      const m = titre.match(/^([\d.]+)\s+—\s+[\d/]+\s+—\s+(.+)$/);
-      $("accueil-nouveautes").textContent = m ? "Version " + m[1] + " : " + m[2] + "." : titre;
+      const texte = await r.text();
+      const titre = (texte.match(/^## (.+)$/m) || [])[1] || "";
+      const version = (titre.match(/^([\d.]+)/) || [])[1] || titre;
+      const section = texte.slice(texte.indexOf("## " + titre) + titre.length + 3).split(/^## /m)[0];
+      const puce = ((section.match(/^- (.+)$/m) || [])[1] || "").replace(/\*\*/g, "");
+      const resume = puce.split(/ : | — /)[0].replace(/\s*[.:]\s*$/, "");
+      $("accueil-nouveautes").textContent = resume ? "Version " + version + " : " + resume + "." : "Version " + version + ".";
     } catch (e) {
       $("accueil-nouveautes").textContent = "Consultez l’onglet « Mise à jour ».";
     }
@@ -15432,7 +15456,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       titre: "Arrêter le kit",
       texte:
         (enCours ? "Un traitement est en cours : il sera interrompu (ce qui est déjà fait est enregistré). " : "") +
-        "Le serveur local et l’IA intégrée au kit vont s’arrêter et libérer la mémoire. Vos données restent dans le dossier « donnees ». Pour relancer le kit : double-cliquez sur demarrer.bat.",
+        "Le serveur local et l’IA intégrée au kit vont s’arrêter et libérer la mémoire. Vos données restent dans le dossier « donnees ». Pour relancer le kit : double-cliquez sur l’icône « Observ’IA » du Bureau (ou sur demarrer.bat).",
       bouton: "Arrêter le kit"
     });
     if (!ok) return;
@@ -15604,7 +15628,40 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     return { tableau: F.lireCSV(d.texte), encodage: d.encodage };
   }
 
+  const CLE_IMPORT_ATTENTE = "iales.import-en-attente";
+  /** Crée un dossier de travail puis y reprend l'import du fichier déjà choisi (après le rechargement de la page). */
+  async function nouveauDossierPuisImporter(nom, contenu, encodage) {
+    try {
+      sessionStorage.setItem(CLE_IMPORT_ATTENTE, JSON.stringify({ nom, contenu, encodage: encodage || null }));
+    } catch (e) {
+      sessionStorage.removeItem(CLE_IMPORT_ATTENTE); // fichier trop gros : il faudra le choisir à nouveau
+    }
+    // Création annulée : rien n'est repris.
+    if (!(await nouveauDossier())) sessionStorage.removeItem(CLE_IMPORT_ATTENTE);
+  }
+  async function reprendreImportEnAttente() {
+    const brut = sessionStorage.getItem(CLE_IMPORT_ATTENTE);
+    if (!brut) return;
+    sessionStorage.removeItem(CLE_IMPORT_ATTENTE);
+    try {
+      const a = JSON.parse(brut);
+      activerOnglet("anonymiser");
+      await chargerFichierObservations(a.nom, a.contenu, a.encodage || undefined);
+    } catch (e) {
+      toast("Import à reprendre : choisissez à nouveau le fichier (" + e.message + ")");
+    }
+  }
+
   async function chargerFichierObservations(nom, contenu, encodage) {
+    if (registreDossiers && registreDossiers.actif === "exemple") {
+      const ok = await confirmer({
+        titre: "Créer d’abord le dossier de l’enquête",
+        texte: "Le dossier ouvert est l’exemple fictif (registre de démonstration) : il ne reçoit pas d’observations. Créez un dossier de travail pour cette enquête ; l’import du fichier « " + nom + " » reprendra aussitôt dans ce nouveau dossier.",
+        bouton: "Créer le dossier"
+      });
+      if (ok) await nouveauDossierPuisImporter(nom, contenu, encodage);
+      return;
+    }
     let obs;
     try {
       if (contenu && typeof contenu === "object") {
@@ -15628,14 +15685,14 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const nomActif = (dossierActif() && dossierActif().nom) || dossier.source || "en cours";
       const choix = await ouvrirDialogue("Ce dossier contient déjà des observations", (corps, boutons, fermer) => {
         corps.appendChild(el("p", { texte: "Le dossier « " + nomActif + " » contient déjà " + dossier.observations.length + " observation(s)." }));
-        corps.appendChild(el("p", { texte: registreDossiers ? "S’il s’agit d’une autre enquête ou d’un autre fichier, créez un nouveau dossier : celui-ci sera conservé tel quel. Vous choisirez ensuite à nouveau le fichier à importer." : "L’importer remplace le dossier et ses résultats. Exportez-les d’abord si nécessaire." }));
+        corps.appendChild(el("p", { texte: registreDossiers ? "S’il s’agit d’une autre enquête ou d’un autre fichier, créez un nouveau dossier : celui-ci sera conservé tel quel, et l’import reprendra dans le nouveau dossier." : "L’importer remplace le dossier et ses résultats. Exportez-les d’abord si nécessaire." }));
         boutons.append(boutonDialogue("Annuler", "doux", () => fermer(null)));
         if (registreDossiers) boutons.append(boutonDialogue("Créer un nouveau dossier", "principal", () => fermer("nouveau")));
         boutons.append(boutonDialogue("Remplacer ce dossier", registreDossiers ? "doux" : "principal", () => fermer("remplacer")));
       });
       if (!choix) return;
       if (choix === "nouveau") {
-        await nouveauDossier();
+        await nouveauDossierPuisImporter(nom, contenu, encodage);
         return;
       }
     }
@@ -16210,26 +16267,30 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
 
   $("btn-purger-dossier").addEventListener("click", async () => {
     const ok = await confirmer2Etapes({
-      titre: "Purger le dossier de travail",
-      etape1: "Le dossier de travail (observations originales importées, résultats, analyses du dossier, tableau de correspondance) sera supprimé de ce poste. Exportez d’abord ce que vous devez conserver.",
+      titre: "Vider le dossier de travail" + (dossierActif() ? " « " + dossierActif().nom + " »" : ""),
+      etape1: "Les observations de ce dossier (originales importées et protégées), leurs analyses, la synthèse et le tableau de correspondance seront supprimés de ce poste. Le dossier reste dans la liste, avec sa fiche de l’enquête (pour le supprimer entièrement : bouton 🗑 en haut de l’écran). Exportez d’abord ce que vous devez conserver.",
       caseACocher: "J’ai exporté ce que je dois conserver.",
       motConfirmation: "PURGER",
       bouton: "Purger"
     });
     if (!ok) return;
-    for (const f of [DOSSIER, TABLE, "analyses-dossier.json"]) await Stockage.supprimer(f).catch(() => {});
+    for (const f of [DOSSIER, TABLE, "analyses-dossier.json", "synthese-dossier.json"]) await Stockage.supprimer(f).catch(() => {});
     dossier = null;
     table = null;
     phrasePasse = null;
-    if (IA()) {
-      IA().chargerAnalyses("dossier", {});
-      if (IA().sourceCourante() === "dossier") IA().changerSource("registre");
-    }
-    journal("Dossier de travail purgé");
+    if (IA()) IA().chargerAnalyses("dossier", {});
+    if (registreDossiers) {
+      const d = dossierActif();
+      if (d && d.id !== "exemple") d.etat = { n: 0, traitees: 0, analysees: 0 };
+      await enregistrerRegistreDossiers();
+      rendreMenuDossiers();
+      synchroniserDepouillement(true);
+    } else if (IA() && IA().sourceCourante() === "dossier") IA().changerSource("registre");
+    journal("Dossier de travail vidé");
     majAvertissementMode();
     afficherImport();
     rendreRapport();
-    toast("Dossier de travail purgé");
+    toast("Dossier de travail vidé");
   });
 
   $("btn-purger-journal").addEventListener("click", async () => {
@@ -17257,7 +17318,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     rendreControleRapport();
     rendreQuestionsMO();
     if (!n) {
-      zone.textContent = "Aucune contribution dans cette source. Si l’enquête n’a reçu aucune observation du public, vous pouvez établir un procès-verbal de synthèse sans observation : complétez la fiche de l’enquête (groupe « Déroulement de l’enquête »), ajoutez si besoin vos questions au responsable du projet, puis utilisez les boutons du procès-verbal. Sinon, importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
+      zone.textContent = "Aucune contribution dans ce dossier de travail. Si l’enquête n’a reçu aucune observation du public, vous pouvez établir un procès-verbal de synthèse sans observation : complétez la fiche de l’enquête (groupe « Déroulement de l’enquête »), ajoutez si besoin vos questions au responsable du projet, puis utilisez les boutons du procès-verbal. Sinon, importez et traitez d’abord les observations (onglet 1 « Importer et anonymiser »).";
       return;
     }
     zone.textContent =
@@ -18289,6 +18350,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     rendreMenuDossiers();
     // Le dépouillement aussi : plus de choix séparé de la source dans l'onglet 2.
     synchroniserDepouillement(true);
+    majAvancement();
+    reprendreImportEnAttente();
     new MutationObserver(() => {
       if (!$("panneau-analyse").hidden) synchroniserDepouillement(false);
     }).observe($("panneau-analyse"), { attributes: true, attributeFilter: ["hidden"] });
@@ -18348,6 +18411,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const actif = dossierActif();
     $("btn-dossier-renommer").disabled = !actif || actif.id === ID_EXEMPLE;
     $("btn-dossier-supprimer").disabled = !actif || actif.id === ID_EXEMPLE;
+    $("btn-purger-dossier").disabled = !actif || actif.id === ID_EXEMPLE;
     for (const n of document.querySelectorAll("[data-nom-dossier]")) n.textContent = actif ? actif.nom : "—";
     // Procès-verbal (2.1) : le choix des contributions suit le dossier de travail.
     const champSource = $("rapport-source").closest(".champ");
@@ -18403,10 +18467,11 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
 
   async function nouveauDossier() {
     const nom = await demanderNomDossier("Nouveau dossier de travail", "Nouveau dossier");
-    if (nom == null) return;
+    if (nom == null) return false;
     const d = { id: nouvelId(), nom: nom || "Nouveau dossier", cree: new Date().toISOString(), etat: { n: 0, traitees: 0, analysees: 0 } };
     registreDossiers.liste.push(d);
     await basculerDossier(d.id, true);
+    return true;
   }
   function demanderNomDossier(titre, valeur) {
     return ouvrirDialogue(titre, (corps, boutons, fermer) => {

@@ -1160,7 +1160,7 @@ if (typeof document !== "undefined") {
     throw erreurAvecStatut(
       "envoi refusé : une IA externe ne peut analyser que des contributions anonymisées de façon irréversible et validées. " +
         "Importez ce texte dans l’onglet 1 « Importer et anonymiser » (mode anonymisation irréversible), validez-le, puis analysez-le " +
-        "depuis « Mon dossier » ; ou choisissez un moteur local (Ollama), qui accepte tous les textes",
+        "dans l’onglet 2 « Dépouiller » (dossier de travail) ; ou choisissez un moteur local (Ollama), qui accepte tous les textes",
       451
     );
   }
@@ -2312,7 +2312,7 @@ if (typeof document !== "undefined") {
     if (!f) return;
     if (!/\.json$/i.test(f.name)) {
       afficherMessage(
-        "Ce bouton recharge des analyses déjà produites (fichier JSON exporté par le kit). Pour analyser un fichier d’observations (Excel, CSV…), importez-le d’abord dans l’onglet « Anonymiser » : il y est anonymisé ou pseudonymisé, puis apparaît ici dans la source « Mon dossier importé »."
+        "Ce bouton recharge des analyses déjà produites (fichier JSON exporté par le kit). Pour analyser un fichier d’observations (Excel, CSV…), importez-le d’abord dans l’onglet 1 « Importer et anonymiser » : il y est anonymisé ou pseudonymisé, puis il est analysé ici (dossier de travail)."
       );
       return;
     }

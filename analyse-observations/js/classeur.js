@@ -298,7 +298,7 @@
     const fin = plage(0, 0, t.champs.length - 1, t.lignes.length);
     const definition =
       ENTETE +
-      `<pivotCacheDefinition xmlns="${NS_MAIN}" xmlns:r="${NS_R}" r:id="rId1" refreshOnLoad="1" refreshedBy="Kit Campus IAles" createdVersion="6" refreshedVersion="6" minRefreshableVersion="3" recordCount="${t.lignes.length}">` +
+      `<pivotCacheDefinition xmlns="${NS_MAIN}" xmlns:r="${NS_R}" r:id="rId1" refreshOnLoad="1" refreshedBy="Observ IA - Campus IAles" createdVersion="6" refreshedVersion="6" minRefreshableVersion="3" recordCount="${t.lignes.length}">` +
       `<cacheSource type="worksheet"><worksheetSource ref="${fin}" sheet="${x(t.feuille)}"/></cacheSource>` +
       `<cacheFields count="${t.champs.length}">` +
       t.champs.map(champCache).join("") +

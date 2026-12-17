@@ -101,9 +101,9 @@ Alternatives proposées dans le même catalogue : `qwen3.5:9b`, `qwen2.5:7b-inst
 
 ## 5. Vérifier que tout fonctionne
 
-1. Onglet **Accueil** : « Ollama (IA locale) » indique **Détecté**, et l’en-tête **« 100 % local / hors ligne »**.
+1. Onglet **Accueil**, carte « Votre IA locale » : l’IA est prête ; onglet **Installation** : « Ollama (IA locale) » indique **Détecté**, et l’en-tête **« 100 % local / hors ligne »**.
 2. Onglet **Installation** → bouton **Tester Ollama** : un message confirme la version et le nombre de modèles.
-3. Onglet **Anonymiser / Pseudonymiser** → **Charger le jeu d’exemple fictif** → **Lancer le traitement** : six observations fictives traitées en une à deux minutes.
+3. Onglet **1 Importer et anonymiser** → **Charger le jeu d’exemple fictif** → **Lancer le traitement** : six observations fictives traitées en une à deux minutes.
 
 ## 6. IA externe (facultatif, désactivée par défaut)
 

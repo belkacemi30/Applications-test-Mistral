@@ -22,7 +22,7 @@
 
 ## Lien avec le kit
 
-- Exercices 1 à 3 → onglet **Anonymiser / Pseudonymiser** (détection, remplacement, contrôle qualité).
+- Exercices 1 à 3 → onglet **1 Importer et anonymiser** (détection, remplacement, contrôle qualité).
 - Exercices 4 et 5 → **relecture humaine** et **contrôle par sondage** du kit, piège n° 1 du guide (recoupement).
 - « Pseudonymiser pour travailler, anonymiser pour diffuser » → guide d’usage, section 3.
 

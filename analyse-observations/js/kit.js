@@ -414,6 +414,25 @@
     $("etape-" + n).title = fait ? "Étape " + n + " faite" : "Étape " + n;
   }
   function majAvancement() {
+    // Dossier de travail « exemple fictif » : registre de démonstration, déjà anonymisé.
+    if (registreDossiers && registreDossiers.actif === "exemple") {
+      const d = IA() && IA().donneesRapport ? IA().donneesRapport("registre") : null;
+      const total = d ? d.entrees.length : 0;
+      const analysees = d ? Object.keys(d.analyses).length : 0;
+      const synthese = Boolean(d && d.synthese);
+      const fait2 = total > 0 && analysees >= total && synthese;
+      etapeAvancement(1, total ? total + " observations fictives, déjà anonymisées" : "exemple fictif", 1, true);
+      etapeAvancement(2, total ? analysees + " / " + total + " analysées" + (synthese ? " · synthèse faite" : "") : "—", total ? (analysees + (synthese ? 1 : 0)) / (total + 1) : 0, fait2);
+      etapeAvancement(3, fait2 ? "prêt à établir" : "après la synthèse", 0, false);
+      let libelle;
+      if (analysees < total) [libelle, cibleReprendre] = ["Reprendre : analyser les " + (total - analysees) + " contributions restantes", "analyse"];
+      else if (!synthese) [libelle, cibleReprendre] = ["Reprendre : lancer la synthèse globale", "analyse"];
+      else [libelle, cibleReprendre] = ["Établir le procès-verbal de synthèse", "export"];
+      $("btn-reprendre").textContent = libelle + " →";
+      majEcheances();
+      majNouveautes();
+      return;
+    }
     const res = resultatsListe();
     const n = dossier ? dossier.observations.length : 0;
     const traitees = res.filter((r) => r.statut === "traitee" || r.statut === "validee").length;
@@ -492,9 +511,13 @@
     nouveautesLues = true;
     try {
       const r = await fetch("CHANGELOG.md", { cache: "no-cache" });
-      const titre = ((await r.text()).match(/^## (.+)$/m) || [])[1] || "";
-      const m = titre.match(/^([\d.]+)\s+—\s+[\d/]+\s+—\s+(.+)$/);
-      $("accueil-nouveautes").textContent = m ? "Version " + m[1] + " : " + m[2] + "." : titre;
+      const texte = await r.text();
+      const titre = (texte.match(/^## (.+)$/m) || [])[1] || "";
+      const version = (titre.match(/^([\d.]+)/) || [])[1] || titre;
+      const section = texte.slice(texte.indexOf("## " + titre) + titre.length + 3).split(/^## /m)[0];
+      const puce = ((section.match(/^- (.+)$/m) || [])[1] || "").replace(/\*\*/g, "");
+      const resume = puce.split(/ : | — /)[0].replace(/\s*[.:]\s*$/, "");
+      $("accueil-nouveautes").textContent = resume ? "Version " + version + " : " + resume + "." : "Version " + version + ".";
     } catch (e) {
       $("accueil-nouveautes").textContent = "Consultez l’onglet « Mise à jour ».";
     }
@@ -736,7 +759,7 @@
       titre: "Arrêter le kit",
       texte:
         (enCours ? "Un traitement est en cours : il sera interrompu (ce qui est déjà fait est enregistré). " : "") +
-        "Le serveur local et l’IA intégrée au kit vont s’arrêter et libérer la mémoire. Vos données restent dans le dossier « donnees ». Pour relancer le kit : double-cliquez sur demarrer.bat.",
+        "Le serveur local et l’IA intégrée au kit vont s’arrêter et libérer la mémoire. Vos données restent dans le dossier « donnees ». Pour relancer le kit : double-cliquez sur l’icône « Observ’IA » du Bureau (ou sur demarrer.bat).",
       bouton: "Arrêter le kit"
     });
     if (!ok) return;
@@ -908,7 +931,40 @@
     return { tableau: F.lireCSV(d.texte), encodage: d.encodage };
   }
 
+  const CLE_IMPORT_ATTENTE = "iales.import-en-attente";
+  /** Crée un dossier de travail puis y reprend l'import du fichier déjà choisi (après le rechargement de la page). */
+  async function nouveauDossierPuisImporter(nom, contenu, encodage) {
+    try {
+      sessionStorage.setItem(CLE_IMPORT_ATTENTE, JSON.stringify({ nom, contenu, encodage: encodage || null }));
+    } catch (e) {
+      sessionStorage.removeItem(CLE_IMPORT_ATTENTE); // fichier trop gros : il faudra le choisir à nouveau
+    }
+    // Création annulée : rien n'est repris.
+    if (!(await nouveauDossier())) sessionStorage.removeItem(CLE_IMPORT_ATTENTE);
+  }
+  async function reprendreImportEnAttente() {
+    const brut = sessionStorage.getItem(CLE_IMPORT_ATTENTE);
+    if (!brut) return;
+    sessionStorage.removeItem(CLE_IMPORT_ATTENTE);
+    try {
+      const a = JSON.parse(brut);
+      activerOnglet("anonymiser");
+      await chargerFichierObservations(a.nom, a.contenu, a.encodage || undefined);
+    } catch (e) {
+      toast("Import à reprendre : choisissez à nouveau le fichier (" + e.message + ")");
+    }
+  }
+
   async function chargerFichierObservations(nom, contenu, encodage) {
+    if (registreDossiers && registreDossiers.actif === "exemple") {
+      const ok = await confirmer({
+        titre: "Créer d’abord le dossier de l’enquête",
+        texte: "Le dossier ouvert est l’exemple fictif (registre de démonstration) : il ne reçoit pas d’observations. Créez un dossier de travail pour cette enquête ; l’import du fichier « " + nom + " » reprendra aussitôt dans ce nouveau dossier.",
+        bouton: "Créer le dossier"
+      });
+      if (ok) await nouveauDossierPuisImporter(nom, contenu, encodage);
+      return;
+    }
     let obs;
     try {
       if (contenu && typeof contenu === "object") {
@@ -932,14 +988,14 @@
       const nomActif = (dossierActif() && dossierActif().nom) || dossier.source || "en cours";
       const choix = await ouvrirDialogue("Ce dossier contient déjà des observations", (corps, boutons, fermer) => {
         corps.appendChild(el("p", { texte: "Le dossier « " + nomActif + " » contient déjà " + dossier.observations.length + " observation(s)." }));
-        corps.appendChild(el("p", { texte: registreDossiers ? "S’il s’agit d’une autre enquête ou d’un autre fichier, créez un nouveau dossier : celui-ci sera conservé tel quel. Vous choisirez ensuite à nouveau le fichier à importer." : "L’importer remplace le dossier et ses résultats. Exportez-les d’abord si nécessaire." }));
+        corps.appendChild(el("p", { texte: registreDossiers ? "S’il s’agit d’une autre enquête ou d’un autre fichier, créez un nouveau dossier : celui-ci sera conservé tel quel, et l’import reprendra dans le nouveau dossier." : "L’importer remplace le dossier et ses résultats. Exportez-les d’abord si nécessaire." }));
         boutons.append(boutonDialogue("Annuler", "doux", () => fermer(null)));
         if (registreDossiers) boutons.append(boutonDialogue("Créer un nouveau dossier", "principal", () => fermer("nouveau")));
         boutons.append(boutonDialogue("Remplacer ce dossier", registreDossiers ? "doux" : "principal", () => fermer("remplacer")));
       });
       if (!choix) return;
       if (choix === "nouveau") {
-        await nouveauDossier();
+        await nouveauDossierPuisImporter(nom, contenu, encodage);
         return;
       }
     }
@@ -1514,26 +1570,30 @@
 
   $("btn-purger-dossier").addEventListener("click", async () => {
     const ok = await confirmer2Etapes({
-      titre: "Purger le dossier de travail",
-      etape1: "Le dossier de travail (observations originales importées, résultats, analyses du dossier, tableau de correspondance) sera supprimé de ce poste. Exportez d’abord ce que vous devez conserver.",
+      titre: "Vider le dossier de travail" + (dossierActif() ? " « " + dossierActif().nom + " »" : ""),
+      etape1: "Les observations de ce dossier (originales importées et protégées), leurs analyses, la synthèse et le tableau de correspondance seront supprimés de ce poste. Le dossier reste dans la liste, avec sa fiche de l’enquête (pour le supprimer entièrement : bouton 🗑 en haut de l’écran). Exportez d’abord ce que vous devez conserver.",
       caseACocher: "J’ai exporté ce que je dois conserver.",
       motConfirmation: "PURGER",
       bouton: "Purger"
     });
     if (!ok) return;
-    for (const f of [DOSSIER, TABLE, "analyses-dossier.json"]) await Stockage.supprimer(f).catch(() => {});
+    for (const f of [DOSSIER, TABLE, "analyses-dossier.json", "synthese-dossier.json"]) await Stockage.supprimer(f).catch(() => {});
     dossier = null;
     table = null;
     phrasePasse = null;
-    if (IA()) {
-      IA().chargerAnalyses("dossier", {});
-      if (IA().sourceCourante() === "dossier") IA().changerSource("registre");
-    }
-    journal("Dossier de travail purgé");
+    if (IA()) IA().chargerAnalyses("dossier", {});
+    if (registreDossiers) {
+      const d = dossierActif();
+      if (d && d.id !== "exemple") d.etat = { n: 0, traitees: 0, analysees: 0 };
+      await enregistrerRegistreDossiers();
+      rendreMenuDossiers();
+      synchroniserDepouillement(true);
+    } else if (IA() && IA().sourceCourante() === "dossier") IA().changerSource("registre");
+    journal("Dossier de travail vidé");
     majAvertissementMode();
     afficherImport();
     rendreRapport();
-    toast("Dossier de travail purgé");
+    toast("Dossier de travail vidé");
   });
 
   $("btn-purger-journal").addEventListener("click", async () => {
@@ -2561,7 +2621,7 @@
     rendreControleRapport();
     rendreQuestionsMO();
     if (!n) {
-      zone.textContent = "Aucune contribution dans cette source. Si l’enquête n’a reçu aucune observation du public, vous pouvez établir un procès-verbal de synthèse sans observation : complétez la fiche de l’enquête (groupe « Déroulement de l’enquête »), ajoutez si besoin vos questions au responsable du projet, puis utilisez les boutons du procès-verbal. Sinon, importez et traitez d’abord votre dossier (onglet « Anonymiser / Pseudonymiser »).";
+      zone.textContent = "Aucune contribution dans ce dossier de travail. Si l’enquête n’a reçu aucune observation du public, vous pouvez établir un procès-verbal de synthèse sans observation : complétez la fiche de l’enquête (groupe « Déroulement de l’enquête »), ajoutez si besoin vos questions au responsable du projet, puis utilisez les boutons du procès-verbal. Sinon, importez et traitez d’abord les observations (onglet 1 « Importer et anonymiser »).";
       return;
     }
     zone.textContent =
@@ -3593,6 +3653,8 @@
     rendreMenuDossiers();
     // Le dépouillement aussi : plus de choix séparé de la source dans l'onglet 2.
     synchroniserDepouillement(true);
+    majAvancement();
+    reprendreImportEnAttente();
     new MutationObserver(() => {
       if (!$("panneau-analyse").hidden) synchroniserDepouillement(false);
     }).observe($("panneau-analyse"), { attributes: true, attributeFilter: ["hidden"] });
@@ -3652,6 +3714,7 @@
     const actif = dossierActif();
     $("btn-dossier-renommer").disabled = !actif || actif.id === ID_EXEMPLE;
     $("btn-dossier-supprimer").disabled = !actif || actif.id === ID_EXEMPLE;
+    $("btn-purger-dossier").disabled = !actif || actif.id === ID_EXEMPLE;
     for (const n of document.querySelectorAll("[data-nom-dossier]")) n.textContent = actif ? actif.nom : "—";
     // Procès-verbal (2.1) : le choix des contributions suit le dossier de travail.
     const champSource = $("rapport-source").closest(".champ");
@@ -3707,10 +3770,11 @@
 
   async function nouveauDossier() {
     const nom = await demanderNomDossier("Nouveau dossier de travail", "Nouveau dossier");
-    if (nom == null) return;
+    if (nom == null) return false;
     const d = { id: nouvelId(), nom: nom || "Nouveau dossier", cree: new Date().toISOString(), etat: { n: 0, traitees: 0, analysees: 0 } };
     registreDossiers.liste.push(d);
     await basculerDossier(d.id, true);
+    return true;
   }
   function demanderNomDossier(titre, valeur) {
     return ouvrirDialogue(titre, (corps, boutons, fermer) => {

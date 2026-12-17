@@ -272,7 +272,7 @@ Chaque carte indique combien de lignes le fichier contiendra. Choisissez ensuite
 
 ## 10. Le classeur Excel d’analyse
 
-Onglet **Export des contributions** › carte **Classeur Excel d’analyse** (ou bouton du même nom sous le procès-verbal de synthèse). Il reprend la version **traitée** des contributions et les fiches de l’IA, dans un classeur prêt à présenter :
+Onglet **3 Procès-verbal** : bouton **« Classeur Excel d’analyse (.xlsx) »** de la carte du procès-verbal de synthèse, ou format « Classeur Excel d’analyse » de l’export des contributions. Il reprend la version **traitée** des contributions et les fiches de l’IA, dans un classeur prêt à présenter :
 
 | Feuille | Contenu |
 |---|---|
