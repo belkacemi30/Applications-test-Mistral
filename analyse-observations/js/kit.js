@@ -1631,6 +1631,48 @@
       : "Rien à exporter pour ce contenu.";
   }
   ["export-source", "export-valides", "export-auteur"].forEach((id) => $(id).addEventListener("change", majResumeExport));
+  /* Choix du contenu à exporter : cartes explicites (le sélecteur caché garde la valeur). Chaque carte
+     indique combien de lignes le fichier contiendra. */
+  const radiosExport = [...document.querySelectorAll('input[name="export-quoi"]')];
+  function majChoixExport() {
+    const sel = $("export-source");
+    const actuel = sel.value;
+    for (const r of radiosExport) {
+      r.checked = r.value === actuel;
+      r.closest(".choix-export").classList.toggle("choisi", r.checked);
+      const c = document.querySelector('[data-compte="' + r.value + '"]');
+      if (!c) continue;
+      sel.value = r.value;
+      let n = 0;
+      try {
+        n = donneesExport().lignes.length;
+      } catch (e) {
+        /* compte indisponible */
+      }
+      c.textContent = n
+        ? n + " ligne" + (n > 1 ? "s" : "") + " à exporter"
+        : r.value === "analyses-dossier"
+          ? "Aucune analyse pour l’instant : lancez-la à l’onglet 2 « Dépouiller »"
+          : r.value === "dossier-traite"
+            ? (dossier ? "Pas encore de version protégée : lancez le traitement à l’onglet 1" : "Aucune observation importée : onglet 1")
+            : "Rien pour l’instant";
+      c.classList.toggle("vide", !n);
+    }
+    sel.value = actuel;
+    if (radiosExport.some((r) => r.checked && /registre/.test(r.value))) document.querySelector(".exports-demo").open = true;
+  }
+  for (const r of radiosExport)
+    r.addEventListener("change", () => {
+      $("export-source").value = r.value;
+      majResumeExport();
+      majChoixExport();
+    });
+  // Comptes à jour chaque fois que l'onglet Procès-verbal s'affiche.
+  new MutationObserver(() => {
+    if (!$("panneau-export").hidden) majChoixExport();
+  }).observe($("panneau-export"), { attributes: true, attributeFilter: ["hidden"] });
+  ["export-valides", "export-auteur"].forEach((id) => $(id).addEventListener("change", majChoixExport));
+  setTimeout(majChoixExport, 500);
 
   document.querySelectorAll("[data-format]").forEach((b) =>
     b.addEventListener("click", async () => {

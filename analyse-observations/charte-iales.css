@@ -1157,3 +1157,19 @@ html body dialog#dialogue.dialogue-apercu > form { display: flex; flex-direction
 html body dialog#dialogue.dialogue-apercu #dialogue-corps { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; overflow: hidden; }
 html body dialog#dialogue.dialogue-apercu .apercu-choix { display: flex; align-items: center; gap: 10px; margin: 0; }
 html body .cadre-apercu { flex: 1; width: 100%; min-height: 0; border: 2px solid var(--bord, #C9D2DE); border-radius: 8px; background: #fff; }
+
+/* 3.25.1 — Choix du contenu à exporter : cartes explicites */
+html body .choix-exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+html body .choix-export { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--bord, #C9D2DE); border-radius: 10px; background: var(--champ-fond, #fff); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+html body .choix-export:hover { border-color: var(--bleu, #2F6FDB); box-shadow: 0 0 0 3px rgba(47,111,219,.15); }
+html body .choix-export.choisi { border-color: var(--bleu, #2F6FDB); box-shadow: 0 0 0 3px rgba(47,111,219,.22); }
+html body .choix-export input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+html body .choix-export .choix-texte { display: flex; flex-direction: column; gap: 4px; line-height: 1.35; }
+html body .choix-export .choix-texte > span { font-size: .9rem; color: var(--texte-doux, #4A5568); }
+html body .choix-export.recommande { border-left: 6px solid #1F9D6B; }
+html body .choix-export.sensible { border-left: 6px solid #D64545; }
+html body .choix-export .choix-compte { font-weight: 700; color: var(--bleu, #2F6FDB) !important; font-size: .85rem !important; }
+html body .choix-export .choix-compte.vide { color: var(--texte-pale, #8792A2) !important; font-weight: 600; }
+html[data-theme="sombre"] body .choix-export.choisi, html[data-theme="sombre"] body .choix-export:hover { border-color: #00E5FF; box-shadow: 0 0 0 3px rgba(0,229,255,.22); }
+html[data-theme="sombre"] body .choix-export .choix-compte { color: #7DF2FF !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) body .choix-export.choisi { border-color: #00E5FF; } }

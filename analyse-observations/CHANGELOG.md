@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.25.1 — 2026-12-17
+
+- **Export des contributions : « Que voulez-vous exporter ? »** — la liste déroulante devient des cartes explicites : « Les observations du public — version protégée » (le choix habituel), « Le résultat de l’analyse par l’IA », « Les observations originales, avec les noms » (usage personnel). Chaque carte dit à quoi sert le fichier et combien de lignes il contiendra ; le jeu d’exemple fictif est rangé à part. Options reformulées.
+
 ## 3.25.0 — 2026-12-17
 
 - **Courrier du commissaire enquêteur au maître d’ouvrage lu avec les autres pièces** : le bouton devient « 📄 Choisir les pièces de l’enquête… ». Le courrier (règles de conduite de l’enquête) est reconnu ; permanences et réunion publique y sont repérées, l’IA locale y lit publicité, registres et modalités. La date du courrier n’est pas prise pour celle de l’arrêté. Test sur un courrier fictif.
