@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.22.0",
  "date": "2026-12-17",
- "nouveautes": "- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.\n- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).\n- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.",
+ "nouveautes": "- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.\n- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).\n- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.\n- **Onglet « Procès-verbal de synthèse » : sous-chapitres numérotés et visibles** dans les quatre cartes et dans le menu « Chapitres » (2.1 Contributions et présentation, 2.2 Fiche de l’enquête, 2.3 Questions au maître d’ouvrage, 2.4 Contrôle avant communication, 2.5 Télécharger… ; 4.1 Mémoire en réponse… 4.4 Validation et téléchargement). La fiche de l’enquête passe avant les questions ; ses groupes sont mieux signalés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "1f75860a92f9d2ee7183813854fb912d36fba4fed91ef539f05eec281e75296b",
-   "taille": 45641
+   "sha256": "a75947388e99e3418c2f0916d3e24381fb2766a90be7bb5462201a742bcbf6d8",
+   "taille": 46096
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "5d4700909ee2cd2073527b445464b3bbabf9321198ebf2d0368cc4f81ed39762",
-   "taille": 89810
+   "sha256": "e3f45998261d4e1b7adfe6b2492e98e7e6aab0a0abdfa6386553206d8b4cc7d4",
+   "taille": 90556
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "7e0f96a2f2fc74ed02a980cbc1089e08fe7492766d968e998605d76d1a2a3ce8",
-   "taille": 81714
+   "sha256": "96115ec5cb0100240c681d2aaffe1fb62cb4e5ecfd7403942b10f6884299d2a6",
+   "taille": 82340
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "1f75860a92f9d2ee7183813854fb912d36fba4fed91ef539f05eec281e75296b",
-   "taille": 45641
+   "sha256": "a75947388e99e3418c2f0916d3e24381fb2766a90be7bb5462201a742bcbf6d8",
+   "taille": 46096
   },
   {
    "source": "assets/ales-gardon.jpg",

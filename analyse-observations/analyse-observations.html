@@ -2869,6 +2869,11 @@ html body table.pv-table th:nth-child(n+3), html body table.pv-table td:nth-chil
 html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1fr) minmax(220px, 2fr); }
 @media (max-width: 900px) { html body .pv-outils { grid-template-columns: 1fr; } }
 
+/* 3.22.0 — Fiche de l'enquête : groupes bien visibles (sous-parties de « Fiche de l'enquête ») */
+html body .groupe-fiche { border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 10px; padding: 12px 16px 8px; margin: 16px 0 0; background: var(--fond-carte, transparent); }
+html body .groupe-fiche legend { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 0.98rem; font-weight: 700; color: var(--texte); padding: 3px 10px; border-radius: 6px; background: var(--primaire-trefond); }
+:root[data-theme="sombre"] body .groupe-fiche legend { background: rgba(0, 229, 255, 0.10); }
+
 </style>
   <script>
 "use strict";
@@ -3610,6 +3615,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
       <section class="carte" aria-labelledby="titre-export">
         <h2 id="titre-export">Export des contributions</h2>
         <p class="encadre-conseil" role="note"><strong>Le format CSV est le plus préconisé : il est pérenne, lisible par tous les tableurs, sans mise en forme parasite, et adapté à l'archivage et aux traitements ultérieurs.</strong></p>
+        <h3>Contenu à exporter</h3>
         <div class="grille-2">
           <div class="champ">
             <label for="export-source">Contenu à exporter</label>
@@ -3628,6 +3634,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
           </div>
         </div>
         <p id="export-resume" class="note-normale" role="status"></p>
+        <h3>Format du fichier</h3>
         <div class="grille-formats">
           <button type="button" class="carte-format preconise" data-format="csv"><strong>CSV — préconisé</strong><span>UTF-8 avec BOM, séparateur « ; ». Archivage, tableurs, traitements ultérieurs.</span></button>
           <button type="button" class="carte-format" data-format="classeur"><strong>Classeur Excel d’analyse</strong><span>Tableau de bord avec graphiques, croisement thèmes × positions, contributions et fiches d’analyse, tableaux croisés dynamiques, questions au maître d’ouvrage.</span></button>
@@ -3642,6 +3649,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
           <h2 id="titre-rapport-synthese">Procès-verbal de synthèse des observations du public</h2>
         </div>
         <p>Procès-verbal à <strong>remettre au responsable du projet</strong> dans les 8 jours suivant la clôture de l’enquête (art. R.123-18) : page de garde, note méthodologique, chiffres clés et graphiques de participation, positions exprimées, analyse thématique, <strong>questions au maître d’ouvrage</strong> avec une colonne « Réponse » à compléter dans la version Word, points à vérifier, fiches détaillées et textes intégraux, double signature (remise et réception), traçabilité (empreinte SHA-256). Seule la version traitée des contributions est utilisée ; aucun avis n’est formulé sur le projet. Une fois le mémoire en réponse reçu, établissez le <strong>procès-verbal de synthèse finalisé</strong> ci-dessous.</p>
+        <h3>Contributions et présentation</h3>
         <div class="grille-2">
           <div class="champ">
             <label for="rapport-source">Contributions</label>
@@ -3659,6 +3667,14 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
               <span class="precision">En tête du chapitre 6 : pour chaque thème, les 5 idées principales au plus (demandes et questions les plus fréquentes) avec les numéros des contributions.</span></span></label>
           </div>
         </div>
+        <h3>Fiche de l’enquête</h3>
+        <p class="aide">Elle alimente la page de garde, le chapitre « Cadre de l’enquête », le déroulement de l’enquête et la signature.</p>
+        <details class="rapport-infos" open>
+          <summary>Afficher ou masquer la fiche</summary>
+          <div id="rapport-champs"></div>
+          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le procès-verbal porte alors la mention « document provisoire ».</p>
+        </details>
+        <h3>Questions au maître d’ouvrage</h3>
         <details class="rapport-infos" id="bloc-questions-mo">
           <summary id="titre-questions-mo">Questions au maître d’ouvrage — votre sélection</summary>
           <p class="aide"><strong>Vous n’êtes pas tenu de transmettre toutes les questions.</strong> Les questions relevées par l’IA dans les contributions sont regroupées par thème : cochez seulement celles que vous adressez au maître d’ouvrage (case d’un thème = toutes ses questions). Pour partir d’une liste vide, cliquez sur « Ne rien transmettre », puis cochez vos questions. Vous pouvez aussi ajouter vos propres questions. Seules les questions cochées figurent dans les procès-verbaux ; les autres restent visibles dans les fiches des contributions. Votre choix est mémorisé dans ce navigateur.</p>
@@ -3673,13 +3689,10 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
           </div>
           <div class="boutons"><button type="button" class="petit" id="btn-question-ajout">Ajouter la question</button></div>
         </details>
-        <details class="rapport-infos" open>
-          <summary>Fiche de l’enquête (page de garde, chapitre 1, signature)</summary>
-          <div id="rapport-champs"></div>
-          <p class="aide">Ces informations sont mémorisées dans ce navigateur (jamais transmises). Les champs obligatoires manquants apparaissent en rouge « à compléter » et le procès-verbal porte alors la mention « document provisoire ».</p>
-        </details>
+        <h3>Contrôle avant communication</h3>
         <div class="controle-rapport" id="rapport-controle" aria-live="polite"></div>
         <p id="rapport-resume" class="note-normale" role="status"></p>
+        <h3>Télécharger le procès-verbal</h3>
         <div class="etat-questions"><span class="etat-questions-texte" data-etat-questions>Questions transmises au maître d’ouvrage : toutes.</span> <button type="button" class="petit doux" data-choisir-questions>Choisir les questions transmises</button></div>
         <div class="boutons export-rapport">
           <button type="button" id="btn-rapport-pdf">Télécharger en PDF</button>
@@ -3695,8 +3708,10 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
         <div class="carte-entete">
           <h2 id="titre-pv-fin">Procès-verbal de fin d’enquête (modèle de la compagnie)</h2>
         </div>
+        <h3>Contenu du document</h3>
         <p>Une autre présentation du même procès-verbal, sur le modèle des PV de fin d’enquête de la compagnie : <strong>statistiques de l’enquête</strong>, analyse des observations (thèmes, propositions, orientation des avis), <strong>observations par thème</strong>, thèmes par contribution, <strong>synthèse par thème</strong>, questions au maître d’ouvrage par thème, puis <strong>observations du commissaire enquêteur</strong> (CE1, CE2…) et double signature.</p>
         <p class="aide">Il reprend la fiche de l’enquête, vos questions et les options ci-dessus. La version <strong>Word</strong> est modifiable : complétez l’analyse rapide et la synthèse générale avant de la transmettre au maître d’ouvrage (ou à toute autre personne) pour réponse. Le maître d’ouvrage répond dans la colonne « Réponse » ; vous pourrez importer ce Word dans le PV finalisé ci-dessous.</p>
+        <h3>Télécharger le procès-verbal de fin d’enquête</h3>
         <div class="etat-questions"><span class="etat-questions-texte" data-etat-questions>Questions transmises au maître d’ouvrage : toutes.</span> <button type="button" class="petit doux" data-choisir-questions>Choisir les questions transmises</button></div>
         <div class="boutons export-rapport">
           <button type="button" id="btn-pvm-pdf">Télécharger en PDF</button>
@@ -3716,6 +3731,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
           <li><strong>Relisez chaque réponse</strong>, ajoutez votre appréciation et cochez « Examinée ».</li>
           <li><strong>Validez</strong> le procès-verbal finalisé, puis téléchargez-le.</li>
         </ol>
+        <h3>Mémoire en réponse du maître d’ouvrage</h3>
         <div class="grille-2">
           <div class="champ">
             <label for="pv-date-memoire">Date de réception du mémoire en réponse</label>
@@ -3729,6 +3745,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
             </div>
           </div>
         </div>
+        <h3>Avancement de la relecture</h3>
         <div class="pv-bord" aria-label="Avancement du procès-verbal finalisé">
           <div class="pv-jauge pv-j-rep"><span class="pv-jauge-lib">Réponses du maître d’ouvrage</span><strong id="pv-n-rep">—</strong><div class="progression-barre"><div class="remplissage" id="pv-b-rep"></div></div></div>
           <div class="pv-jauge pv-j-exa"><span class="pv-jauge-lib">Examinées par vous</span><strong id="pv-n-exa">—</strong><div class="progression-barre"><div class="remplissage" id="pv-b-exa"></div></div></div>
@@ -3736,6 +3753,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
           <div class="pv-jauge pv-j-ver"><span class="pv-jauge-lib">Réponses à vérifier</span><strong id="pv-n-ver">—</strong></div>
         </div>
         <p id="pv-resume" class="note-normale" role="status"></p>
+        <h3>Relecture des réponses, question par question</h3>
         <div class="pv-outils">
           <div class="champ">
             <label for="pv-filtre">Afficher</label>
@@ -3769,6 +3787,7 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
         </div>
         <p class="aide">Cliquez sur une question pour l’ouvrir : une seule est ouverte à la fois. « Examinée — question suivante » enchaîne les questions sans les chercher.</p>
         <div id="pv-liste-reponses" class="pv-liste-reponses"></div>
+        <h3>Validation et téléchargement</h3>
         <div class="validation-pv">
           <label class="case"><input type="checkbox" id="pv-valider"> <span><strong>Je valide le procès-verbal de synthèse finalisé</strong>
             <span class="precision" id="pv-validation-etat">Cochez « Examinée » pour chaque question avant de valider.</span></span></label>

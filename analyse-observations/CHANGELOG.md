@@ -5,6 +5,7 @@
 - **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.
 - **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).
 - Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.
+- **Onglet « Procès-verbal de synthèse » : sous-chapitres numérotés et visibles** dans les quatre cartes et dans le menu « Chapitres » (2.1 Contributions et présentation, 2.2 Fiche de l’enquête, 2.3 Questions au maître d’ouvrage, 2.4 Contrôle avant communication, 2.5 Télécharger… ; 4.1 Mémoire en réponse… 4.4 Validation et téléchargement). La fiche de l’enquête passe avant les questions ; ses groupes sont mieux signalés.
 
 ## 3.21.0 — 2026-12-17
 

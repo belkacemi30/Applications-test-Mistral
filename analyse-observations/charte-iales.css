@@ -1032,3 +1032,8 @@ html[data-theme="sombre"] body .pv-alerte, html[data-theme="sombre"] body .pv-si
 html body table.pv-table th:nth-child(n+3), html body table.pv-table td:nth-child(n+3) { width: 92px; }
 html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1fr) minmax(220px, 2fr); }
 @media (max-width: 900px) { html body .pv-outils { grid-template-columns: 1fr; } }
+
+/* 3.22.0 — Fiche de l'enquête : groupes bien visibles (sous-parties de « Fiche de l'enquête ») */
+html body .groupe-fiche { border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 10px; padding: 12px 16px 8px; margin: 16px 0 0; background: var(--fond-carte, transparent); }
+html body .groupe-fiche legend { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 0.98rem; font-weight: 700; color: var(--texte); padding: 3px 10px; border-radius: 6px; background: var(--primaire-trefond); }
+:root[data-theme="sombre"] body .groupe-fiche legend { background: rgba(0, 229, 255, 0.10); }
