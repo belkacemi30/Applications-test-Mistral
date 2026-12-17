@@ -553,7 +553,7 @@ $travail = {
     $exe = Join-Path $Outils "ollama\ollama.exe"
     $port = 11436; while ($port -lt 11460 -and (Url-Ok "http://127.0.0.1:$port/api/version")) { $port++ }
     $psi = New-Object Diagnostics.ProcessStartInfo; $psi.FileName = $exe; $psi.Arguments = "serve"; $psi.WorkingDirectory = Split-Path $exe
-    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true  # sorties non capturées : un flux plein bloquerait Ollama
     $psi.EnvironmentVariables["OLLAMA_HOST"] = "127.0.0.1:$port"; $psi.EnvironmentVariables["OLLAMA_MODELS"] = (Join-Path $Outils "modeles")
     $psi.EnvironmentVariables["OLLAMA_NOPRUNE"] = "1"; $psi.EnvironmentVariables["OLLAMA_NOHISTORY"] = "1"
     $ollama = [Diagnostics.Process]::Start($psi)
