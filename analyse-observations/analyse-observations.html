@@ -3681,7 +3681,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
           <span class="badge badge-neutre-clair" id="badge-avancement">0 analysée</span>
         </div>
         <div class="champ">
-          <label for="source-analyse">Observations à analyser</label>
+          <label for="source-analyse">Observations à analyser (dossier de travail)</label>
           <select id="source-analyse">
             <option value="registre">Registre de démonstration (204 observations, déjà anonymisées)</option>
             <option value="dossier">Mon dossier importé (version pseudonymisée ou anonymisée)</option>
@@ -4263,7 +4263,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
       </section>
       <section class="carte document" aria-labelledby="titre-guide-usage">
         <div class="carte-entete">
-          <h2 id="titre-guide-usage">Guide d’usage : pseudonymisation et anonymisation</h2>
+          <h2 id="titre-guide-usage">Guide d’usage d’Observ’IA : du dossier au procès-verbal</h2>
           <div class="boutons-inline">
             <button type="button" class="petit" data-imprimer="guide-usage">Imprimer / PDF (mise en page)</button>
             <a class="bouton-lien petit" href="docs/GUIDE_USAGE_ANONYMISATION.html" target="_blank" rel="noopener">Version autonome (HTML)</a>
@@ -9163,7 +9163,7 @@ if (typeof document !== "undefined") {
     // relecture humaine peuvent l’être (règle fixée par l’association, au-delà du simple contrôle automatique).
     throw erreurAvecStatut(
       "envoi refusé : une IA externe ne peut analyser que des contributions anonymisées de façon irréversible et validées. " +
-        "Importez ce texte dans l’onglet « Anonymiser / Pseudonymiser » (mode anonymisation irréversible), validez-le, puis analysez-le " +
+        "Importez ce texte dans l’onglet 1 « Importer et anonymiser » (mode anonymisation irréversible), validez-le, puis analysez-le " +
         "depuis « Mon dossier » ; ou choisissez un moteur local (Ollama), qui accepte tous les textes",
       451
     );
@@ -9822,7 +9822,7 @@ if (typeof document !== "undefined") {
   const ENTREES_REGISTRE =
     typeof OBSERVATIONS_REGISTRE !== "undefined" ? [...OBSERVATIONS_REGISTRE.observations, ...OBSERVATIONS_REGISTRE.contributions] : [];
   // Source analysée : « registre » (démonstration anonymisée) ou « dossier » (observations importées et traitées
-  // dans l’onglet « Anonymiser / Pseudonymiser » — seule leur version traitée est utilisée, jamais l’original).
+  // dans l’onglet 1 « Importer et anonymiser » — seule leur version traitée est utilisée, jamais l’original).
   let sourceCourante = "registre";
   let entrees = ENTREES_REGISTRE;
   let registreParId = new Map(entrees.map((e) => [e.id, e]));
@@ -9964,7 +9964,7 @@ if (typeof document !== "undefined") {
     $("titre-registre").textContent = sourceCourante === "dossier" ? "Dossier importé (version traitée)" : "Registre réel anonymisé (démonstration)";
     $("note-source").textContent =
       sourceCourante === "dossier"
-        ? "Observations importées dans l’onglet « Anonymiser / Pseudonymiser » : seule la version traitée est analysée, jamais l’original. Avec une IA externe, seules les observations anonymisées et validées sont acceptées."
+        ? "Observations importées dans l’onglet 1 « Importer et anonymiser » : seule la version traitée est analysée, jamais l’original. Avec une IA externe, seules les observations anonymisées et validées sont acceptées."
         : "Export anonymisé de façon irréversible (voir docs/RAPPORT_ANONYMISATION.md) : 204 observations du registre, servies localement.";
     $("synthese-globale").hidden = true;
     derniereSynthese = synthesesParSource[sourceCourante];
@@ -9981,7 +9981,7 @@ if (typeof document !== "undefined") {
         const liste = window.Kit && window.Kit.entreesDossierPourAnalyse ? window.Kit.entreesDossierPourAnalyse() : [];
         if (!liste.length) {
           $("source-analyse").value = sourceCourante;
-          afficherMessage("Aucun dossier traité : importez et traitez d’abord des observations dans l’onglet « Anonymiser / Pseudonymiser ».");
+          afficherMessage("Aucun dossier traité : importez et traitez d’abord des observations dans l’onglet 1 « Importer et anonymiser ».");
           return;
         }
         changerSource("dossier", liste);
@@ -10165,7 +10165,7 @@ if (typeof document !== "undefined") {
       if (!aFaire.length) {
         afficherMessage(
           "Aucune contribution ne peut être confiée à l’IA externe : seules les contributions anonymisées de façon irréversible ET validées par relecture le peuvent (" +
-            ignorees + " concernée" + (ignorees > 1 ? "s" : "") + "). Validez-les dans l’onglet « Anonymiser / Pseudonymiser », ou choisissez l’IA locale."
+            ignorees + " concernée" + (ignorees > 1 ? "s" : "") + "). Validez-les dans l’onglet 1 « Importer et anonymiser », ou choisissez l’IA locale."
         );
         return;
       }
@@ -17587,7 +17587,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     if (IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length) {
       const ok = await confirmer({
         titre: "Procès-verbal sans observation du public",
-        texte: "La source choisie ne contient aucune contribution. Si l’enquête n’a effectivement reçu aucune observation du public, le document établi constate l’absence d’observation et reprend le cadre et le déroulement de l’enquête, ainsi que vos éventuelles questions au responsable du projet. Si vous avez des observations à traiter, annulez et importez-les d’abord (onglet « Anonymiser »).",
+        texte: "La source choisie ne contient aucune contribution. Si l’enquête n’a effectivement reçu aucune observation du public, le document établi constate l’absence d’observation et reprend le cadre et le déroulement de l’enquête, ainsi que vos éventuelles questions au responsable du projet. Si vous avez des observations à traiter, annulez et importez-les d’abord (onglet 1 « Importer et anonymiser »).",
         caseACocher: "L’enquête n’a reçu aucune observation du public",
         bouton: "Établir le procès-verbal"
       });
@@ -18287,6 +18287,45 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     $("rapport-source").value = registreDossiers.actif === ID_EXEMPLE ? "registre" : "dossier";
     majEtatActif();
     rendreMenuDossiers();
+    // Le dépouillement aussi : plus de choix séparé de la source dans l'onglet 2.
+    synchroniserDepouillement(true);
+    new MutationObserver(() => {
+      if (!$("panneau-analyse").hidden) synchroniserDepouillement(false);
+    }).observe($("panneau-analyse"), { attributes: true, attributeFilter: ["hidden"] });
+  }
+  let derniereSourceDepouillement = "";
+  /** Onglet 2 « Dépouiller » : analyse le dossier de travail (ou l'exemple fictif), sans choix séparé. */
+  function synchroniserDepouillement(force) {
+    if (!registreDossiers || !IA() || !IA().changerSource) return;
+    const exemple = registreDossiers.actif === ID_EXEMPLE;
+    const liste = exemple ? null : entreesDossierPourAnalyse();
+    const cle = exemple ? "registre" : "dossier:" + liste.length;
+    if (force || cle !== derniereSourceDepouillement) {
+      derniereSourceDepouillement = cle;
+      if (exemple) IA().changerSource("registre");
+      else IA().changerSource("dossier", liste);
+    }
+    const champ = $("source-analyse").closest(".champ");
+    if (champ) {
+      $("source-analyse").hidden = true;
+      let info = $("analyse-source-dossier");
+      if (!info) {
+        info = el("p", { id: "analyse-source-dossier", classe: "dossier-rappel" });
+        champ.appendChild(info);
+      }
+      const actif = dossierActif();
+      info.innerHTML = "";
+      info.append(
+        "📁 ",
+        el("strong", { texte: actif ? actif.nom : "—" }),
+        exemple ? " — observations fictives, déjà anonymisées" : " — " + liste.length + " observation" + (liste.length > 1 ? "s" : "") + " protégée" + (liste.length > 1 ? "s" : "") + " à analyser",
+        el("br"),
+        el("span", {
+          classe: "precision",
+          texte: !exemple && !liste.length ? "Aucune observation protégée : importez et traitez d’abord les observations (onglet 1). " + "Pour un autre dossier, changez « Dossier de travail » en haut de l’écran." : "Pour un autre dossier, changez « Dossier de travail » en haut de l’écran."
+        })
+      );
+    }
   }
 
   function rendreMenuDossiers() {

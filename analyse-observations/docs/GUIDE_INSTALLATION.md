@@ -2,21 +2,25 @@
 
 > Campus IAlès — Université populaire de l’intelligence artificielle.
 > Pour qui ? Le commissaire enquêteur, sans compétence technique particulière.
-> Version du kit : 3.3.0 — informations techniques vérifiées le **03/12/2026**.
+> Version du kit : 3.26.0 — informations techniques vérifiées le **17/12/2026**.
 
 ## 1. Ce qu’il faut savoir
 
-**Il n’y a rien à installer.** Le kit complet contient déjà tout ce qui est nécessaire :
+Observ’IA fonctionne **entièrement sur votre ordinateur** : l’application s’affiche dans votre navigateur, mais **rien n’est en ligne**. Le kit comprend :
 
-- l’application (dans votre navigateur, mais **rien n’est en ligne**) ;
-- l’intelligence artificielle locale **Ollama** et ses **modèles** (dossier `outils-integres`) ;
+- l’application Observ’IA ;
+- l’intelligence artificielle locale **Ollama** et un **modèle** adapté à votre ordinateur ;
+- **Whisper**, pour transcrire les réunions publiques ;
 - les programmes de secours **Node.js** et **Python**.
 
-Rien n’est modifié sur votre ordinateur : aucun programme n’est installé, aucun réglage n’est changé, **aucun droit d’administrateur** n’est nécessaire. Le kit fonctionne **sans Internet**.
+**Aucun droit d’administrateur** n’est nécessaire et aucun réglage de Windows n’est modifié. Une fois installé, le kit fonctionne **sans Internet** (Internet ne sert qu’à l’installation et aux mises à jour).
 
-Il vous faut seulement :
+Il vous faut :
 - Windows 10 ou 11 (64 bits) et un navigateur à jour (Edge, Chrome ou Firefox) ;
-- environ **25 Go d’espace libre** si vous copiez le kit sur l’ordinateur (ou une clé USB / un disque d’au moins **32 Go**).
+- environ **15 Go d’espace libre** ;
+- une connexion Internet pour l’installation (3 à 9 Go téléchargés selon le modèle d’IA).
+
+**Deux façons d’installer :** avec **l’installateur** (un seul fichier à télécharger, le plus simple : § 3) ou, à défaut, en copiant un **dossier du kit** reçu sur clé USB ou disque externe (§ 3 bis).
 
 <!-- infographie: architecture-kit | Tout fonctionne sur votre ordinateur ; Internet est bloqué par défaut -->
 
@@ -24,21 +28,41 @@ Il vous faut seulement :
 
 | Élément | Rôle |
 |---|---|
-| `demarrer.bat` | **Double-cliquez ici pour démarrer.** |
+| `demarrer.bat` | Démarre le kit (au quotidien, utilisez plutôt l’icône « Observ’IA » du Bureau). |
 | `arreter.bat` | Arrête complètement le kit et libère la mémoire (aussi : bouton **Arrêter le kit** de l’onglet Accueil). |
 | `autres-outils/` | `mettre-a-jour.bat` (mise à jour) et `verifier-integrite.bat` (vérifie que le kit est complet et non modifié). |
 | `application/` | Le logiciel, les guides, le registre de démonstration, la vidéo. |
 | `outils-integres/` | L’IA locale (Ollama), les modèles, Node.js et Python. Ne pas modifier. |
-| `donnees/` | **Vos** données (dossier de travail, journal, analyses…). Copié dans le nouveau dossier lors des mises à jour. |
+| `donnees/` | **Vos** données : vos dossiers de travail (un par enquête), leurs analyses, le journal. Copié dans le nouveau dossier lors des mises à jour. |
 | `LISEZMOI.txt`, `CHANGELOG.md`, `VERSION`, `SOMMES-SHA256.txt` | Informations et contrôle d’intégrité. |
 
-## 3. Mettre le kit en place
+## 3. Installer avec l’installateur (recommandé)
 
 <!-- infographie: installation-etapes | Mettre le kit en place en quatre étapes -->
 
-**Avec l’installateur (le plus simple).** Double-cliquez sur `Installer-Kit-Campus-IAles-<version>.exe`, puis sur **Installer**. L’installateur vous demande d’abord **vos coordonnées de commissaire enquêteur** : civilité, prénom et nom (obligatoire), qualité, adresse, téléphone, courriel, et si les coordonnées doivent figurer sur la page de garde. Votre nom apparaît ensuite sur la page de garde et en pied de page de chaque procès-verbal ; vous pourrez tout modifier dans le kit (*Procès-verbal de synthèse › Fiche de l’enquête*, groupe « Commissaire enquêteur »). Ces informations restent sur votre ordinateur. L’installateur télécharge ensuite l’IA locale et la transcription, puis pose l’icône du Bureau : les étapes ci-dessous ne vous concernent pas.
+1. **Téléchargez l’installateur** `Installer-Kit-Campus-IAles-<version>.exe` (environ 75 Mo) à partir du lien envoyé par le référent du Campus IAlès, ou sur la page des **Sorties** du dépôt GitHub du kit (*Releases* en anglais) : https://github.com/belkacemi30/Applications-test-Mistral/releases — choisissez la plus récente, rubrique *Ressources*.
+   - Si le navigateur affiche un avertissement au téléchargement (fichier non signé), choisissez **Conserver**.
+2. **Double-cliquez** sur le fichier téléchargé.
+   - Si Windows affiche « **Windows a protégé votre ordinateur** » : cliquez sur *Informations complémentaires*, puis sur **Exécuter quand même**.
+3. Dans la fenêtre Observ’IA, cliquez sur **Installer**.
+4. **Vos coordonnées de commissaire enquêteur** : civilité, prénom et nom (obligatoire), qualité, adresse, téléphone, courriel, et la case « Faire figurer mes coordonnées sur la page de garde ». Votre nom apparaîtra sur la page de garde et en **pied de page** de chaque procès-verbal ; vos coordonnées remplissent automatiquement la fiche de chaque nouvelle enquête (modifiables ensuite dans la fiche).
+5. Cliquez sur **Lancer l’installation** et laissez faire : **20 à 60 minutes** selon votre connexion. La fenêtre montre les cinq étapes :
+   1. l’application du kit ;
+   2. l’IA locale (Ollama, avec Node.js et Python) ;
+   3. le **modèle d’IA**, choisi selon votre ordinateur (voir § 4) ;
+   4. la transcription des réunions (Whisper, 570 Mo) ;
+   5. l’icône **« Observ’IA »** sur le Bureau.
 
-**Sans installateur (dossier reçu sur clé USB ou disque externe) :**
+   Chaque fichier téléchargé est contrôlé (somme SHA-256) avant d’être utilisé. **Si la connexion coupe**, relancez simplement l’installateur : il reprend là où il s’était arrêté.
+6. À la fin, cliquez sur **Ouvrir Observ’IA**. Les fois suivantes, **double-cliquez sur l’icône « Observ’IA » du Bureau**.
+
+Le kit s’installe dans **`%LOCALAPPDATA%\Kit Campus IAles`** (votre dossier personnel, hors OneDrive) : vos données ne sont pas copiées dans le cloud. Vous n’avez jamais besoin d’ouvrir ce dossier : tout se fait depuis l’application.
+
+> N’ouvrez pas directement le fichier `index.html` : le navigateur bloquerait l’accès à l’IA locale et l’enregistrement de vos données. Utilisez toujours l’icône du Bureau (ou `demarrer.bat`).
+
+## 3 bis. Installer sans installateur (dossier du kit sur clé USB ou disque)
+
+Solution de secours, par exemple sans Internet sur le poste :
 
 1. Copiez le dossier `kit-campus-iales-v<version>` reçu (clé USB ou disque externe) vers un dossier de votre ordinateur **qui n’est pas synchronisé** avec OneDrive, Dropbox ou Google Drive : par exemple `C:\Kit Campus IAles\`. Évitez « Documents » et « Bureau », souvent sauvegardés automatiquement par OneDrive : les observations (noms et adresses compris) seraient copiées dans le cloud, et la synchronisation bloque les enregistrements du kit (message « Impossible d’écrire… (503) »). Le kit vous prévient s’il détecte un tel dossier. Il est aussi possible de l’utiliser directement depuis la clé, mais plus lentement.
    - Évitez les dossiers synchronisés avec un service en ligne (OneDrive, Dropbox…) : le dossier `donnees/` contiendra des données personnelles.
@@ -141,10 +165,17 @@ Pour garder l’ancienne version entièrement fonctionnelle (IA comprise), lance
 
 ## 9. Désinstallation propre
 
-1. Dans l’onglet *Anonymiser / Pseudonymiser* : **Purger le dossier de travail** et **Détruire le tableau de correspondance**.
-2. Fermez la fenêtre noire, double-cliquez sur `arreter.bat`.
-3. Supprimez le dossier du kit (y compris `donnees/` et `outils-integres/`, qui contient les modèles) et videz la corbeille. Rien d’autre n’a été installé sur l’ordinateur.
-4. **Navigateur** : effacez les données du site `localhost:3030` (préférences, clés d’API éventuellement mémorisées) — Edge/Chrome : *Paramètres → Confidentialité → Données de sites* ; Firefox : *Paramètres → Vie privée → Cookies et données de sites → Gérer les données* ; supprimez les fichiers exportés de votre dossier *Téléchargements*.
+**Avant tout**, supprimez les dossiers de travail dont vous n’avez plus besoin : menu **« 📁 Dossier de travail »** en haut de l’écran, choisissez le dossier, puis **🗑 Supprimer** (après avoir exporté ce que vous voulez garder). Si vous avez conservé un tableau de correspondance chiffré, détruisez-le (onglet **1 Importer et anonymiser**).
+
+**Kit installé avec l’installateur :**
+1. *Paramètres Windows › Applications › Applications installées* : choisissez **Observ’IA — Campus IAlès**, puis **Désinstaller**.
+2. Le kit est arrêté, les programmes et l’icône du Bureau sont retirés. **Les dossiers `donnees` sont conservés** (vos dossiers de travail) dans `%LOCALAPPDATA%\Kit Campus IAles` : supprimez ce dossier vous-même si vous n’en avez plus besoin, puis videz la corbeille.
+
+**Kit copié sans installateur :**
+1. Fermez la fenêtre noire, double-cliquez sur `arreter.bat`.
+2. Supprimez le dossier du kit (y compris `donnees/` et `outils-integres/`, qui contient les modèles) et videz la corbeille. Rien d’autre n’a été installé sur l’ordinateur.
+
+**Dans les deux cas — navigateur** : effacez les données du site `localhost:3030` (préférences, clés d’API éventuellement mémorisées) — Edge/Chrome : *Paramètres → Confidentialité → Données de sites* ; Firefox : *Paramètres → Vie privée → Cookies et données de sites → Gérer les données*.
 
 ## 10. Rappels de protection des données
 

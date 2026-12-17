@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.26.0",
  "date": "2026-12-17",
- "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».",
+ "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "9f82c837d4c3e789c068e8e56f7dd42ee5bd31615a82471b7728e35b26934f15",
-   "taille": 50880
+   "sha256": "6737a9669bdb8ac9517b3e0d007d1846738b8a95f5f73082c2efca5986eace78",
+   "taille": 51781
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "00eeecff1fbf82717582eaf001a7cb01d29264ecfdd265e32ec9cf2f3f2ee84f",
-   "taille": 94374
+   "sha256": "0dfc659ab6ade0f78c5f08cfbddca2f01ec9584aefbab31df4b85989616e492f",
+   "taille": 94406
   },
   {
    "source": "styles.css",
@@ -74,8 +74,8 @@
   {
    "source": "app.js",
    "cible": "application/app.js",
-   "sha256": "38331a0b6278132c0d7b078c894bb4bdcb3631f9628f4d860a98c81d500e6944",
-   "taille": 119236
+   "sha256": "7b6303d438bf32772479c267689f5e33dcbc13720c845226ab9e6e4c082edc78",
+   "taille": 119226
   },
   {
    "source": "VERSION",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "9f82c837d4c3e789c068e8e56f7dd42ee5bd31615a82471b7728e35b26934f15",
-   "taille": 50880
+   "sha256": "6737a9669bdb8ac9517b3e0d007d1846738b8a95f5f73082c2efca5986eace78",
+   "taille": 51781
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -158,8 +158,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "ed3d0c3f5787b4128724772e946b0cfbbb82aec56316736a0ea4b90827a48029",
-   "taille": 213426
+   "sha256": "1c2d72d6139fed17e69492caff9a69511f61442cc1e58829c79c631813426bac",
+   "taille": 215493
   },
   {
    "source": "js/markdown.js",
@@ -350,26 +350,26 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "209b25920d108633f487db46d2241a58b097339f1817cc21a80884e55506b7aa",
-   "taille": 520748
+   "sha256": "3a3bb492285e0268134cb635c8ee68b41876f1686bba487f233275e2ed403a48",
+   "taille": 524335
   },
   {
    "source": "docs/GUIDE_INSTALLATION.md",
    "cible": "application/docs/GUIDE_INSTALLATION.md",
-   "sha256": "ca0ed2d46d7772f4d4f3bcbec621892cffe9e6836192723525a2812c2930ff8c",
-   "taille": 17003
+   "sha256": "f8d867688aa9d02df515b47d1e8ff01d8a5876ca99d86af10adb1662b97b8e18",
+   "taille": 19729
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "d577e226ee8344a38edc3424514af2a0c09feb8fcd38ca17d6a4b52dd66a4a13",
-   "taille": 555898
+   "sha256": "c96a3e7d28e236baaac33b193534c35392e099cd54cce8b197e7bdc8d8b096c8",
+   "taille": 557186
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "48f6c2c087ee2309c9a39dde54116e6900fe20c7b022b45da9bf91cd866099a6",
-   "taille": 49040
+   "sha256": "b6c356e7d0d2924c70797ddf3af05510674c1473f7f6a78307e7938249db8849",
+   "taille": 51007
   },
   {
    "source": "docs/imprimer.js",

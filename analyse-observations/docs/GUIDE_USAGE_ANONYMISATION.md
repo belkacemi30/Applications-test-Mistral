@@ -1,18 +1,18 @@
-# Guide d’usage : pseudonymisation et anonymisation des observations
+# Guide d’usage d’Observ’IA : du dossier au procès-verbal
 
 > Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.26.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
 
-Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, suit l’ordre du travail : **1 Anonymiser, 2 Dépouiller, 3 Procès-verbal de synthèse** ; une étape terminée est cochée en vert. En bas de la barre : l’aide (guide, installation, mise à jour). Sur une tablette ou une petite fenêtre, la barre passe en haut de la page. Tout se passe sur votre ordinateur.
+Observ’IA s’ouvre dans votre navigateur. **En haut de l’écran**, le menu **« 📁 Dossier de travail »** indique l’enquête sur laquelle vous travaillez : choisissez-le d’abord (un dossier par enquête ; « ➕ Nouveau » pour une nouvelle enquête). La **barre de navigation, à gauche**, suit l’ordre du travail : **1 Importer et anonymiser, 2 Dépouiller, 3 Procès-verbal** ; une étape terminée est cochée en vert. En bas de la barre : l’aide (guide, installation, mise à jour).
 
 | Onglet | À quoi il sert | Quand l’utiliser |
 |---|---|---|
 | **Accueil** | Point de départ : **« Votre enquête en cours »** (avancement des trois étapes et bouton **« Reprendre »**, qui mène à ce qui reste à faire), **prochaines échéances** (procès-verbal de synthèse, mémoire en réponse, remise du rapport, calculées d’après la fiche de l’enquête), accès rapides, conseil du jour, nouveautés, état de l’IA locale, bouton « Arrêter le kit ». | À chaque ouverture : un clic sur « Reprendre » suffit. |
-| **1 Anonymiser** (ou pseudonymiser) | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
-| **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
-| **3 Procès-verbal de synthèse** | Sortir les résultats : fichiers des contributions (CSV, Excel, JSON, TXT), **classeur Excel d’analyse** (graphiques, tableaux croisés dynamiques) et **procès-verbal de synthèse** (PDF, Word, HTML) avec ses annexes, puis **PV finalisé** après le mémoire en réponse. | À la fin, ou à tout moment pour un état d’avancement. |
+| **1 Importer et anonymiser** | Importer le fichier des observations (Excel, CSV, export Publilégal…) et **retirer les données personnelles** : noms, adresses, téléphones, courriels. Relecture humaine, regroupement par contributeur. | **Toujours en premier.** Aucune autre étape ne travaille sur les textes d’origine. |
+| **2 Dépouiller** (par l’IA) | L’IA lit chaque contribution **déjà traitée** du dossier de travail et propose une fiche : position (favorable, défavorable…), thèmes, synthèse neutre, demandes, questions au maître d’ouvrage. Puis une **synthèse globale**. | Après l’anonymisation ou la pseudonymisation de tout le dossier. |
+| **3 Procès-verbal** | Fiche de l’enquête (remplie à partir de l’arrêté, de la décision du TA et de votre courrier au maître d’ouvrage), **questions au maître d’ouvrage**, **procès-verbal de synthèse** (PDF, Word, HTML) ou **de fin d’enquête** (modèle de la compagnie), courriel d’envoi au maître d’ouvrage, **PV finalisé** avec ses réponses, export des observations (CSV, Excel, JSON, TXT) et **classeur Excel d’analyse**. | Après le dépouillement, puis à réception du mémoire en réponse. |
 | **Installation** | État du poste, diagnostic, modèles d’IA disponibles, guide d’installation. | En cas de problème (IA « indisponible », lenteur) ou pour changer de modèle. |
 | **Réunions publiques** (outils du commissaire) | Enregistrer une réunion publique **sur ce poste**, la **transcrire sur ce poste**, découper la transcription en interventions et **verser** celles du public au dossier, pour qu’elles soient anonymisées et dépouillées comme les observations écrites. Voir § 11. | Avant, pendant et après chaque réunion publique. |
 | **Questions juridiques** (outils du commissaire) | Poser une question de procédure : première analyse par l’IA **locale**, recherches préparées sur Légifrance et dans la jurisprudence administrative, textes de référence, **cas vécus** de la compagnie. Voir § 12. | Quand un point de droit se pose pendant l’enquête. |
@@ -20,13 +20,16 @@ Le kit s’ouvre dans votre navigateur. La **barre de navigation, à gauche**, s
 | **Guide d’usage** | Ce guide et la vidéo de sensibilisation. | Pour se former ou retrouver une règle. |
 | **Mise à jour** | Vérifier s’il existe une nouvelle version et l’installer (la nouvelle version s’installe dans un nouveau dossier, l’ancienne est conservée). | De temps en temps (connexion Internet nécessaire pour la vérification). |
 
-**Le parcours type, en cinq étapes :**
+**Le parcours type :**
 
 1. **Accueil** : vérifiez que « Votre IA locale » est prête ; ensuite, « Reprendre » vous guide d’étape en étape.
-2. **1 Anonymiser** : choisissez le traitement (1), importez le fichier (2), lancez le traitement par lots (3), relisez les observations « À vérifier » et validez (4), regroupez les contributions d’une même personne (5).
-3. **2 Dépouiller** : choisissez « Mon dossier », cliquez « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale**.
-4. **3 Procès-verbal de synthèse › Procès-verbal de synthèse** : remplissez la fiche de l’enquête, choisissez les **questions à retenir** pour le maître d’ouvrage, puis téléchargez le **rapport** et son **document annexe**.
-5. **3 Procès-verbal de synthèse** : téléchargez le **classeur Excel d’analyse** pour votre travail personnel et le **CSV** pour l’archivage.
+2. **Dossier de travail** (en haut) : choisissez l’enquête, ou « ➕ Nouveau » pour en commencer une.
+3. **1 Importer et anonymiser** : choisissez le traitement, importez le fichier, lancez le traitement, relisez les observations « À vérifier » et validez, regroupez les contributions d’une même personne.
+4. **2 Dépouiller** : « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale**.
+5. **3 Procès-verbal** : remplissez la **fiche de l’enquête** (bouton « Choisir les pièces de l’enquête… »), choisissez les **questions** pour le maître d’ouvrage, téléchargez le **procès-verbal** et envoyez-le avec le **courriel** préparé.
+6. À réception du mémoire en réponse : **PV finalisé** (import du Word, relecture, validation), à joindre au rapport.
+
+Le détail de chaque étape est au **chapitre 9**.
 
 > Le bouton **⚙ Paramètres IA** (en haut de la page) ouvre les **paramètres de l’IA** : moteur local utilisé et, seulement pour des contributions déjà anonymisées et validées, une IA externe.
 > Vos travaux sont enregistrés au fur et à mesure : vous pouvez fermer le kit et reprendre plus tard là où vous en étiez.
@@ -84,7 +87,7 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 
 <!-- infographie: chaine-traitement | La chaîne de traitement d’une observation -->
 
-1. Onglet **Anonymiser / Pseudonymiser** : choisissez le mode. Lisez l’avertissement affiché.
+1. Vérifiez le **dossier de travail** en haut de l’écran (« ➕ Nouveau » pour une nouvelle enquête, voir chapitre 9), puis, onglet **1 Importer et anonymiser**, choisissez le mode. Lisez l’avertissement affiché.
 2. **Pseudonymisation** : cochez « Conserver un tableau de correspondance chiffré » **seulement** si vous aurez besoin de réidentifier ; choisissez alors une phrase de passe d’au moins 12 caractères, que vous conservez à part (elle n’est enregistrée nulle part).
 3. **Anonymisation** : une confirmation en deux étapes vous demande d’attester que l’original est sauvegardé dans un espace sécurisé.
    - **Enquête parcellaire** (troisième profil) : les noms des propriétaires, adresses et références cadastrales sont **conservés** (objet même de l’enquête) ; seuls courriels, téléphones et numéros d’identification sont masqués, sans appel au modèle. Ces données restent pleinement personnelles : **jamais de publication en ligne**, jamais d’IA externe ; le rapport et l’export le rappellent.
@@ -100,7 +103,7 @@ En cas de doute, **anonymisez** : c’est la protection maximale.
 8. **Contrôle par sondage** : tirez 5 observations au hasard et relisez-les entièrement, même si aucun doute n’a été signalé.
 9. **Rapport de traitement** : téléchargeable en JSON ou en TXT. Il ne contient aucune donnée personnelle (comptes par type, mode, modèle, durées).
 10. **Regrouper par contributeur** (pseudonymisation) : une même personne garde le même pseudonyme dans toutes ses contributions, quel que soit le canal (site, courriel, registre papier). Le tableau montre qui a déposé plusieurs contributions — pour ne pas compter plusieurs fois la même opinion. Si deux pseudonymes désignent la même personne (« J. Dupont » et « Jean Dupont » non rapprochés), choisissez « Même personne que… » puis **Fusionner** : les observations, les analyses déjà faites et le tableau de correspondance sont mis à jour.
-11. **Export** (onglet *Export des contributions*) : préférez le **CSV** pour l’archivage. La colonne « auteur » est exclue par défaut. Le **classeur Excel d’analyse** (voir § 10) sert au travail d’analyse.
+11. **Export** (onglet **3 Procès-verbal**, carte « Export des contributions », voir chapitre 9) : préférez le **CSV** pour l’archivage. La colonne « auteur » est exclue par défaut. Le **classeur Excel d’analyse** (chapitre 10) sert au travail d’analyse.
 
 ## 5. Pièges à éviter
 
@@ -150,10 +153,10 @@ Règle de l’association Campus IAlès : **une IA externe ne reçoit que des co
 <!-- infographie: regle-ia-externe | Quand une IA externe peut-elle être utilisée ? -->
 
 Désactivée par défaut. Pour l’utiliser :
-1. Anonymisez irréversiblement vos contributions (onglet *Anonymiser / Pseudonymiser*, mode « anonymisation irréversible »), relisez-les et **validez-les**.
+1. Anonymisez irréversiblement vos contributions (onglet **1 Importer et anonymiser**, mode « anonymisation irréversible »), relisez-les et **validez-les**.
 2. *Paramètres IA* → choisissez l’API Mistral, une API compatible OpenAI, l’API Anthropic, ou « Abonnement » (Le Chat, ChatGPT, Claude… sans API).
 3. **Autorisez l’IA externe sur ce poste** (confirmation en deux étapes). Le kit élargit alors sa politique de sécurité **aux seuls domaines** de ces services.
-4. Onglet *Dépouillement par l’IA* → « Observations à analyser » → **Mon dossier** : seules les contributions anonymisées et validées sont acceptées.
+4. Onglet **2 Dépouiller** (il analyse le dossier de travail) : seules les contributions anonymisées et validées sont acceptées par l’IA externe.
 5. **Reprendre tout le dépouillement avec l’IA externe** (par exemple **Mistral**, modèle `mistral-large-latest`, plus précis que l’IA locale) : bouton **« ↻ Tout réanalyser avec le moteur choisi »**. Toutes les contributions sont analysées de nouveau ; chaque analyse actuelle reste en place jusqu’à ce que la nouvelle la remplace. Après une interruption (coupure, limite de requêtes), un nouveau clic reprend là où l’on s’était arrêté. Les contributions non anonymisées ou non validées ne sont pas envoyées et gardent leur analyse. Relancez ensuite la **synthèse globale**, puis établissez le rapport. Faites d’abord un essai sur quelques contributions (case « Limiter l’analyse en lot aux observations affichées par le filtre »).
 6. **Abonnement** : le kit prépare le texte à coller dans votre service (8 contributions par envoi en lot), vous collez la réponse ; aucune connexion directe n’est établie par le kit.
 
@@ -163,41 +166,81 @@ Avant usage, vérifiez les **conditions du fournisseur** : durée de conservatio
 
 La vidéo de l’atelier pratique CCE-LR « Anonymiser & pseudonymiser avec l’IA locale (Ollama) » (3 min 50) est affichée dans l’onglet *Guide d’usage*. Le plan détaillé de ses séquences est disponible sous le lecteur et dans `docs/video/transcription.md` ; les sous-titres du commentaire sont en préparation.
 
-## 9. Établir le procès-verbal de synthèse des observations
+## 9. Du dossier au procès-verbal : le parcours complet
 
-Onglet **Export des contributions** › **Procès-verbal de synthèse des observations du public**. Le procès-verbal est **remis au responsable du projet** dans les 8 jours suivant la clôture (code de l’environnement, art. R.123-18) : il présente, sans avis sur le projet, l’ensemble des contributions, leur dépouillement et les questions au maître d’ouvrage, qui dispose de 15 jours pour répondre. Après sa réponse, vous établissez le **procès-verbal de synthèse finalisé** (§ 9 bis), à joindre au rapport d’enquête.
+Ce chapitre suit l’ordre réel du travail, de la création du dossier jusqu’au procès-verbal joint au rapport. Les noms des onglets, cartes et boutons sont ceux affichés à l’écran.
 
-1. Dans l’onglet **Dépouillement par l’IA**, analysez toutes les contributions (« Analyser les observations restantes »), puis lancez la **synthèse globale** (elle n’est disponible qu’à la fin de l’analyse en lot). Chaque fiche (« Détail ») présente la position, les thèmes de l’IA et le **thème déclaré** par le contributeur, la synthèse neutre, les demandes, les questions et le texte traité ; « Copier la fiche » la colle lisiblement dans un document. Le procès-verbal peut être établi avant, mais il signale alors un « dépouillement partiel ».
-2. Choisissez la source : votre dossier (version traitée) ou le registre de démonstration.
-3. Remplissez la **fiche de l’enquête** : l’enquête (objet, nature, évaluation environnementale, communes, siège, dates d’ouverture et de clôture, permanences, modalités), l’autorité organisatrice (arrêté : n° et date), le maître d’ouvrage, la désignation (tribunal administratif, n° et date de la décision), le commissaire enquêteur (civilité, nom, qualité, adresse, téléphone, courriel — coordonnées reprises sur la page de garde si vous cochez l’option), le lieu et la date du procès-verbal. Les champs marqués * sont obligatoires. La fiche est mémorisée dans le navigateur, jamais transmise.
-4. Vérifiez le cadre **Contrôles** : ✗ élément à corriger (le procès-verbal porterait la mention « document provisoire »), ⚠ point d’attention (délais et durées du code de l’environnement : L.123-9, L.123-10, R.123-11, R.123-18, L.123-15 ; formats ; contributions hors période), ✓ conforme. Un clic sur une ligne amène au champ concerné.
-5. **Questions au maître d’ouvrage** : le bloc « Questions au maître d’ouvrage » liste, par thème, toutes les questions relevées par l’IA, avec les contributions d’où elles viennent. **Toutes ne sont pas à poser** : décochez celles que vous n’adressez pas (redondantes, hors sujet, déjà traitées dans le dossier), ou utilisez « Tout écarter » puis cochez celles que vous retenez. Vous pouvez **ajouter vos propres questions**. Seules les questions retenues figurent dans le procès-verbal de synthèse ; votre choix est mémorisé dans le navigateur.
-6. **Procès-verbal et document annexe** : l’option « Contributions dans un document annexe séparé » (cochée par défaut) produit **deux fichiers** :
+### Choisir ou créer le dossier de travail
+
+En haut de l’écran, le menu **« 📁 Dossier de travail »** liste vos dossiers, chacun avec son nom et son avancement (nombre d’observations, protégées, analysées), ainsi que l’**exemple fictif** pour s’entraîner. **Choisissez d’abord le dossier** : toute l’application le suit (import et anonymisation, dépouillement, fiche de l’enquête, questions, procès-verbal, PV finalisé, export).
+
+- **➕ Nouveau** : crée un dossier vide pour une nouvelle enquête ou un autre fichier ; donnez-lui le nom de l’enquête. Le dossier précédent est conservé tel quel.
+- **✎ Renommer** : change le nom du dossier (par défaut, celui du fichier importé).
+- **🗑 Supprimer** : efface définitivement un dossier terminé, après confirmation. Exportez d’abord ce que vous voulez garder.
+
+Chaque dossier garde ses propres observations, sa version protégée, son analyse, sa fiche de l’enquête, ses questions et les réponses du maître d’ouvrage. Tout reste dans le dossier « donnees » du kit, sur votre ordinateur. Si vous importez un fichier dans un dossier qui contient déjà des observations, Observ’IA propose de **créer un nouveau dossier** plutôt que de remplacer.
+
+### Importer et anonymiser les observations
+
+Onglet **1 Importer et anonymiser** : choisissez le traitement, importez le fichier des observations (Excel, CSV, export du registre dématérialisé, texte), lancez le traitement, relisez les observations « À vérifier » et validez-les. Le détail est au **chapitre 4**.
+
+### Dépouiller avec l’IA
+
+Onglet **2 Dépouiller** : il analyse automatiquement le **dossier de travail** (plus de source à choisir). Cliquez « Analyser les observations restantes », relisez quelques fiches (« Détail »), puis lancez la **synthèse globale** (disponible à la fin de l’analyse en lot). Chaque fiche présente la position, les thèmes de l’IA et le **thème déclaré** par le contributeur, la synthèse neutre, les demandes, les questions et le texte traité ; « Copier la fiche » la colle lisiblement dans un document. Le procès-verbal peut être établi avant, mais il signale alors un « dépouillement partiel ».
+
+### Remplir la fiche de l’enquête
+
+Onglet **3 Procès-verbal**, chapitre **2.2 Fiche de l’enquête**. Elle alimente la page de garde, le cadre de l’enquête, le déroulement et la signature. Les champs marqués * sont obligatoires ; la fiche reste sur votre poste.
+
+**Remplissage automatique à partir des pièces.** Le bouton **« 📄 Choisir les pièces de l’enquête… »** lit l’**arrêté d’ouverture**, la **décision du tribunal administratif** qui vous désigne et **votre courrier au maître d’ouvrage** fixant les règles de conduite de l’enquête (PDF ou Word, un ou plusieurs fichiers à la fois) :
+
+1. Observ’IA extrait le texte **sur votre ordinateur** : rien n’est envoyé en ligne.
+2. Il repère les numéros, les dates, la durée de l’enquête, le siège, les communes, les permanences, la **réunion publique**, le registre dématérialisé, le tribunal et le commissaire enquêteur désigné (le titulaire, pas le suppléant).
+3. Si la case **« Compléter avec l’IA locale »** est cochée, l’IA locale lit aussi l’objet, la nature de l’enquête, le responsable du projet, les modalités de dépôt, la publicité et les registres. Comptez une à deux minutes par document ; ces valeurs sont marquées « IA locale, à relire ».
+4. Une fenêtre présente chaque valeur proposée à côté de la valeur actuelle : **corrigez si besoin, cochez celles à reprendre**, puis « Reprendre les valeurs cochées ». Une valeur déjà saisie n’est remplacée que si vous cochez sa ligne.
+
+**Limites.** Un document **numérisé** (image) ne contient pas de texte : demandez le PDF d’origine ou la version Word. La présentation des pièces varie d’une autorité à l’autre : relisez toujours les valeurs proposées. Ce qui n’est connu qu’après l’enquête reste à saisir : nombre de permanences effectivement tenues, fréquentation, clôture des registres, lieu et date du procès-verbal. Vos coordonnées de commissaire enquêteur, saisies à l’installation, remplissent automatiquement la fiche de chaque nouveau dossier.
+
+### Questions au maître d’ouvrage et procès-verbal de synthèse
+
+Onglet **3 Procès-verbal**, carte **Procès-verbal de synthèse des observations du public**. Le procès-verbal est **remis au responsable du projet** dans les 8 jours suivant la clôture (code de l’environnement, art. R.123-18) : il présente, sans avis sur le projet, l’ensemble des contributions, leur dépouillement et les questions au maître d’ouvrage, qui dispose de 15 jours pour répondre. Après sa réponse, vous établissez le **procès-verbal de synthèse finalisé** (§ 9 bis), à joindre au rapport d’enquête.
+
+1. Vérifiez le cadre **Contrôles** (2.4) : ✗ élément à corriger (le procès-verbal porterait la mention « document provisoire »), ⚠ point d’attention (délais et durées du code de l’environnement : L.123-9, L.123-10, R.123-11, R.123-18, L.123-15 ; formats ; contributions hors période), ✓ conforme. Un clic sur une ligne amène au champ concerné.
+2. **Questions au maître d’ouvrage** : le bloc « Questions au maître d’ouvrage » liste, par thème, toutes les questions relevées par l’IA, avec les contributions d’où elles viennent. **Toutes ne sont pas à poser** : décochez celles que vous n’adressez pas (redondantes, hors sujet, déjà traitées dans le dossier), ou utilisez « Tout écarter » puis cochez celles que vous retenez. Vous pouvez **ajouter vos propres questions**. Seules les questions retenues figurent dans le procès-verbal de synthèse ; votre choix est mémorisé dans le navigateur.
+3. **Procès-verbal et document annexe** : l’option « Contributions dans un document annexe séparé » (cochée par défaut) produit **deux fichiers** :
    - le **procès-verbal de synthèse**, qui ne garde que l’analyse par **thèmes** (participation, positions, analyse thématique, questions au maître d’ouvrage) ;
    - le **document annexe** « Annexes — Contributions du public » : tableau récapitulatif, fiches détaillées de chaque contribution, index.
    Dans le procès-verbal, chaque référence de contribution (« O12 ») est un **lien** qui ouvre sa fiche dans le document annexe ; un encart en tête de chaque document renvoie à l’autre. **Gardez les deux fichiers dans le même dossier** (et transmettez-les ensemble) pour que les liens fonctionnent. En PDF, les liens entre les deux fichiers ne sont pas cliquables : le nom du document annexe est indiqué. Décochez l’option pour un document unique, comme auparavant.
-7. Choisissez le format : **PDF** (produit sur le poste par Edge ou Chrome, prêt à transmettre ; à défaut, l’aperçu s’ouvre et il suffit de choisir « Enregistrer au format PDF »), **Word (.docx)** (à envoyer au maître d’ouvrage, qui complète la colonne « Réponse » ; modifiable : titres structurés, tableaux, graphiques en images, pages numérotées) ou **HTML** (fichier autonome lisible sans le kit). **Aperçu / impression** ouvre le document dans un nouvel onglet.
+4. Choisissez le format : **PDF** (produit sur le poste par Edge ou Chrome, prêt à transmettre ; à défaut, « Aperçu / impression » affiche le document dans une fenêtre d’Observ’IA : bouton « Imprimer / enregistrer en PDF »), **Word (.docx)** (à envoyer au maître d’ouvrage, qui complète la colonne « Réponse » ; modifiable : titres structurés, tableaux, graphiques en images, pages numérotées) ou **HTML** (fichier autonome lisible sans le kit). **Aperçu / impression** ouvre le document dans un nouvel onglet.
 
 Contenu du procès-verbal : page de garde et sommaire ; avertissement et note méthodologique (protection des données, rôle de l’IA, l’enquête n’est pas un référendum) ; cadre de l’enquête ; participation (chiffres clés, canaux, chronologie jour par jour, permanences) ; méthode de dépouillement ; positions exprimées (graphiques et tableaux) ; analyse thématique (fréquence, croisement thèmes × positions, demandes et références par thème) ; **questions au maître d’ouvrage** (art. R.123-18 du code de l’environnement : consigne de réponse sous 15 jours, datée et signée en PDF et en Word ; questions dédoublonnées, classées par thème, avec une colonne « Réponse du maître d’ouvrage » à compléter) ; points du dossier à vérifier et demandes du public ; double bloc de signature (remise par le commissaire enquêteur, réception par le responsable du projet) ; annexes : tableau de toutes les contributions, fiches détaillées avec texte intégral, grille thématique (mots-clés), index des contributions par thème, par position et par canal, traçabilité (modèle d’IA, dates, empreinte SHA-256 des données). Dans le corps du procès-verbal, les références sont regroupées en plages (« O1 à O13 ») et les listes très longues renvoient à l’index (annexe D), pour un document lisible et communicable.
 
 Seule la version **traitée** des contributions est utilisée : aucune donnée nominative n’apparaît dans le procès-verbal. Relisez les fiches d’analyse avant toute diffusion : elles sont produites par l’IA et restent sous votre responsabilité.
 
-## 9 ter. Procès-verbal de fin d’enquête (modèle de la compagnie)
-
-Une autre présentation du procès-verbal, construite sur le modèle des PV de fin d’enquête de la compagnie. Carte « Procès-verbal de fin d’enquête » de l’onglet **3 Procès-verbal de synthèse** :
+**Procès-verbal de fin d’enquête (modèle de la compagnie).** Une autre présentation du procès-verbal, construite sur le modèle des PV de fin d’enquête de la compagnie. Carte **« Procès-verbal de fin d’enquête »** de l’onglet **3 Procès-verbal** :
 
 1. **Préambule** : rappel de l’article R.123-18, réponse attendue sous 15 jours (PDF signé et Word), analyse rapide ;
 2. **1. Statistiques** (chiffres clés par canal, permanences, dépositions journalières), **2. Analyse des observations** (thèmes évoqués, propositions du public, orientation des avis) ;
 3. **3. Observations par thème**, **4. Thèmes par contribution**, **5. Synthèse par thème** (demandes, points à vérifier) et synthèse générale ;
 4. **6. Questions au maître d’ouvrage**, regroupées par thème (6.1.1, 6.1.2…), avec une colonne « Réponse » à compléter ; **7. Observations du commissaire enquêteur** (CE1, CE2…) et double signature.
 
-Téléchargez-le de préférence en **Word** : complétez l’analyse rapide et la synthèse générale, puis transmettez-le au maître d’ouvrage (ou à toute autre personne) pour réponse. Le Word renvoyé s’importe ensuite dans le PV finalisé (§ 9 bis).
+Téléchargez-le de préférence en **Word** : complétez l’analyse rapide et la synthèse générale, puis transmettez-le au maître d’ouvrage (ou à toute autre personne) pour réponse. Le Word renvoyé s’importe ensuite dans le PV finalisé (voir « Le procès-verbal de synthèse finalisé » ci-dessous).
 
 **Sommaire et mise en page (tous les procès-verbaux).** Le sommaire comporte **trois niveaux** (chapitres, sous-parties, rubriques) avec les **numéros de page** : dans le PDF, ils sont calculés automatiquement ; dans le Word, acceptez « Mettre à jour les champs » à l’ouverture (ou clic droit sur le sommaire › Mettre à jour les champs). Les paragraphes, lignes de tableau, figures et encadrés ne sont jamais coupés entre deux pages ; un titre n’est jamais laissé seul en bas de page.
 
-## 9 bis. Établir le procès-verbal de synthèse finalisé
+### Remettre le procès-verbal au maître d’ouvrage
 
-Onglet **Export des contributions** › carte **Procès-verbal de synthèse finalisé**, une fois le **mémoire en réponse** du responsable du projet reçu.
+Dans les cartes 2 et 3 de l’onglet **Procès-verbal**, le bouton **« ✉ Préparer le courriel au maître d’ouvrage »** rédige le courriel qui accompagne l’envoi du PV : celui de la carte 2 nomme le procès-verbal de synthèse, celui de la carte 3 le procès-verbal de fin d’enquête. Il est pré-rempli à partir de la fiche (objet, date de clôture, échéance de 15 jours après la date du PV, nombre de questions transmises, vos coordonnées).
+
+Le courriel demande au maître d’ouvrage de **répondre directement dans le Word joint**, dans la colonne « Réponse du maître d’ouvrage », sans modifier les tableaux, et de renvoyer le Word complété avec sa version PDF signée. Ses réponses s’importent ensuite dans le PV finalisé (carte 4) : il n’a pas à rédiger de mémoire séparé, et vous n’avez rien à recopier.
+
+Relisez et adaptez le texte, puis **« Copier le message »** ou **« Ouvrir dans ma messagerie »**. Observ’IA n’envoie rien lui-même : joignez le PV (Word et PDF) dans votre messagerie. Les éléments entre crochets [ ] sont à compléter si la fiche est incomplète.
+
+Remettez le procès-verbal dans les **8 jours** suivant la clôture (art. R.123-18), en principe lors d’une rencontre avec le responsable du projet : le courriel accompagne cette remise. Le maître d’ouvrage dispose de **15 jours** pour produire son mémoire en réponse.
+
+### Le procès-verbal de synthèse finalisé
+
+Onglet **3 Procès-verbal**, carte **Procès-verbal de synthèse finalisé**, une fois le **mémoire en réponse** du responsable du projet reçu.
 
 1. Indiquez la **date de réception** du mémoire en réponse.
 2. **Importez le Word** renvoyé par le maître d’ouvrage (bouton « Importer le Word du maître d’ouvrage ») : le kit lit la colonne « Réponse du maître d’ouvrage » et place chaque réponse en face de sa question (reconnue par son texte, ou à défaut par son numéro). Si le maître d’ouvrage a répondu dans un autre format (courrier PDF, réponse globale par thème), **collez** ses réponses dans les champs.
@@ -208,44 +251,24 @@ Onglet **Export des contributions** › carte **Procès-verbal de synthèse fina
 
 Tant qu’il n’est pas validé, le document porte la mention « Projet — en attente de validation du commissaire enquêteur ». Les réponses et appréciations restent sur votre poste.
 
-## 9 bis C. Dossiers de travail : un dossier par enquête
-
-En haut de l’écran, le menu **« 📁 Dossier de travail »** liste vos dossiers, chacun avec son nom et son avancement (nombre d’observations, protégées, analysées), ainsi que l’**exemple fictif**. **Choisissez d’abord le dossier** : toute l’application le suit (anonymisation, dépouillement, fiche de l’enquête, questions, procès-verbal, PV finalisé, export).
-
-- **➕ Nouveau** : crée un dossier vide pour une autre enquête ou un autre fichier ; importez-y ensuite les observations (onglet 1). Le dossier précédent est conservé tel quel.
-- **✎ Renommer** : donnez au dossier le nom de l’enquête (par défaut, celui du fichier importé).
-- **🗑 Supprimer** : efface définitivement un dossier terminé, après confirmation. Exportez d’abord ce que vous voulez garder.
-
-Chaque dossier garde ses propres observations, sa version protégée, son analyse, sa fiche de l’enquête, ses questions et les réponses du maître d’ouvrage. Tout reste dans le dossier « donnees » du kit, sur votre ordinateur. Importer un fichier dans un dossier qui contient déjà des observations propose de **créer un nouveau dossier** plutôt que de remplacer.
-
-## 9 bis B. Courriel d’envoi du procès-verbal au maître d’ouvrage
-
-Dans les cartes 2 et 3 de l’onglet **Procès-verbal**, le bouton **« ✉ Préparer le courriel au maître d’ouvrage »** rédige le courriel qui accompagne l’envoi du PV : celui de la carte 2 nomme le procès-verbal de synthèse, celui de la carte 3 le procès-verbal de fin d’enquête. Il est pré-rempli à partir de la fiche (objet, date de clôture, échéance de 15 jours après la date du PV, nombre de questions transmises, vos coordonnées).
-
-Le courriel demande au maître d’ouvrage de **répondre directement dans le Word joint**, dans la colonne « Réponse du maître d’ouvrage », sans modifier les tableaux, et de renvoyer le Word complété avec sa version PDF signée. Ses réponses s’importent ensuite dans le PV finalisé (carte 4) : il n’a pas à rédiger de mémoire séparé, et vous n’avez rien à recopier.
-
-Relisez et adaptez le texte, puis **« Copier le message »** ou **« Ouvrir dans ma messagerie »**. Observ’IA n’envoie rien lui-même : joignez le PV (Word et PDF) dans votre messagerie. Les éléments entre crochets [ ] sont à compléter si la fiche est incomplète.
-
-## 9 bis A. Remplir la fiche de l’enquête à partir des pièces
-
-Dans l’onglet **Procès-verbal de synthèse**, chapitre **2.2 Fiche de l’enquête**, le bouton **« 📄 Choisir les pièces de l’enquête… »** lit l’**arrêté d’ouverture** de l’autorité organisatrice, la **décision du tribunal administratif** qui vous désigne et **votre courrier au maître d’ouvrage** fixant les règles de conduite de l’enquête (PDF ou Word, un ou plusieurs fichiers à la fois).
-
-1. Observ’IA extrait le texte **sur votre ordinateur** : rien n’est envoyé en ligne.
-2. Il repère les numéros, les dates, la durée de l’enquête, le siège, les permanences, le registre dématérialisé, le tribunal et le commissaire enquêteur désigné (le titulaire, pas le suppléant). Dans votre courrier au maître d’ouvrage, il repère aussi les permanences et la **réunion publique** prévues ; l’IA locale y lit les obligations de publicité, les registres et les modalités de dépôt.
-3. Si la case **« Compléter avec l’IA locale »** est cochée, l’IA locale lit aussi l’objet, la nature de l’enquête, le responsable du projet, les modalités de dépôt et la publicité. Comptez une à deux minutes par document ; ces valeurs sont marquées « IA locale, à relire ».
-4. Une fenêtre présente chaque valeur proposée à côté de la valeur actuelle : **corrigez si besoin, cochez celles à reprendre**, puis « Reprendre les valeurs cochées ». Une valeur déjà saisie n’est remplacée que si vous cochez sa ligne.
-
-**Limites.** Un document **numérisé** (image) ne contient pas de texte : demandez le PDF d’origine ou la version Word. La présentation des arrêtés varie d’une autorité à l’autre : relisez toujours les valeurs proposées. Les informations connues seulement après l’enquête (nombre de permanences effectivement tenues, fréquentation, clôture des registres, lieu et date du procès-verbal) restent à saisir.
-
-## 9 quater. Enquête sans aucune observation du public
+### Enquête sans aucune observation du public
 
 Le procès-verbal de synthèse reste à établir et à remettre au responsable du projet (art. R.123-18), même si personne ne s’est exprimé. Observ’IA produit alors un **procès-verbal de synthèse sans observation du public** :
 
 1. Complétez la **fiche de l’enquête**, notamment le groupe **« Déroulement de l’enquête »** : publicité (avis dans la presse, affichage), registres papier, registre dématérialisé, nombre de permanences tenues, fréquentation (personnes reçues sans déposer, téléchargements du dossier), clôture des registres.
 2. Ajoutez si besoin **vos propres questions** au responsable du projet (« Choisir les questions transmises » › ajouter une question) : elles sont numérotées CE1, CE2…
-3. Choisissez la source **« Mon dossier »** (vide), puis téléchargez le procès-verbal (PDF ou Word). Observ’IA vous demande de confirmer que l’enquête n’a reçu aucune observation.
+3. Utilisez un **dossier de travail sans observation** (« ➕ Nouveau » dans le menu du haut, sans rien importer), puis téléchargez le procès-verbal (PDF ou Word). Observ’IA vous demande de confirmer que l’enquête n’a reçu aucune observation.
 
-Le document comprend la page de garde, un sommaire, un préambule constatant l’absence d’observation, le cadre et le déroulement de l’enquête, un tableau à zéro par canal de dépôt, vos questions éventuelles et la double signature. Si vous avez posé des questions, la réponse du responsable du projet s’intègre ensuite dans le **PV finalisé** (§ 9 bis), comme d’habitude.
+Le document comprend la page de garde, un sommaire, un préambule constatant l’absence d’observation, le cadre et le déroulement de l’enquête, un tableau à zéro par canal de dépôt, vos questions éventuelles et la double signature. Si vous avez posé des questions, la réponse du responsable du projet s’intègre ensuite dans le **PV finalisé** (ci-dessus), comme d’habitude.
+
+### Exporter les observations
+
+Onglet **3 Procès-verbal**, carte **1 Export des contributions** : « Que voulez-vous exporter ? » propose deux contenus, pour le dossier de travail :
+
+- **📄 Les observations du public — version protégée** : le texte de chaque observation après anonymisation ou pseudonymisation, avec sa référence et sa date. Pour l’archivage, le dossier d’enquête ou une transmission. C’est le choix habituel.
+- **🧠 Le résultat de l’analyse par l’IA** : pour chaque observation, la position, les thèmes, le résumé, les demandes, les questions et les points à vérifier. Pour retravailler le dépouillement dans un tableur.
+
+Chaque carte indique combien de lignes le fichier contiendra. Choisissez ensuite le format : **CSV** (préconisé pour l’archivage), **classeur Excel d’analyse** (chapitre 10), XLSX simple, JSON, TXT (fichier unique ou un fichier par contribution). Le procès-verbal n’a pas besoin de ces exports : il reprend lui-même la version protégée et l’analyse.
 
 ## 10. Le classeur Excel d’analyse
 

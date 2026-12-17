@@ -21,7 +21,7 @@ DOCS = RACINE / "docs"
 
 GUIDES = {
     "GUIDE_INSTALLATION": ("Guide d’installation", "Mettre en place et utiliser le kit, sans rien installer", "Commissaires enquêteurs"),
-    "GUIDE_USAGE_ANONYMISATION": ("Guide d’usage", "Pseudonymisation et anonymisation des observations du public", "Commissaires enquêteurs"),
+    "GUIDE_USAGE_ANONYMISATION": ("Guide d’usage d’Observ’IA", "Du dossier au procès-verbal : anonymisation, dépouillement, procès-verbal de synthèse", "Commissaires enquêteurs"),
     "GRILLE_MODELES": ("Grille des modèles d’IA", "Choisir le modèle local adapté à l’ordinateur", "Référents techniques"),
     "RAPPORT_ANONYMISATION": ("Rapport d’anonymisation", "Registre de démonstration et module d’anonymisation du kit", "Référents et délégués à la protection des données"),
 }

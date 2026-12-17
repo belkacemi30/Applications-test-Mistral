@@ -2891,7 +2891,7 @@
     if (IA() && IA().donneesRapport && !IA().donneesRapport($("rapport-source").value).entrees.length) {
       const ok = await confirmer({
         titre: "Procès-verbal sans observation du public",
-        texte: "La source choisie ne contient aucune contribution. Si l’enquête n’a effectivement reçu aucune observation du public, le document établi constate l’absence d’observation et reprend le cadre et le déroulement de l’enquête, ainsi que vos éventuelles questions au responsable du projet. Si vous avez des observations à traiter, annulez et importez-les d’abord (onglet « Anonymiser »).",
+        texte: "La source choisie ne contient aucune contribution. Si l’enquête n’a effectivement reçu aucune observation du public, le document établi constate l’absence d’observation et reprend le cadre et le déroulement de l’enquête, ainsi que vos éventuelles questions au responsable du projet. Si vous avez des observations à traiter, annulez et importez-les d’abord (onglet 1 « Importer et anonymiser »).",
         caseACocher: "L’enquête n’a reçu aucune observation du public",
         bouton: "Établir le procès-verbal"
       });
@@ -3591,6 +3591,45 @@
     $("rapport-source").value = registreDossiers.actif === ID_EXEMPLE ? "registre" : "dossier";
     majEtatActif();
     rendreMenuDossiers();
+    // Le dépouillement aussi : plus de choix séparé de la source dans l'onglet 2.
+    synchroniserDepouillement(true);
+    new MutationObserver(() => {
+      if (!$("panneau-analyse").hidden) synchroniserDepouillement(false);
+    }).observe($("panneau-analyse"), { attributes: true, attributeFilter: ["hidden"] });
+  }
+  let derniereSourceDepouillement = "";
+  /** Onglet 2 « Dépouiller » : analyse le dossier de travail (ou l'exemple fictif), sans choix séparé. */
+  function synchroniserDepouillement(force) {
+    if (!registreDossiers || !IA() || !IA().changerSource) return;
+    const exemple = registreDossiers.actif === ID_EXEMPLE;
+    const liste = exemple ? null : entreesDossierPourAnalyse();
+    const cle = exemple ? "registre" : "dossier:" + liste.length;
+    if (force || cle !== derniereSourceDepouillement) {
+      derniereSourceDepouillement = cle;
+      if (exemple) IA().changerSource("registre");
+      else IA().changerSource("dossier", liste);
+    }
+    const champ = $("source-analyse").closest(".champ");
+    if (champ) {
+      $("source-analyse").hidden = true;
+      let info = $("analyse-source-dossier");
+      if (!info) {
+        info = el("p", { id: "analyse-source-dossier", classe: "dossier-rappel" });
+        champ.appendChild(info);
+      }
+      const actif = dossierActif();
+      info.innerHTML = "";
+      info.append(
+        "📁 ",
+        el("strong", { texte: actif ? actif.nom : "—" }),
+        exemple ? " — observations fictives, déjà anonymisées" : " — " + liste.length + " observation" + (liste.length > 1 ? "s" : "") + " protégée" + (liste.length > 1 ? "s" : "") + " à analyser",
+        el("br"),
+        el("span", {
+          classe: "precision",
+          texte: !exemple && !liste.length ? "Aucune observation protégée : importez et traitez d’abord les observations (onglet 1). " + "Pour un autre dossier, changez « Dossier de travail » en haut de l’écran." : "Pour un autre dossier, changez « Dossier de travail » en haut de l’écran."
+        })
+      );
+    }
   }
 
   function rendreMenuDossiers() {

@@ -1159,7 +1159,7 @@ if (typeof document !== "undefined") {
     // relecture humaine peuvent l’être (règle fixée par l’association, au-delà du simple contrôle automatique).
     throw erreurAvecStatut(
       "envoi refusé : une IA externe ne peut analyser que des contributions anonymisées de façon irréversible et validées. " +
-        "Importez ce texte dans l’onglet « Anonymiser / Pseudonymiser » (mode anonymisation irréversible), validez-le, puis analysez-le " +
+        "Importez ce texte dans l’onglet 1 « Importer et anonymiser » (mode anonymisation irréversible), validez-le, puis analysez-le " +
         "depuis « Mon dossier » ; ou choisissez un moteur local (Ollama), qui accepte tous les textes",
       451
     );
@@ -1818,7 +1818,7 @@ if (typeof document !== "undefined") {
   const ENTREES_REGISTRE =
     typeof OBSERVATIONS_REGISTRE !== "undefined" ? [...OBSERVATIONS_REGISTRE.observations, ...OBSERVATIONS_REGISTRE.contributions] : [];
   // Source analysée : « registre » (démonstration anonymisée) ou « dossier » (observations importées et traitées
-  // dans l’onglet « Anonymiser / Pseudonymiser » — seule leur version traitée est utilisée, jamais l’original).
+  // dans l’onglet 1 « Importer et anonymiser » — seule leur version traitée est utilisée, jamais l’original).
   let sourceCourante = "registre";
   let entrees = ENTREES_REGISTRE;
   let registreParId = new Map(entrees.map((e) => [e.id, e]));
@@ -1960,7 +1960,7 @@ if (typeof document !== "undefined") {
     $("titre-registre").textContent = sourceCourante === "dossier" ? "Dossier importé (version traitée)" : "Registre réel anonymisé (démonstration)";
     $("note-source").textContent =
       sourceCourante === "dossier"
-        ? "Observations importées dans l’onglet « Anonymiser / Pseudonymiser » : seule la version traitée est analysée, jamais l’original. Avec une IA externe, seules les observations anonymisées et validées sont acceptées."
+        ? "Observations importées dans l’onglet 1 « Importer et anonymiser » : seule la version traitée est analysée, jamais l’original. Avec une IA externe, seules les observations anonymisées et validées sont acceptées."
         : "Export anonymisé de façon irréversible (voir docs/RAPPORT_ANONYMISATION.md) : 204 observations du registre, servies localement.";
     $("synthese-globale").hidden = true;
     derniereSynthese = synthesesParSource[sourceCourante];
@@ -1977,7 +1977,7 @@ if (typeof document !== "undefined") {
         const liste = window.Kit && window.Kit.entreesDossierPourAnalyse ? window.Kit.entreesDossierPourAnalyse() : [];
         if (!liste.length) {
           $("source-analyse").value = sourceCourante;
-          afficherMessage("Aucun dossier traité : importez et traitez d’abord des observations dans l’onglet « Anonymiser / Pseudonymiser ».");
+          afficherMessage("Aucun dossier traité : importez et traitez d’abord des observations dans l’onglet 1 « Importer et anonymiser ».");
           return;
         }
         changerSource("dossier", liste);
@@ -2161,7 +2161,7 @@ if (typeof document !== "undefined") {
       if (!aFaire.length) {
         afficherMessage(
           "Aucune contribution ne peut être confiée à l’IA externe : seules les contributions anonymisées de façon irréversible ET validées par relecture le peuvent (" +
-            ignorees + " concernée" + (ignorees > 1 ? "s" : "") + "). Validez-les dans l’onglet « Anonymiser / Pseudonymiser », ou choisissez l’IA locale."
+            ignorees + " concernée" + (ignorees > 1 ? "s" : "") + "). Validez-les dans l’onglet 1 « Importer et anonymiser », ou choisissez l’IA locale."
         );
         return;
       }
