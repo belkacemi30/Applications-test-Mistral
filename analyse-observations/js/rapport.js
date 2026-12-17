@@ -59,6 +59,15 @@
   }
   const dateCourte = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "—");
   /** Date saisie (AAAA-MM-JJ ou JJ/MM/AAAA) → AAAA-MM-JJ, ou "" si invalide. */
+  /** « Tribunal administratif de Nîmes » ou « Nîmes » : on ne garde que le nom de la ville (le texte ajoute « Tribunal administratif de »). */
+  function nomTA(v) {
+    return String(v || "").replace(/^\s*(?:le\s+)?tribunal\s+administratif\s*(?:de\s+|d[’']\s*)?/i, "").trim();
+  }
+  /** « de Nîmes », « d’Orléans ». */
+  function deTA(v) {
+    const n = nomTA(v);
+    return (/^[aeiouyàâéèêëîïôöûü]/i.test(n) ? "d’" : "de ") + n;
+  }
   function dateSaisie(v) {
     const t = String(v || "").trim();
     const iso = /^(\d{4})-(\d{2})-(\d{2})$/.test(t) ? t : dateISO(t);
@@ -277,8 +286,8 @@
     const periode = dd && df ? "du " + dateLongue(dd) + " au " + dateLongue(df) + " inclus" : inf.periode || "";
     const arrete = !vide(inf.arreteNumero) || da ? "Arrêté" + (vide(inf.arreteNumero) ? "" : " n° " + inf.arreteNumero.trim()) + (da ? " du " + dateLongue(da) : "") : inf.arrete || "";
     const designation =
-      !vide(inf.decisionNumero) || ddec || !vide(inf.tribunal)
-        ? "Décision" + (vide(inf.decisionNumero) ? "" : " n° " + inf.decisionNumero.trim()) + (ddec ? " du " + dateLongue(ddec) : "") + " du président du tribunal administratif" + (vide(inf.tribunal) ? "" : " de " + inf.tribunal.trim())
+      !vide(inf.decisionNumero) || ddec || !vide(nomTA(inf.tribunal))
+        ? "Décision" + (vide(inf.decisionNumero) ? "" : " n° " + inf.decisionNumero.trim()) + (ddec ? " du " + dateLongue(ddec) : "") + " du président du tribunal administratif" + (vide(nomTA(inf.tribunal)) ? "" : " " + deTA(inf.tribunal))
         : inf.designation || "";
     const ce = [inf.civilite, inf.commissaire].filter((x) => !vide(x)).join(" ").trim();
     const coordonnees = [inf.adresse, inf.telephone && "Tél. " + inf.telephone, inf.courriel].filter((x) => !vide(x)).map((x) => String(x).trim());
@@ -342,7 +351,7 @@
       }
       const sansDate = s.lignes.filter((l) => !l.date).map((l) => l.e.id);
       if (sansDate.length) add("info", "dateDebut", sansDate.length + " contribution(s) sans date exploitable : " + plages(sansDate, rangs).join(", ") + ".");
-      if (s.analysees < s.total) add("alerte", null, "Dépouillement partiel : " + s.analysees + " contributions analysées sur " + s.total + " (onglet « Analyse »).");
+      if (s.analysees < s.total) add("alerte", null, "Dépouillement partiel : " + s.analysees + " contributions analysées sur " + s.total + " (onglet 2 « Dépouiller »).");
       else if (s.total) add("ok", null, "Dépouillement complet : " + s.total + " contributions analysées.");
     }
     return r;
@@ -1491,7 +1500,7 @@
     ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : finalise && !valide && partie !== "annexes" ? '<p class="provisoire">Projet — en attente de validation du commissaire enquêteur</p>' : ""}
     <div class="couverture-haut">
       <p class="lieu-haut">${vide(infos.communes) ? "" : esc(infos.communes)}</p>
-      ${vide(infos.decisionNumero) ? "" : `<p class="ref-ta">Tribunal administratif${vide(infos.tribunal) ? "" : " de " + esc(infos.tribunal)}<span class="sep"> — </span><strong>${esc(infos.decisionNumero)}</strong></p>`}
+      ${vide(infos.decisionNumero) ? "" : `<p class="ref-ta">Tribunal administratif${vide(nomTA(infos.tribunal)) ? "" : " " + esc(deTA(infos.tribunal))}<span class="sep"> — </span><strong>${esc(infos.decisionNumero)}</strong></p>`}
     </div>
     <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
     <h1>${esc(titreDoc)}</h1>
@@ -1523,7 +1532,7 @@
         <p class="etiquette">Destinataires</p>
         ${finalise || partie === "annexes" ? "" : `<p>${vide(infos.maitreOuvrage) ? "Responsable du projet" : esc(infos.maitreOuvrage)}</p>`}
         <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
-        ${finalise || partie === "annexes" ? `<p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>` : ""}
+        ${finalise || partie === "annexes" ? `<p>${vide(nomTA(infos.tribunal)) ? "Tribunal administratif" : "Tribunal administratif " + esc(deTA(infos.tribunal))}</p>` : ""}
         <p class="date-couverture">${infos.lieuRapport ? esc(infos.lieuRapport) + ", le " : ""}${esc(tx.dateRapport || dateGeneration)}</p>
       </div>
     </div>

@@ -3873,7 +3873,7 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
           <button type="button" class="doux" id="btn-classeur">Classeur Excel d’analyse (.xlsx)</button>
           <button type="button" class="doux" data-courriel-mo="remise">✉ Préparer le courriel au maître d’ouvrage</button>
         </div>
-        <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, « Aperçu / impression » affiche le document dans une fenêtre d’Observ’IA : bouton « Imprimer / enregistrer en PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet « Analyse »).</p>
+        <p class="aide"><strong>PDF</strong> : document A4 prêt à communiquer (page de garde, numérotation des pages), produit sur ce poste par le navigateur Edge ou Chrome ; à défaut, « Aperçu / impression » affiche le document dans une fenêtre d’Observ’IA : bouton « Imprimer / enregistrer en PDF ». <strong>Word</strong> : document modifiable (styles de titres, tableaux, graphiques en images) pour compléter vos conclusions. <strong>HTML</strong> : fichier autonome lisible dans tout navigateur. Conseil : lancez au préalable l’analyse de toutes les contributions et la synthèse globale (onglet 2 « Dépouiller »).</p>
       </section>
 
       <section class="carte" aria-labelledby="titre-pv-fin">
@@ -10733,6 +10733,15 @@ if (typeof document !== "undefined") {
   }
   const dateCourte = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "—");
   /** Date saisie (AAAA-MM-JJ ou JJ/MM/AAAA) → AAAA-MM-JJ, ou "" si invalide. */
+  /** « Tribunal administratif de Nîmes » ou « Nîmes » : on ne garde que le nom de la ville (le texte ajoute « Tribunal administratif de »). */
+  function nomTA(v) {
+    return String(v || "").replace(/^\s*(?:le\s+)?tribunal\s+administratif\s*(?:de\s+|d[’']\s*)?/i, "").trim();
+  }
+  /** « de Nîmes », « d’Orléans ». */
+  function deTA(v) {
+    const n = nomTA(v);
+    return (/^[aeiouyàâéèêëîïôöûü]/i.test(n) ? "d’" : "de ") + n;
+  }
   function dateSaisie(v) {
     const t = String(v || "").trim();
     const iso = /^(\d{4})-(\d{2})-(\d{2})$/.test(t) ? t : dateISO(t);
@@ -10951,8 +10960,8 @@ if (typeof document !== "undefined") {
     const periode = dd && df ? "du " + dateLongue(dd) + " au " + dateLongue(df) + " inclus" : inf.periode || "";
     const arrete = !vide(inf.arreteNumero) || da ? "Arrêté" + (vide(inf.arreteNumero) ? "" : " n° " + inf.arreteNumero.trim()) + (da ? " du " + dateLongue(da) : "") : inf.arrete || "";
     const designation =
-      !vide(inf.decisionNumero) || ddec || !vide(inf.tribunal)
-        ? "Décision" + (vide(inf.decisionNumero) ? "" : " n° " + inf.decisionNumero.trim()) + (ddec ? " du " + dateLongue(ddec) : "") + " du président du tribunal administratif" + (vide(inf.tribunal) ? "" : " de " + inf.tribunal.trim())
+      !vide(inf.decisionNumero) || ddec || !vide(nomTA(inf.tribunal))
+        ? "Décision" + (vide(inf.decisionNumero) ? "" : " n° " + inf.decisionNumero.trim()) + (ddec ? " du " + dateLongue(ddec) : "") + " du président du tribunal administratif" + (vide(nomTA(inf.tribunal)) ? "" : " " + deTA(inf.tribunal))
         : inf.designation || "";
     const ce = [inf.civilite, inf.commissaire].filter((x) => !vide(x)).join(" ").trim();
     const coordonnees = [inf.adresse, inf.telephone && "Tél. " + inf.telephone, inf.courriel].filter((x) => !vide(x)).map((x) => String(x).trim());
@@ -11016,7 +11025,7 @@ if (typeof document !== "undefined") {
       }
       const sansDate = s.lignes.filter((l) => !l.date).map((l) => l.e.id);
       if (sansDate.length) add("info", "dateDebut", sansDate.length + " contribution(s) sans date exploitable : " + plages(sansDate, rangs).join(", ") + ".");
-      if (s.analysees < s.total) add("alerte", null, "Dépouillement partiel : " + s.analysees + " contributions analysées sur " + s.total + " (onglet « Analyse »).");
+      if (s.analysees < s.total) add("alerte", null, "Dépouillement partiel : " + s.analysees + " contributions analysées sur " + s.total + " (onglet 2 « Dépouiller »).");
       else if (s.total) add("ok", null, "Dépouillement complet : " + s.total + " contributions analysées.");
     }
     return r;
@@ -12165,7 +12174,7 @@ if (typeof document !== "undefined") {
     ${provisoire ? '<p class="provisoire">Document provisoire — fiche de l’enquête incomplète</p>' : finalise && !valide && partie !== "annexes" ? '<p class="provisoire">Projet — en attente de validation du commissaire enquêteur</p>' : ""}
     <div class="couverture-haut">
       <p class="lieu-haut">${vide(infos.communes) ? "" : esc(infos.communes)}</p>
-      ${vide(infos.decisionNumero) ? "" : `<p class="ref-ta">Tribunal administratif${vide(infos.tribunal) ? "" : " de " + esc(infos.tribunal)}<span class="sep"> — </span><strong>${esc(infos.decisionNumero)}</strong></p>`}
+      ${vide(infos.decisionNumero) ? "" : `<p class="ref-ta">Tribunal administratif${vide(nomTA(infos.tribunal)) ? "" : " " + esc(deTA(infos.tribunal))}<span class="sep"> — </span><strong>${esc(infos.decisionNumero)}</strong></p>`}
     </div>
     <p class="surtitre">${esc(infos.nature || "Enquête publique")}</p>
     <h1>${esc(titreDoc)}</h1>
@@ -12197,7 +12206,7 @@ if (typeof document !== "undefined") {
         <p class="etiquette">Destinataires</p>
         ${finalise || partie === "annexes" ? "" : `<p>${vide(infos.maitreOuvrage) ? "Responsable du projet" : esc(infos.maitreOuvrage)}</p>`}
         <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
-        ${finalise || partie === "annexes" ? `<p>${vide(infos.tribunal) ? "Tribunal administratif" : "Tribunal administratif de " + esc(infos.tribunal)}</p>` : ""}
+        ${finalise || partie === "annexes" ? `<p>${vide(nomTA(infos.tribunal)) ? "Tribunal administratif" : "Tribunal administratif " + esc(deTA(infos.tribunal))}</p>` : ""}
         <p class="date-couverture">${infos.lieuRapport ? esc(infos.lieuRapport) + ", le " : ""}${esc(tx.dateRapport || dateGeneration)}</p>
       </div>
     </div>
@@ -16497,7 +16506,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       if (fmt === "csv") telecharger(base + ".csv", F.versCSV(d.colonnes, d.lignes), "text/csv;charset=utf-8");
       else if (fmt === "xlsx") telecharger(base + ".xlsx", new Blob([F.versXLSX(d.colonnes, d.lignes, "Contributions")], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       else if (fmt === "json") telecharger(base + ".json", F.versJSON(d.colonnes, d.lignes, { source: d.source, kit: (window.VERSION_KIT || {}).numero }), "application/json");
-      else if (fmt === "txt") telecharger(base + ".txt", F.versTXTUnique(d.colonnes, d.lignes, "Contributions — " + d.source), "text/plain;charset=utf-8");
+      else if (fmt === "txt") telecharger(base + ".txt", F.versTXTUnique(d.colonnes, d.lignes, (/^analyses/.test(d.source) ? "Résultat de l’analyse par l’IA" : "Observations du public — version protégée") + " — " + ((dossierActif() && dossierActif().nom) || d.source)), "text/plain;charset=utf-8");
       else if (fmt === "txt-zip") telecharger(base + "-txt.zip", new Blob([F.versTXTMultiples(d.colonnes, d.lignes)], { type: "application/zip" }));
       journal("Export " + fmt.toUpperCase() + " : " + d.lignes.length + " lignes (" + d.source + (d.nominatif ? ", nominatif confirmé" : "") + ")");
       toast("Export " + fmt.toUpperCase() + " téléchargé");
@@ -17323,7 +17332,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
     zone.textContent =
       n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
-      (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
+      (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser les observations restantes » dans l’onglet 2 « Dépouiller »." : " — dépouillement complet.");
   }
   // Raccourci « Importer les observations » en tête de l'onglet : va à la carte d'import.
   $("btn-aller-import").addEventListener("click", () => {

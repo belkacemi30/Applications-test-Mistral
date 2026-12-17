@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.26.0",
  "date": "2026-12-17",
- "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Revue de cohérence de toute l’application** :\n  - **Import dans l’exemple fictif impossible** : si l’exemple est ouvert, Observ’IA propose de créer le dossier de l’enquête, puis l’import reprend aussitôt dans ce nouveau dossier (auparavant, les observations importées étaient perdues au changement de dossier). Même reprise quand on choisit « Créer un nouveau dossier » à l’import.\n  - **Accueil** : « Où en êtes-vous ? » rappelle le dossier de travail et suit l’exemple fictif (déjà anonymisé) ; étapes renommées « Importer et anonymiser » et « Procès-verbal » ; la carte « Nouveautés » résume la dernière version ; relance par l’icône « Observ’IA ».\n  - **« Vider ce dossier de travail »** (ancien « Purger ») : vide seulement le dossier ouvert (synthèse comprise), le garde dans la liste avec sa fiche, et ne bascule plus le dépouillement sur l’exemple ; indisponible pour l’exemple fictif.\n  - Anciens noms d’onglets (« Anonymiser / Pseudonymiser », « Mon dossier », « Export des contributions ») corrigés dans les messages, les guides, LISEZMOI et le rapport d’anonymisation ; aperçu PDF décrit tel qu’il fonctionne ; identifiant HTML en double corrigé.\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
+ "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Revue de cohérence de toute l’application** :\n  - **Import dans l’exemple fictif impossible** : si l’exemple est ouvert, Observ’IA propose de créer le dossier de l’enquête, puis l’import reprend aussitôt dans ce nouveau dossier (auparavant, les observations importées étaient perdues au changement de dossier). Même reprise quand on choisit « Créer un nouveau dossier » à l’import.\n  - **Accueil** : « Où en êtes-vous ? » rappelle le dossier de travail et suit l’exemple fictif (déjà anonymisé) ; étapes renommées « Importer et anonymiser » et « Procès-verbal » ; la carte « Nouveautés » résume la dernière version ; relance par l’icône « Observ’IA ».\n  - **« Vider ce dossier de travail »** (ancien « Purger ») : vide seulement le dossier ouvert (synthèse comprise), le garde dans la liste avec sa fiche, et ne bascule plus le dépouillement sur l’exemple ; indisponible pour l’exemple fictif.\n  - **Procès-verbaux** : le nom du tribunal administratif n’est plus doublé si la fiche contient « Tribunal administratif de … » (page de garde, désignation, signature) ; « d’Orléans » plutôt que « de Orléans ». Contrôles et conseils renvoient à l’onglet 2 « Dépouiller ».\n  - **Export TXT** : l’en-tête indique le contenu et le dossier de travail au lieu d’un nom technique.\n  - Anciens noms d’onglets (« Anonymiser / Pseudonymiser », « Mon dossier », « Export des contributions ») corrigés dans les messages, les guides, LISEZMOI et le rapport d’anonymisation ; aperçu PDF décrit tel qu’il fonctionne ; identifiant HTML en double corrigé.\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "52f6c63d702ff43f3517482dbbd309e15aaf4be60adfc7a3da4fa35bef12bd4f",
-   "taille": 53340
+   "sha256": "5f3d41b7fa731bfd648babf829fcd23219003e80f78e62494a174c61ae6d3c3c",
+   "taille": 53746
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "b9b86f633426ad28b9f311d92122472ee9516c6aa02b6e9db12ae123a01b37eb",
-   "taille": 94644
+   "sha256": "aa8c6b2f8a29fbd7d6d6a879fafcc9b1b18fd1771b9d2fad97a43006987b0bc0",
+   "taille": 94650
   },
   {
    "source": "styles.css",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "52f6c63d702ff43f3517482dbbd309e15aaf4be60adfc7a3da4fa35bef12bd4f",
-   "taille": 53340
+   "sha256": "5f3d41b7fa731bfd648babf829fcd23219003e80f78e62494a174c61ae6d3c3c",
+   "taille": 53746
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -158,8 +158,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "6dbfd9bc12ff76168001e6e714ebcaee0da191d120b7b7645afad23778d3488a",
-   "taille": 224317
+   "sha256": "236d3e372770d05892206a1a7ca802f57b465b57215700089e2e79fa92c41db1",
+   "taille": 224485
   },
   {
    "source": "js/markdown.js",
@@ -170,8 +170,8 @@
   {
    "source": "js/rapport.js",
    "cible": "application/js/rapport.js",
-   "sha256": "f134052fad2003c9a65e48e7710339f2520fb73994f0dbea1bfd51082f364d5e",
-   "taille": 133938
+   "sha256": "cefb159090e9a64afdae7ead7b3718e88f15cc5af58bc5ff8dae334922e7aae0",
+   "taille": 134441
   },
   {
    "source": "js/reunions.js",

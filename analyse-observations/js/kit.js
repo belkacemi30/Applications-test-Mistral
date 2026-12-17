@@ -1800,7 +1800,7 @@
       if (fmt === "csv") telecharger(base + ".csv", F.versCSV(d.colonnes, d.lignes), "text/csv;charset=utf-8");
       else if (fmt === "xlsx") telecharger(base + ".xlsx", new Blob([F.versXLSX(d.colonnes, d.lignes, "Contributions")], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       else if (fmt === "json") telecharger(base + ".json", F.versJSON(d.colonnes, d.lignes, { source: d.source, kit: (window.VERSION_KIT || {}).numero }), "application/json");
-      else if (fmt === "txt") telecharger(base + ".txt", F.versTXTUnique(d.colonnes, d.lignes, "Contributions — " + d.source), "text/plain;charset=utf-8");
+      else if (fmt === "txt") telecharger(base + ".txt", F.versTXTUnique(d.colonnes, d.lignes, (/^analyses/.test(d.source) ? "Résultat de l’analyse par l’IA" : "Observations du public — version protégée") + " — " + ((dossierActif() && dossierActif().nom) || d.source)), "text/plain;charset=utf-8");
       else if (fmt === "txt-zip") telecharger(base + "-txt.zip", new Blob([F.versTXTMultiples(d.colonnes, d.lignes)], { type: "application/zip" }));
       journal("Export " + fmt.toUpperCase() + " : " + d.lignes.length + " lignes (" + d.source + (d.nominatif ? ", nominatif confirmé" : "") + ")");
       toast("Export " + fmt.toUpperCase() + " téléchargé");
@@ -2626,7 +2626,7 @@
     }
     zone.textContent =
       n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
-      (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
+      (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser les observations restantes » dans l’onglet 2 « Dépouiller »." : " — dépouillement complet.");
   }
   // Raccourci « Importer les observations » en tête de l'onglet : va à la carte d'import.
   $("btn-aller-import").addEventListener("click", () => {

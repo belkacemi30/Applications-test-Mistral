@@ -138,6 +138,12 @@ test("rapport communicable : page de garde, mention provisoire, index en annexe 
   assert.ok(complet.includes("Société"), "PV remis : destinataire = responsable du projet");
   assert.ok(rapport({ etape: "finalise", infos: ficheComplete }).includes("Tribunal administratif de Montpellier"), "PV finalisé : autorité et tribunal");
   assert.ok(complet.includes("Décision n° E24000123/34 du 30 septembre 2024"));
+  for (const saisie of ["Tribunal administratif de Montpellier", "tribunal administratif de Montpellier"]) {
+    const html = rapport({ etape: "finalise", infos: { ...ficheComplete, tribunal: saisie } });
+    assert.ok(!/administratif de (le )?tribunal/i.test(html), "nom du tribunal non doublé : " + saisie);
+    assert.ok(html.includes("Tribunal administratif de Montpellier"));
+  }
+  assert.ok(rapport({ etape: "finalise", infos: { ...ficheComplete, tribunal: "Orléans" } }).includes("Tribunal administratif d’Orléans"), "élision devant une voyelle");
   assert.ok(complet.includes("Annexe D — Index des contributions"));
   assert.ok(complet.includes("O1 à O13"), "permanence du 12/11 en plage");
   assert.ok(!rapport({ infos: { ...ficheComplete } }).includes("ce@exemple.test"), "coordonnées seulement sur demande");
