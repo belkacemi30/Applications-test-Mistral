@@ -491,6 +491,9 @@
   /** Type probable d'une pièce : « decision » (TA), « arrete » (autorité organisatrice) ou « autre ». */
   function typeDocument(texte) {
     const t = texte.slice(0, 2500).toLowerCase();
+    // Courrier du commissaire enquêteur (au maître d'ouvrage, à l'autorité…) : formule de politesse, pas d'articles.
+    const tout = texte.toLowerCase();
+    if (/veuillez\s+agr[ée]er|je\s+vous\s+prie\s+d['’]\s*agr[ée]er|salutations\s+distingu|sentiments\s+(?:les\s+)?(?:meilleurs|distingu|respectueux)|bien\s+cordialement|cordialement/.test(tout) && !/^\s*article\s+(?:1|premier|1er)\b/im.test(texte)) return "courrier";
     const iArr = t.search(/\barr[êe]t[ée](?![\p{L}])/u);
     const iDec = t.search(/\bd[ée]cision\b|\btribunal\s+administratif\b/);
     if (iArr >= 0 && (iDec < 0 || iArr < iDec)) return "arrete";
@@ -537,7 +540,7 @@
       const arr = /arr[êe]t[ée]\s+(?:pr[ée]fectoral|municipal|interpr[ée]fectoral|communautaire|du\s+maire|du\s+pr[ée]sident)?\s*(?:n°|n°\s|no\s|numéro\s)\s*([A-Z0-9][\w./-]*\d[\w./-]*)/iu.exec(plat);
       if (arr) v.arreteNumero = arr[1].replace(/[.,;]$/, "");
       const arrDate = new RegExp("arr[êe]t[ée][^.]{0,80}?\\s(?:en\\s+date\\s+)?du\\s+(" + RE_DATE + ")", "i").exec(plat);
-      const faitLe = new RegExp("fait\\s+[àa]\\s+[^,]{2,60},?\\s+le\\s+(" + RE_DATE + ")", "i").exec(plat);
+      const faitLe = type === "courrier" ? null : new RegExp("fait\\s+[àa]\\s+[^,]{2,60},?\\s+le\\s+(" + RE_DATE + ")", "i").exec(plat);
       const da = (arrDate && dateIso(arrDate[1])) || (faitLe && dateIso(faitLe[1]));
       if (da) v.arreteDate = da;
       // Autorité organisatrice
@@ -573,17 +576,33 @@
       if (morceaux.length) v.registreElectronique = morceaux.join(" ; ");
       // Permanences : lignes portant une date et un horaire, proches du mot « permanence »
       const lignes = t.split(/\n/);
+      const estReunion = (l) => /r[ée]union\s+(?:publique|d['’]\s*information|d['’]\s*[ée]change)/i.test(l);
       const iPerm = lignes.findIndex((l) => /permanence/i.test(l));
       if (iPerm >= 0) {
         const pris = [];
         for (let i = iPerm; i < Math.min(lignes.length, iPerm + 30); i++) {
           const l = lignes[i].trim();
+          if (estReunion(l)) continue;
           if (new RegExp(RE_DATE, "i").test(l) && /\d{1,2}\s*h/i.test(l)) pris.push(l.replace(/^[-–•·*\s]+/, ""));
           else if (pris.length && /^(article|art\.)\s/i.test(l)) break;
         }
         if (pris.length) {
           v.permanences = pris.join("\n");
         }
+      }
+      // Réunion(s) publique(s) : lignes portant une date, qui la mentionnent ou la suivent de près
+      const iReu = lignes.findIndex(estReunion);
+      if (iReu >= 0) {
+        const reu = [];
+        for (let i = iReu; i < Math.min(lignes.length, iReu + 6); i++) {
+          const l = lignes[i].trim();
+          if (i > iReu && /permanence/i.test(l) && !estReunion(l)) break;
+          if (!new RegExp(RE_DATE, "i").test(l)) continue;
+          // Seule la phrase qui porte la date (une ligne de courrier peut en contenir plusieurs).
+          const phrase = l.split(/(?<=[.;])\s+(?=[A-ZÉÈÀ])/).find((x) => new RegExp(RE_DATE, "i").test(x)) || l;
+          reu.push(phrase.replace(/^[-–•·*\s]+/, ""));
+        }
+        if (reu.length) v.reunionsPubliques = reu.join("\n");
       }
       // Responsable du projet
       const mo = /(?:pr[ée]sent[ée]e?|d[ée]pos[ée]e?|sollicit[ée]e?|demand[ée]e?|port[ée]e?)\s+par\s+(?:la\s+soci[ée]t[ée]\s+|le\s+|la\s+|l['’]\s*)?([A-ZÉÈÂÎÔ][^,;()]{2,90}?)(?=,|\s+(?:dont|repr[ée]sent|sise?|domicili|ayant|en\s+vue|pour|relati)|\s*\()/u.exec(plat);
@@ -599,6 +618,7 @@
   const CHAMPS_IA = {
     arrete: ["objet", "nature", "autorite", "maitreOuvrage", "communes", "siege", "permanences", "modalites", "publicite", "registres"],
     decision: ["objet", "tribunal", "commissaire", "qualite"],
+    courrier: ["objet", "maitreOuvrage", "permanences", "reunionsPubliques", "publicite", "registres", "modalites"],
     autre: ["objet", "autorite", "maitreOuvrage", "communes"]
   };
 

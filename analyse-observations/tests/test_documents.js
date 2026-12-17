@@ -49,3 +49,14 @@ test("dates en lettres et en chiffres", () => {
 test("document sans texte (numérisé) : message clair", async () => {
   await assert.rejects(D.texteDocument(new TextEncoder().encode("%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] >> endobj\n3 0 obj << /Type /Page >> endobj\n"), "scan.pdf"), /numérisé|aucun texte/);
 });
+
+test("courrier fictif du CE au maître d'ouvrage : permanences et réunion publique, sans confusion", async () => {
+  const r = D.reperer(await lire("courrier-fictif.docx"));
+  assert.strictEqual(r.type, "courrier");
+  assert.strictEqual(r.valeurs.permanences.split("\n").length, 3);
+  assert.doesNotMatch(r.valeurs.permanences, /réunion/i);
+  assert.match(r.valeurs.reunionsPubliques, /^Une réunion publique d’information et d’échange se tiendra le jeudi 21 novembre 2024 à 18 h 30, salle des fêtes de Villeneuve-Exemple\.$/);
+  assert.strictEqual(r.valeurs.arreteDate, "2024-10-15"); // date citée de l'arrêté, pas celle du courrier
+  assert.strictEqual(r.valeurs.dateDebut, "2024-11-12");
+  assert.ok(D.CHAMPS_IA.courrier.includes("reunionsPubliques"));
+});

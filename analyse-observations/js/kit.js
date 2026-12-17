@@ -2305,7 +2305,11 @@
     const DEF = Object.fromEntries(CHAMPS.map((c) => [c.cle, c]));
     // Champs dont la pièce « propriétaire » fait foi en cas de valeurs différentes.
     const DE_LA_DECISION = new Set(["tribunal", "decisionNumero", "decisionDate", "civilite", "commissaire", "qualite"]);
-    const NOM_TYPE = { arrete: "arrêté", decision: "décision du TA", autre: "document" };
+    const NOM_TYPE = { arrete: "arrêté", decision: "décision du TA", courrier: "courrier du CE", autre: "document" };
+    // Source qui fait foi pour chaque rubrique : la décision pour la désignation, le courrier du CE pour les
+    // réunions publiques, l'arrêté (ou un autre document) pour le reste.
+    const prioritaire = (type, cle) =>
+      type === "decision" ? DE_LA_DECISION.has(cle) : type === "courrier" ? cle === "reunionsPubliques" : !DE_LA_DECISION.has(cle);
     bouton.addEventListener("click", () => entree.click());
     entree.addEventListener("change", async () => {
       const fichiers = [...entree.files];
@@ -2331,7 +2335,7 @@
             continue;
           }
           const { type, valeurs } = DE.reperer(texte);
-          for (const [cle, v] of Object.entries(valeurs)) proposer(cle, v, NOM_TYPE[type] + " (repéré)", (type === "decision") === DE_LA_DECISION.has(cle));
+          for (const [cle, v] of Object.entries(valeurs)) proposer(cle, v, NOM_TYPE[type] + " (repéré)", prioritaire(type, cle));
           if ($("fiche-pieces-ia").checked && window.AnalyseIA && window.AnalyseIA.extraireFicheEnquete) {
             const manquants = (DE.CHAMPS_IA[type] || []).filter((c) => !valeurs[c] && !(propositions[c] && propositions[c].prioritaire));
             if (manquants.length) {

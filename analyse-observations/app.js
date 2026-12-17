@@ -2542,6 +2542,7 @@ if (typeof document !== "undefined") {
     communes: "commune(s) concernée(s), séparées par des virgules",
     siege: "siège de l’enquête (lieu)",
     permanences: "permanences du commissaire enquêteur : une ligne par permanence (lieu, date, horaires)",
+    reunionsPubliques: "réunion(s) publique(s) d’information et d’échange prévue(s) : date, heure, lieu (une ligne par réunion) ; vide s’il n’y en a pas",
     modalites: "modalités de dépôt des observations (registre papier, registre dématérialisé, courriel, courrier)",
     publicite: "mesures de publicité prévues (avis dans la presse, affichage, site internet)",
     registres: "registres d’enquête papier (nombre, lieux)",

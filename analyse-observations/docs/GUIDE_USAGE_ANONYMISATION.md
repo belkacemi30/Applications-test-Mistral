@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.24.1 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.25.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -218,14 +218,14 @@ Relisez et adaptez le texte, puis **« Copier le message »** ou **« Ouvrir dan
 
 ## 9 bis A. Remplir la fiche de l’enquête à partir des pièces
 
-Dans l’onglet **Procès-verbal de synthèse**, chapitre **2.2 Fiche de l’enquête**, le bouton **« 📄 Choisir l’arrêté et la décision du TA… »** lit l’**arrêté d’ouverture** de l’autorité organisatrice et la **décision du tribunal administratif** qui vous désigne (PDF ou Word, un ou plusieurs fichiers à la fois).
+Dans l’onglet **Procès-verbal de synthèse**, chapitre **2.2 Fiche de l’enquête**, le bouton **« 📄 Choisir les pièces de l’enquête… »** lit l’**arrêté d’ouverture** de l’autorité organisatrice, la **décision du tribunal administratif** qui vous désigne et **votre courrier au maître d’ouvrage** fixant les règles de conduite de l’enquête (PDF ou Word, un ou plusieurs fichiers à la fois).
 
 1. Observ’IA extrait le texte **sur votre ordinateur** : rien n’est envoyé en ligne.
-2. Il repère les numéros, les dates, la durée de l’enquête, le siège, les permanences, le registre dématérialisé, le tribunal et le commissaire enquêteur désigné (le titulaire, pas le suppléant).
+2. Il repère les numéros, les dates, la durée de l’enquête, le siège, les permanences, le registre dématérialisé, le tribunal et le commissaire enquêteur désigné (le titulaire, pas le suppléant). Dans votre courrier au maître d’ouvrage, il repère aussi les permanences et la **réunion publique** prévues ; l’IA locale y lit les obligations de publicité, les registres et les modalités de dépôt.
 3. Si la case **« Compléter avec l’IA locale »** est cochée, l’IA locale lit aussi l’objet, la nature de l’enquête, le responsable du projet, les modalités de dépôt et la publicité. Comptez une à deux minutes par document ; ces valeurs sont marquées « IA locale, à relire ».
 4. Une fenêtre présente chaque valeur proposée à côté de la valeur actuelle : **corrigez si besoin, cochez celles à reprendre**, puis « Reprendre les valeurs cochées ». Une valeur déjà saisie n’est remplacée que si vous cochez sa ligne.
 
-**Limites.** Un document **numérisé** (image) ne contient pas de texte : demandez le PDF d’origine ou la version Word. La présentation des arrêtés varie d’une autorité à l’autre : relisez toujours les valeurs proposées. Les informations connues seulement après l’enquête (permanences tenues, fréquentation, clôture des registres, lieu et date du procès-verbal) restent à saisir.
+**Limites.** Un document **numérisé** (image) ne contient pas de texte : demandez le PDF d’origine ou la version Word. La présentation des arrêtés varie d’une autorité à l’autre : relisez toujours les valeurs proposées. Les informations connues seulement après l’enquête (nombre de permanences effectivement tenues, fréquentation, clôture des registres, lieu et date du procès-verbal) restent à saisir.
 
 ## 9 quater. Enquête sans aucune observation du public
 

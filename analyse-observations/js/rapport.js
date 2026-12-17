@@ -238,6 +238,7 @@
     { groupe: "L’enquête", cle: "dateDebut", libelle: "Ouverture de l’enquête", type: "date", requis: true },
     { groupe: "L’enquête", cle: "dateFin", libelle: "Clôture de l’enquête", type: "date", requis: true },
     { groupe: "L’enquête", cle: "permanences", libelle: "Permanences (lieux, dates, horaires)", type: "zone", recommande: true },
+    { groupe: "L’enquête", cle: "reunionsPubliques", libelle: "Réunion(s) publique(s)", type: "zone", aide: "Date, heure et lieu de chaque réunion publique d’information et d’échange (art. R.123-17) ; laisser vide s’il n’y en a pas" },
     { groupe: "L’enquête", cle: "modalites", libelle: "Autres modalités de dépôt des observations", type: "zone", aide: "Registre papier, registre électronique (adresse), courriel, courrier postal…" },
     { groupe: "Autorité organisatrice et responsable du projet", cle: "autorite", libelle: "Autorité organisatrice", aide: "Ex. : Préfecture de l’Aude", requis: true },
     { groupe: "Autorité organisatrice et responsable du projet", cle: "arreteNumero", libelle: "N° de l’arrêté d’ouverture", recommande: true },
@@ -936,6 +937,7 @@
           <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
           ${vide(infos.siege) ? "" : `<tr><th>Siège de l’enquête</th><td>${esc(infos.siege)}</td></tr>`}
           <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}</td></tr>
+          ${vide(infos.reunionsPubliques) ? "" : `<tr><th>Réunion(s) publique(s)</th><td>${esc(infos.reunionsPubliques).replace(/\n/g, "<br>")}</td></tr>`}
           ${vide(infos.modalites) ? "" : `<tr><th>Autres modalités de dépôt</th><td>${esc(infos.modalites).replace(/\n/g, "<br>")}</td></tr>`}
           <tr><th>Cadre juridique</th><td>${nonVide(infos.cadreJuridique)}</td></tr>
         </tbody>
@@ -1257,6 +1259,7 @@
           ${ligne("Registre dématérialisé", infos.registreElectronique)}
           ${ligne("Autres modalités de dépôt", infos.modalites)}
           <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}${vide(infos.nbPermanences) ? "" : `<br><strong>${esc(infos.nbPermanences)} permanence${/^1$/.test(String(infos.nbPermanences).trim()) ? "" : "s"} tenue${/^1$/.test(String(infos.nbPermanences).trim()) ? "" : "s"}</strong>`}</td></tr>
+          ${vide(infos.reunionsPubliques) ? "" : ligne("Réunion(s) publique(s)", infos.reunionsPubliques)}
           ${ligne("Fréquentation", infos.frequentation)}
           ${ligne("Clôture des registres", infos.clotureRegistres)}
         </tbody></table>

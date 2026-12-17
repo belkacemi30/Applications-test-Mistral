@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.25.0 — 2026-12-17
+
+- **Courrier du commissaire enquêteur au maître d’ouvrage lu avec les autres pièces** : le bouton devient « 📄 Choisir les pièces de l’enquête… ». Le courrier (règles de conduite de l’enquête) est reconnu ; permanences et réunion publique y sont repérées, l’IA locale y lit publicité, registres et modalités. La date du courrier n’est pas prise pour celle de l’arrêté. Test sur un courrier fictif.
+- **Nouvelle rubrique « Réunion(s) publique(s) »** dans la fiche (groupe « L’enquête »), reprise dans le cadre de l’enquête et le déroulement du procès-verbal.
+
 ## 3.24.1 — 2026-12-17
 
 - **Aperçu / impression des procès-verbaux dans une fenêtre intégrée** à Observ’IA (cadre de la page), avec « Imprimer / enregistrer en PDF » et un sélecteur PV / annexes : plus d’onglet ni de téléchargement HTML, quel que soit le navigateur.

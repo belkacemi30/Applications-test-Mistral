@@ -3796,10 +3796,10 @@ html body .cadre-apercu { flex: 1; width: 100%; min-height: 0; border: 2px solid
         <div class="import-pieces">
           <div>
             <strong>Remplir la fiche à partir des pièces de l’enquête</strong>
-            <span class="precision">Choisissez l’<strong>arrêté d’ouverture</strong> de l’autorité organisatrice et la <strong>décision du tribunal administratif</strong> qui vous désigne (PDF ou Word, un ou plusieurs fichiers). Observ’IA les lit sur ce poste et vous propose les informations trouvées : vous cochez celles à reprendre. Rien n’est envoyé en ligne.</span>
+            <span class="precision">Choisissez l’<strong>arrêté d’ouverture</strong> de l’autorité organisatrice, la <strong>décision du tribunal administratif</strong> qui vous désigne et, si vous l’avez, <strong>votre courrier au maître d’ouvrage</strong> fixant les règles de conduite de l’enquête (permanences, réunion publique, publicité, registres) — PDF ou Word, un ou plusieurs fichiers à la fois. Observ’IA les lit sur ce poste et vous propose les informations trouvées : vous cochez celles à reprendre. Rien n’est envoyé en ligne.</span>
             <label class="case"><input type="checkbox" id="fiche-pieces-ia" checked> <span>Compléter avec l’IA locale (objet, responsable du projet, communes… : plus long, à relire)</span></label>
           </div>
-          <button type="button" class="principal" id="btn-fiche-pieces">📄 Choisir l’arrêté et la décision du TA…</button>
+          <button type="button" class="principal" id="btn-fiche-pieces">📄 Choisir les pièces de l’enquête…</button>
           <input type="file" id="fiche-pieces-fichiers" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
           <p id="fiche-pieces-etat" class="note-normale" role="status"></p>
         </div>
@@ -4315,7 +4315,7 @@ html body .cadre-apercu { flex: 1; width: 100%; min-height: 0; border: 2px solid
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.24.1", date: "2026-12-17" };
+var VERSION_KIT = { numero: "3.25.0", date: "2026-12-17" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -10510,6 +10510,7 @@ if (typeof document !== "undefined") {
     communes: "commune(s) concernée(s), séparées par des virgules",
     siege: "siège de l’enquête (lieu)",
     permanences: "permanences du commissaire enquêteur : une ligne par permanence (lieu, date, horaires)",
+    reunionsPubliques: "réunion(s) publique(s) d’information et d’échange prévue(s) : date, heure, lieu (une ligne par réunion) ; vide s’il n’y en a pas",
     modalites: "modalités de dépôt des observations (registre papier, registre dématérialisé, courriel, courrier)",
     publicite: "mesures de publicité prévues (avis dans la presse, affichage, site internet)",
     registres: "registres d’enquête papier (nombre, lieux)",
@@ -10874,6 +10875,7 @@ if (typeof document !== "undefined") {
     { groupe: "L’enquête", cle: "dateDebut", libelle: "Ouverture de l’enquête", type: "date", requis: true },
     { groupe: "L’enquête", cle: "dateFin", libelle: "Clôture de l’enquête", type: "date", requis: true },
     { groupe: "L’enquête", cle: "permanences", libelle: "Permanences (lieux, dates, horaires)", type: "zone", recommande: true },
+    { groupe: "L’enquête", cle: "reunionsPubliques", libelle: "Réunion(s) publique(s)", type: "zone", aide: "Date, heure et lieu de chaque réunion publique d’information et d’échange (art. R.123-17) ; laisser vide s’il n’y en a pas" },
     { groupe: "L’enquête", cle: "modalites", libelle: "Autres modalités de dépôt des observations", type: "zone", aide: "Registre papier, registre électronique (adresse), courriel, courrier postal…" },
     { groupe: "Autorité organisatrice et responsable du projet", cle: "autorite", libelle: "Autorité organisatrice", aide: "Ex. : Préfecture de l’Aude", requis: true },
     { groupe: "Autorité organisatrice et responsable du projet", cle: "arreteNumero", libelle: "N° de l’arrêté d’ouverture", recommande: true },
@@ -11572,6 +11574,7 @@ if (typeof document !== "undefined") {
           <tr><th>Durée de l’enquête</th><td>${nonVide(tx.periode)}${s.debut && s.fin ? ` — ${fr(joursEntre(s.debut, s.fin).length)} jours consécutifs` : ""}</td></tr>
           ${vide(infos.siege) ? "" : `<tr><th>Siège de l’enquête</th><td>${esc(infos.siege)}</td></tr>`}
           <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}</td></tr>
+          ${vide(infos.reunionsPubliques) ? "" : `<tr><th>Réunion(s) publique(s)</th><td>${esc(infos.reunionsPubliques).replace(/\n/g, "<br>")}</td></tr>`}
           ${vide(infos.modalites) ? "" : `<tr><th>Autres modalités de dépôt</th><td>${esc(infos.modalites).replace(/\n/g, "<br>")}</td></tr>`}
           <tr><th>Cadre juridique</th><td>${nonVide(infos.cadreJuridique)}</td></tr>
         </tbody>
@@ -11893,6 +11896,7 @@ if (typeof document !== "undefined") {
           ${ligne("Registre dématérialisé", infos.registreElectronique)}
           ${ligne("Autres modalités de dépôt", infos.modalites)}
           <tr><th>Permanences du commissaire enquêteur</th><td>${vide(tx.permanences) ? '<span class="a-completer">à compléter</span>' : esc(tx.permanences).replace(/\n/g, "<br>")}${vide(infos.nbPermanences) ? "" : `<br><strong>${esc(infos.nbPermanences)} permanence${/^1$/.test(String(infos.nbPermanences).trim()) ? "" : "s"} tenue${/^1$/.test(String(infos.nbPermanences).trim()) ? "" : "s"}</strong>`}</td></tr>
+          ${vide(infos.reunionsPubliques) ? "" : ligne("Réunion(s) publique(s)", infos.reunionsPubliques)}
           ${ligne("Fréquentation", infos.frequentation)}
           ${ligne("Clôture des registres", infos.clotureRegistres)}
         </tbody></table>
@@ -12848,6 +12852,9 @@ tr{break-inside:avoid}thead{display:table-header-group}
   /** Type probable d'une pièce : « decision » (TA), « arrete » (autorité organisatrice) ou « autre ». */
   function typeDocument(texte) {
     const t = texte.slice(0, 2500).toLowerCase();
+    // Courrier du commissaire enquêteur (au maître d'ouvrage, à l'autorité…) : formule de politesse, pas d'articles.
+    const tout = texte.toLowerCase();
+    if (/veuillez\s+agr[ée]er|je\s+vous\s+prie\s+d['’]\s*agr[ée]er|salutations\s+distingu|sentiments\s+(?:les\s+)?(?:meilleurs|distingu|respectueux)|bien\s+cordialement|cordialement/.test(tout) && !/^\s*article\s+(?:1|premier|1er)\b/im.test(texte)) return "courrier";
     const iArr = t.search(/\barr[êe]t[ée](?![\p{L}])/u);
     const iDec = t.search(/\bd[ée]cision\b|\btribunal\s+administratif\b/);
     if (iArr >= 0 && (iDec < 0 || iArr < iDec)) return "arrete";
@@ -12894,7 +12901,7 @@ tr{break-inside:avoid}thead{display:table-header-group}
       const arr = /arr[êe]t[ée]\s+(?:pr[ée]fectoral|municipal|interpr[ée]fectoral|communautaire|du\s+maire|du\s+pr[ée]sident)?\s*(?:n°|n°\s|no\s|numéro\s)\s*([A-Z0-9][\w./-]*\d[\w./-]*)/iu.exec(plat);
       if (arr) v.arreteNumero = arr[1].replace(/[.,;]$/, "");
       const arrDate = new RegExp("arr[êe]t[ée][^.]{0,80}?\\s(?:en\\s+date\\s+)?du\\s+(" + RE_DATE + ")", "i").exec(plat);
-      const faitLe = new RegExp("fait\\s+[àa]\\s+[^,]{2,60},?\\s+le\\s+(" + RE_DATE + ")", "i").exec(plat);
+      const faitLe = type === "courrier" ? null : new RegExp("fait\\s+[àa]\\s+[^,]{2,60},?\\s+le\\s+(" + RE_DATE + ")", "i").exec(plat);
       const da = (arrDate && dateIso(arrDate[1])) || (faitLe && dateIso(faitLe[1]));
       if (da) v.arreteDate = da;
       // Autorité organisatrice
@@ -12930,17 +12937,33 @@ tr{break-inside:avoid}thead{display:table-header-group}
       if (morceaux.length) v.registreElectronique = morceaux.join(" ; ");
       // Permanences : lignes portant une date et un horaire, proches du mot « permanence »
       const lignes = t.split(/\n/);
+      const estReunion = (l) => /r[ée]union\s+(?:publique|d['’]\s*information|d['’]\s*[ée]change)/i.test(l);
       const iPerm = lignes.findIndex((l) => /permanence/i.test(l));
       if (iPerm >= 0) {
         const pris = [];
         for (let i = iPerm; i < Math.min(lignes.length, iPerm + 30); i++) {
           const l = lignes[i].trim();
+          if (estReunion(l)) continue;
           if (new RegExp(RE_DATE, "i").test(l) && /\d{1,2}\s*h/i.test(l)) pris.push(l.replace(/^[-–•·*\s]+/, ""));
           else if (pris.length && /^(article|art\.)\s/i.test(l)) break;
         }
         if (pris.length) {
           v.permanences = pris.join("\n");
         }
+      }
+      // Réunion(s) publique(s) : lignes portant une date, qui la mentionnent ou la suivent de près
+      const iReu = lignes.findIndex(estReunion);
+      if (iReu >= 0) {
+        const reu = [];
+        for (let i = iReu; i < Math.min(lignes.length, iReu + 6); i++) {
+          const l = lignes[i].trim();
+          if (i > iReu && /permanence/i.test(l) && !estReunion(l)) break;
+          if (!new RegExp(RE_DATE, "i").test(l)) continue;
+          // Seule la phrase qui porte la date (une ligne de courrier peut en contenir plusieurs).
+          const phrase = l.split(/(?<=[.;])\s+(?=[A-ZÉÈÀ])/).find((x) => new RegExp(RE_DATE, "i").test(x)) || l;
+          reu.push(phrase.replace(/^[-–•·*\s]+/, ""));
+        }
+        if (reu.length) v.reunionsPubliques = reu.join("\n");
       }
       // Responsable du projet
       const mo = /(?:pr[ée]sent[ée]e?|d[ée]pos[ée]e?|sollicit[ée]e?|demand[ée]e?|port[ée]e?)\s+par\s+(?:la\s+soci[ée]t[ée]\s+|le\s+|la\s+|l['’]\s*)?([A-ZÉÈÂÎÔ][^,;()]{2,90}?)(?=,|\s+(?:dont|repr[ée]sent|sise?|domicili|ayant|en\s+vue|pour|relati)|\s*\()/u.exec(plat);
@@ -12956,6 +12979,7 @@ tr{break-inside:avoid}thead{display:table-header-group}
   const CHAMPS_IA = {
     arrete: ["objet", "nature", "autorite", "maitreOuvrage", "communes", "siege", "permanences", "modalites", "publicite", "registres"],
     decision: ["objet", "tribunal", "commissaire", "qualite"],
+    courrier: ["objet", "maitreOuvrage", "permanences", "reunionsPubliques", "publicite", "registres", "modalites"],
     autre: ["objet", "autorite", "maitreOuvrage", "communes"]
   };
 
@@ -16941,7 +16965,11 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     const DEF = Object.fromEntries(CHAMPS.map((c) => [c.cle, c]));
     // Champs dont la pièce « propriétaire » fait foi en cas de valeurs différentes.
     const DE_LA_DECISION = new Set(["tribunal", "decisionNumero", "decisionDate", "civilite", "commissaire", "qualite"]);
-    const NOM_TYPE = { arrete: "arrêté", decision: "décision du TA", autre: "document" };
+    const NOM_TYPE = { arrete: "arrêté", decision: "décision du TA", courrier: "courrier du CE", autre: "document" };
+    // Source qui fait foi pour chaque rubrique : la décision pour la désignation, le courrier du CE pour les
+    // réunions publiques, l'arrêté (ou un autre document) pour le reste.
+    const prioritaire = (type, cle) =>
+      type === "decision" ? DE_LA_DECISION.has(cle) : type === "courrier" ? cle === "reunionsPubliques" : !DE_LA_DECISION.has(cle);
     bouton.addEventListener("click", () => entree.click());
     entree.addEventListener("change", async () => {
       const fichiers = [...entree.files];
@@ -16967,7 +16995,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
             continue;
           }
           const { type, valeurs } = DE.reperer(texte);
-          for (const [cle, v] of Object.entries(valeurs)) proposer(cle, v, NOM_TYPE[type] + " (repéré)", (type === "decision") === DE_LA_DECISION.has(cle));
+          for (const [cle, v] of Object.entries(valeurs)) proposer(cle, v, NOM_TYPE[type] + " (repéré)", prioritaire(type, cle));
           if ($("fiche-pieces-ia").checked && window.AnalyseIA && window.AnalyseIA.extraireFicheEnquete) {
             const manquants = (DE.CHAMPS_IA[type] || []).filter((c) => !valeurs[c] && !(propositions[c] && propositions[c].prioritaire));
             if (manquants.length) {
