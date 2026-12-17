@@ -24,7 +24,7 @@ foreach ($l in $lignes) {
     $erreurs++
     continue
   }
-  $h = (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant()
+  $s = [IO.File]::OpenRead($f); try { $h = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($s) | ForEach-Object { $_.ToString("x2") }) } finally { $s.Dispose() }
   if ($h -ne $attendu) {
     Write-Host "MODIFIÉ  : $relatif" -ForegroundColor Red
     $erreurs++

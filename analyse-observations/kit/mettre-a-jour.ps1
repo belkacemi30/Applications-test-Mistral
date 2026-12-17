@@ -22,6 +22,8 @@ param(
   # de la nouvelle version (l'application ouverte dans le navigateur se recharge seule).
   [switch]$DepuisApplication
 )
+# Lancé depuis PowerShell 7, Windows PowerShell 5.1 hériterait de ses modules (incompatibles) : on ne garde que ceux de Windows PowerShell.
+if ($PSVersionTable.PSVersion.Major -le 5 -and $env:PSModulePath) { $env:PSModulePath = (($env:PSModulePath -split ";") | Where-Object { $_ -match "WindowsPowerShell" }) -join ";" }
 if ($DepuisApplication) { $Oui = $true }
 
 $ErrorActionPreference = "Stop"
@@ -42,7 +44,7 @@ function Fin($code) {
   } elseif (-not $Oui) { Write-Host ""; Read-Host "Appuyez sur Entrée pour fermer" | Out-Null }
   exit $code
 }
-function Hash($chemin) { (Get-FileHash -Algorithm SHA256 -LiteralPath $chemin).Hash.ToLowerInvariant() }
+function Hash($chemin) { $s = [IO.File]::OpenRead($chemin); try { $a = [Security.Cryptography.SHA256]::Create(); -join ($a.ComputeHash($s) | ForEach-Object { $_.ToString("x2") }) } finally { $s.Dispose() } }
 function TailleDossier($d) {
   if (-not (Test-Path -LiteralPath $d)) { return 0 }
   $s = (Get-ChildItem -LiteralPath $d -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum

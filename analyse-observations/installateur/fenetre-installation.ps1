@@ -21,6 +21,8 @@ param(
   [switch]$Auto,
   [string]$CaptureDir
 )
+# Lancé depuis PowerShell 7, Windows PowerShell 5.1 hériterait de ses modules (incompatibles) : on ne garde que ceux de Windows PowerShell.
+if ($PSVersionTable.PSVersion.Major -le 5 -and $env:PSModulePath) { $env:PSModulePath = (($env:PSModulePath -split ";") | Where-Object { $_ -match "WindowsPowerShell" }) -join ";" }
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 
@@ -382,7 +384,7 @@ $travail = {
   function Journal($t) { Add-Content -Path $log -Value ("[{0:HH:mm:ss}] {1}" -f (Get-Date), $t) -Encoding UTF8 }
   function Etape($i) { if ($sync.Step -ge 0 -and $sync.States[$sync.Step] -eq "run") { $sync.States[$sync.Step] = "ok" }; $sync.Step = $i; $sync.Sub = 0; $sync.States[$i] = "run"; Journal "== Étape $($i+1)" }
   function Alerte($i, $t) { $sync.States[$i] = "warn"; [void]$sync.Warnings.Add($t); Journal "ATTENTION : $t" }
-  function Hash($chemin) { (Get-FileHash -Algorithm SHA256 -LiteralPath $chemin).Hash.ToLowerInvariant() }
+  function Hash($chemin) { $s = [IO.File]::OpenRead($chemin); try { $a = [Security.Cryptography.SHA256]::Create(); -join ($a.ComputeHash($s) | ForEach-Object { $_.ToString("x2") }) } finally { $s.Dispose() } }
   function Volume([double]$o) { if ($o -ge 1GB) { "{0:N1} Go" -f ($o / 1GB) } else { "{0:N0} Mo" -f ($o / 1MB) } }
   function Avance([double]$f) { $sync.Sub = $script:Base + $script:Poids * [Math]::Max(0, [Math]::Min(1, $f)) }
 

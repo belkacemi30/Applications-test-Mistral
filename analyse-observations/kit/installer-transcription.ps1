@@ -10,6 +10,8 @@
   L'avancement est écrit dans donnees\transcription-installation.json (lu par l'application).
 #>
 $ErrorActionPreference = "Stop"
+# Lancé depuis PowerShell 7, Windows PowerShell 5.1 hériterait de ses modules (incompatibles) : on ne garde que ceux de Windows PowerShell.
+if ($PSVersionTable.PSVersion.Major -le 5 -and $env:PSModulePath) { $env:PSModulePath = (($env:PSModulePath -split ";") | Where-Object { $_ -match "WindowsPowerShell" }) -join ";" }
 $Application = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $Racine = [IO.Path]::GetFullPath((Join-Path $Application ".."))
 $Donnees = Join-Path $Racine "donnees"
@@ -37,7 +39,7 @@ function Ecrire-Etat([string]$etat, [string]$message, [long]$fait = 0, [long]$to
   Move-Item -LiteralPath $tmp -Destination $FichierEtat -Force
 }
 
-function Hash($chemin) { (Get-FileHash -Algorithm SHA256 -LiteralPath $chemin).Hash.ToLowerInvariant() }
+function Hash($chemin) { $s = [IO.File]::OpenRead($chemin); try { $a = [Security.Cryptography.SHA256]::Create(); -join ($a.ComputeHash($s) | ForEach-Object { $_.ToString("x2") }) } finally { $s.Dispose() } }
 
 $Total = [long]$Programme.Taille + [long]$Modele.Taille
 $script:Deja = [long]0

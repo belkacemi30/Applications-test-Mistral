@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.26.0",
  "date": "2026-12-17",
- "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Revue de cohérence de toute l’application** :\n  - **Import dans l’exemple fictif impossible** : si l’exemple est ouvert, Observ’IA propose de créer le dossier de l’enquête, puis l’import reprend aussitôt dans ce nouveau dossier (auparavant, les observations importées étaient perdues au changement de dossier). Même reprise quand on choisit « Créer un nouveau dossier » à l’import.\n  - **Accueil** : « Où en êtes-vous ? » rappelle le dossier de travail et suit l’exemple fictif (déjà anonymisé) ; étapes renommées « Importer et anonymiser » et « Procès-verbal » ; la carte « Nouveautés » résume la dernière version ; relance par l’icône « Observ’IA ».\n  - **« Vider ce dossier de travail »** (ancien « Purger ») : vide seulement le dossier ouvert (synthèse comprise), le garde dans la liste avec sa fiche, et ne bascule plus le dépouillement sur l’exemple ; indisponible pour l’exemple fictif.\n  - **Procès-verbaux** : le nom du tribunal administratif n’est plus doublé si la fiche contient « Tribunal administratif de … » (page de garde, désignation, signature) ; « d’Orléans » plutôt que « de Orléans ». Contrôles et conseils renvoient à l’onglet 2 « Dépouiller ».\n  - **Export TXT** : l’en-tête indique le contenu et le dossier de travail au lieu d’un nom technique.\n  - Anciens noms d’onglets (« Anonymiser / Pseudonymiser », « Mon dossier », « Export des contributions ») corrigés dans les messages, les guides, LISEZMOI et le rapport d’anonymisation ; aperçu PDF décrit tel qu’il fonctionne ; identifiant HTML en double corrigé.\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
+ "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Revue de cohérence de toute l’application** :\n  - **Import dans l’exemple fictif impossible** : si l’exemple est ouvert, Observ’IA propose de créer le dossier de l’enquête, puis l’import reprend aussitôt dans ce nouveau dossier (auparavant, les observations importées étaient perdues au changement de dossier). Même reprise quand on choisit « Créer un nouveau dossier » à l’import.\n  - **Accueil** : « Où en êtes-vous ? » rappelle le dossier de travail et suit l’exemple fictif (déjà anonymisé) ; étapes renommées « Importer et anonymiser » et « Procès-verbal » ; la carte « Nouveautés » résume la dernière version ; relance par l’icône « Observ’IA ».\n  - **« Vider ce dossier de travail »** (ancien « Purger ») : vide seulement le dossier ouvert (synthèse comprise), le garde dans la liste avec sa fiche, et ne bascule plus le dépouillement sur l’exemple ; indisponible pour l’exemple fictif.\n  - **Procès-verbaux** : le nom du tribunal administratif n’est plus doublé si la fiche contient « Tribunal administratif de … » (page de garde, désignation, signature) ; « d’Orléans » plutôt que « de Orléans ». Contrôles et conseils renvoient à l’onglet 2 « Dépouiller ».\n  - **Installateur, mise à jour, transcription, vérification du kit** : le contrôle SHA-256 des fichiers téléchargés ne dépend plus de la commande Get-FileHash (absente quand Windows PowerShell est lancé depuis PowerShell 7, ce qui arrêtait l’installation à l’étape 2) ; les scripts ne chargent que les modules de Windows PowerShell.\n  - **Export TXT** : l’en-tête indique le contenu et le dossier de travail au lieu d’un nom technique.\n  - Anciens noms d’onglets (« Anonymiser / Pseudonymiser », « Mon dossier », « Export des contributions ») corrigés dans les messages, les guides, LISEZMOI et le rapport d’anonymisation ; aperçu PDF décrit tel qu’il fonctionne ; identifiant HTML en double corrigé.\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "5f3d41b7fa731bfd648babf829fcd23219003e80f78e62494a174c61ae6d3c3c",
-   "taille": 53746
+   "sha256": "a8e4da8a64f6336f8ab17178d40bfb70503b6dce0566aa225c2eb82097aaa7e2",
+   "taille": 54095
   },
   {
    "source": "VERSION",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "5f3d41b7fa731bfd648babf829fcd23219003e80f78e62494a174c61ae6d3c3c",
-   "taille": 53746
+   "sha256": "a8e4da8a64f6336f8ab17178d40bfb70503b6dce0566aa225c2eb82097aaa7e2",
+   "taille": 54095
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -242,8 +242,8 @@
   {
    "source": "kit/installer-transcription.ps1",
    "cible": "application/kit/installer-transcription.ps1",
-   "sha256": "08e61f21a442c9fb866c7a1d4994fb764fd5a5a47b686dbd0018a1c7eeea3f94",
-   "taille": 6621
+   "sha256": "08944c863b38515169fbfe4286f8f0c37986e3733842d0c0b9193d1416e9f7ca",
+   "taille": 7050
   },
   {
    "source": "kit/lancer-mise-a-jour.ps1",
@@ -254,8 +254,8 @@
   {
    "source": "kit/mettre-a-jour.ps1",
    "cible": "application/kit/mettre-a-jour.ps1",
-   "sha256": "81bb4d4e47b64c68978754ebded8308ed0e95197cbb95394758b6479c2579d3b",
-   "taille": 17089
+   "sha256": "0a01d2a74d48785fa6a816e83b0fa82f88c6a81a30d2aaeb360f5afc59fe1d40",
+   "taille": 17518
   },
   {
    "source": "kit/raccourci-bureau.ps1",
@@ -326,8 +326,8 @@
   {
    "source": "kit/verifier.ps1",
    "cible": "application/kit/verifier.ps1",
-   "sha256": "75efefd7a52ecd5fcc092ea84e20d5320564b74b26fe29fc803a66ee628b9222",
-   "taille": 1623
+   "sha256": "91ed2293a1b19ef3243d1e1ad6a17a30b54b9154d126db261e5c6a0e0db08338",
+   "taille": 1717
   },
   {
    "source": "docs/cas-vecus/CAS_01_ENREGISTREMENT_AUDIO_REUNION_PUBLIQUE.md",
