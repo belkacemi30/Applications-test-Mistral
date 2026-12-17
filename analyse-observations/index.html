@@ -808,7 +808,45 @@
             </div>
           </div>
         </div>
+        <div class="pv-bord" aria-label="Avancement du procès-verbal finalisé">
+          <div class="pv-jauge pv-j-rep"><span class="pv-jauge-lib">Réponses du maître d’ouvrage</span><strong id="pv-n-rep">—</strong><div class="progression-barre"><div class="remplissage" id="pv-b-rep"></div></div></div>
+          <div class="pv-jauge pv-j-exa"><span class="pv-jauge-lib">Examinées par vous</span><strong id="pv-n-exa">—</strong><div class="progression-barre"><div class="remplissage" id="pv-b-exa"></div></div></div>
+          <div class="pv-jauge pv-j-app"><span class="pv-jauge-lib">Appréciations rédigées</span><strong id="pv-n-app">—</strong></div>
+          <div class="pv-jauge pv-j-ver"><span class="pv-jauge-lib">Réponses à vérifier</span><strong id="pv-n-ver">—</strong></div>
+        </div>
         <p id="pv-resume" class="note-normale" role="status"></p>
+        <div class="pv-outils">
+          <div class="champ">
+            <label for="pv-filtre">Afficher</label>
+            <select id="pv-filtre">
+              <option value="toutes">Toutes les questions</option>
+              <option value="a_traiter">À traiter (non examinées)</option>
+              <option value="sans_reponse">Sans réponse du maître d’ouvrage</option>
+              <option value="avec_reponse">Avec une réponse</option>
+              <option value="a_verifier">Réponses à vérifier</option>
+              <option value="examinees">Examinées</option>
+            </select>
+          </div>
+          <div class="champ">
+            <label for="pv-theme">Thème</label>
+            <select id="pv-theme"><option value="">Tous les thèmes</option></select>
+          </div>
+          <div class="champ">
+            <label for="pv-recherche">Rechercher</label>
+            <input type="search" id="pv-recherche" placeholder="Mot de la question ou de la réponse" autocomplete="off">
+          </div>
+        </div>
+        <div class="boutons">
+          <button type="button" class="principal" id="btn-pv-suivante">▶ Question suivante à traiter</button>
+          <button type="button" class="doux" id="btn-pv-examiner">✓ Marquer examinées les questions qui ont une réponse</button>
+          <button type="button" class="doux" id="btn-pv-verifier" title="L’IA locale (Ollama) signale les réponses absentes, très courtes, partielles ou hors sujet. Rien n’est envoyé en ligne ; l’appréciation reste la vôtre.">✦ Repérer les réponses à vérifier (IA locale)</button>
+          <button type="button" class="danger" id="btn-pv-verifier-stop" hidden>■ Interrompre</button>
+        </div>
+        <div id="pv-progression" class="progression" hidden>
+          <div class="progression-barre"><div id="pv-progression-remplissage" class="remplissage"></div></div>
+          <p id="pv-progression-texte" role="status"></p>
+        </div>
+        <p class="aide">Cliquez sur une question pour l’ouvrir : une seule est ouverte à la fois. « Examinée — question suivante » enchaîne les questions sans les chercher.</p>
         <div id="pv-liste-reponses" class="pv-liste-reponses"></div>
         <div class="validation-pv">
           <label class="case"><input type="checkbox" id="pv-valider"> <span><strong>Je valide le procès-verbal de synthèse finalisé</strong>

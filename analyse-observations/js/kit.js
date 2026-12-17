@@ -2728,15 +2728,38 @@
     enregistrerPV();
     majValidationPV();
   }
+  /* Signalement automatique (sans IA) : réponse absente, très courte ou simple renvoi. */
+  function signalAutoPV(r) {
+    const t = String((r && r.reponse) || "").trim();
+    if (!t) return null;
+    if (/^(cf\.?|voir|se reporter|sans objet|non concerné|néant|pas de réponse|ras\b)/i.test(t) && t.length < 160) return { statut: "partielle", motif: "simple renvoi ou mention sans réponse développée" };
+    if (t.length < 60) return { statut: "partielle", motif: "réponse très courte" };
+    return null;
+  }
+  const aVerifierPV = (r) => !!(r && String(r.reponse || "").trim() && (signalAutoPV(r) || (r.verifIA && r.verifIA.statut !== "complete")));
+  function etatQuestionPV(r) {
+    const rep = !!String((r && r.reponse) || "").trim();
+    return { rep, app: !!String((r && r.appreciation) || "").trim(), exa: !!(r && r.examinee), ver: aVerifierPV(r) };
+  }
   function majValidationPV() {
     const info = questionsDuPV();
     if (!info) return;
     const p = pvFinal(info.src);
     const total = info.liste.length;
-    const examinees = info.liste.filter((q) => (p.reponses[q.cle] || {}).examinee).length;
-    const repondues = info.liste.filter((q) => String((p.reponses[q.cle] || {}).reponse || "").trim()).length;
+    const etats = info.liste.map((q) => etatQuestionPV(p.reponses[q.cle]));
+    const examinees = etats.filter((e) => e.exa).length;
+    const repondues = etats.filter((e) => e.rep).length;
+    const appreciees = etats.filter((e) => e.app).length;
+    const averifier = etats.filter((e) => e.ver).length;
+    const pc = (n) => (total ? Math.round((100 * n) / total) : 0) + " %";
+    $("pv-n-rep").textContent = repondues + " / " + total;
+    $("pv-b-rep").style.width = pc(repondues);
+    $("pv-n-exa").textContent = examinees + " / " + total;
+    $("pv-b-exa").style.width = pc(examinees);
+    $("pv-n-app").textContent = String(appreciees);
+    $("pv-n-ver").textContent = String(averifier);
     $("pv-resume").textContent = total
-      ? repondues + " réponse" + (repondues > 1 ? "s" : "") + " du maître d’ouvrage sur " + total + " question" + (total > 1 ? "s" : "") + " · " + examinees + " examinée" + (examinees > 1 ? "s" : "") + " par vous."
+      ? (total - repondues) + " question" + (total - repondues > 1 ? "s" : "") + " sans réponse du maître d’ouvrage · " + (total - examinees) + " restant à examiner" + (averifier ? " · " + averifier + " réponse" + (averifier > 1 ? "s" : "") + " à vérifier" : "") + "."
       : "Aucune question retenue pour l’instant : choisissez d’abord les questions du procès-verbal (carte ci-dessus).";
     const caseV = $("pv-valider");
     caseV.checked = !!p.valide;
@@ -2747,6 +2770,36 @@
         ? "Cochez « Examinée » pour chaque question avant de valider (" + (total - examinees) + " restante" + (total - examinees > 1 ? "s" : "") + ")."
         : "Toutes les questions sont examinées : vous pouvez valider.";
   }
+
+  /* Liste compacte : une ligne par question, une seule question ouverte à la fois. */
+  var pvOuverte = null; // clé de la question ouverte
+  var pvOrdre = []; // clés affichées, dans l'ordre
+  function filtreQuestionPV(q, r) {
+    const e = etatQuestionPV(r);
+    const f = $("pv-filtre").value;
+    if (f === "a_traiter" && e.exa) return false;
+    if (f === "sans_reponse" && e.rep) return false;
+    if (f === "avec_reponse" && !e.rep) return false;
+    if (f === "a_verifier" && !e.ver) return false;
+    if (f === "examinees" && !e.exa) return false;
+    const th = $("pv-theme").value;
+    if (th && q.theme !== th) return false;
+    const m = $("pv-recherche").value.trim().toLowerCase();
+    if (m && !(q.texte + " " + ((r && r.reponse) || "") + " " + ((r && r.appreciation) || "")).toLowerCase().includes(m)) return false;
+    return true;
+  }
+  const marquePV = (oui, titre) => el("span", { classe: "pv-marque" + (oui ? " oui" : ""), title: titre, texte: oui ? "✓" : "—" });
+  function cellulesLignePV(tr, q, r) {
+    const e = etatQuestionPV(r);
+    const sig = signalAutoPV(r) || (r && r.verifIA && r.verifIA.statut !== "complete" ? r.verifIA : null);
+    tr.classList.toggle("examinee", e.exa);
+    tr.classList.toggle("a-verifier", e.ver);
+    const c = tr.children;
+    c[2].replaceChildren(marquePV(e.rep, e.rep ? "Réponse reçue" : "Pas de réponse"));
+    c[3].replaceChildren(marquePV(e.app, e.app ? "Appréciation rédigée" : "Pas d’appréciation"));
+    c[4].replaceChildren(sig ? el("span", { classe: "pv-alerte", title: sig.motif || "", texte: "⚠ " + (sig.statut === "hors_sujet" ? "hors sujet ?" : "à vérifier") }) : r && r.verifIA && e.rep ? el("span", { classe: "pv-ok", title: r.verifIA.motif || "", texte: "✓ complète" }) : document.createTextNode(""));
+    c[5].replaceChildren(marquePV(e.exa, e.exa ? "Examinée" : "Non examinée"));
+  }
   function rendrePVFinal() {
     const zone = $("pv-liste-reponses");
     if (!zone || !RS() || !RS().questionsPV) return;
@@ -2754,43 +2807,248 @@
     if (!info) return;
     const p = pvFinal(info.src);
     $("pv-date-memoire").value = p.dateMemoire || "";
+    // Thèmes proposés dans le filtre
+    const selTh = $("pv-theme");
+    const themes = [...new Set(info.liste.map((q) => q.theme))];
+    const choix = selTh.value;
+    selTh.replaceChildren(el("option", { value: "", texte: "Tous les thèmes" }), ...themes.map((t) => el("option", { value: t, texte: t })));
+    selTh.value = themes.includes(choix) ? choix : "";
     zone.innerHTML = "";
+    pvOrdre = [];
+    const visibles = info.liste.filter((q) => filtreQuestionPV(q, p.reponses[q.cle]));
+    if (!info.liste.length) {
+      majValidationPV();
+      return;
+    }
+    if (!visibles.length) {
+      zone.appendChild(el("p", { classe: "note-normale", texte: "Aucune question ne correspond à ce filtre." }));
+      majValidationPV();
+      return;
+    }
+    const table = el("table", { classe: "pv-table" }, [
+      el("thead", {}, [el("tr", {}, [
+        el("th", { scope: "col", texte: "N°" }), el("th", { scope: "col", texte: "Question" }), el("th", { scope: "col", texte: "Réponse MO" }),
+        el("th", { scope: "col", texte: "Appréciation" }), el("th", { scope: "col", texte: "Vérification" }), el("th", { scope: "col", texte: "Examinée" })
+      ])])
+    ]);
+    const corps = el("tbody", {});
+    table.appendChild(corps);
     let theme = null;
-    for (const q of info.liste) {
+    for (const q of visibles) {
       if (q.theme !== theme) {
         theme = q.theme;
-        zone.appendChild(el("p", { classe: "theme-questions", texte: theme }));
+        const duTheme = info.liste.filter((x) => x.theme === theme);
+        const rep = duTheme.filter((x) => etatQuestionPV(p.reponses[x.cle]).rep).length;
+        const exa = duTheme.filter((x) => etatQuestionPV(p.reponses[x.cle]).exa).length;
+        corps.appendChild(el("tr", { classe: "pv-theme-ligne" }, [el("td", { colspan: "6" }, [
+          el("strong", { texte: theme }),
+          el("span", { texte: " · " + duTheme.length + " question" + (duTheme.length > 1 ? "s" : "") + " · " + rep + " réponse" + (rep > 1 ? "s" : "") + " · " + exa + " examinée" + (exa > 1 ? "s" : "") })
+        ])]));
       }
       const r = p.reponses[q.cle] || (p.reponses[q.cle] = {});
-      const champ = (cle, libelle, aide) => {
-        const ta = el("textarea", { rows: "3", placeholder: aide });
-        ta.value = r[cle] || "";
-        ta.addEventListener("change", () => {
-          r[cle] = ta.value.trim();
-          modifierPV(p);
-        });
-        return el("label", { classe: "champ" }, [el("span", { classe: "libelle", texte: libelle }), ta]);
-      };
-      const caseE = el("input", { type: "checkbox" });
-      caseE.checked = !!r.examinee;
-      caseE.addEventListener("change", () => {
-        r.examinee = caseE.checked;
-        modifierPV(p);
+      pvOrdre.push(q.cle);
+      const tr = el("tr", { classe: "pv-ligne", tabindex: "0", "data-cle": q.cle, "aria-expanded": "false" }, [
+        el("td", { classe: "pv-num", texte: q.num }),
+        el("td", { classe: "pv-q", texte: q.texte.length > 160 ? q.texte.slice(0, 157) + "…" : q.texte }),
+        el("td", {}), el("td", {}), el("td", {}), el("td", {})
+      ]);
+      cellulesLignePV(tr, q, r);
+      const basculer = () => ouvrirQuestionPV(pvOuverte === q.cle ? null : q.cle);
+      tr.addEventListener("click", basculer);
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          basculer();
+        }
       });
-      zone.appendChild(
-        el("article", { classe: "pv-question" + (r.examinee ? " examinee" : "") }, [
-          el("header", {}, [el("span", { classe: "pv-num", texte: q.num }), el("span", { classe: "pv-texte", texte: q.texte })]),
-          el("div", { classe: "grille-2" }, [
-            champ("reponse", "Réponse du maître d’ouvrage", "Collée depuis le mémoire en réponse, ou importée du Word"),
-            champ("appreciation", "Appréciation du commissaire enquêteur", "Votre commentaire sur la réponse (facultatif)")
-          ]),
-          el("label", { classe: "case" }, [caseE, el("span", { texte: "Examinée" })])
-        ])
-      );
-      caseE.addEventListener("change", () => caseE.closest(".pv-question").classList.toggle("examinee", caseE.checked));
+      corps.appendChild(tr);
     }
+    zone.appendChild(el("div", { classe: "tableau-conteneur" }, [table]));
     majValidationPV();
+    if (pvOuverte && pvOrdre.includes(pvOuverte)) ouvrirQuestionPV(pvOuverte, true);
+    else pvOuverte = null;
   }
+  /** Ouvre (ou ferme, cle = null) l'éditeur d'une question, sous sa ligne. */
+  function ouvrirQuestionPV(cle, sansDefiler) {
+    const zone = $("pv-liste-reponses");
+    zone.querySelectorAll("tr.pv-detail").forEach((d) => d.remove());
+    zone.querySelectorAll("tr.pv-ligne.ouverte").forEach((l) => (l.classList.remove("ouverte"), l.setAttribute("aria-expanded", "false")));
+    pvOuverte = cle;
+    if (!cle) return;
+    const info = questionsDuPV();
+    const q = info && info.liste.find((x) => x.cle === cle);
+    const tr = zone.querySelector('tr.pv-ligne[data-cle="' + (window.CSS && CSS.escape ? CSS.escape(cle) : cle) + '"]');
+    if (!q || !tr) return;
+    const p = pvFinal(info.src);
+    const r = p.reponses[q.cle] || (p.reponses[q.cle] = {});
+    tr.classList.add("ouverte");
+    tr.setAttribute("aria-expanded", "true");
+    const champ = (c, libelle, aide) => {
+      const ta = el("textarea", { rows: "6", placeholder: aide });
+      ta.value = r[c] || "";
+      ta.addEventListener("change", () => {
+        const v = ta.value.trim();
+        if (v === (r[c] || "")) return;
+        r[c] = v;
+        if (c === "reponse") delete r.verifIA; // la vérification portait sur l'ancienne réponse
+        modifierPV(p);
+        cellulesLignePV(tr, q, r);
+        majSignalPV();
+      });
+      return el("label", { classe: "champ" }, [el("span", { classe: "libelle", texte: libelle }), ta]);
+    };
+    const signal = el("p", { classe: "pv-signal" });
+    const majSignalPV = () => {
+      const s = signalAutoPV(r) || (r.verifIA && r.verifIA.statut !== "complete" ? r.verifIA : null);
+      signal.hidden = !s;
+      signal.textContent = s ? "⚠ À vérifier : " + (s.motif || (s.statut === "hors_sujet" ? "la réponse ne semble pas porter sur la question" : "réponse partielle")) + (r.verifIA && s === r.verifIA ? " (signalement de l’IA locale, à confirmer par vous)" : "") : "";
+    };
+    majSignalPV();
+    const caseE = el("input", { type: "checkbox" });
+    caseE.checked = !!r.examinee;
+    caseE.addEventListener("change", () => {
+      r.examinee = caseE.checked;
+      modifierPV(p);
+      cellulesLignePV(tr, q, r);
+    });
+    const i = pvOrdre.indexOf(cle);
+    const bPrec = el("button", { type: "button", classe: "doux", texte: "‹ Précédente" });
+    bPrec.disabled = i <= 0;
+    bPrec.addEventListener("click", () => ouvrirQuestionPV(pvOrdre[i - 1]));
+    const bSuiv = el("button", { type: "button", classe: "doux", texte: "Suivante ›" });
+    bSuiv.disabled = i >= pvOrdre.length - 1;
+    bSuiv.addEventListener("click", () => ouvrirQuestionPV(pvOrdre[i + 1]));
+    const bExa = el("button", { type: "button", classe: "principal", texte: "✓ Examinée — question suivante ›" });
+    bExa.addEventListener("click", () => {
+      document.activeElement && document.activeElement.blur && document.activeElement.blur(); // enregistre le champ en cours
+      r.examinee = true;
+      modifierPV(p);
+      const suivante = prochaineAPVTraiter(cle);
+      pvOuverte = suivante;
+      rendrePVFinal();
+      if (!suivante) toast("Toutes les questions affichées sont examinées.");
+    });
+    const bFermer = el("button", { type: "button", classe: "doux", texte: "Fermer" });
+    bFermer.addEventListener("click", () => ouvrirQuestionPV(null));
+    const detail = el("tr", { classe: "pv-detail" }, [el("td", { colspan: "6" }, [
+      el("div", { classe: "pv-editeur" }, [
+        el("p", { classe: "pv-question-complete" }, [el("strong", { texte: q.num + " — " }), q.texte]),
+        signal,
+        el("div", { classe: "grille-2" }, [
+          champ("reponse", "Réponse du maître d’ouvrage", "Collée depuis le mémoire en réponse, ou importée du Word"),
+          champ("appreciation", "Appréciation du commissaire enquêteur", "Votre commentaire sur la réponse (facultatif)")
+        ]),
+        el("div", { classe: "pv-editeur-pied" }, [
+          el("label", { classe: "case" }, [caseE, el("span", { texte: "Examinée" })]),
+          el("div", { classe: "boutons" }, [bPrec, bSuiv, bFermer, bExa])
+        ])
+      ])
+    ])]);
+    tr.after(detail);
+    if (!sansDefiler) tr.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  /** Prochaine question non examinée parmi celles affichées, après « apres » (ou depuis le début). */
+  function prochaineAPVTraiter(apres) {
+    const info = questionsDuPV();
+    if (!info) return null;
+    const p = pvFinal(info.src);
+    const nonExa = (c) => !(p.reponses[c] || {}).examinee;
+    const i = apres ? pvOrdre.indexOf(apres) : -1;
+    return pvOrdre.slice(i + 1).find(nonExa) || pvOrdre.slice(0, Math.max(0, i)).find(nonExa) || null;
+  }
+  ["pv-filtre", "pv-theme"].forEach((id) => $(id).addEventListener("change", () => rendrePVFinal()));
+  $("pv-recherche").addEventListener("input", () => {
+    clearTimeout(rendrePVFinal.minuterie);
+    rendrePVFinal.minuterie = setTimeout(rendrePVFinal, 250);
+  });
+  $("btn-pv-suivante").addEventListener("click", () => {
+    let c = prochaineAPVTraiter(pvOuverte);
+    if (!c) {
+      // Rien à traiter dans l'affichage : on repart de toutes les questions.
+      const info = questionsDuPV();
+      const p = info && pvFinal(info.src);
+      const reste = info && info.liste.find((q) => !(p.reponses[q.cle] || {}).examinee);
+      if (!reste) return toast("Toutes les questions sont examinées : vous pouvez valider le procès-verbal finalisé.");
+      $("pv-filtre").value = "toutes";
+      $("pv-theme").value = "";
+      $("pv-recherche").value = "";
+      c = reste.cle;
+    }
+    pvOuverte = c;
+    rendrePVFinal();
+  });
+  $("btn-pv-examiner").addEventListener("click", async () => {
+    const info = questionsDuPV();
+    if (!info) return;
+    const p = pvFinal(info.src);
+    const cibles = info.liste.filter((q) => {
+      const e = etatQuestionPV(p.reponses[q.cle]);
+      return e.rep && !e.exa;
+    });
+    if (!cibles.length) return toast("Aucune question avec réponse ne reste à examiner.");
+    const ok = await confirmer({
+      titre: "Marquer examinées " + cibles.length + " question" + (cibles.length > 1 ? "s" : ""),
+      texte: cibles.length + " question" + (cibles.length > 1 ? "s ont" : " a") + " une réponse du maître d’ouvrage sans être marquée" + (cibles.length > 1 ? "s" : "") + " « Examinée ». Faites-le seulement si vous avez déjà relu ces réponses (par exemple dans le Word renvoyé). Les questions sans réponse ne sont pas concernées.",
+      caseACocher: "J’ai relu ces réponses",
+      bouton: "Marquer examinées"
+    });
+    if (!ok) return;
+    for (const q of cibles) (p.reponses[q.cle] || (p.reponses[q.cle] = {})).examinee = true;
+    modifierPV(p);
+    journal("PV finalisé : " + cibles.length + " question(s) avec réponse marquées examinées");
+    rendrePVFinal();
+  });
+  /* Repérage des réponses à vérifier par l'IA locale (Ollama uniquement : les réponses ne quittent pas le poste). */
+  var pvVerifArret = null;
+  $("btn-pv-verifier").addEventListener("click", async () => {
+    const info = questionsDuPV();
+    if (!info) return;
+    const AI = window.AnalyseIA;
+    if (!AI || !AI.verifierReponseMO) return toast("IA locale indisponible.");
+    const p = pvFinal(info.src);
+    const cibles = info.liste.filter((q) => {
+      const r = p.reponses[q.cle] || {};
+      return String(r.reponse || "").trim() && !signalAutoPV(r) && !r.verifIA;
+    });
+    if (!cibles.length) return toast("Aucune réponse à vérifier : les réponses présentes ont déjà été examinées par l’IA locale (ou sont signalées automatiquement).");
+    pvVerifArret = new AbortController();
+    $("btn-pv-verifier").disabled = true;
+    $("btn-pv-verifier-stop").hidden = false;
+    $("pv-progression").hidden = false;
+    let faites = 0;
+    let signalees = 0;
+    try {
+      for (const q of cibles) {
+        if (pvVerifArret.signal.aborted) break;
+        $("pv-progression-texte").textContent = "Vérification par l’IA locale : " + faites + " / " + cibles.length + " réponse" + (cibles.length > 1 ? "s" : "") + " · question " + q.num + "…";
+        $("pv-progression-remplissage").style.width = Math.round((100 * faites) / cibles.length) + "%";
+        const r = p.reponses[q.cle];
+        try {
+          r.verifIA = await AI.verifierReponseMO(q.texte, r.reponse, pvVerifArret.signal);
+        } catch (e) {
+          if (e && e.name === "AbortError") break;
+          throw e;
+        }
+        if (r.verifIA.statut !== "complete") signalees++;
+        faites++;
+        enregistrerPV(); // n'est pas une modification du PV : la validation est conservée
+        const tr = $("pv-liste-reponses").querySelector('tr.pv-ligne[data-cle="' + (window.CSS && CSS.escape ? CSS.escape(q.cle) : q.cle) + '"]');
+        if (tr) cellulesLignePV(tr, q, r);
+        majValidationPV();
+      }
+      toast(faites + " réponse" + (faites > 1 ? "s" : "") + " vérifiée" + (faites > 1 ? "s" : "") + " par l’IA locale" + (signalees ? " · " + signalees + " à vérifier (filtre « Réponses à vérifier »)" : " · aucune signalée") + (faites < cibles.length ? " · interrompu : relancez pour reprendre" : "") + ".");
+      journal("PV finalisé : " + faites + " réponse(s) vérifiée(s) par l’IA locale, " + signalees + " signalée(s)");
+    } catch (e) {
+      toast("Vérification impossible : " + e.message);
+    } finally {
+      pvVerifArret = null;
+      $("btn-pv-verifier").disabled = false;
+      $("btn-pv-verifier-stop").hidden = true;
+      $("pv-progression").hidden = true;
+      rendrePVFinal();
+    }
+  });
+  $("btn-pv-verifier-stop").addEventListener("click", () => pvVerifArret && pvVerifArret.abort());
   $("pv-date-memoire").addEventListener("change", () => {
     const p = pvFinal(sourcePV());
     p.dateMemoire = $("pv-date-memoire").value;

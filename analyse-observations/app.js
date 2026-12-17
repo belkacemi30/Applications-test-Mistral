@@ -2507,7 +2507,31 @@ if (typeof document !== "undefined") {
   }
 
   /* Interface utilisée par les autres onglets du kit (kit.js). */
+  /**
+   * Vérifie si la réponse du maître d'ouvrage répond à la question (PV de synthèse finalisé).
+   * Toujours avec l'IA LOCALE (Ollama), quel que soit le moteur choisi : ces textes libres ne quittent pas le poste.
+   * Simple signalement pour orienter la relecture : l'appréciation reste celle du commissaire enquêteur.
+   */
+  async function verifierReponseMO(question, reponse, signal) {
+    const messages = [
+      {
+        role: "system",
+        content:
+          "Tu assistes un commissaire enquêteur qui relit le mémoire en réponse d’un maître d’ouvrage. Pour une question et sa réponse, " +
+          "indique seulement si la réponse traite la question posée. Tu ne donnes aucun avis sur le projet ni sur le bien-fondé de la réponse. " +
+          "Réponds uniquement en JSON : {\"statut\": \"complete\" | \"partielle\" | \"hors_sujet\", \"motif\": \"une phrase courte en français\"}. " +
+          "« complete » : la réponse traite l’ensemble de la question ; « partielle » : une partie de la question reste sans réponse, ou la réponse se contente d’un renvoi ; " +
+          "« hors_sujet » : la réponse porte sur autre chose."
+      },
+      { role: "user", content: "Question posée au maître d’ouvrage :\n" + String(question).slice(0, 4000) + "\n\nRéponse du maître d’ouvrage :\n" + String(reponse).slice(0, 8000) }
+    ];
+    const r = (await appelOllama(messages, { maxTokens: 220, signal })) || {};
+    const statut = ["complete", "partielle", "hors_sujet"].includes(r.statut) ? r.statut : "partielle";
+    return { statut, motif: String(r.motif || "").slice(0, 240), modele: etat.ollama.modele, date: new Date().toISOString().slice(0, 10) };
+  }
+
   window.AnalyseIA = {
+    verifierReponseMO,
     etat,
     fournisseurActif,
     modeleActif,

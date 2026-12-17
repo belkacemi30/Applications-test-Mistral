@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.21.0 — 2026-12-17
+
+- **PV de synthèse finalisé lisible, même avec plus de 130 questions** : tableau de bord (réponses du maître d’ouvrage, questions examinées, appréciations, réponses à vérifier, avec barres de progression) ; filtres (à traiter, sans réponse, avec réponse, à vérifier, examinées), choix du thème et recherche ; liste compacte regroupée par thème, une seule question ouverte à la fois ; boutons « Question suivante à traiter » et « ✓ Examinée — question suivante » ; action groupée « Marquer examinées les questions qui ont une réponse » (avec confirmation).
+- **Repérage des réponses à vérifier** : réponses absentes, très courtes ou réduites à un renvoi signalées automatiquement ; l’IA locale (Ollama uniquement, rien n’est envoyé en ligne) signale en lot les réponses partielles ou hors sujet, avec reprise après interruption. Simple aide à la relecture : l’appréciation reste celle du commissaire enquêteur.
+
 ## 3.20.0 — 2026-12-17
 
 - **Nouveau nom : Observ’IA — analyse des observations.** Le nom s’affiche sur l’écran d’ouverture, le bandeau, l’onglet du navigateur, l’installateur, les guides et les documents produits ; « Campus IAlès » reste en signature. L’icône du Bureau s’appelle désormais « Observ’IA » : l’ancienne icône « Analyse des observations — IAlès » est remplacée automatiquement au lancement suivant. Les dossiers du kit gardent leur nom (kit-campus-iales-v…) pour que les mises à jour continuent de fonctionner.

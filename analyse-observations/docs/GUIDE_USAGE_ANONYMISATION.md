@@ -1,6 +1,6 @@
 # Guide d’usage : pseudonymisation et anonymisation des observations
 
-> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.20.0 — références vérifiées le 15/11/2026.
+> Campus IAlès — pour le commissaire enquêteur. Version du kit : 3.21.0 — références vérifiées le 15/11/2026.
 > Ce guide est un outil pédagogique ; il ne remplace ni les textes ni l’avis du délégué à la protection des données de l’autorité organisatrice.
 
 ## Se repérer : à quoi sert chaque onglet
@@ -201,7 +201,8 @@ Onglet **Export des contributions** › carte **Procès-verbal de synthèse fina
 
 1. Indiquez la **date de réception** du mémoire en réponse.
 2. **Importez le Word** renvoyé par le maître d’ouvrage (bouton « Importer le Word du maître d’ouvrage ») : le kit lit la colonne « Réponse du maître d’ouvrage » et place chaque réponse en face de sa question (reconnue par son texte, ou à défaut par son numéro). Si le maître d’ouvrage a répondu dans un autre format (courrier PDF, réponse globale par thème), **collez** ses réponses dans les champs.
-3. Pour chaque question, relisez la réponse, ajoutez votre **appréciation** (facultative) et cochez **Examinée**.
+3. Suivez l’avancement dans le **tableau de bord** (réponses reçues, questions examinées, appréciations rédigées, réponses à vérifier). Les questions s’affichent en **liste compacte**, regroupées par thème ; filtrez-les (*À traiter*, *Sans réponse*, *Réponses à vérifier*…), par thème ou par mot. **Cliquez sur une question** pour l’ouvrir (une seule à la fois) : relisez la réponse, ajoutez votre **appréciation** (facultative), puis **« ✓ Examinée — question suivante »** enchaîne sur la question suivante à traiter. Si vous avez déjà relu les réponses dans le Word, **« Marquer examinées les questions qui ont une réponse »** le fait en une fois (avec confirmation).
+   - **« Repérer les réponses à vérifier (IA locale) »** : l’IA locale (Ollama, jamais une IA en ligne) signale les réponses partielles ou hors sujet ; les réponses absentes, très courtes ou réduites à un renvoi (« voir dossier ») sont signalées sans IA. Ce n’est qu’une aide à la relecture : **l’appréciation reste la vôtre**, et l’IA ne la rédige pas.
 4. Quand toutes les questions sont examinées, cochez **« Je valide le procès-verbal de synthèse finalisé »** : la date de validation est enregistrée. Toute modification ultérieure retire la validation.
 5. Téléchargez le PV finalisé en **PDF**, **Word** ou **HTML**. Il reprend le procès-verbal remis, avec pour chaque question la réponse du maître d’ouvrage (ou « Pas de réponse du maître d’ouvrage ») et votre appréciation, la date du mémoire en réponse et la mention de validation. Il est destiné à être **joint au rapport d’enquête publique**.
 
