@@ -2360,6 +2360,14 @@
       n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
       (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
   }
+  // Raccourci « Importer les observations » en tête de l'onglet : va à la carte d'import.
+  $("btn-aller-import").addEventListener("click", () => {
+    const h = $("titre-import");
+    const bas = (document.querySelector(".entete") || { offsetHeight: 0 }).offsetHeight;
+    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: "smooth" });
+    h.setAttribute("tabindex", "-1");
+    h.focus({ preventScroll: true });
+  });
   $("rapport-source").addEventListener("change", majResumeRapport);
   $("bloc-questions-mo").addEventListener("toggle", rendreQuestionsMO);
 

@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.22.0",
  "date": "2026-12-17",
- "nouveautes": "- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.\n- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).\n- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.\n- **Onglet « Procès-verbal de synthèse » : sous-chapitres numérotés et visibles** dans les quatre cartes et dans le menu « Chapitres » (2.1 Contributions et présentation, 2.2 Fiche de l’enquête, 2.3 Questions au maître d’ouvrage, 2.4 Contrôle avant communication, 2.5 Télécharger… ; 4.1 Mémoire en réponse… 4.4 Validation et téléchargement). La fiche de l’enquête passe avant les questions ; ses groupes sont mieux signalés.",
+ "nouveautes": "- **Procès-verbal de synthèse sans observation du public** : quand l’enquête n’a reçu aucune contribution, le procès-verbal (PDF, Word, HTML, et PV finalisé) est établi après confirmation : préambule constatant l’absence d’observation (art. R.123-18), cadre et déroulement de l’enquête, tableau à zéro par canal de dépôt, questions éventuelles du commissaire enquêteur (CE1, CE2…), double signature. Auparavant, l’export était refusé.\n- **Fiche de l’enquête** : nouveau groupe « Déroulement de l’enquête » (publicité, registres papier, registre dématérialisé, nombre de permanences, fréquentation, clôture des registres).\n- Figures et tableaux des procès-verbaux numérotés sans trou, dans l’ordre du document.\n- **Navigation plus lisible** : onglets de la barre latérale plus grands, sous-titres explicites (« Importer et anonymiser — les observations du public », « Dépouiller — analyser par l’IA locale »…), onglet actif marqué d’un liseré. Les blocs repliables (questions au maître d’ouvrage, avis institutionnels, journal, liste de contrôle, réglages…) deviennent des bandeaux cliquables avec une flèche et la mention « Afficher » / « Masquer ». En tête de l’onglet d’import, un encadré « Par où commencer ? » et un bouton **« 📥 Importer les observations »**.\n- **Onglet « Procès-verbal de synthèse » : sous-chapitres numérotés et visibles** dans les quatre cartes et dans le menu « Chapitres » (2.1 Contributions et présentation, 2.2 Fiche de l’enquête, 2.3 Questions au maître d’ouvrage, 2.4 Contrôle avant communication, 2.5 Télécharger… ; 4.1 Mémoire en réponse… 4.4 Validation et téléchargement). La fiche de l’enquête passe avant les questions ; ses groupes sont mieux signalés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "a75947388e99e3418c2f0916d3e24381fb2766a90be7bb5462201a742bcbf6d8",
-   "taille": 46096
+   "sha256": "2322addbea64883e295b4cc5ddfe0637bb1ce3e2fce1ac8b68bba776e1e14216",
+   "taille": 46694
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "e3f45998261d4e1b7adfe6b2492e98e7e6aab0a0abdfa6386553206d8b4cc7d4",
-   "taille": 90556
+   "sha256": "1016f0b300c5bffa22fe7b9f709247454b20349041ebb27c37d9c65207f2d6e4",
+   "taille": 91046
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "96115ec5cb0100240c681d2aaffe1fb62cb4e5ecfd7403942b10f6884299d2a6",
-   "taille": 82340
+   "sha256": "21f0573b0f1eb1a964287391f21d0ee096bccabcbd1088f96b9e5937fe639c91",
+   "taille": 87324
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "a75947388e99e3418c2f0916d3e24381fb2766a90be7bb5462201a742bcbf6d8",
-   "taille": 46096
+   "sha256": "2322addbea64883e295b4cc5ddfe0637bb1ce3e2fce1ac8b68bba776e1e14216",
+   "taille": 46694
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -152,8 +152,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "295a43c53cc39d7a1c66ef89d5abea0a46fd08d192f154ac05ae0ead8255eecc",
-   "taille": 180341
+   "sha256": "8d83faeb1eb75a6222d61532f54c70640b26ffcd1a7be3ec6c2a85d27f14cd9d",
+   "taille": 180820
   },
   {
    "source": "js/markdown.js",

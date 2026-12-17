@@ -2874,6 +2874,62 @@ html body .groupe-fiche { border: 1px solid var(--bord); border-left: 4px solid 
 html body .groupe-fiche legend { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 0.98rem; font-weight: 700; color: var(--texte); padding: 3px 10px; border-radius: 6px; background: var(--primaire-trefond); }
 :root[data-theme="sombre"] body .groupe-fiche legend { background: rgba(0, 229, 255, 0.10); }
 
+/* =====================================================================
+ * 3.22.0 — Onglets plus lisibles, blocs repliables reconnaissables,
+ *          raccourci « Importer les observations »
+ * ===================================================================== */
+/* Barre latérale : libellés plus grands, sous-titres lisibles, rubriques marquées */
+html body .groupe-onglets { margin: 18px 10px 6px; padding-bottom: 4px; font-size: 0.76rem; letter-spacing: 0.07em; color: var(--texte); border-bottom: 1px solid var(--bord); }
+html body .groupe-onglets::before { content: none; }
+html body .onglets [role="tab"] { padding: 9px 10px; margin: 2px 0; border-left: 4px solid transparent; border-radius: 0 8px 8px 0; }
+html body .onglets [role="tab"] .onglet-libelle { font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--texte); }
+html body .onglets [role="tab"] small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--texte-doux); }
+html body .onglets [role="tab"]:hover:not(:disabled) { background: var(--ligne-paire); border-left-color: var(--bord-fort, #9AA8BA); }
+html body .onglets [role="tab"][aria-selected="true"] { background: var(--primaire-trefond); border-left-color: var(--bleu); }
+html body .onglets [role="tab"][aria-selected="true"] .onglet-libelle { color: var(--bleu); }
+:root[data-theme="sombre"] body .onglets [role="tab"][aria-selected="true"] { background: rgba(0, 229, 255, 0.12); border-left-color: var(--cyan); }
+:root[data-theme="sombre"] body .onglets [role="tab"][aria-selected="true"] .onglet-libelle { color: var(--cyan); }
+html body .onglets .icone, html body .onglets .numero-etape { width: 32px; height: 32px; }
+html body .onglets .numero-etape { font-size: 0.95rem; }
+
+/* Blocs repliables des pages de travail : un bandeau cliquable bien visible */
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary {
+  display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer;
+  margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 8px;
+  background: var(--ligne-paire); color: var(--texte); font-weight: 600; font-size: 0.97rem;
+}
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::-webkit-details-marker { display: none; }
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before {
+  content: "▸"; flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--sarcelle); color: #fff; font-size: 0.8rem; transition: transform 0.15s;
+}
+html body main .panneau .carte details[open]:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before { transform: rotate(90deg); }
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::after {
+  content: "Afficher"; margin-left: auto; flex: none; font-size: 0.78rem; font-weight: 600; color: var(--sarcelle);
+  padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px;
+}
+html body main .panneau .carte details[open]:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::after { content: "Masquer"; }
+html body main .panneau .carte details[open]:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary { border-radius: 8px 8px 0 0; margin-bottom: 10px; }
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary:hover { background: var(--primaire-trefond); }
+:root[data-theme="sombre"] body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before { color: var(--nuit); }
+/* Contrôle de la fiche : rouge s'il reste des erreurs */
+html body main .controle-rapport details > summary { border-left-color: var(--orange); }
+
+/* Raccourci en tête de l'onglet « Importer et anonymiser » */
+html body .raccourci-import {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--bord); border-left: 5px solid var(--rouge);
+  background: var(--carte); box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+}
+html body .raccourci-import > div { flex: 1 1 360px; }
+html body .raccourci-import button { white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body .onglets [role="tab"][aria-selected="true"] { background: rgba(0, 229, 255, 0.12); border-left-color: var(--cyan); }
+  :root:not([data-theme]) body .onglets [role="tab"][aria-selected="true"] .onglet-libelle { color: var(--cyan); }
+  :root:not([data-theme]) body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before { color: var(--nuit); }
+}
+html body .onglets [role="tab"][aria-selected="true"] small { color: var(--texte-doux); opacity: 1; }
+
 </style>
   <script>
 "use strict";
@@ -3012,9 +3068,9 @@ html body .groupe-fiche legend { font-family: Bahnschrift, "Segoe UI", sans-seri
       <div class="onglets-interieur" role="tablist" aria-orientation="vertical" id="liste-onglets">
         <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="onglet-libelle">Accueil</span></button>
         <span class="groupe-onglets" aria-hidden="true">Parcours de l’enquête</span>
-        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
-        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
-        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Procès-verbal <small>de synthèse</small></span></button>
+        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Importer et anonymiser <small>les observations du public</small></span></button>
+        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>analyser par l’IA locale</small></span></button>
+        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Procès-verbal <small>de synthèse, remise, finalisé</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
@@ -3249,6 +3305,10 @@ html body .groupe-fiche legend { font-family: Bahnschrift, "Segoe UI", sans-seri
 
     <!-- ===================== ANONYMISER / PSEUDONYMISER ===================== -->
     <section id="panneau-anonymiser" role="tabpanel" aria-labelledby="onglet-anonymiser" class="panneau" hidden>
+      <div class="raccourci-import" role="note">
+        <div><strong>Par où commencer ?</strong> <span>① Choisissez le traitement ci-dessous · ② <strong>importez vos observations</strong> (Word, PDF, tableur, registre dématérialisé) · ③ lancez le traitement, puis relisez et validez.</span></div>
+        <button type="button" class="principal" id="btn-aller-import">📥 Importer les observations</button>
+      </div>
       <section class="carte" aria-labelledby="titre-mode">
         <div class="carte-entete">
           <h2 id="titre-mode">1. Choisir le traitement</h2>
@@ -16203,6 +16263,14 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       n + " contributions, dont " + a + " analysées (" + Math.round((100 * a) / n) + " %) · synthèse globale : " + (d.synthese ? "disponible" : "non réalisée") +
       (a < n ? " — le procès-verbal sera établi, mais les positions et questions des contributions non analysées n’y figureront pas : lancez « Analyser tout le registre » dans l’onglet « Analyse »." : " — dépouillement complet.");
   }
+  // Raccourci « Importer les observations » en tête de l'onglet : va à la carte d'import.
+  $("btn-aller-import").addEventListener("click", () => {
+    const h = $("titre-import");
+    const bas = (document.querySelector(".entete") || { offsetHeight: 0 }).offsetHeight;
+    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: "smooth" });
+    h.setAttribute("tabindex", "-1");
+    h.focus({ preventScroll: true });
+  });
   $("rapport-source").addEventListener("change", majResumeRapport);
   $("bloc-questions-mo").addEventListener("toggle", rendreQuestionsMO);
 

@@ -1037,3 +1037,59 @@ html body .pv-outils { grid-template-columns: minmax(210px, 1fr) minmax(190px, 1
 html body .groupe-fiche { border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 10px; padding: 12px 16px 8px; margin: 16px 0 0; background: var(--fond-carte, transparent); }
 html body .groupe-fiche legend { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 0.98rem; font-weight: 700; color: var(--texte); padding: 3px 10px; border-radius: 6px; background: var(--primaire-trefond); }
 :root[data-theme="sombre"] body .groupe-fiche legend { background: rgba(0, 229, 255, 0.10); }
+
+/* =====================================================================
+ * 3.22.0 — Onglets plus lisibles, blocs repliables reconnaissables,
+ *          raccourci « Importer les observations »
+ * ===================================================================== */
+/* Barre latérale : libellés plus grands, sous-titres lisibles, rubriques marquées */
+html body .groupe-onglets { margin: 18px 10px 6px; padding-bottom: 4px; font-size: 0.76rem; letter-spacing: 0.07em; color: var(--texte); border-bottom: 1px solid var(--bord); }
+html body .groupe-onglets::before { content: none; }
+html body .onglets [role="tab"] { padding: 9px 10px; margin: 2px 0; border-left: 4px solid transparent; border-radius: 0 8px 8px 0; }
+html body .onglets [role="tab"] .onglet-libelle { font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--texte); }
+html body .onglets [role="tab"] small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--texte-doux); }
+html body .onglets [role="tab"]:hover:not(:disabled) { background: var(--ligne-paire); border-left-color: var(--bord-fort, #9AA8BA); }
+html body .onglets [role="tab"][aria-selected="true"] { background: var(--primaire-trefond); border-left-color: var(--bleu); }
+html body .onglets [role="tab"][aria-selected="true"] .onglet-libelle { color: var(--bleu); }
+:root[data-theme="sombre"] body .onglets [role="tab"][aria-selected="true"] { background: rgba(0, 229, 255, 0.12); border-left-color: var(--cyan); }
+:root[data-theme="sombre"] body .onglets [role="tab"][aria-selected="true"] .onglet-libelle { color: var(--cyan); }
+html body .onglets .icone, html body .onglets .numero-etape { width: 32px; height: 32px; }
+html body .onglets .numero-etape { font-size: 0.95rem; }
+
+/* Blocs repliables des pages de travail : un bandeau cliquable bien visible */
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary {
+  display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer;
+  margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--bord); border-left: 4px solid var(--sarcelle); border-radius: 8px;
+  background: var(--ligne-paire); color: var(--texte); font-weight: 600; font-size: 0.97rem;
+}
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::-webkit-details-marker { display: none; }
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before {
+  content: "▸"; flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--sarcelle); color: #fff; font-size: 0.8rem; transition: transform 0.15s;
+}
+html body main .panneau .carte details[open]:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before { transform: rotate(90deg); }
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::after {
+  content: "Afficher"; margin-left: auto; flex: none; font-size: 0.78rem; font-weight: 600; color: var(--sarcelle);
+  padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px;
+}
+html body main .panneau .carte details[open]:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::after { content: "Masquer"; }
+html body main .panneau .carte details[open]:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary { border-radius: 8px 8px 0 0; margin-bottom: 10px; }
+html body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary:hover { background: var(--primaire-trefond); }
+:root[data-theme="sombre"] body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before { color: var(--nuit); }
+/* Contrôle de la fiche : rouge s'il reste des erreurs */
+html body main .controle-rapport details > summary { border-left-color: var(--orange); }
+
+/* Raccourci en tête de l'onglet « Importer et anonymiser » */
+html body .raccourci-import {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--bord); border-left: 5px solid var(--rouge);
+  background: var(--carte); box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
+}
+html body .raccourci-import > div { flex: 1 1 360px; }
+html body .raccourci-import button { white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body .onglets [role="tab"][aria-selected="true"] { background: rgba(0, 229, 255, 0.12); border-left-color: var(--cyan); }
+  :root:not([data-theme]) body .onglets [role="tab"][aria-selected="true"] .onglet-libelle { color: var(--cyan); }
+  :root:not([data-theme]) body main .panneau .carte details:not(.jur-cas):not(.plan-video):not(.jur-ancienne) > summary::before { color: var(--nuit); }
+}
+html body .onglets [role="tab"][aria-selected="true"] small { color: var(--texte-doux); opacity: 1; }

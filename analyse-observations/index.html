@@ -86,9 +86,9 @@
       <div class="onglets-interieur" role="tablist" aria-orientation="vertical" id="liste-onglets">
         <button type="button" role="tab" id="onglet-accueil" aria-controls="panneau-accueil" aria-selected="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="onglet-libelle">Accueil</span></button>
         <span class="groupe-onglets" aria-hidden="true">Parcours de l’enquête</span>
-        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Anonymiser <small>ou pseudonymiser</small></span></button>
-        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>par l’IA</small></span></button>
-        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Procès-verbal <small>de synthèse</small></span></button>
+        <button type="button" role="tab" id="onglet-anonymiser" aria-controls="panneau-anonymiser" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-1">1</span><span class="onglet-libelle">Importer et anonymiser <small>les observations du public</small></span></button>
+        <button type="button" role="tab" id="onglet-analyse" aria-controls="panneau-analyse" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-2">2</span><span class="onglet-libelle">Dépouiller <small>analyser par l’IA locale</small></span></button>
+        <button type="button" role="tab" id="onglet-export" aria-controls="panneau-export" aria-selected="false" tabindex="-1"><span class="numero-etape" id="etape-3">3</span><span class="onglet-libelle">Procès-verbal <small>de synthèse, remise, finalisé</small></span></button>
         <span class="groupe-onglets" aria-hidden="true">Outils du commissaire</span>
         <button type="button" role="tab" id="onglet-reunions" aria-controls="panneau-reunions" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span class="onglet-libelle">Réunions publiques <small>enregistrer, transcrire</small></span></button>
         <button type="button" role="tab" id="onglet-juridique" aria-controls="panneau-juridique" aria-selected="false" tabindex="-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg><span class="onglet-libelle">Questions juridiques <small>textes, cas vécus</small></span></button>
@@ -323,6 +323,10 @@
 
     <!-- ===================== ANONYMISER / PSEUDONYMISER ===================== -->
     <section id="panneau-anonymiser" role="tabpanel" aria-labelledby="onglet-anonymiser" class="panneau" hidden>
+      <div class="raccourci-import" role="note">
+        <div><strong>Par où commencer ?</strong> <span>① Choisissez le traitement ci-dessous · ② <strong>importez vos observations</strong> (Word, PDF, tableur, registre dématérialisé) · ③ lancez le traitement, puis relisez et validez.</span></div>
+        <button type="button" class="principal" id="btn-aller-import">📥 Importer les observations</button>
+      </div>
       <section class="carte" aria-labelledby="titre-mode">
         <div class="carte-entete">
           <h2 id="titre-mode">1. Choisir le traitement</h2>
