@@ -1,5 +1,9 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.25.2 — 2026-12-17
+
+- **Export des contributions limité à deux contenus** : « Les observations du public — version protégée » et « Le résultat de l’analyse par l’IA ». L’export des observations originales nominatives et ceux du jeu d’exemple fictif sont retirés ; les six formats de fichier sont conservés.
+
 ## 3.25.1 — 2026-12-17
 
 - **Export des contributions : « Que voulez-vous exporter ? »** — la liste déroulante devient des cartes explicites : « Les observations du public — version protégée » (le choix habituel), « Le résultat de l’analyse par l’IA », « Les observations originales, avec les noms » (usage personnel). Chaque carte dit à quoi sert le fichier et combien de lignes il contiendra ; le jeu d’exemple fictif est rangé à part. Options reformulées.

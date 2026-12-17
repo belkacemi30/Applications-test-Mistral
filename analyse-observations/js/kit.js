@@ -1659,7 +1659,6 @@
       c.classList.toggle("vide", !n);
     }
     sel.value = actuel;
-    if (radiosExport.some((r) => r.checked && /registre/.test(r.value))) document.querySelector(".exports-demo").open = true;
   }
   for (const r of radiosExport)
     r.addEventListener("change", () => {

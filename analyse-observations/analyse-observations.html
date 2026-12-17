@@ -3760,20 +3760,10 @@ html[data-theme="sombre"] body .choix-export .choix-compte { color: #7DF2FF !imp
         <div class="choix-exports" role="radiogroup" aria-label="Contenu du fichier exporté">
             <label class="choix-export recommande"><input type="radio" name="export-quoi" value="dossier-traite"><span class="choix-texte"><strong>📄 Les observations du public — version protégée</strong><span>Le texte de chaque observation <strong>après anonymisation ou pseudonymisation</strong> (onglet 1), avec sa référence et sa date. Pour l’archivage, le dossier d’enquête ou une transmission. <em>Le choix habituel.</em></span><span class="choix-compte" data-compte="dossier-traite"></span></span></label>
             <label class="choix-export"><input type="radio" name="export-quoi" value="analyses-dossier"><span class="choix-texte"><strong>🧠 Le résultat de l’analyse par l’IA</strong><span>Pour chaque observation analysée (onglet 2) : position, thèmes, résumé, demandes, questions et points à vérifier. Pour retravailler le dépouillement dans un tableur.</span><span class="choix-compte" data-compte="analyses-dossier"></span></span></label>
-            <label class="choix-export sensible"><input type="radio" name="export-quoi" value="dossier-original"><span class="choix-texte"><strong>⚠ Les observations originales, avec les noms</strong><span>Le texte <strong>tel que déposé, nominatif</strong>. Pour votre usage personnel uniquement : à ne jamais diffuser ni joindre au rapport (une confirmation vous sera demandée).</span><span class="choix-compte" data-compte="dossier-original"></span></span></label>
           </div>
-        <details class="exports-demo"><summary>Pour s’entraîner : le jeu d’exemple fictif</summary>
-          <div class="choix-exports">
-            <label class="choix-export"><input type="radio" name="export-quoi" value="registre"><span class="choix-texte"><strong>Observations du registre de démonstration</strong><span>Les observations fictives fournies avec Observ’IA (déjà anonymisées).</span><span class="choix-compte" data-compte="registre"></span></span></label>
-            <label class="choix-export"><input type="radio" name="export-quoi" value="analyses-registre"><span class="choix-texte"><strong>Analyses IA du registre de démonstration</strong><span>Le résultat de l’analyse par l’IA des observations fictives.</span><span class="choix-compte" data-compte="analyses-registre"></span></span></label>
-          </div>
-        </details>
         <select id="export-source" hidden aria-hidden="true">
           <option value="dossier-traite">dossier-traite</option>
-          <option value="registre">registre</option>
-          <option value="analyses-registre">analyses-registre</option>
           <option value="analyses-dossier">analyses-dossier</option>
-          <option value="dossier-original">dossier-original</option>
         </select>
         <div class="champ">
           <span class="libelle">Options (pour les observations)</span>
@@ -4338,7 +4328,7 @@ html[data-theme="sombre"] body .choix-export .choix-compte { color: #7DF2FF !imp
   <script>
 "use strict";
 /* Version du kit : doit correspondre au fichier VERSION et à CHANGELOG.md (vérifié à la construction). */
-var VERSION_KIT = { numero: "3.25.1", date: "2026-12-17" };
+var VERSION_KIT = { numero: "3.25.2", date: "2026-12-17" };
 if (typeof module !== "undefined" && module.exports) { module.exports = VERSION_KIT; }
 
 </script>
@@ -16342,7 +16332,6 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       c.classList.toggle("vide", !n);
     }
     sel.value = actuel;
-    if (radiosExport.some((r) => r.checked && /registre/.test(r.value))) document.querySelector(".exports-demo").open = true;
   }
   for (const r of radiosExport)
     r.addEventListener("change", () => {
