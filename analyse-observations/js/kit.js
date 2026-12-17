@@ -2698,7 +2698,9 @@
 
   /* Courriel d'accompagnement du procès-verbal au maître d'ouvrage : texte pré-rempli à partir de la fiche,
      à copier ou à ouvrir dans la messagerie du poste (rien n'est envoyé par Observ'IA). */
-  function texteCourrielMO() {
+  function texteCourrielMO(etape) {
+    const fin = etape === "fin";
+    const nomPV = fin ? "procès-verbal de fin d’enquête" : "procès-verbal de synthèse";
     const inf = infosRapport;
     const val = (k, defaut) => (inf[k] && String(inf[k]).trim()) || defaut;
     const dateL = (iso) => {
@@ -2733,7 +2735,7 @@
     const corps = [
       "Madame, Monsieur,",
       "",
-      "L’enquête publique « " + objet.replace(/\.$/, "") + " » s’est achevée le " + (dateL(inf.dateFin) || "[date de clôture]") + ". Conformément à l’article R.123-18 du code de l’environnement, je vous transmets ci-joint le procès-verbal de synthèse des observations écrites et orales du public. " + questions,
+      "L’enquête publique « " + objet.replace(/\.$/, "") + " » s’est achevée le " + (dateL(inf.dateFin) || "[date de clôture]") + ". Conformément à l’article R.123-18 du code de l’environnement, je vous transmets ci-joint le " + nomPV + (fin ? " (synthèse des observations écrites et orales du public). " : " des observations écrites et orales du public. ") + questions,
       "",
       "Vous disposez d’un délai de quinze jours, soit jusqu’au " + echeance + ", pour me faire parvenir vos observations éventuelles dans un mémoire en réponse.",
       "",
@@ -2753,18 +2755,18 @@
       qualiteCE,
       contact,
       "",
-      "Pièces jointes : procès-verbal de synthèse (format Word et format PDF)"
+      "Pièces jointes : " + nomPV + " (format Word et format PDF)"
     ]
       .filter((l, i, tab) => !(l === "" && tab[i - 1] === "" ))
       .join("\n")
       .replace(/\n{3,}/g, "\n\n");
-    return { objet: "Enquête publique « " + objet.replace(/\.$/, "") + " » — Procès-verbal de synthèse des observations du public", corps, nQ };
+    return { objet: "Enquête publique « " + objet.replace(/\.$/, "") + " » — " + (fin ? "Procès-verbal de fin d’enquête" : "Procès-verbal de synthèse des observations du public"), corps, nQ, nomPV };
   }
   for (const b of document.querySelectorAll("[data-courriel-mo]"))
     b.addEventListener("click", () => {
-      const { objet, corps, nQ } = texteCourrielMO();
-      ouvrirDialogue("Courriel d’accompagnement au maître d’ouvrage", (zone, boutons, fermer) => {
-        zone.appendChild(el("p", { texte: "Ce texte accompagne l’envoi du procès-verbal. Il demande au maître d’ouvrage de répondre directement dans le Word, pour que ses réponses puissent être importées dans le PV finalisé (carte 4). Relisez-le et adaptez-le avant l’envoi : Observ’IA n’envoie rien lui-même." }));
+      const { objet, corps, nQ, nomPV } = texteCourrielMO(b.dataset.courrielMo);
+      ouvrirDialogue("Courriel d’accompagnement — " + nomPV, (zone, boutons, fermer) => {
+        zone.appendChild(el("p", { texte: "Ce texte accompagne l’envoi du " + nomPV + ". Il demande au maître d’ouvrage de répondre directement dans le Word, pour que ses réponses puissent être importées dans le PV finalisé (carte 4). Relisez-le et adaptez-le avant l’envoi : Observ’IA n’envoie rien lui-même." }));
         const mo = infosRapport.maitreOuvrage ? " Destinataire : " + infosRapport.maitreOuvrage + "." : "";
         if (nQ == null || /\[/.test(objet + corps)) zone.appendChild(el("p", { classe: "aide", texte: "Les éléments entre crochets [ ] sont à compléter (ou renseignez la fiche de l’enquête : objet, clôture, date du procès-verbal, vos coordonnées)." + mo }));
         else if (mo) zone.appendChild(el("p", { classe: "aide", texte: mo.trim() }));
@@ -2832,11 +2834,47 @@
     });
   }
   const nomRapport = (ext, etape) => (etape === "finalise" ? "proces-verbal-synthese-finalise-" : etape === "fin" ? "proces-verbal-fin-enquete-" : "proces-verbal-synthese-") + dateFichier() + "." + ext;
-  function ouvrirApercu(html, fenetre) {
-    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-    if (fenetre) fenetre.location.href = url;
-    else window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  /* Aperçu dans une grande fenêtre intégrée à Observ'IA (cadre de la page) : rien n'est ouvert dans un
+     nouvel onglet, rien n'est téléchargé, quel que soit le navigateur. Plusieurs documents (PV + annexes) :
+     un sélecteur permet de passer de l'un à l'autre. */
+  function apercuDocuments(docs, libelle) {
+    if (!docs || !docs.length) return;
+    let cadre = null;
+    ouvrirDialogue("Aperçu — " + libelle, (corps, boutons, fermer) => {
+      dialogue.classList.add("dialogue-apercu");
+      cadre = el("iframe", { classe: "cadre-apercu", title: "Aperçu du document" });
+      const afficher = (i) => {
+        cadre.srcdoc = docs[i].html;
+      };
+      if (docs.length > 1) {
+        const choix = el("select", { "aria-label": "Document affiché" });
+        docs.forEach((d, i) => {
+          const o = el("option", { texte: i === 0 ? libelle : "Annexes — contributions" });
+          o.value = String(i);
+          choix.appendChild(o);
+        });
+        choix.addEventListener("change", () => afficher(+choix.value));
+        corps.appendChild(el("div", { classe: "champ apercu-choix" }, [el("span", { classe: "libelle", texte: "Document affiché" }), choix]));
+      }
+      corps.appendChild(cadre);
+      afficher(0);
+      const fermerApercu = () => {
+        dialogue.classList.remove("dialogue-apercu");
+        fermer(null);
+      };
+      dialogue.addEventListener("close", () => dialogue.classList.remove("dialogue-apercu"), { once: true });
+      boutons.append(
+        boutonDialogue("Fermer", "doux", fermerApercu),
+        boutonDialogue("🖨 Imprimer / enregistrer en PDF", "principal", () => {
+          try {
+            cadre.contentWindow.focus();
+            cadre.contentWindow.print();
+          } catch (e) {
+            toast("Impression impossible : " + e.message);
+          }
+        })
+      );
+    });
   }
   async function avecBouton(bouton, travail) {
     const libelle = bouton.textContent;
@@ -2855,14 +2893,10 @@
   function brancherExports(prefixe, etape) {
     const libelle = etape === "finalise" ? "PV finalisé" : etape === "fin" ? "PV de fin d’enquête" : "Procès-verbal";
     $("btn-" + prefixe + "-ouvrir").addEventListener("click", async () => {
-      // Fenêtres ouvertes immédiatement (sinon bloquées comme fenêtres surgissantes), puis remplies.
-      const separe = $("rapport-annexes-separees").checked;
-      const fenetres = [window.open("", "_blank")].concat(separe ? [window.open("", "_blank")] : []);
       try {
         const docs = await produireDocuments("aperçu", "html", false, etape);
-        docs.forEach((doc, i) => ouvrirApercu(doc.html, fenetres[i]));
+        apercuDocuments(docs, libelle);
       } catch (e) {
-        fenetres.forEach((f) => f && f.close());
         toast("Document impossible : " + e.message);
       }
     });
@@ -2920,8 +2954,8 @@
           }
         }
         // Repli (version en ligne, ou ni Edge ni Chrome sur le poste) : impression par le navigateur.
-        for (const doc of docs) ouvrirApercu(doc.html, null);
-        toast("Dans l’aperçu : Ctrl + P, puis « Enregistrer au format PDF »" + (docs.length > 1 ? " (pour le procès-verbal puis pour les annexes)." : "."));
+        apercuDocuments(docs, libelle);
+        toast("Dans l’aperçu : « Imprimer / enregistrer en PDF », puis choisissez « Enregistrer au format PDF »" + (docs.length > 1 ? " (pour le procès-verbal puis pour les annexes)." : "."));
       })
     );
   }

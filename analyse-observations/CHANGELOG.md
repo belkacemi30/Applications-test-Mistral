@@ -1,5 +1,10 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.24.1 — 2026-12-17
+
+- **Aperçu / impression des procès-verbaux dans une fenêtre intégrée** à Observ’IA (cadre de la page), avec « Imprimer / enregistrer en PDF » et un sélecteur PV / annexes : plus d’onglet ni de téléchargement HTML, quel que soit le navigateur.
+- **Courriel au maître d’ouvrage adapté à la carte** : « procès-verbal de synthèse » (carte 2) ou « procès-verbal de fin d’enquête » (carte 3) dans l’objet, le texte et les pièces jointes.
+
 ## 3.24.0 — 2026-12-17
 
 - **Courriel d’envoi du PV au maître d’ouvrage** : bouton « ✉ Préparer le courriel au maître d’ouvrage » (cartes 2 et 3). Texte pré-rempli depuis la fiche (objet, clôture, échéance de 15 jours, nombre de questions, coordonnées du CE) qui demande de répondre directement dans le Word joint, sans modifier les tableaux, et de renvoyer le Word et le PDF signé. Copie ou ouverture dans la messagerie du poste ; rien n’est envoyé par Observ’IA.

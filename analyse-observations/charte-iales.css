@@ -1150,3 +1150,10 @@ html body dialog .pieces-tableau .pieces-actuel { color: var(--texte-doux); max-
 html body dialog .pieces-tableau .pieces-source { font-size: 0.8rem; color: var(--texte-doux); white-space: nowrap; }
 html body dialog .pieces-tableau tr.pieces-diff .pieces-actuel { color: var(--orange); font-weight: 600; }
 html body dialog:has(.pieces-tableau) { max-width: min(1100px, 96vw); width: 96vw; }
+
+/* 3.24.1 — Aperçu des procès-verbaux dans une fenêtre intégrée */
+html body dialog#dialogue.dialogue-apercu { width: min(96vw, 1200px); max-width: 96vw; height: 94vh; max-height: 94vh; padding: 0; }
+html body dialog#dialogue.dialogue-apercu > form { display: flex; flex-direction: column; height: 100%; padding: 14px 18px; box-sizing: border-box; }
+html body dialog#dialogue.dialogue-apercu #dialogue-corps { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 8px; overflow: hidden; }
+html body dialog#dialogue.dialogue-apercu .apercu-choix { display: flex; align-items: center; gap: 10px; margin: 0; }
+html body .cadre-apercu { flex: 1; width: 100%; min-height: 0; border: 2px solid var(--bord, #C9D2DE); border-radius: 8px; background: #fff; }
