@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.27.0",
  "date": "2026-12-17",
- "nouveautes": "- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.",
+ "nouveautes": "- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.\n- **Liste compacte des interventions**, sur le modèle du PV finalisé : tableau de bord (interventions, public et cochées, maître d’ouvrage · commissaire · autre, rôles à vérifier), filtres (à vérifier, par rôle, cochées) et recherche, une ligne par intervention et une seule ouverte à la fois. Relecture enchaînée « ✓ Confirmé — suivante à vérifier », confirmation groupée des rôles proposés, « Cocher toutes les interventions du public », « Tout décocher » et « Fusionner avec la suivante ». Essai sur une réunion fictive de 200 interventions : 198 rôles justes proposés par l’IA locale en 3 minutes.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "a8983432b9b84333aa746c89e47ab35b819e7b645e28dc75f0b80b570cd866f9",
-   "taille": 55345
+   "sha256": "bd2cf3840dbcb85638a4c489d6d03a887085895c7ea509de2f2e86107d7a020a",
+   "taille": 55989
   },
   {
    "source": "VERSION",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "f8b052508c9b70c16920bf4ef2a8672b18092f77fe9d3ec8789c7922b9d0aced",
-   "taille": 97130
+   "sha256": "d4131c3fcd578ebb336c46eff098ddf8af5070a6d1a988bd3b2b92c66137c558",
+   "taille": 98532
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "a8983432b9b84333aa746c89e47ab35b819e7b645e28dc75f0b80b570cd866f9",
-   "taille": 55345
+   "sha256": "bd2cf3840dbcb85638a4c489d6d03a887085895c7ea509de2f2e86107d7a020a",
+   "taille": 55989
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -176,8 +176,8 @@
   {
    "source": "js/reunions.js",
    "cible": "application/js/reunions.js",
-   "sha256": "c16b6e04e633cf7a032d695ddf00c35ea7057c318382929c6c3500a7a9afb22c",
-   "taille": 55432
+   "sha256": "b27077359fc49de06f116091b697f7526ac49631f73d022464f32fe7ab0e97d8",
+   "taille": 66878
   },
   {
    "source": "js/territoire.js",
@@ -362,14 +362,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "1a66959b7af052c63c944715625b1f2f250853f2a347884bdca6b5979beebbd1",
-   "taille": 558419
+   "sha256": "e25894193b989be296922e233e6913547151632079b7bd2f0139330b9f1386c2",
+   "taille": 559141
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "1504ccf1792d95b047d79438d98cad609ea77bc0104b27da2cefef26fa444cc4",
-   "taille": 52188
+   "sha256": "652d03a6053ec1fbe67b1ba877553c7eeb78f0f0b69ac5be0674c4266e90df7d",
+   "taille": 52897
   },
   {
    "source": "docs/imprimer.js",

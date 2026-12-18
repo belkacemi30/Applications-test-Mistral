@@ -3030,6 +3030,25 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
   html body .entete .bloc-dossier-travail select { min-width: 0; flex: 1; }
 }
 
+/* 3.27.0 — Réunions publiques : liste compacte des interventions (même principe que le PV finalisé) */
+html body .reu-outils { grid-template-columns: 1fr 2fr; }
+html body table.reu-table th:nth-child(1), html body table.reu-table td:nth-child(1) { width: 112px; text-align: left; }
+html body table.reu-table th:nth-child(2), html body table.reu-table td:nth-child(2) { width: 190px; text-align: left; }
+html body table.reu-table th:nth-child(3), html body table.reu-table td:nth-child(3) { width: auto; text-align: left; }
+html body table.reu-table th:nth-child(4), html body table.reu-table td:nth-child(4) { width: 72px; text-align: center; }
+html body table.reu-table td.reu-cell-role { display: table-cell; }
+html body table.reu-table td.reu-cell-role .reu-role-ia { margin-left: 6px; }
+html body tr.reu-ligne.reu-public td.reu-cell-role > span:first-child { font-weight: 700; color: var(--vert); }
+html body .reu-texte-complet { white-space: pre-wrap; max-height: 320px; overflow: auto; }
+html body .pv-editeur .reu-intervention-tete { margin: 4px 0 6px; }
+@media (max-width: 900px) {
+  html body .reu-outils { grid-template-columns: 1fr; }
+  html body table.reu-table th:nth-child(2), html body table.reu-table td:nth-child(2) { width: 120px; }
+}
+@media (max-width: 900px) {
+  html body table.reu-table th:nth-child(4), html body table.reu-table td:nth-child(4) { display: table-cell; }
+}
+
 </style>
   <script>
 "use strict";
@@ -19739,7 +19758,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
           faites++;
         }
         sauver();
-        rendreInterventions();
+        if ($("reu-liste-interventions")) rendreListeInterventions();
+        else rendreInterventions();
       }
       etatDecoupage("✓ Proposition faite pour " + faites + " intervention(s), marquées « ✦ IA ». Vérifiez-les : l’IA ne reconnaît pas les voix, elle devine d’après le contenu.", "retour-ok");
     } catch (e) {
@@ -19750,81 +19770,280 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       majBoutons();
     }
   });
+  /* ---------- Liste compacte des interventions : tableau de bord, filtres, une seule ouverte ---------- */
+  const reuVue = { filtre: "tous", recherche: "", ouverte: -1 };
+  const aVerifier = (it) => Boolean(it.roleIA) && !it.roleManuel;
+  const libelleRole = (id) => (ROLES.find((x) => x.id === id) || { libelle: id }).libelle;
+  function el(tag, props, enfants) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === "classe") e.className = v;
+      else if (k === "texte") e.textContent = v;
+      else e.setAttribute(k, v);
+    }
+    for (const c of enfants || []) if (c) e.appendChild(c);
+    return e;
+  }
+  function filtreIntervention(it) {
+    const f = reuVue.filtre;
+    if (f === "a_verifier" && !aVerifier(it)) return false;
+    if (f === "cochees" && !it.verser) return false;
+    if (["public", "mo", "ce", "autre"].includes(f) && it.role !== f) return false;
+    const q = reuVue.recherche.trim().toLowerCase();
+    return !q || (it.texte + " " + (it.auteur || "")).toLowerCase().includes(q);
+  }
+  function majBordInterventions() {
+    const r = courante();
+    const bord = $("reu-bord");
+    if (!bord || !r) return;
+    const its = r.interventions;
+    const n = (f) => its.filter(f).length;
+    const pub = n((it) => it.role === "public");
+    const verif = n(aVerifier);
+    const jauge = (cls, lib, val, detail) =>
+      el("div", { classe: "pv-jauge " + cls }, [el("span", { classe: "pv-jauge-lib", texte: lib }), el("strong", { texte: String(val) }), detail ? el("span", { classe: "precision", texte: detail }) : null]);
+    bord.replaceChildren(
+      jauge("", "Interventions", its.length, its.filter((it) => it.debut != null).length ? "durée : " + horodatage(Math.max(...its.map((it) => it.debut || 0))) : ""),
+      jauge("pv-j-exa", "Public", pub, n((it) => it.verser) + " cochée(s) pour versement"),
+      jauge("pv-j-app", "Maître d’ouvrage · CE · autre", n((it) => it.role === "mo") + " · " + n((it) => it.role === "ce") + " · " + n((it) => it.role === "autre"), ""),
+      jauge("pv-j-ver", "Rôles à vérifier", verif, verif ? "proposés par l’IA, non confirmés" : "aucun")
+    );
+  }
   function rendreInterventions() {
     const r = courante();
     const zone = $("reu-interventions");
     zone.textContent = "";
+    reuVue.ouverte = -1;
     if (!r.interventions.length) {
-      const p = document.createElement("p");
-      p.className = "aide";
-      p.textContent = "Aucune intervention pour l’instant : transcrivez la réunion, relisez le texte, puis cliquez sur « Découper ».";
-      zone.appendChild(p);
+      zone.appendChild(el("p", { classe: "aide", texte: "Aucune intervention pour l’instant : transcrivez la réunion, relisez le texte, puis cliquez sur « Découper »." }));
       majBoutons();
       return;
     }
-    const liste = document.createElement("ol");
-    liste.className = "reu-liste";
-    r.interventions.forEach((it, i) => {
-      const li = document.createElement("li");
-      li.className = "reu-intervention" + (it.verser ? " a-verser" : "");
-      const tete = document.createElement("div");
-      tete.className = "reu-intervention-tete";
-      const num = document.createElement("strong");
-      num.textContent = "n° " + (i + 1) + (it.debut != null ? " · " + horodatage(it.debut) : "");
-      const role = document.createElement("select");
-      role.setAttribute("aria-label", "Qui parle (intervention " + (i + 1) + ")");
-      for (const ro of ROLES) {
-        const o = document.createElement("option");
-        o.value = ro.id;
-        o.textContent = ro.libelle;
-        role.appendChild(o);
-      }
-      role.value = it.role;
-      role.addEventListener("change", () => {
-        it.role = role.value;
-        it.roleManuel = true;
-        delete it.roleIA;
-        it.verser = it.role === "public";
-        sauver();
-        rendreInterventions();
-      });
-      const auteur = document.createElement("input");
-      auteur.type = "text";
-      auteur.placeholder = "Nom déclaré (facultatif)";
-      auteur.value = it.auteur;
-      auteur.setAttribute("aria-label", "Nom déclaré par l’intervenant " + (i + 1));
-      auteur.addEventListener("input", () => {
-        it.auteur = auteur.value;
-        sauver();
-      });
-      const lab = document.createElement("label");
-      lab.className = "case";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = it.verser;
+    const filtre = el("select", { id: "reu-filtre" });
+    for (const [v, l] of [["tous", "Toutes les interventions"], ["a_verifier", "Rôles à vérifier (✦ IA)"], ["public", "Public"], ["mo", "Maître d’ouvrage"], ["ce", "Commissaire enquêteur"], ["autre", "Autre (élu, service…)"], ["cochees", "Cochées pour versement"]])
+      filtre.appendChild(el("option", { value: v, texte: l }));
+    filtre.value = reuVue.filtre;
+    filtre.addEventListener("change", () => {
+      reuVue.filtre = filtre.value;
+      reuVue.ouverte = -1;
+      rendreListeInterventions();
+    });
+    const recherche = el("input", { type: "search", id: "reu-recherche", placeholder: "Mot de l’intervention ou nom déclaré", autocomplete: "off" });
+    recherche.value = reuVue.recherche;
+    recherche.addEventListener("input", () => {
+      reuVue.recherche = recherche.value;
+      reuVue.ouverte = -1;
+      rendreListeInterventions();
+    });
+    const bouton = (cls, texte, action, titre) => {
+      const b = el("button", { type: "button", classe: cls, texte });
+      if (titre) b.title = titre;
+      b.addEventListener("click", action);
+      return b;
+    };
+    const visibles = () => courante().interventions.map((it, i) => ({ it, i })).filter((x) => filtreIntervention(x.it));
+    zone.append(
+      el("div", { id: "reu-bord", classe: "pv-bord" }),
+      el("div", { classe: "pv-outils reu-outils" }, [
+        el("div", { classe: "champ" }, [el("label", { for: "reu-filtre", texte: "Afficher" }), filtre]),
+        el("div", { classe: "champ" }, [el("label", { for: "reu-recherche", texte: "Rechercher" }), recherche])
+      ]),
+      el("div", { classe: "boutons" }, [
+        bouton("principal", "▶ Intervention suivante à vérifier", () => ouvrirSuivanteAVerifier(-1)),
+        bouton("doux", "✓ Confirmer les rôles proposés (liste affichée)", async () => {
+          const cibles = visibles().filter((x) => aVerifier(x.it));
+          if (!cibles.length) return K().toast("Aucun rôle proposé par l’IA à confirmer dans la liste affichée");
+          const ok = await K().confirmer({ titre: "Confirmer les rôles proposés", texte: cibles.length + " rôle(s) proposé(s) par l’IA locale seront considérés comme vérifiés par vous. Vous les avez relus ?", bouton: "Confirmer " + cibles.length + " rôle(s)" });
+          if (!ok) return;
+          for (const { it } of cibles) {
+            it.roleManuel = true;
+            delete it.roleIA;
+          }
+          sauver();
+          rendreListeInterventions();
+        }),
+        bouton("doux", "☑ Cocher toutes les interventions du public", () => {
+          for (const it of courante().interventions) it.verser = it.role === "public" && it.texte.trim().length > 0;
+          sauver();
+          rendreListeInterventions();
+        }, "Coche les interventions du public et décoche les autres"),
+        bouton("doux", "☐ Tout décocher", () => {
+          for (const it of courante().interventions) it.verser = false;
+          sauver();
+          rendreListeInterventions();
+        })
+      ]),
+      el("p", { classe: "aide", texte: "Cliquez sur une intervention pour l’ouvrir : une seule est ouverte à la fois. « Confirmé — suivante à vérifier » enchaîne la relecture des rôles proposés par l’IA." }),
+      el("div", { id: "reu-liste-interventions", classe: "pv-liste-reponses" })
+    );
+    rendreListeInterventions();
+  }
+  function rendreListeInterventions() {
+    const r = courante();
+    const zone = $("reu-liste-interventions");
+    if (!zone || !r) return;
+    majBordInterventions();
+    majBoutons();
+    zone.textContent = "";
+    const visibles = r.interventions.map((it, i) => ({ it, i })).filter((x) => filtreIntervention(x.it));
+    if (!visibles.length) {
+      zone.appendChild(el("p", { classe: "note-normale", texte: "Aucune intervention ne correspond à ce filtre." }));
+      return;
+    }
+    const corps = el("tbody", {});
+    const table = el("table", { classe: "pv-table reu-table" }, [
+      el("thead", {}, [el("tr", {}, [el("th", { scope: "col", texte: "N° · heure" }), el("th", { scope: "col", texte: "Qui parle" }), el("th", { scope: "col", texte: "Intervention" }), el("th", { scope: "col", texte: "Verser" })])]),
+      corps
+    ]);
+    for (const { it, i } of visibles) {
+      const cb = el("input", { type: "checkbox", "aria-label": "Verser l’intervention " + (i + 1) + " au dossier" });
+      cb.checked = Boolean(it.verser);
+      cb.addEventListener("click", (e) => e.stopPropagation());
       cb.addEventListener("change", () => {
         it.verser = cb.checked;
-        li.classList.toggle("a-verser", cb.checked);
         sauver();
+        majBordInterventions();
         majBoutons();
       });
-      lab.append(cb, document.createTextNode(" Verser au dossier"));
-      tete.append(num, role, auteur, lab);
-      if (it.roleIA) {
-        const ia = document.createElement("span");
-        ia.className = "reu-role-ia";
-        ia.textContent = "✦ IA";
-        ia.title = "Rôle proposé par l’IA locale, à vérifier : " + it.roleIA;
-        tete.appendChild(ia);
+      const role = el("td", { classe: "reu-cell-role" }, [el("span", { texte: libelleRole(it.role) })]);
+      if (aVerifier(it)) role.appendChild(el("span", { classe: "reu-role-ia", texte: "✦ IA", title: "Rôle proposé par l’IA locale, à vérifier : " + it.roleIA }));
+      const extrait = it.texte.replace(/\s+/g, " ");
+      const tr = el("tr", { classe: "pv-ligne reu-ligne" + (aVerifier(it) ? "" : " examinee") + (it.role === "public" ? " reu-public" : ""), tabindex: "0", "data-i": String(i), "aria-expanded": "false" }, [
+        el("td", { classe: "pv-num", texte: (i + 1) + (it.debut != null ? " · " + horodatage(it.debut) : "") }),
+        role,
+        el("td", { classe: "pv-q", texte: (it.auteur ? it.auteur + " — " : "") + (extrait.length > 150 ? extrait.slice(0, 147) + "…" : extrait) }),
+        el("td", {}, [cb])
+      ]);
+      const basculer = () => ouvrirIntervention(reuVue.ouverte === i ? -1 : i);
+      tr.addEventListener("click", basculer);
+      tr.addEventListener("keydown", (e) => {
+        if (e.target !== tr) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          basculer();
+        }
+      });
+      corps.appendChild(tr);
+    }
+    zone.appendChild(el("div", { classe: "tableau-conteneur" }, [table]));
+    if (reuVue.ouverte >= 0) ouvrirIntervention(reuVue.ouverte, true);
+  }
+  function ouvrirSuivanteAVerifier(depuis) {
+    const r = courante();
+    const k = r.interventions.findIndex((it, i) => i > depuis && aVerifier(it));
+    if (k < 0) {
+      ouvrirIntervention(-1);
+      return K().toast(r.interventions.some(aVerifier) ? "Plus de rôle à vérifier après celle-ci" : "✓ Tous les rôles sont vérifiés");
+    }
+    if (!filtreIntervention(r.interventions[k])) {
+      reuVue.filtre = "a_verifier";
+      reuVue.recherche = "";
+      if ($("reu-filtre")) $("reu-filtre").value = "a_verifier";
+      if ($("reu-recherche")) $("reu-recherche").value = "";
+      reuVue.ouverte = k;
+      rendreListeInterventions();
+      return;
+    }
+    ouvrirIntervention(k);
+  }
+  /** Ouvre (ou ferme, i = -1) l’éditeur d’une intervention, sous sa ligne. */
+  function ouvrirIntervention(i, sansDefiler) {
+    const zone = $("reu-liste-interventions");
+    if (!zone) return;
+    zone.querySelectorAll("tr.pv-detail").forEach((d) => d.remove());
+    zone.querySelectorAll("tr.reu-ligne.ouverte").forEach((l) => (l.classList.remove("ouverte"), l.setAttribute("aria-expanded", "false")));
+    reuVue.ouverte = i;
+    const r = courante();
+    const it = r.interventions[i];
+    const tr = i >= 0 && zone.querySelector('tr.reu-ligne[data-i="' + i + '"]');
+    if (!it || !tr) {
+      reuVue.ouverte = -1;
+      return;
+    }
+    tr.classList.add("ouverte");
+    tr.setAttribute("aria-expanded", "true");
+    const role = el("select", { "aria-label": "Qui parle (intervention " + (i + 1) + ")" });
+    for (const ro of ROLES) role.appendChild(el("option", { value: ro.id, texte: ro.libelle }));
+    role.value = it.role;
+    const auteur = el("input", { type: "text", placeholder: "Nom déclaré (facultatif)", "aria-label": "Nom déclaré par l’intervenant " + (i + 1) });
+    auteur.value = it.auteur || "";
+    const cb = el("input", { type: "checkbox" });
+    cb.checked = Boolean(it.verser);
+    const appliquerRole = () => {
+      if (it.role !== role.value || aVerifier(it)) {
+        it.role = role.value;
+        it.verser = it.role === "public" && it.texte.trim().length > 0;
+        cb.checked = it.verser;
       }
-      const texte = document.createElement("p");
-      texte.className = "reu-intervention-texte";
-      texte.textContent = it.texte;
-      li.append(tete, texte);
-      liste.appendChild(li);
+      it.roleManuel = true;
+      delete it.roleIA;
+    };
+    role.addEventListener("change", () => {
+      appliquerRole();
+      sauver();
+      rafraichirLigne();
     });
-    zone.appendChild(liste);
-    majBoutons();
+    auteur.addEventListener("input", () => {
+      it.auteur = auteur.value;
+      sauver();
+    });
+    cb.addEventListener("change", () => {
+      it.verser = cb.checked;
+      sauver();
+      rafraichirLigne();
+    });
+    function rafraichirLigne() {
+      majBordInterventions();
+      majBoutons();
+      const l = zone.querySelector('tr.reu-ligne[data-i="' + i + '"]');
+      if (!l) return;
+      l.classList.toggle("examinee", !aVerifier(it));
+      l.classList.toggle("reu-public", it.role === "public");
+      const c = l.querySelector(".reu-cell-role");
+      c.replaceChildren(el("span", { texte: libelleRole(it.role) }));
+      if (aVerifier(it)) c.appendChild(el("span", { classe: "reu-role-ia", texte: "✦ IA", title: "Rôle proposé par l’IA locale, à vérifier : " + it.roleIA }));
+      const lc = l.querySelector('input[type="checkbox"]');
+      if (lc) lc.checked = Boolean(it.verser);
+    }
+    const bouton = (cls, texte, action) => {
+      const b = el("button", { type: "button", classe: cls, texte });
+      b.addEventListener("click", action);
+      return b;
+    };
+    const editeur = el("div", { classe: "pv-editeur" }, [
+      aVerifier(it) ? el("p", { classe: "pv-signal", texte: "✦ Rôle proposé par l’IA locale : « " + libelleRole(it.role) + " » — " + it.roleIA + ". Vérifiez-le." }) : null,
+      el("p", { classe: "pv-question-complete reu-texte-complet", texte: it.texte }),
+      el("div", { classe: "reu-intervention-tete" }, [el("strong", { texte: "Qui parle :" }), role, auteur, el("label", { classe: "case" }, [cb, document.createTextNode(" Verser au dossier")])]),
+      el("div", { classe: "pv-editeur-pied" }, [
+        el("div", { classe: "boutons" }, [
+          bouton("doux", "‹ Précédente", () => ouvrirIntervention(Math.max(0, i - 1))),
+          bouton("doux", "Suivante ›", () => ouvrirIntervention(Math.min(r.interventions.length - 1, i + 1))),
+          i < r.interventions.length - 1
+            ? bouton("doux", "⤓ Fusionner avec la suivante", async () => {
+                const suiv = r.interventions[i + 1];
+                const ok = await K().confirmer({ titre: "Fusionner deux interventions", texte: "L’intervention n° " + (i + 2) + " sera ajoutée à la fin de la n° " + (i + 1) + " (même orateur). Les numéros suivants seront décalés d’un rang.", bouton: "Fusionner" });
+                if (!ok) return;
+                it.texte = it.texte.replace(/\s+$/, "") + " " + suiv.texte.replace(/^\s+/, "");
+                if (!it.auteur && suiv.auteur) it.auteur = suiv.auteur;
+                r.interventions.splice(i + 1, 1);
+                sauver();
+                reuVue.ouverte = i;
+                rendreListeInterventions();
+              })
+            : null,
+          bouton("doux", "Fermer", () => ouvrirIntervention(-1))
+        ]),
+        bouton("principal", "✓ Confirmé — suivante à vérifier ›", () => {
+          appliquerRole();
+          sauver();
+          rafraichirLigne();
+          ouvrirSuivanteAVerifier(i);
+        })
+      ])
+    ]);
+    const detail = el("tr", { classe: "pv-detail" }, [el("td", { colspan: "4" }, [editeur])]);
+    tr.after(detail);
+    if (!sansDefiler) tr.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   $("reu-verser").addEventListener("click", async () => {
     const r = courante();

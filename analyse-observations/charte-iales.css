@@ -1189,3 +1189,22 @@ html body .dossier-rappel { margin: 4px 0 0; padding: 8px 10px; border-left: 4px
   html body .entete .bloc-dossier-travail label { display: none; }
   html body .entete .bloc-dossier-travail select { min-width: 0; flex: 1; }
 }
+
+/* 3.27.0 — Réunions publiques : liste compacte des interventions (même principe que le PV finalisé) */
+html body .reu-outils { grid-template-columns: 1fr 2fr; }
+html body table.reu-table th:nth-child(1), html body table.reu-table td:nth-child(1) { width: 112px; text-align: left; }
+html body table.reu-table th:nth-child(2), html body table.reu-table td:nth-child(2) { width: 190px; text-align: left; }
+html body table.reu-table th:nth-child(3), html body table.reu-table td:nth-child(3) { width: auto; text-align: left; }
+html body table.reu-table th:nth-child(4), html body table.reu-table td:nth-child(4) { width: 72px; text-align: center; }
+html body table.reu-table td.reu-cell-role { display: table-cell; }
+html body table.reu-table td.reu-cell-role .reu-role-ia { margin-left: 6px; }
+html body tr.reu-ligne.reu-public td.reu-cell-role > span:first-child { font-weight: 700; color: var(--vert); }
+html body .reu-texte-complet { white-space: pre-wrap; max-height: 320px; overflow: auto; }
+html body .pv-editeur .reu-intervention-tete { margin: 4px 0 6px; }
+@media (max-width: 900px) {
+  html body .reu-outils { grid-template-columns: 1fr; }
+  html body table.reu-table th:nth-child(2), html body table.reu-table td:nth-child(2) { width: 120px; }
+}
+@media (max-width: 900px) {
+  html body table.reu-table th:nth-child(4), html body table.reu-table td:nth-child(4) { display: table-cell; }
+}
