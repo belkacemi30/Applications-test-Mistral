@@ -1821,27 +1821,33 @@
       const partie = a && a.closest("li.partie");
       nav.querySelectorAll("li.partie").forEach((li) => li.classList.toggle("ouverte", li === partie));
     };
+    let recalages = [];
     for (const a of liens) {
       a.addEventListener("click", (e) => {
         const t = titre(a);
         if (!t) return;
         e.preventDefault();
+        // Un nouveau clic annule les recalages du clic précédent (sinon ils ramèneraient au chapitre d’avant).
+        recalages.forEach(clearTimeout);
+        recalages = [];
         if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
         // Le titre s’arrête juste sous le bandeau fixe, quelle que soit sa hauteur (grand écran, téléphone).
         const entete = document.querySelector(".entete");
         const bas = entete ? entete.offsetHeight : 0;
+        // Premier chapitre : retour tout en haut de l’application (bandeau, onglets et début du guide).
+        const toutEnHaut = a === liens[0];
         window.scrollTo({
-          top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - bas - 18),
+          top: toutEnHaut ? 0 : Math.max(0, t.getBoundingClientRect().top + window.scrollY - bas - 18),
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
         });
         t.focus({ preventScroll: true });
         marquer(a);
         // Les illustrations se chargent pendant le défilement et décalent le texte : on recale le titre.
-        for (const delai of [700, 1400, 2400]) {
-          setTimeout(() => {
+        for (const delai of toutEnHaut ? [] : [700, 1400, 2400]) {
+          recalages.push(setTimeout(() => {
             const ecart = t.getBoundingClientRect().top - bas - 18;
             if (Math.abs(ecart) > 4) window.scrollTo({ top: Math.max(0, window.scrollY + ecart), behavior: "auto" });
-          }, delai);
+          }, delai));
         }
         const d = nav.querySelector("details");
         if (d && innerWidth <= 1100) d.open = false;

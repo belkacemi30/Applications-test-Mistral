@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.27.0",
  "date": "2026-12-17",
- "nouveautes": "- **Réunions publiques : compte rendu professionnel, avec page de garde.** Le projet rédigé par l’IA locale suit sept parties (cadre, déroulement, présentation du projet, thèmes, questions et réponses, points à approfondir, clôture) et une annexe des interventions versées. Il se télécharge en **PDF** ou en **Word**, ou s’imprime depuis l’aperçu, avec **la même page de garde que le procès-verbal** (référence du TA, objet, date et lieu, autorité, responsable du projet, chiffres clés, commissaire enquêteur), reprise de la fiche de l’enquête du dossier de travail, et un pied de page sur chaque page.\n- **Aucune intervention du public oubliée** dans le compte rendu : chacune reçoit une référence (P1, P2…) transmise à l’IA, et celles qu’elle n’aurait pas résumées sont reprises, marquées « [à résumer] », avec leur heure réelle.\n- **Nouvelle case « Citer les associations et organismes »** (cochée par défaut) : décochée, ils deviennent « une association » (petite association locale).\n- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.\n- **Liste compacte des interventions**, sur le modèle du PV finalisé : tableau de bord (interventions, public et cochées, maître d’ouvrage · commissaire · autre, rôles à vérifier), filtres (à vérifier, par rôle, cochées) et recherche, une ligne par intervention et une seule ouverte à la fois. Relecture enchaînée « ✓ Confirmé — suivante à vérifier », confirmation groupée des rôles proposés, « Cocher toutes les interventions du public », « Tout décocher » et « Fusionner avec la suivante ». Essai sur une réunion fictive de 200 interventions : 198 rôles justes proposés par l’IA locale en 3 minutes.\n- **Personnes qui se présentent** : « Proposer qui parle » repère le nom déclaré (et l’association) et pré-remplit « Nom déclaré » (✦, à vérifier ; jamais un nom absent du texte) ; filtre « Avec un nom déclaré » et menu « Intervenant » ; rappel au versement du nombre d’interventions nommées, pseudonymisées à l’étape 1.\n- **Compte rendu sans noms par défaut** : case « Citer les noms déclarés » (décochée) ; les noms sont masqués avant l’envoi à l’IA locale et retirés du projet ensuite (« un participant ») ; un nom de famille seul n’est masqué qu’avec sa majuscule, pour ne pas effacer un mot courant (« blanc », « fictif »).\n- **« ⤓ Regrouper les prises de parole d’un même orateur »** : réunit les interventions consécutives de même rôle sans autre nom déclaré (enregistrement fictif : 20 morceaux → les 11 prises de parole réelles).\n- **Transcription : silence de début retiré.** Whisper sautait toute la première prise de parole quand un fichier commençait par quelques secondes de silence ; ce silence est désormais retiré de chaque partie avant la transcription, horodatages conservés.",
+ "nouveautes": "- **Menus « Chapitres » : un clic sur le chapitre 1 remonte tout en haut de l’application** (bandeau, onglets et début de la page), dans les pages de travail comme dans les guides. Dans les guides, un clic rapide sur un autre chapitre n’est plus ramené au chapitre précédent.\n- **Réunions publiques : compte rendu professionnel, avec page de garde.** Le projet rédigé par l’IA locale suit sept parties (cadre, déroulement, présentation du projet, thèmes, questions et réponses, points à approfondir, clôture) et une annexe des interventions versées. Il se télécharge en **PDF** ou en **Word**, ou s’imprime depuis l’aperçu, avec **la même page de garde que le procès-verbal** (référence du TA, objet, date et lieu, autorité, responsable du projet, chiffres clés, commissaire enquêteur), reprise de la fiche de l’enquête du dossier de travail, et un pied de page sur chaque page.\n- **Aucune intervention du public oubliée** dans le compte rendu : chacune reçoit une référence (P1, P2…) transmise à l’IA, et celles qu’elle n’aurait pas résumées sont reprises, marquées « [à résumer] », avec leur heure réelle.\n- **Nouvelle case « Citer les associations et organismes »** (cochée par défaut) : décochée, ils deviennent « une association » (petite association locale).\n- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.\n- **Liste compacte des interventions**, sur le modèle du PV finalisé : tableau de bord (interventions, public et cochées, maître d’ouvrage · commissaire · autre, rôles à vérifier), filtres (à vérifier, par rôle, cochées) et recherche, une ligne par intervention et une seule ouverte à la fois. Relecture enchaînée « ✓ Confirmé — suivante à vérifier », confirmation groupée des rôles proposés, « Cocher toutes les interventions du public », « Tout décocher » et « Fusionner avec la suivante ». Essai sur une réunion fictive de 200 interventions : 198 rôles justes proposés par l’IA locale en 3 minutes.\n- **Personnes qui se présentent** : « Proposer qui parle » repère le nom déclaré (et l’association) et pré-remplit « Nom déclaré » (✦, à vérifier ; jamais un nom absent du texte) ; filtre « Avec un nom déclaré » et menu « Intervenant » ; rappel au versement du nombre d’interventions nommées, pseudonymisées à l’étape 1.\n- **Compte rendu sans noms par défaut** : case « Citer les noms déclarés » (décochée) ; les noms sont masqués avant l’envoi à l’IA locale et retirés du projet ensuite (« un participant ») ; un nom de famille seul n’est masqué qu’avec sa majuscule, pour ne pas effacer un mot courant (« blanc », « fictif »).\n- **« ⤓ Regrouper les prises de parole d’un même orateur »** : réunit les interventions consécutives de même rôle sans autre nom déclaré (enregistrement fictif : 20 morceaux → les 11 prises de parole réelles).\n- **Transcription : silence de début retiré.** Whisper sautait toute la première prise de parole quand un fichier commençait par quelques secondes de silence ; ce silence est désormais retiré de chaque partie avant la transcription, horodatages conservés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "20d800730e091ada6a79614cbcdbc38c729d62b6947630c39d1559937dd3be15",
-   "taille": 58210
+   "sha256": "71eb75b49d07c770b63df992d1eeae6ed84f0dd24af95bdee0719efea437787b",
+   "taille": 58496
   },
   {
    "source": "VERSION",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "20d800730e091ada6a79614cbcdbc38c729d62b6947630c39d1559937dd3be15",
-   "taille": 58210
+   "sha256": "71eb75b49d07c770b63df992d1eeae6ed84f0dd24af95bdee0719efea437787b",
+   "taille": 58496
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -146,8 +146,8 @@
   {
    "source": "js/intro.js",
    "cible": "application/js/intro.js",
-   "sha256": "c1e0562c84840bd432a58fcebabf2e5a340c01f242605f9eae49b974ae4a7766",
-   "taille": 12589
+   "sha256": "978ce172163662394391033fc5fd2ed76d4b18f47533b1c29c8fe0dac3cfb4b9",
+   "taille": 12741
   },
   {
    "source": "js/juridique.js",
@@ -158,8 +158,8 @@
   {
    "source": "js/kit.js",
    "cible": "application/js/kit.js",
-   "sha256": "33c0996f48788209866915cf3029881ed377b8fafa44879364f44d77dfbb7341",
-   "taille": 224502
+   "sha256": "7f646d749acedb44ce96c1854cd068ccb20c4d9436e4e4c1cb5881ca4851d8b6",
+   "taille": 224910
   },
   {
    "source": "js/markdown.js",

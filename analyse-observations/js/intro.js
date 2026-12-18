@@ -100,11 +100,12 @@
     );
   }
 
-  function aller(h) {
+  function aller(h, toutEnHaut) {
     const entete = document.querySelector(".entete");
     const bas = entete ? entete.offsetHeight : 0;
     if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
-    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: reduit() ? "auto" : "smooth" });
+    // Chapitre 1 : retour tout en haut de l’application (bandeau, onglets et début de la page).
+    window.scrollTo({ top: toutEnHaut ? 0 : Math.max(0, h.getBoundingClientRect().top + window.scrollY - bas - 18), behavior: reduit() ? "auto" : "smooth" });
     h.focus({ preventScroll: true });
   }
 
@@ -161,7 +162,7 @@
       a.cible = h; // référence directe (certains identifiants existent aussi sur l’Accueil)
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        aller(h);
+        aller(h, h.dataset.num === "1");
         ul.querySelectorAll("a").forEach((x) => x.classList.toggle("actif", x === a));
         if (innerWidth <= 1100) nav.querySelector("details").open = false;
       });

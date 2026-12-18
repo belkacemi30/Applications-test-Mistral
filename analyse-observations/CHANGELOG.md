@@ -2,6 +2,7 @@
 
 ## 3.27.0 — 2026-12-18
 
+- **Menus « Chapitres » : un clic sur le chapitre 1 remonte tout en haut de l’application** (bandeau, onglets et début de la page), dans les pages de travail comme dans les guides. Dans les guides, un clic rapide sur un autre chapitre n’est plus ramené au chapitre précédent.
 - **Réunions publiques : compte rendu professionnel, avec page de garde.** Le projet rédigé par l’IA locale suit sept parties (cadre, déroulement, présentation du projet, thèmes, questions et réponses, points à approfondir, clôture) et une annexe des interventions versées. Il se télécharge en **PDF** ou en **Word**, ou s’imprime depuis l’aperçu, avec **la même page de garde que le procès-verbal** (référence du TA, objet, date et lieu, autorité, responsable du projet, chiffres clés, commissaire enquêteur), reprise de la fiche de l’enquête du dossier de travail, et un pied de page sur chaque page.
 - **Aucune intervention du public oubliée** dans le compte rendu : chacune reçoit une référence (P1, P2…) transmise à l’IA, et celles qu’elle n’aurait pas résumées sont reprises, marquées « [à résumer] », avec leur heure réelle.
 - **Nouvelle case « Citer les associations et organismes »** (cochée par défaut) : décochée, ils deviennent « une association » (petite association locale).
