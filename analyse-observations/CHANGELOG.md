@@ -1,5 +1,12 @@
 # Journal des versions — Kit « Analyse des observations » (Campus IAlès)
 
+## 3.27.0 — 2026-12-18
+
+- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).
+- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.
+- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.
+- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.
+
 ## 3.26.0 — 2026-12-17
 
 - **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.

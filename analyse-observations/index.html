@@ -1058,12 +1058,16 @@
         <div class="champ">
           <label for="reu-texte">Transcription <span class="aide">— une ligne vide sépare deux interventions ; corrigez librement</span></label>
           <textarea id="reu-texte" rows="12" spellcheck="true"></textarea>
+          <div class="boutons"><button type="button" class="doux" id="reu-couper" title="Placez le curseur dans la transcription, là où quelqu’un d’autre prend la parole, puis cliquez">✂ Couper ici : nouvelle intervention</button></div>
         </div>
       </section>
 
       <section class="carte" aria-labelledby="titre-reu-interventions">
         <h2 id="titre-reu-interventions"><span class="numero-etape">4</span> Interventions à verser au dossier</h2>
-        <div class="boutons"><button type="button" class="doux" id="reu-decouper">Découper la transcription en interventions</button></div>
+        <p class="aide">Une intervention par prise de parole : Observ’IA coupe la transcription aux pauses (fins de phrase suivies d’un court silence) et aux lignes vides que vous ajoutez (bouton « ✂ Couper ici »). Indiquez ensuite qui parle : seules les interventions du public sont versées.</p>
+        <div class="boutons"><button type="button" class="doux" id="reu-decouper">Découper la transcription en interventions</button>
+          <button type="button" class="doux" id="reu-roles" disabled>✦ Proposer qui parle (IA locale)</button></div>
+        <p id="reu-decoupage-etat" class="retour" role="status" aria-live="polite"></p>
         <div id="reu-interventions"></div>
         <div class="boutons">
           <button type="button" class="principal" id="reu-verser" disabled>Verser au dossier pour anonymisation →</button>

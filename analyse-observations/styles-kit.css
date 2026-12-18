@@ -978,3 +978,7 @@ a.bouton-lien:hover { background: var(--primaire-trefond); }
 .alerte-synchro { margin-bottom: 16px; }
 html.page-accueil .alerte-synchro:not([hidden]) { margin-top: -78px; position: relative; z-index: 3; }
 html.page-accueil .alerte-synchro:not([hidden]) + .accueil-haut { margin-top: 0; }
+
+/* 3.27.0 — réunions publiques : rôle proposé par l’IA locale */
+.reu-role-ia { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; cursor: help; }
+html[data-theme="sombre"] .reu-role-ia { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }

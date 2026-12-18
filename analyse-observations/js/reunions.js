@@ -503,19 +503,28 @@
       : [{ debut: 0, fin: 0, texte: String(d.text || "").trim() }];
     return segs.filter((s) => s.texte && !HALLUCINATIONS.test(s.texte));
   }
-  /** Texte de travail : un paragraphe par prise de parole présumée (pause de 2 s ou plus). */
+  /** Texte de travail : un paragraphe par prise de parole présumée.
+   *  Coupure : silence d’au moins 0,8 s après une fin de phrase, silence d’au moins 1,5 s,
+   *  ou paragraphe déjà long (1 min 30 en fin de phrase, 2 min 30 au plus). */
+  const FIN_PHRASE = /[.?!…]["»)\]]?\s*$/;
   function texteDepuisSegments(segs) {
     const paras = [];
     let cour = null;
     let fin = -1;
+    let precedent = "";
     for (const s of segs) {
-      if (!cour || s.debut - fin >= 2) {
+      const pause = s.debut - fin;
+      const phrase = FIN_PHRASE.test(precedent);
+      const duree = cour ? s.debut - cour.debut : 0;
+      const couper = !cour || (!s.colle && (pause >= 1.5 || (pause >= 0.8 && phrase) || (duree >= 90 && phrase) || duree >= 150));
+      if (couper) {
         cour = { debut: s.debut, mots: [] };
         paras.push(cour);
       }
       if (s.colle && cour.mots.length) cour.mots[cour.mots.length - 1] += s.texte;
       else cour.mots.push(s.texte);
       fin = s.fin || s.debut;
+      precedent = s.texte;
     }
     return paras.map((p) => "[" + horodatage(p.debut) + "] " + p.mots.join(" ")).join("\n\n");
   }
@@ -647,9 +656,31 @@
         };
       });
   }
+  const sansHorodatage = (x) => String(x || "").replace(/\[\d{1,2}:\d{2}:\d{2}\]/g, "").replace(/\s+/g, "");
+  function etatDecoupage(t, c) {
+    $("reu-decoupage-etat").textContent = t || "";
+    $("reu-decoupage-etat").className = "retour " + (c || "");
+  }
   $("reu-decouper").addEventListener("click", async () => {
     const r = courante();
-    if (!r.texte.trim()) return K().toast("Pas encore de transcription");
+    if (!r.texte.trim()) return K().toast("Pas encore de transcription (étape 3)");
+    // Transcription d’un seul tenant mais horodatée mot à mot : les paragraphes sont recalculés aux pauses.
+    if (!/\n\s*\n/.test(r.texte) && (r.segments || []).length > 1) {
+      const recalcule = texteDepuisSegments(r.segments);
+      if (/\n\s*\n/.test(recalcule)) {
+        let ok = sansHorodatage(recalcule) === sansHorodatage(r.texte);
+        if (!ok)
+          ok = await K().confirmer({
+            titre: "Recalculer les paragraphes",
+            texte: "La transcription est d’un seul tenant. Observ’IA peut la recouper aux pauses de l’enregistrement, mais vos corrections du texte seraient perdues. Recalculer quand même ? (Sinon, ajoutez vous-même les coupures avec « ✂ Couper ici ».)",
+            bouton: "Recalculer"
+          });
+        if (ok) {
+          r.texte = recalcule;
+          $("reu-texte").value = r.texte;
+        }
+      }
+    }
     if (r.interventions.length) {
       const ok = await K().confirmer({ titre: "Refaire le découpage", texte: "Le découpage actuel (rôles, noms, cases cochées) sera remplacé.", bouton: "Refaire" });
       if (!ok) return;
@@ -657,6 +688,85 @@
     r.interventions = decouper(r.texte);
     sauver();
     rendreInterventions();
+    const n = r.interventions.length;
+    if (n > 1) etatDecoupage("✓ " + n + " interventions trouvées. Vérifiez qui parle dans chacune (ou « ✦ Proposer qui parle »), puis versez celles du public.", "retour-ok");
+    else
+      etatDecoupage("Une seule intervention : la transcription ne contient aucune coupure. Placez le curseur à chaque changement d’orateur dans la transcription, cliquez sur « ✂ Couper ici », puis découpez de nouveau.", "retour-attention");
+  });
+  /* Coupure manuelle au curseur (au début du mot en cours). */
+  $("reu-couper").addEventListener("click", () => {
+    const ta = $("reu-texte");
+    const r = courante();
+    if (!r || !ta.value.trim()) return K().toast("Pas encore de transcription");
+    let pos = ta.selectionStart;
+    if (pos == null || pos <= 0 || pos >= ta.value.length) return K().toast("Placez d’abord le curseur dans la transcription, là où quelqu’un d’autre prend la parole");
+    while (pos > 0 && !/\s/.test(ta.value[pos - 1])) pos--;
+    const avant = ta.value.slice(0, pos).replace(/\s+$/, "");
+    const apres = ta.value.slice(pos).replace(/^\s+/, "");
+    if (!avant || !apres) return K().toast("Placez le curseur à l’intérieur du texte");
+    ta.value = avant + "\n\n" + apres;
+    r.texte = ta.value;
+    sauver();
+    ta.focus();
+    ta.setSelectionRange(avant.length + 2, avant.length + 2);
+    etatDecoupage("Coupure ajoutée. " + (r.interventions.length ? "Cliquez sur « Découper » pour mettre à jour la liste des interventions." : "Ajoutez les autres, puis cliquez sur « Découper »."), "");
+  });
+
+  /* ---------- Qui parle ? Proposition de l’IA locale, à vérifier ---------- */
+  const CONSIGNE_ROLES =
+    "Tu aides un commissaire enquêteur à relire la transcription d'une réunion publique d'enquête publique. " +
+    "Pour chaque intervention numérotée, indique qui parle le plus probablement : " +
+    '"public" (habitant, association, riverain : questions, avis, inquiétudes, « Monsieur le commissaire »), ' +
+    '"mo" (maître d\'ouvrage, porteur du projet, bureau d\'études : « notre projet », « nous avons prévu », réponses techniques), ' +
+    '"ce" (commissaire enquêteur : ouverture, règles de la réunion, « je donne la parole », registre, permanences, clôture), ' +
+    '"autre" (élu ou service de l\'État qui s\'exprime en tant que tel). En cas de doute entre public et autre, choisis public. ' +
+    'Réponds UNIQUEMENT par un objet JSON : {"roles":[{"n":1,"role":"public","indice":"quelques mots qui justifient"}]}';
+  var rolesEnCours = null; // var : lue par majBoutons() avant cette ligne
+  $("reu-roles").addEventListener("click", async () => {
+    if (rolesEnCours) return rolesEnCours.abort();
+    const r = courante();
+    if (!r || !r.interventions.length) return K().toast("Découpez d’abord la transcription");
+    const IA = window.AnalyseIA;
+    if (!IA || !IA.ollamaPret || !IA.ollamaPret()) return etatDecoupage("L’IA locale n’est pas prête : vérifiez « Votre IA locale » sur l’Accueil.", "retour-erreur");
+    const cibles = r.interventions.map((it, i) => ({ it, i })).filter((x) => !x.it.roleManuel);
+    if (!cibles.length) return etatDecoupage("Vous avez déjà indiqué qui parle dans chaque intervention.", "");
+    rolesEnCours = new AbortController();
+    $("reu-roles").textContent = "Interrompre";
+    const PAQUET = 8;
+    let faites = 0;
+    try {
+      for (let k = 0; k < cibles.length; k += PAQUET) {
+        const lot = cibles.slice(k, k + PAQUET);
+        etatDecoupage("L’IA locale lit les interventions " + (k + 1) + " à " + (k + lot.length) + " sur " + cibles.length + "… (tout reste sur ce poste)");
+        // Contexte : l’intervention qui précède le paquet aide à repérer une réponse.
+        const lignes = lot.map(({ it, i }) => "Intervention " + (i + 1) + " : " + it.texte.replace(/\s+/g, " ").slice(0, 700));
+        const res = await IA.appelLocal(
+          [
+            { role: "system", content: CONSIGNE_ROLES },
+            { role: "user", content: lignes.join("\n\n") }
+          ],
+          { maxTokens: 120 + 60 * lot.length, signal: rolesEnCours.signal }
+        );
+        const roles = (res && Array.isArray(res.roles) ? res.roles : []).filter((x) => x && ROLES.some((ro) => ro.id === x.role));
+        for (const x of roles) {
+          const c = lot.find(({ i }) => i + 1 === Number(x.n));
+          if (!c || c.it.roleManuel) continue;
+          c.it.role = x.role;
+          c.it.roleIA = String(x.indice || "").slice(0, 120) || "proposé par l’IA locale";
+          c.it.verser = x.role === "public" && c.it.texte.trim().length >= 40;
+          faites++;
+        }
+        sauver();
+        rendreInterventions();
+      }
+      etatDecoupage("✓ Proposition faite pour " + faites + " intervention(s), marquées « ✦ IA ». Vérifiez-les : l’IA ne reconnaît pas les voix, elle devine d’après le contenu.", "retour-ok");
+    } catch (e) {
+      etatDecoupage(e.name === "AbortError" ? "Proposition interrompue (les interventions déjà traitées sont conservées)." : "✗ Proposition impossible : " + e.message, "retour-erreur");
+    } finally {
+      rolesEnCours = null;
+      $("reu-roles").textContent = "✦ Proposer qui parle (IA locale)";
+      majBoutons();
+    }
   });
   function rendreInterventions() {
     const r = courante();
@@ -690,6 +800,8 @@
       role.value = it.role;
       role.addEventListener("change", () => {
         it.role = role.value;
+        it.roleManuel = true;
+        delete it.roleIA;
         it.verser = it.role === "public";
         sauver();
         rendreInterventions();
@@ -716,6 +828,13 @@
       });
       lab.append(cb, document.createTextNode(" Verser au dossier"));
       tete.append(num, role, auteur, lab);
+      if (it.roleIA) {
+        const ia = document.createElement("span");
+        ia.className = "reu-role-ia";
+        ia.textContent = "✦ IA";
+        ia.title = "Rôle proposé par l’IA locale, à vérifier : " + it.roleIA;
+        tete.appendChild(ia);
+      }
       const texte = document.createElement("p");
       texte.className = "reu-intervention-texte";
       texte.textContent = it.texte;
@@ -1014,6 +1133,7 @@
     $("reu-jauge-bloc").hidden = !transcriptionEnCours && !(courante() && courante().progression);
     const r = courante();
     $("reu-verser").disabled = !r || !r.interventions.some((it) => it.verser);
+    $("reu-roles").disabled = !r || !r.interventions.length || (!rolesEnCours && !(window.AnalyseIA && window.AnalyseIA.ollamaPret && window.AnalyseIA.ollamaPret()));
     const cr = Boolean(r && (r.compteRendu || "").trim());
     $("reu-cr-word").disabled = !cr;
     $("reu-cr-texte").disabled = !cr;

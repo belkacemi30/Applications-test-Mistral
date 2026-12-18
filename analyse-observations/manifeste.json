@@ -1,8 +1,8 @@
 {
  "application": "Observ’IA — Campus IAlès",
- "version": "3.26.0",
+ "version": "3.27.0",
  "date": "2026-12-17",
- "nouveautes": "- **Dossiers de travail** : menu « 📁 Dossier de travail » dans le bandeau, avec la liste des dossiers par leur nom et leur avancement, et l’exemple fictif. Toute l’application suit le dossier choisi. Boutons Nouveau, Renommer, Supprimer. Chaque dossier garde ses observations, sa version protégée, son analyse, sa fiche, ses questions et le PV finalisé (dossier « donnees » du kit). Un import dans un dossier déjà rempli propose un nouveau dossier au lieu de remplacer. Le dossier existant est repris automatiquement à la première ouverture.\n- Procès-verbal (2.1) et export : le dossier de travail remplace le choix « Contributions ».\n- **Revue de cohérence de toute l’application** :\n  - **Import dans l’exemple fictif impossible** : si l’exemple est ouvert, Observ’IA propose de créer le dossier de l’enquête, puis l’import reprend aussitôt dans ce nouveau dossier (auparavant, les observations importées étaient perdues au changement de dossier). Même reprise quand on choisit « Créer un nouveau dossier » à l’import.\n  - **Accueil** : « Où en êtes-vous ? » rappelle le dossier de travail et suit l’exemple fictif (déjà anonymisé) ; étapes renommées « Importer et anonymiser » et « Procès-verbal » ; la carte « Nouveautés » résume la dernière version ; relance par l’icône « Observ’IA ».\n  - **« Vider ce dossier de travail »** (ancien « Purger ») : vide seulement le dossier ouvert (synthèse comprise), le garde dans la liste avec sa fiche, et ne bascule plus le dépouillement sur l’exemple ; indisponible pour l’exemple fictif.\n  - **Procès-verbaux** : le nom du tribunal administratif n’est plus doublé si la fiche contient « Tribunal administratif de … » (page de garde, désignation, signature) ; « d’Orléans » plutôt que « de Orléans ». Contrôles et conseils renvoient à l’onglet 2 « Dépouiller ».\n  - **Installateur, mise à jour, transcription, vérification du kit** : le contrôle SHA-256 des fichiers téléchargés ne dépend plus de la commande Get-FileHash (absente quand Windows PowerShell est lancé depuis PowerShell 7, ce qui arrêtait l’installation à l’étape 2) ; les scripts ne chargent que les modules de Windows PowerShell.\n  - **Installateur** : l’IA locale lancée pour télécharger le modèle n’a plus ses messages capturés sans être lus (risque de blocage du téléchargement sur une connexion lente).\n  - **Export TXT** : l’en-tête indique le contenu et le dossier de travail au lieu d’un nom technique.\n  - Anciens noms d’onglets (« Anonymiser / Pseudonymiser », « Mon dossier », « Export des contributions ») corrigés dans les messages, les guides, LISEZMOI et le rapport d’anonymisation ; aperçu PDF décrit tel qu’il fonctionne ; identifiant HTML en double corrigé.\n- **Réunions publiques — « Verser au dossier » demande le dossier de destination** : le dossier ouvert est proposé, un autre dossier ou un nouveau dossier peut être choisi ; le nom du dossier est rappelé ; l’exemple fictif ne reçoit plus d’interventions réelles ; ouverture proposée du dossier choisi.\n- **Dépouiller suit aussi le dossier de travail** : le choix « Observations à analyser » disparaît ; l’onglet rappelle le dossier analysé et son nombre d’observations protégées.\n- **Guide d’usage réécrit dans l’ordre du travail** (chapitre 9 « Du dossier au procès-verbal ») : dossier de travail, import et anonymisation, dépouillement, fiche de l’enquête (pièces), procès-verbal, courriel au maître d’ouvrage, PV finalisé, enquête sans observation, export. Noms d’onglets et de boutons mis à jour partout.\n- **Guide d’installation** : l’installateur passe en premier (où le télécharger, les cinq étapes, coordonnées du commissaire enquêteur, reprise après coupure, emplacement hors OneDrive) ; l’installation par copie du dossier devient la solution de secours (§ 3 bis) ; désinstallation par les Paramètres Windows, dossiers de travail conservés.",
+ "nouveautes": "- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,20 +38,20 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "8cb18d912c9c56043474f8d858cd1e588ce4d86b549f30f987b65fa7920685d7",
-   "taille": 54284
+   "sha256": "a8983432b9b84333aa746c89e47ab35b819e7b645e28dc75f0b80b570cd866f9",
+   "taille": 55345
   },
   {
    "source": "VERSION",
    "cible": "VERSION",
-   "sha256": "2e11c6f2925af8d6f254dd8d3232648ac474f7e68c49d8ab288d896539da9f21",
+   "sha256": "408b02e4c9084b0cb5c0d52fb7f1f3fc222587008c9b9b43b5e55c6e1f327ed5",
    "taille": 7
   },
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "aa8c6b2f8a29fbd7d6d6a879fafcc9b1b18fd1771b9d2fad97a43006987b0bc0",
-   "taille": 94650
+   "sha256": "3a100e2af94e99717469be1bbe512baa740baa25a547c2a25965d107d6fed3b0",
+   "taille": 95402
   },
   {
    "source": "styles.css",
@@ -62,8 +62,8 @@
   {
    "source": "styles-kit.css",
    "cible": "application/styles-kit.css",
-   "sha256": "aaf46b4f1768ffc7965c286236f4defed72a38110a4bd1c9c74bb07cef3e73ea",
-   "taille": 29586
+   "sha256": "e4088aea48eaeb8b22b5b7b021c530fea3716427a331abd98b91fe6b7e529995",
+   "taille": 29957
   },
   {
    "source": "charte-iales.css",
@@ -80,14 +80,14 @@
   {
    "source": "VERSION",
    "cible": "application/VERSION",
-   "sha256": "2e11c6f2925af8d6f254dd8d3232648ac474f7e68c49d8ab288d896539da9f21",
+   "sha256": "408b02e4c9084b0cb5c0d52fb7f1f3fc222587008c9b9b43b5e55c6e1f327ed5",
    "taille": 7
   },
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "8cb18d912c9c56043474f8d858cd1e588ce4d86b549f30f987b65fa7920685d7",
-   "taille": 54284
+   "sha256": "a8983432b9b84333aa746c89e47ab35b819e7b645e28dc75f0b80b570cd866f9",
+   "taille": 55345
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -176,8 +176,8 @@
   {
    "source": "js/reunions.js",
    "cible": "application/js/reunions.js",
-   "sha256": "303b216bd88818864152706bfa94fa2054598cd0e38fc675091014ecdc3a5ea8",
-   "taille": 47981
+   "sha256": "c16b6e04e633cf7a032d695ddf00c35ea7057c318382929c6c3500a7a9afb22c",
+   "taille": 55432
   },
   {
    "source": "js/territoire.js",
@@ -194,7 +194,7 @@
   {
    "source": "js/version.js",
    "cible": "application/js/version.js",
-   "sha256": "f2479f13fc198aa9cc5e0d68b0daa59e1940ddc67bf68c6e3de7df7c93cd08e9",
+   "sha256": "7519aa936ef3fe1954c6f9826d72e9844242df35b9d3a15467bfae961e146128",
    "taille": 272
   },
   {
@@ -338,7 +338,7 @@
   {
    "source": "docs/GRILLE_MODELES.html",
    "cible": "application/docs/GRILLE_MODELES.html",
-   "sha256": "7483ef34073561335e020c118aae6a62abda3c0c0ea1d7f05f4875e4c80379ff",
+   "sha256": "ae1f67c6444e4eb3bd87916c006d8937a32d7d04ecbbdf8fc322903023402c1a",
    "taille": 488673
   },
   {
@@ -350,7 +350,7 @@
   {
    "source": "docs/GUIDE_INSTALLATION.html",
    "cible": "application/docs/GUIDE_INSTALLATION.html",
-   "sha256": "ed2387a9e5ff425ddedf05e08b1c5c2ad13c58ac52014f904c93ca7ce5815691",
+   "sha256": "e5d3aa7ff04feafcb369e7a9c9b6c20b23fece5da4336184ec9700540ae7df44",
    "taille": 524421
   },
   {
@@ -362,14 +362,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "d347d01e3905adf703585c5190f508ea76dfe802bf0363628d9af4d59768fd30",
-   "taille": 557688
+   "sha256": "1a66959b7af052c63c944715625b1f2f250853f2a347884bdca6b5979beebbd1",
+   "taille": 558419
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "5d0b5da823808c12b00fc31545aba736923fb4d36560b997c6148eaf48bac102",
-   "taille": 51483
+   "sha256": "1504ccf1792d95b047d79438d98cad609ea77bc0104b27da2cefef26fa444cc4",
+   "taille": 52188
   },
   {
    "source": "docs/imprimer.js",
@@ -422,7 +422,7 @@
   {
    "source": "docs/RAPPORT_ANONYMISATION.html",
    "cible": "application/docs/RAPPORT_ANONYMISATION.html",
-   "sha256": "fad8e3e40563ec07beb0b8b7cc2c6a9e7ef7f3b734c5b806c6f9bd246e14cca8",
+   "sha256": "9c1aef6f86cd7519d228b6689adf020f179a7f3ca1272c2759d41533cb00d5f8",
    "taille": 490853
   },
   {
