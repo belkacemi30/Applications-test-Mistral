@@ -3541,7 +3541,7 @@
     return { ajoutees: nouvelles.length, deja: obs.length - nouvelles.length };
   }
 
-  window.Kit = { confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, choisirDossierVersement, verserDansDossier, ouvrirDossierTravail, estLocal: () => kit.actif };
+  window.Kit = { apercuDocuments, confirmer, confirmer2Etapes, saisir, dialogueAbonnement, miroir, journal, entreesDossierPourAnalyse, activerOnglet, Stockage, toast, telecharger, ajouterObservations, choisirDossierVersement, verserDansDossier, ouvrirDossierTravail, estLocal: () => kit.actif };
 
   /* Menu ☰ (téléphone et tablette en portrait) : la barre latérale s’ouvre par-dessus le contenu. */
   (() => {

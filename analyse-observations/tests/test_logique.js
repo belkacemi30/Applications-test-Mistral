@@ -454,3 +454,4 @@ test("index.html : chaque onglet (panneau-…) est au premier niveau de <main>, 
   assert.ok(panneaux.length >= 10, "onglets trouvés : " + panneaux.length);
   for (const p of panneaux) assert.equal(p.profondeur, 0, `${p.id} est imbriqué dans un autre onglet`);
 });
+

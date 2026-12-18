@@ -2,6 +2,9 @@
 
 ## 3.27.0 — 2026-12-18
 
+- **Réunions publiques : compte rendu professionnel, avec page de garde.** Le projet rédigé par l’IA locale suit sept parties (cadre, déroulement, présentation du projet, thèmes, questions et réponses, points à approfondir, clôture) et une annexe des interventions versées. Il se télécharge en **PDF** ou en **Word**, ou s’imprime depuis l’aperçu, avec **la même page de garde que le procès-verbal** (référence du TA, objet, date et lieu, autorité, responsable du projet, chiffres clés, commissaire enquêteur), reprise de la fiche de l’enquête du dossier de travail, et un pied de page sur chaque page.
+- **Aucune intervention du public oubliée** dans le compte rendu : chacune reçoit une référence (P1, P2…) transmise à l’IA, et celles qu’elle n’aurait pas résumées sont reprises, marquées « [à résumer] », avec leur heure réelle.
+- **Nouvelle case « Citer les associations et organismes »** (cochée par défaut) : décochée, ils deviennent « une association » (petite association locale).
 - **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).
 - **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.
 - **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.

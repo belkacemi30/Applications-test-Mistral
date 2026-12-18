@@ -1726,5 +1726,103 @@ tr{break-inside:avoid}thead{display:table-header-group}
   a{color:inherit;text-decoration:none}
 }`;
 
-  return { construire, titresNumerotes, pagesDepuisPDF, insererPages, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
+  /**
+   * Compte rendu de réunion publique (art. R.123-17) : même page de garde que le procès-verbal,
+   * corps fourni en HTML (projet Markdown relu par le commissaire enquêteur).
+   * d = { infos, reunion: { date, heure, heureFin, lieu, participants }, chiffres: [[valeur, libellé] ×4],
+   *       corpsHTML, annexeHTML, fait: { lieu, date } }
+   */
+  function compteRenduReunion(d) {
+    const infos = d.infos || {};
+    const tx = textesInfos(infos);
+    const re = d.reunion || {};
+    const vide = (v) => v == null || !String(v).trim();
+    const nonVide = (v) => (vide(v) ? '<span class="a-completer">à compléter</span>' : esc(v));
+    const dd = dateSaisie(infos.dateDebut);
+    const df = dateSaisie(infos.dateFin);
+    const dReu = dateSaisie(re.date);
+    const quand = dReu ? dateLongue(dReu) : "";
+    const titreDoc = "Compte rendu de la réunion publique";
+    const pied = [titreDoc + (quand ? " du " + quand : ""), vide(infos.decisionNumero) ? "" : "Réf. TA " + infos.decisionNumero, tx.ce ? "Commissaire enquêteur : " + tx.ce : ""].filter(Boolean).join("  ·  ");
+    const horaires = quand ? quand + (re.heure ? ", de " + re.heure.replace(":", " h ") + (re.heureFin ? " à " + re.heureFin : "") : "") : "";
+    const css =
+      CSS.replace("__PIED__", pied.replace(/["\\]/g, "").slice(0, 150)).replace("__ENTETE__", titreDoc) +
+      `
+.cr-corps{padding:0 20mm}
+.cr-corps h2{position:relative;font-size:15pt;color:#0B1F3A;border-bottom:1px solid #CBD5E1;padding:0 0 2.5mm 5mm;margin:9mm 0 4mm;break-after:avoid}
+.cr-corps h2::before{content:"";position:absolute;left:0;top:1.2mm;bottom:3.2mm;width:2mm;background:linear-gradient(180deg,#C58A1C,#E3B04B);border-radius:1mm}
+.cr-corps>h2:first-child{margin-top:0}
+.cr-corps em{color:#4B5563}
+.cr-corps ul{background:#FFF9EE;border-left:4px solid #C58A1C;padding:3mm 5mm 3mm 10mm;break-inside:avoid}
+.cr-corps .tableau td:first-child{white-space:nowrap}
+.cr-corps blockquote{margin:0 0 3mm;border-left:3px solid #CBD5E1;padding-left:4mm;color:#4B5563;font-style:italic}
+.cr-corps .signature p{text-align:center;margin:0 0 1.5mm}
+.cr-corps .signature .nom{margin-top:18mm}
+@media print{.cr-corps{padding:0}}
+`;
+    return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titreDoc + (quand ? " du " + quand : ""))}</title>
+<meta name="pied-de-page" content="${esc(pied)}">
+<style>${css}</style>
+</head>
+<body>
+<div class="ecran-seulement barre">Pour obtenir le PDF : <strong>Ctrl + P</strong> puis « Enregistrer au format PDF » (format A4, marges par défaut, graphiques d’arrière-plan activés).</div>
+<main class="document">
+<section class="couverture">
+  <div class="bande deco" aria-hidden="true">
+    <svg class="motif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 1120" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 18 }, (_, k) => `<line x1="${-200 + k * 40}" y1="1120" x2="${300 + k * 40}" y2="0" stroke="#FFFFFF" stroke-opacity="${(0.035 + (k % 3) * 0.02).toFixed(3)}" stroke-width="${k % 4 ? 1 : 3}"/>`).join("")}<circle cx="110" cy="250" r="150" fill="none" stroke="#C58A1C" stroke-opacity=".35" stroke-width="1.2"/><circle cx="110" cy="250" r="118" fill="none" stroke="#FFFFFF" stroke-opacity=".12"/></svg>
+    <p class="bande-titre">Enquête publique</p>
+    <div class="bande-bas">
+      ${dd && df ? `<p class="bande-chiffre">${esc(dateCourte(dd))}</p><p class="bande-fleche">→</p><p class="bande-chiffre">${esc(dateCourte(df))}</p>` : ""}
+      <p class="bande-mention">Code de l’environnement<br>art. R.123-17</p>
+    </div>
+  </div>
+  <div class="couverture-corps">
+    <div class="couverture-haut">
+      <p class="lieu-haut">${vide(infos.communes) ? "" : esc(infos.communes)}</p>
+      ${vide(infos.decisionNumero) ? "" : `<p class="ref-ta">Tribunal administratif${vide(nomTA(infos.tribunal)) ? "" : " " + esc(deTA(infos.tribunal))}<span class="sep"> — </span><strong>${esc(infos.decisionNumero)}</strong></p>`}
+    </div>
+    <p class="surtitre">${esc(infos.nature || "Enquête publique")}${tx.periode ? " · " + esc(tx.periode) : ""}</p>
+    <h1>${esc(titreDoc)}</h1>
+    <p class="sous-titre-doc">${quand ? "du " + esc(quand) : '<span class="a-completer">date à compléter</span>'}${vide(re.lieu) ? "" : " — " + esc(re.lieu)}</p>
+    <div class="filet"></div>
+    <p class="objet">${infos.objet ? esc(infos.objet) : '<span class="a-completer">Objet de l’enquête à compléter</span>'}</p>
+    <table class="couverture-infos"><tbody>
+      <tr><th>Date et horaires</th><td>${nonVide(horaires)}</td></tr>
+      <tr><th>Lieu</th><td>${nonVide(re.lieu)}</td></tr>
+      <tr><th>Participants</th><td>${vide(re.participants) ? nonVide("") : "environ " + esc(re.participants) + " personnes"}</td></tr>
+      <tr><th>Autorité organisatrice</th><td>${nonVide(infos.autorite)}${vide(tx.arrete) ? "" : `<span class="detail">${esc(tx.arrete)}</span>`}</td></tr>
+      <tr><th>Responsable du projet</th><td>${nonVide(infos.maitreOuvrage)}</td></tr>
+    </tbody></table>
+    <div class="chiffres-couverture">${(d.chiffres || []).map(([v, l]) => `<div><span>${esc(v)}</span>${esc(l)}</div>`).join("")}</div>
+    <div class="auteur-couverture">
+      <div>
+        <p class="etiquette">Établi par</p>
+        <p class="nom">${tx.ce ? esc(tx.ce) : '<span class="a-completer">nom du commissaire enquêteur</span>'}</p>
+        <p>${vide(infos.qualite) ? "Commissaire enquêteur" : esc(infos.qualite)}</p>
+        ${infos.coordonneesCouverture && tx.coordonnees.length ? `<p class="coordonnees">${tx.coordonnees.map((c) => esc(c).replace(/\n/g, ", ")).join("<br>")}</p>` : ""}
+      </div>
+      <div class="destinataires">
+        <p class="etiquette">Destinataires</p>
+        <p>${vide(infos.autorite) ? "Autorité organisatrice" : esc(infos.autorite)}</p>
+        <p>${vide(infos.maitreOuvrage) ? "Responsable du projet" : esc(infos.maitreOuvrage)}</p>
+        <p class="date-couverture">${d.fait && d.fait.lieu ? esc(d.fait.lieu) + ", le " : ""}${esc((d.fait && d.fait.date) || "")}</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="cr-corps">
+${d.corpsHTML || ""}
+</div>
+${d.annexeHTML ? `<section class="section cr-corps" id="s-annexe-cr">\n${d.annexeHTML}\n</section>` : ""}
+</main>
+</body>
+</html>`;
+  }
+
+  return { construire, compteRenduReunion, titresNumerotes, pagesDepuisPDF, insererPages, questionsPV, reponsesDepuisDocumentXML, calculer, controler, plages, textesInfos, dateSaisie, canalDe, dateISO, regrouperQuestions, cleQuestion, POSITIONS, CHAMPS, CADRE_DEFAUT };
 });

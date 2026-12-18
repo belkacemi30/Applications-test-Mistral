@@ -1205,14 +1205,21 @@
 
   /* ---------- Projet de compte rendu (IA locale, par tranches) ---------- */
   const CONSIGNE_CR =
-    "Tu aides un commissaire enquêteur à rédiger le compte rendu d'une réunion publique, à partir d'un extrait de transcription. " +
+    "Tu aides un commissaire enquêteur à rédiger le compte rendu d'une réunion publique d'enquête publique, à partir d'un extrait de transcription. " +
     "Chaque ligne indique l'horodatage, le rôle de l'intervenant et, s'il s'est présenté, son nom déclaré. " +
     "Règles : style neutre et factuel, au passé ; résume, ne cite pas mot à mot ; ne nomme une personne QUE si son nom figure comme « nom déclaré » " +
     "(sinon écris « un participant ») ; n'invente rien ; ignore les échanges sans rapport avec le projet. " +
-    "Mets dans « echanges » CHAQUE intervention du public (question, avis ou demande), même restée sans réponse (« reponse » vide). " +
-    'Réponds UNIQUEMENT par un objet JSON : {"sujets":[{"theme":"thème court","resume":"une ou deux phrases"}],' +
-    '"echanges":[{"horodatage":"hh:mm:ss","intervenant":"un participant ou nom déclaré","question":"intervention du public résumée",' +
-    '"reponse":"réponse du maître d\'ouvrage ou du commissaire enquêteur, résumée, ou chaîne vide"}],"autres":["autre point notable"]}';
+    "Chaque intervention du public porte une référence entre parenthèses (P1, P2…) : mets dans « echanges » UNE entrée par référence P présente dans l'extrait, " +
+    "SANS EN OUBLIER AUCUNE, avec cette référence dans « ref », même pour un simple avis ou une intervention restée sans réponse (« reponse » vide). " +
+    "« presentation » : résumé de la présentation du projet par le maître d'ouvrage s'il y en a une dans l'extrait (sinon chaîne vide). " +
+    "« sujets » : les thèmes abordés, avec le nombre d'interventions du public qui s'y rapportent. " +
+    "« engagements » : les engagements pris en séance par le maître d'ouvrage (à confirmer par écrit). " +
+    'Réponds UNIQUEMENT par un objet JSON : {"presentation":"","sujets":[{"theme":"thème court","interventions":1,"resume":"une ou deux phrases"}],' +
+    '"echanges":[{"ref":"P1","horodatage":"hh:mm:ss","intervenant":"un participant, association ou organisme, ou nom déclaré","question":"intervention du public résumée",' +
+    '"reponse":"réponse du maître d\'ouvrage ou du commissaire enquêteur, résumée, ou chaîne vide","par":"maître d\'ouvrage, commissaire enquêteur ou chaîne vide"}],' +
+    '"engagements":["engagement du maître d\'ouvrage"],"autres":["autre point notable"]}';
+  const CONSIGNE_SANS_ASSOCIATIONS =
+    " Ne nomme pas non plus les associations ni les organismes : écris « une association » ou « un organisme ».";
   let crEnCours = null;
   /** Noms déclarés de la réunion (nom complet, et nom de famille seul s’il est assez long). */
   function nomsDeclares(r) {
@@ -1241,7 +1248,8 @@
     const its = r.interventions.length ? r.interventions : decouper(r.texte || "");
     const libelle = Object.fromEntries(ROLES.map((x) => [x.id, x.libelle]));
     const noms = citerNoms ? [] : nomsDeclares(r);
-    return its.map((it) => "[" + horodatage(it.debut || 0) + "] " + libelle[it.role] + (citerNoms && it.auteur ? " — nom déclaré : " + it.auteur : "") + " : " + (citerNoms ? it.texte : masquerNoms(it.texte, noms, "[nom masqué]")));
+    let p = 0;
+    return its.map((it) => "[" + horodatage(it.debut || 0) + "] " + (it.role === "public" ? "(P" + ++p + ") " : "") + libelle[it.role] + (citerNoms && it.auteur ? " — nom déclaré : " + it.auteur : "") + " : " + (citerNoms ? it.texte : masquerNoms(it.texte, noms, "[nom masqué]")));
   }
   const CONSIGNE_SANS_NOMS =
     " IMPORTANT : ce compte rendu ne doit contenir AUCUN nom de personne du public : écris toujours « un participant » (ou « une participante »), " +
@@ -1259,48 +1267,146 @@
     if (cour) res.push(cour);
     return res;
   }
-  function assemblerCR(r, parts) {
+  /** Heure « 18 h 31 » : heure de début de la réunion + décalage dans l’enregistrement (ou horodatage seul). */
+  function heureReunion(r, sec) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(r.heure || "");
+    if (!m) return horodatage(sec || 0);
+    const t = (+m[1] * 60 + +m[2]) * 60 + Math.round(sec || 0);
+    return Math.floor(t / 3600) % 24 + " h " + String(Math.floor((t % 3600) / 60)).padStart(2, "0");
+  }
+  const cellule = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").replace(/\|/g, "/").trim();
+  function secondes(h) {
+    const m = /(\d{1,2}):(\d{2}):(\d{2})/.exec(h || "");
+    return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null;
+  }
+  /** Chiffres de la page de garde du compte rendu. */
+  function statsCR(r, parts) {
+    const its = r.interventions || [];
+    const echanges = parts.flatMap((p) => p.echanges || []).filter((e) => e && e.question);
+    return {
+      prises: its.length,
+      public: its.filter((it) => it.role === "public").length,
+      questions: echanges.length,
+      reponses: echanges.filter((e) => String(e.reponse || "").trim()).length
+    };
+  }
+  /** Projet de compte rendu en Markdown, en sept parties (modifiable avant export). */
+  function assemblerCR(r, parts, opts) {
+    opts = opts || {};
     const quand = dateLisible(r.date) || "[date]";
+    const its = r.interventions || [];
     const L = ["# Compte rendu de la réunion publique du " + quand + (r.lieu ? " — " + r.lieu : ""), ""];
-    L.push("> Projet établi à partir de l’enregistrement sonore de la réunion, avec l’aide d’une IA locale. À relire et compléter par le commissaire enquêteur.", "");
-    L.push("## 1. Organisation de la réunion", "");
-    L.push("- Date et lieu : " + quand + (r.heure ? " à " + r.heure.replace(":", " h ") : "") + (r.lieu ? ", " + r.lieu : "") + ".");
-    if (r.participants) L.push("- Participants : environ " + r.participants + " personnes.");
-    if (r.duree) L.push("- Durée enregistrée : " + horodatage(r.duree) + ".");
-    L.push("- Présents pour le maître d’ouvrage et les services : [à compléter].");
-    if (r.annonceLue)
-      L.push("- En ouverture, le commissaire enquêteur a annoncé l’enregistrement sonore de la réunion, dans le seul but d’en établir un compte rendu fidèle, et indiqué que les personnes qui le souhaitaient n’étaient pas tenues de se présenter avant de prendre la parole.");
+    L.push("## 1. Cadre de la réunion", "");
+    L.push("Conformément à l’article R.123-17 du code de l’environnement, le commissaire enquêteur a organisé une réunion d’information et d’échange avec le public pendant l’enquête publique.", "");
+    L.push("| Élément | Précision |", "| --- | --- |");
+    L.push("| **Date et lieu** | " + cellule(quand + (r.heure ? " à " + r.heure.replace(":", " h ") : "") + (r.lieu ? ", " + r.lieu : "")) + " |");
+    L.push("| **Annonce de la réunion** | [à compléter : avis d’enquête, affichage, site internet, presse] |");
+    L.push("| **À la tribune** | [à compléter : commissaire enquêteur ; pour le maître d’ouvrage…] |");
+    L.push("| **Participants** | " + (r.participants ? "environ " + cellule(r.participants) + " personnes" : "[à compléter]") + " |");
+    L.push("| **Enregistrement** | " + (r.annonceLue ? "Enregistrement sonore annoncé en ouverture, " : "Enregistrement sonore ") + "conservé sur le poste du commissaire enquêteur, à la seule fin de la rédaction du présent compte rendu. |", "");
+    // 2. Déroulement, à partir des rôles des interventions
+    const premier = (role) => its.find((it) => it.role === role && it.debut != null);
+    const dernier = [...its].reverse().find((it) => it.role === "ce" && it.debut != null);
+    const nPublic = its.filter((it) => it.role === "public").length;
+    const seq = [];
+    const ce1 = premier("ce");
+    if (ce1) seq.push([ce1.debut, "Ouverture par le commissaire enquêteur : objet de l’enquête, règles de la réunion" + (r.annonceLue ? ", annonce de l’enregistrement" : "") + "."]);
+    const mo1 = premier("mo");
+    if (mo1) seq.push([mo1.debut, "Présentation du projet par le maître d’ouvrage."]);
+    const pu1 = premier("public");
+    if (pu1) seq.push([pu1.debut, "Échanges avec le public : " + nPublic + " intervention" + (nPublic > 1 ? "s" : "") + "."]);
+    if (dernier && dernier !== ce1) seq.push([dernier.debut, "Clôture par le commissaire enquêteur."]);
+    seq.sort((a, b) => a[0] - b[0]);
+    L.push("## 2. Déroulement", "");
+    if (seq.length) {
+      L.push("| Heure | Séquence |", "| --- | --- |");
+      for (const [s, x] of seq) L.push("| **" + heureReunion(r, s) + "** | " + cellule(x) + " |");
+    } else L.push("[à compléter]");
     L.push("");
+    // 3. Présentation
+    const pres = parts.map((p) => String(p.presentation || "").trim()).filter(Boolean).join(" ");
+    L.push("## 3. Présentation du projet par le maître d’ouvrage", "", pres || "[à compléter]", "");
+    // 4. Thèmes
     const themes = new Map();
     for (const p of parts) for (const s of p.sujets || []) {
-      const cle = String(s.theme || "").trim();
-      if (!cle) continue;
-      const k = cle.toLowerCase();
-      if (!themes.has(k)) themes.set(k, { theme: cle, resumes: [] });
-      if (s.resume) themes.get(k).resumes.push(String(s.resume).trim());
+      if (!s || !s.theme) continue;
+      const k = String(s.theme).trim().toLowerCase();
+      if (!themes.has(k)) themes.set(k, { theme: String(s.theme).trim(), n: 0, resumes: [] });
+      const e = themes.get(k);
+      e.n += Number(s.interventions) || 0;
+      if (s.resume) e.resumes.push(String(s.resume).trim());
     }
-    L.push("## 2. Thèmes abordés", "");
-    if (themes.size) for (const t of themes.values()) L.push("- **" + t.theme + "** : " + t.resumes.join(" "));
-    else L.push("- [à compléter]");
+    L.push("## 4. Thèmes abordés", "");
+    if (themes.size) {
+      L.push("| Thème | Interventions | Synthèse |", "| --- | --- | --- |");
+      for (const e of themes.values()) L.push("| **" + cellule(e.theme) + "** | " + (e.n || "—") + " | " + cellule(e.resumes.join(" ")) + " |");
+    } else L.push("[à compléter]");
     L.push("");
-    L.push("## 3. Questions et observations du public, réponses apportées", "");
-    const echanges = parts.flatMap((p) => p.echanges || []).filter((e) => e && e.question);
-    if (echanges.length)
-      echanges.forEach((e, i) => {
-        L.push((i + 1) + ". " + (e.horodatage ? "(" + e.horodatage + ") " : "") + (e.intervenant && !/^un participant$/i.test(e.intervenant) ? e.intervenant : "Un participant") + " : " + String(e.question).trim());
-        if (e.reponse) L.push("   - Réponse : " + String(e.reponse).trim());
-      });
-    else L.push("[à compléter]");
+    // 5. Questions et réponses
+    // Une ligne par intervention du public (référence P1, P2… donnée à l’IA) : aucune n’est oubliée.
+    const recues = parts.flatMap((p) => p.echanges || []).filter((e) => e && e.question);
+    const parRef = new Map();
+    for (const e of recues) {
+      const k = String(e.ref || "").toUpperCase().replace(/\s+/g, "");
+      if (/^P\d+$/.test(k) && !parRef.has(k)) parRef.set(k, e);
+    }
+    const publics = its.filter((it) => it.role === "public");
+    const noms = opts.citerNoms ? [] : nomsDeclares(r);
+    const echanges = [];
+    publics.forEach((it, k) => {
+      const e = parRef.get("P" + (k + 1));
+      if (e) echanges.push(Object.assign({}, e, { debut: it.debut }));
+      else {
+        const brut = masquerNoms(String(it.texte || "").replace(/\s+/g, " ").trim(), noms, "un participant");
+        echanges.push({ debut: it.debut, intervenant: opts.citerNoms && it.auteur ? it.auteur : "", question: "[à résumer] " + (brut.length > 220 ? brut.slice(0, 219) + "…" : brut), reponse: "" });
+      }
+    });
+    if (!publics.length) for (const e of recues) echanges.push(e);
+    L.push("## 5. Questions et observations du public, réponses apportées", "");
+    if (echanges.length) {
+      L.push("| Heure | Intervenant | Question ou observation | Réponse apportée en séance |", "| --- | --- | --- | --- |");
+      for (const e of echanges) {
+        let qui = cellule(e.intervenant).replace(/\*/g, "");
+        if (opts.citerAssociations === false && /association|collectif|comit|syndicat|f[ée]d[ée]ration/i.test(qui)) qui = "Une association";
+        else if (opts.citerAssociations === false && qui && !/^un(e)? participant/i.test(qui) && !opts.citerNoms) qui = "Un participant";
+        if (!qui || /^un(e)? participant/i.test(qui)) qui = "Un participant";
+        qui = qui.charAt(0).toUpperCase() + qui.slice(1);
+        const s = e.debut != null ? e.debut : secondes(e.horodatage);
+        const rep = cellule(e.reponse);
+        L.push("| " + (s != null ? heureReunion(r, s) : cellule(e.horodatage)) + " | " + qui + " | " + cellule(e.question) + " | " + (rep ? rep + (e.par ? " — _" + cellule(e.par).replace(/'/g, "’").replace(/^./, (c) => c.toUpperCase()) + "_" : "") : "**Sans réponse en séance**") + " |");
+      }
+    } else L.push("[à compléter]");
     L.push("");
-    const autres = parts.flatMap((p) => p.autres || []).filter(Boolean);
-    if (autres.length) {
-      L.push("## 4. Autres points", "");
-      autres.forEach((a) => L.push("- " + a));
+    if (!opts.citerNoms)
+      L.push("_Conformément aux règles de protection des données personnelles, les personnes du public ne sont pas nommées" + (opts.citerAssociations === false ? "." : " ; seules les associations et organismes qui se sont exprimés en tant que tels sont cités.") + "_", "");
+    // 6. Points à approfondir
+    const points = echanges.filter((e) => !String(e.reponse || "").trim()).map((e) => cellule(e.question).replace(/[.\s]+$/, "") + " (restée sans réponse en séance).");
+    for (const p of parts) for (const x of p.engagements || []) if (x) points.push("Engagement du maître d’ouvrage : " + cellule(x) + " — à confirmer par écrit.");
+    for (const p of parts) for (const x of p.autres || []) if (x) points.push(cellule(x));
+    L.push("## 6. Points à approfondir", "");
+    if (points.length) points.forEach((x) => L.push("- " + x));
+    else L.push("Aucun point particulier relevé.");
+    L.push("", "_Ces points pourront être repris dans le procès-verbal de synthèse remis au maître d’ouvrage en fin d’enquête._", "");
+    // 7. Clôture
+    L.push("## 7. Clôture", "");
+    L.push("Le commissaire enquêteur a clos la réunion à " + (dernier ? heureReunion(r, dernier.debut + 30) : "[heure]") + ", après avoir rappelé les modalités de dépôt des observations jusqu’à la clôture de l’enquête.", "");
+    const fiche = ficheEnquete();
+    const ceNom = [fiche.civilite, fiche.commissaire].filter((x) => x && String(x).trim()).join(" ");
+    L.push("Fait à " + (fiche.lieuRapport || "[lieu]") + ", le " + aujourdhuiLong() + ".", "", "Le commissaire enquêteur,", "", ceNom || "[nom]", "");
+    // Annexe : interventions versées au dossier
+    const versees = (r.versees || []).slice().sort();
+    if (versees.length) {
+      L.push("## Annexe — Interventions du public versées au dossier d’enquête", "");
+      L.push("Les interventions orales du public ont été versées au dossier d’enquête comme observations, sous les références suivantes ; elles sont pseudonymisées à l’étape « 1 Importer et anonymiser » avant leur dépouillement.", "");
+      L.push("| Référence | Heure |", "| --- | --- |");
+      for (const ref of versees) {
+        const n = parseInt(String(ref).split("-").pop(), 10);
+        const it = its[n - 1];
+        L.push("| **" + cellule(ref) + "** | " + (it && it.debut != null ? heureReunion(r, it.debut) : "—") + " |");
+      }
       L.push("");
     }
-    L.push("## " + (autres.length ? "5" : "4") + ". Clôture", "");
-    L.push("Le commissaire enquêteur a clos la réunion à [heure] et annoncé la fin de l’enregistrement.", "");
-    L.push("Fait à [lieu], le [date]. Le commissaire enquêteur, [nom].");
+    L.push("_Projet établi par le commissaire enquêteur à partir de l’enregistrement sonore de la réunion, avec l’aide d’une IA fonctionnant sur son poste (Observ’IA, Campus IAlès). À relire, compléter et valider par le commissaire enquêteur._");
     return L.join("\n");
   }
   $("reu-cr").addEventListener("input", () => {
@@ -1323,6 +1429,7 @@
       if (!ok) return;
     }
     const citerNoms = Boolean($("reu-cr-noms") && $("reu-cr-noms").checked);
+    const citerAssociations = !$("reu-cr-associations") || $("reu-cr-associations").checked;
     const blocs = tranches(lignesPourCR(r, citerNoms), 7000);
     crEnCours = new AbortController();
     $("reu-cr-rediger").textContent = "Interrompre";
@@ -1333,14 +1440,15 @@
         parts.push(
           await IA.appelLocal(
             [
-              { role: "system", content: CONSIGNE_CR + (citerNoms ? "" : CONSIGNE_SANS_NOMS) },
+              { role: "system", content: CONSIGNE_CR + (citerNoms ? "" : CONSIGNE_SANS_NOMS) + (citerAssociations ? "" : CONSIGNE_SANS_ASSOCIATIONS) },
               { role: "user", content: "Extrait " + (i + 1) + " / " + blocs.length + " de la transcription :\n" + blocs[i] }
             ],
             { maxTokens: 2500, signal: crEnCours.signal }
           )
         );
       }
-      r.compteRendu = assemblerCR(r, parts);
+      r.compteRendu = assemblerCR(r, parts, { citerNoms, citerAssociations });
+      r.crStats = statsCR(r, parts);
       // Sécurité : aucun nom déclaré ne reste dans un compte rendu « sans noms ».
       if (!citerNoms) r.compteRendu = masquerNoms(r.compteRendu, nomsDeclares(r), "un participant").replace(/\[nom masqué\]/g, "un participant");
       $("reu-cr").value = r.compteRendu;
@@ -1359,16 +1467,125 @@
     return "compte-rendu-reunion-publique-" + (r.date || "sans-date") + "." + ext;
   }
   $("reu-cr-texte").addEventListener("click", () => K().telecharger(nomCR("md"), courante().compteRendu || "", "text/markdown;charset=utf-8"));
+  /** Fiche de l’enquête du dossier de travail (mêmes informations que le procès-verbal). */
+  function ficheEnquete() {
+    try {
+      return JSON.parse(localStorage.getItem("iales.rapport.infos") || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function aujourdhuiLong() {
+    return new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  }
+  /** Document complet du compte rendu (page de garde + corps), à partir du projet relu. */
+  function documentCR(r) {
+    if (!window.Markdown || !window.RapportSynthese || !window.RapportSynthese.compteRenduReunion) throw new Error("module de mise en page indisponible");
+    const fiche = ficheEnquete();
+    const div = document.createElement("div");
+    window.Markdown.rendre(r.compteRendu || "", div, {});
+    div.querySelectorAll("h1").forEach((h) => h.remove());
+    // Tableaux : style du procès-verbal ; question sans réponse surlignée.
+    let questions = 0;
+    let reponses = 0;
+    div.querySelectorAll("table").forEach((tab) => {
+      tab.classList.add("tableau");
+      if (tab.rows.length > 14) tab.classList.add("long");
+      const titre = (() => {
+        let e = (tab.closest(".tableau-conteneur") || tab).previousElementSibling;
+        while (e && e.tagName !== "H2") e = e.previousElementSibling;
+        return e ? e.textContent : "";
+      })();
+      if (/^\s*5\./.test(titre))
+        tab.querySelectorAll("tbody tr").forEach((tr) => {
+          questions++;
+          if (/Sans réponse en séance/i.test(tr.textContent)) tr.querySelectorAll("td").forEach((td) => (td.style.background = "#FFF4E5"));
+          else reponses++;
+        });
+    });
+    // Signature : « Fait à… », « Le commissaire enquêteur, », nom.
+    const ps = Array.from(div.querySelectorAll("p"));
+    const iSig = ps.findIndex((p) => /^Le commissaire enquêteur,?$/i.test(p.textContent.trim()));
+    const ce = [fiche.civilite, fiche.commissaire].filter((x) => x && String(x).trim()).join(" ");
+    if (iSig >= 0) {
+      const bloc = document.createElement("div");
+      bloc.className = "signature";
+      const avant = ps[iSig - 1] && /^Fait à/i.test(ps[iSig - 1].textContent.trim()) ? ps[iSig - 1] : null;
+      const apres = ps[iSig + 1] || null;
+      ps[iSig].parentNode.insertBefore(bloc, avant || ps[iSig]);
+      if (avant) {
+        avant.textContent = avant.textContent.replace("[lieu]", fiche.lieuRapport || "[lieu]").replace("[date]", aujourdhuiLong());
+        bloc.appendChild(avant);
+      }
+      bloc.appendChild(ps[iSig]);
+      if (apres) {
+        if (apres.textContent.trim() === "[nom]" && ce) apres.textContent = ce;
+        apres.className = "nom";
+        bloc.appendChild(apres);
+      }
+    }
+    // L’annexe commence sur une nouvelle page.
+    let corps = "";
+    let annexe = "";
+    let dansAnnexe = false;
+    for (const n of Array.from(div.childNodes)) {
+      if (n.nodeType === 1 && n.tagName === "H2" && /^Annexe/i.test(n.textContent.trim())) dansAnnexe = true;
+      const h = n.nodeType === 1 ? n.outerHTML : n.nodeType === 3 ? n.textContent : "";
+      if (dansAnnexe) annexe += h;
+      else corps += h;
+    }
+    const fin = (() => {
+      const der = (r.interventions || []).filter((it) => it.debut != null).slice(-1)[0];
+      return der ? heureReunion(r, der.debut + 30) : "";
+    })();
+    const its = r.interventions || [];
+    return window.RapportSynthese.compteRenduReunion({
+      infos: fiche,
+      reunion: { date: r.date, heure: r.heure, heureFin: fin, lieu: r.lieu, participants: r.participants },
+      chiffres: [
+        [its.length, "prises de parole"],
+        [its.filter((it) => it.role === "public").length, "interventions du public"],
+        [questions, "questions et observations"],
+        [reponses, "réponses en séance"]
+      ],
+      corpsHTML: corps,
+      annexeHTML: annexe,
+      fait: { lieu: fiche.lieuRapport || "", date: aujourdhuiLong() }
+    });
+  }
+  $("reu-cr-apercu").addEventListener("click", () => {
+    try {
+      K().apercuDocuments([{ html: documentCR(courante()), nom: nomCR("html") }], "Compte rendu de la réunion publique");
+    } catch (e) {
+      K().toast("Aperçu impossible : " + e.message);
+    }
+  });
+  $("reu-cr-pdf").addEventListener("click", async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    let html;
+    try {
+      html = documentCR(courante());
+      if (!K().estLocal()) throw new Error("hors kit");
+      const r = await fetch("api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8", "X-Kit": "1" }, body: html });
+      if (!(r.ok && (r.headers.get("Content-Type") || "").includes("application/pdf"))) throw new Error("PDF indisponible");
+      K().telecharger(nomCR("pdf"), new Blob([new Uint8Array(await r.arrayBuffer())], { type: "application/pdf" }));
+      K().toast("PDF du compte rendu enregistré dans vos téléchargements.");
+    } catch (e) {
+      if (html) {
+        K().apercuDocuments([{ html, nom: nomCR("html") }], "Compte rendu de la réunion publique");
+        K().toast("Dans l’aperçu : « Imprimer / enregistrer en PDF », puis « Enregistrer au format PDF ».");
+      } else K().toast("PDF impossible : " + e.message);
+    } finally {
+      b.disabled = false;
+    }
+  });
   $("reu-cr-word").addEventListener("click", async () => {
     try {
-      if (!window.ExportDOCX || !window.Markdown) throw new Error("module Word indisponible");
-      const div = document.createElement("div");
-      window.Markdown.rendre(courante().compteRendu || "", div, {});
-      const titre = (div.querySelector("h1") || {}).textContent || "Compte rendu de réunion publique";
-      const echap = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      const html = "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>" + echap(titre) + "</title></head><body>" + div.innerHTML + "</body></html>";
-      const octets = await window.ExportDOCX.versDOCX(html, {});
+      if (!window.ExportDOCX) throw new Error("module Word indisponible");
+      const octets = await window.ExportDOCX.versDOCX(documentCR(courante()), {});
       K().telecharger(nomCR("docx"), new Blob([octets], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+      K().toast("Compte rendu Word enregistré dans vos téléchargements.");
     } catch (e) {
       K().toast("Export Word impossible : " + e.message);
     }
@@ -1480,6 +1697,8 @@
     $("reu-roles").disabled = !r || !r.interventions.length || (!rolesEnCours && !(window.AnalyseIA && window.AnalyseIA.ollamaPret && window.AnalyseIA.ollamaPret()));
     const cr = Boolean(r && (r.compteRendu || "").trim());
     $("reu-cr-word").disabled = !cr;
+    $("reu-cr-pdf").disabled = !cr;
+    $("reu-cr-apercu").disabled = !cr;
     $("reu-cr-texte").disabled = !cr;
   }
 
@@ -1505,5 +1724,5 @@
     majBoutons();
   }
 
-  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, silenceDeTete, regrouperConsecutives, masquerNoms, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches, dureePartie: (s) => (DUREE_PARTIE = s) } };
+  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, silenceDeTete, regrouperConsecutives, masquerNoms, documentCR: (r) => documentCR(r || courante()), lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches, dureePartie: (s) => (DUREE_PARTIE = s) } };
 })();

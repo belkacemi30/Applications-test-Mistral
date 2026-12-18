@@ -1082,12 +1082,17 @@
         <h2 id="titre-reu-cr"><span class="numero-etape">5</span> Préparer le compte rendu</h2>
         <p>
           L’IA <strong>locale</strong> rédige un <strong>projet</strong> de compte rendu à partir de la transcription corrigée (et du découpage, s’il est fait) :
-          organisation de la réunion, thèmes abordés, questions du public et réponses apportées. Elle ne nomme que les personnes dont vous avez
-          noté le « nom déclaré » ; les autres restent « un participant ».
+          cadre et déroulement de la réunion, présentation du projet, thèmes abordés, questions du public et réponses apportées, points à approfondir.
+          Elle ne nomme que les personnes dont vous avez noté le « nom déclaré » ; les autres restent « un participant ».
+          Le compte rendu se télécharge ensuite <strong>en PDF ou en Word, avec la même page de garde que le procès-verbal</strong>
+          (informations reprises de la fiche de l’enquête du dossier de travail).
         </p>
         <label class="case"><input type="checkbox" id="reu-cr-noms"> <span>Citer les noms déclarés dans le compte rendu <span class="precision">— décoché : « un participant » pour tout le monde, même si un nom est prononcé (à garder décoché pour un compte rendu joint au rapport ou diffusé)</span></span></label>
+        <label class="case"><input type="checkbox" id="reu-cr-associations" checked> <span>Citer les associations et organismes qui se sont exprimés en tant que tels <span class="precision">— décoché : « une association », « un organisme » (utile pour une petite association locale dont les membres sont connus de tous)</span></span></label>
         <div class="boutons">
           <button type="button" class="principal" id="reu-cr-rediger">Rédiger un projet de compte rendu (IA locale)</button>
+          <button type="button" class="doux" id="reu-cr-apercu" disabled>Aperçu / impression</button>
+          <button type="button" class="doux" id="reu-cr-pdf" disabled>Télécharger en PDF</button>
           <button type="button" class="doux" id="reu-cr-word" disabled>Télécharger en Word (.docx)</button>
           <button type="button" class="doux" id="reu-cr-texte" disabled>Télécharger le texte (.md)</button>
         </div>
