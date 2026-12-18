@@ -20233,9 +20233,15 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
   }
   function masquerNoms(texte, noms, remplacement) {
     let s = String(texte || "");
-    for (const n of noms) s = s.replace(new RegExp("(^|[^\\p{L}])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "giu"), "$1" + remplacement);
+    for (const n of noms) {
+      // Nom complet : sans tenir compte des majuscules ; nom de famille seul : avec sa majuscule
+      // (« Blanc », « Fictif » ne doivent pas effacer « blanc », « fictif »).
+      const drapeaux = /\s/.test(n) ? "giu" : "gu";
+      s = s.replace(new RegExp("(^|[^\\p{L}])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", drapeaux), "$1" + remplacement);
+    }
     return s;
   }
+
   function lignesPourCR(r, citerNoms) {
     const its = r.interventions.length ? r.interventions : decouper(r.texte || "");
     const libelle = Object.fromEntries(ROLES.map((x) => [x.id, x.libelle]));
