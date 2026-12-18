@@ -7,6 +7,10 @@
 - **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.
 - **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.
 - **Liste compacte des interventions**, sur le modèle du PV finalisé : tableau de bord (interventions, public et cochées, maître d’ouvrage · commissaire · autre, rôles à vérifier), filtres (à vérifier, par rôle, cochées) et recherche, une ligne par intervention et une seule ouverte à la fois. Relecture enchaînée « ✓ Confirmé — suivante à vérifier », confirmation groupée des rôles proposés, « Cocher toutes les interventions du public », « Tout décocher » et « Fusionner avec la suivante ». Essai sur une réunion fictive de 200 interventions : 198 rôles justes proposés par l’IA locale en 3 minutes.
+- **Personnes qui se présentent** : « Proposer qui parle » repère le nom déclaré (et l’association) et pré-remplit « Nom déclaré » (✦, à vérifier ; jamais un nom absent du texte) ; filtre « Avec un nom déclaré » et menu « Intervenant » ; rappel au versement du nombre d’interventions nommées, pseudonymisées à l’étape 1.
+- **Compte rendu sans noms par défaut** : case « Citer les noms déclarés » (décochée) ; les noms sont masqués avant l’envoi à l’IA locale et retirés du projet ensuite (« un participant »).
+- **« ⤓ Regrouper les prises de parole d’un même orateur »** : réunit les interventions consécutives de même rôle sans autre nom déclaré (enregistrement fictif : 20 morceaux → les 11 prises de parole réelles).
+- **Transcription : silence de début retiré.** Whisper sautait toute la première prise de parole quand un fichier commençait par quelques secondes de silence ; ce silence est désormais retiré de chaque partie avant la transcription, horodatages conservés.
 
 ## 3.26.0 — 2026-12-17
 

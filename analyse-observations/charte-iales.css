@@ -1208,3 +1208,6 @@ html body .pv-editeur .reu-intervention-tete { margin: 4px 0 6px; }
 @media (max-width: 900px) {
   html body table.reu-table th:nth-child(4), html body table.reu-table td:nth-child(4) { display: table-cell; }
 }
+html body .reu-outils { grid-template-columns: 1fr 1fr 2fr; }
+html body .reu-nom { color: var(--bleu); }
+@media (max-width: 900px) { html body .reu-outils { grid-template-columns: 1fr; } }

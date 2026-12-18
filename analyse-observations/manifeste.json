@@ -2,7 +2,7 @@
  "application": "Observ’IA — Campus IAlès",
  "version": "3.27.0",
  "date": "2026-12-17",
- "nouveautes": "- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.\n- **Liste compacte des interventions**, sur le modèle du PV finalisé : tableau de bord (interventions, public et cochées, maître d’ouvrage · commissaire · autre, rôles à vérifier), filtres (à vérifier, par rôle, cochées) et recherche, une ligne par intervention et une seule ouverte à la fois. Relecture enchaînée « ✓ Confirmé — suivante à vérifier », confirmation groupée des rôles proposés, « Cocher toutes les interventions du public », « Tout décocher » et « Fusionner avec la suivante ». Essai sur une réunion fictive de 200 interventions : 198 rôles justes proposés par l’IA locale en 3 minutes.",
+ "nouveautes": "- **Réunions publiques : découpage en interventions revu.** La transcription est coupée aux fins de phrase suivies d’un court silence (0,8 s) et non plus seulement après 2 s de silence, avec une coupure de sécurité pour les longs passages : un enregistrement réel de 8 minutes donne 13 interventions au lieu d’une. Une transcription déjà faite d’un seul tenant est recoupée au clic sur « Découper » (confirmation si le texte a été corrigé).\n- **Bouton « ✂ Couper ici »** sous la transcription : place une coupure au curseur, sans manipulation au clavier.\n- **Message après le découpage** : nombre d’interventions trouvées, ou conseil s’il n’y en a qu’une.\n- **« ✦ Proposer qui parle (IA locale) »** : l’IA du poste propose pour chaque intervention public, maître d’ouvrage, commissaire enquêteur ou autre, d’après le contenu (elle ne reconnaît pas les voix). Les propositions sont marquées « ✦ IA » et restent à vérifier ; un rôle choisi à la main n’est jamais remplacé.\n- **Liste compacte des interventions**, sur le modèle du PV finalisé : tableau de bord (interventions, public et cochées, maître d’ouvrage · commissaire · autre, rôles à vérifier), filtres (à vérifier, par rôle, cochées) et recherche, une ligne par intervention et une seule ouverte à la fois. Relecture enchaînée « ✓ Confirmé — suivante à vérifier », confirmation groupée des rôles proposés, « Cocher toutes les interventions du public », « Tout décocher » et « Fusionner avec la suivante ». Essai sur une réunion fictive de 200 interventions : 198 rôles justes proposés par l’IA locale en 3 minutes.\n- **Personnes qui se présentent** : « Proposer qui parle » repère le nom déclaré (et l’association) et pré-remplit « Nom déclaré » (✦, à vérifier ; jamais un nom absent du texte) ; filtre « Avec un nom déclaré » et menu « Intervenant » ; rappel au versement du nombre d’interventions nommées, pseudonymisées à l’étape 1.\n- **Compte rendu sans noms par défaut** : case « Citer les noms déclarés » (décochée) ; les noms sont masqués avant l’envoi à l’IA locale et retirés du projet ensuite (« un participant »).\n- **« ⤓ Regrouper les prises de parole d’un même orateur »** : réunit les interventions consécutives de même rôle sans autre nom déclaré (enregistrement fictif : 20 morceaux → les 11 prises de parole réelles).\n- **Transcription : silence de début retiré.** Whisper sautait toute la première prise de parole quand un fichier commençait par quelques secondes de silence ; ce silence est désormais retiré de chaque partie avant la transcription, horodatages conservés.",
  "base": "https://belkacemi30.github.io/Applications-test-Mistral/analyse-observations/",
  "fichiers": [
   {
@@ -38,8 +38,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "CHANGELOG.md",
-   "sha256": "bd2cf3840dbcb85638a4c489d6d03a887085895c7ea509de2f2e86107d7a020a",
-   "taille": 55989
+   "sha256": "b4c9b8616f98b88e59129e7acedbba98b81551512d6306cfc2a1d853d6fd7686",
+   "taille": 57035
   },
   {
    "source": "VERSION",
@@ -50,8 +50,8 @@
   {
    "source": "index.html",
    "cible": "application/index.html",
-   "sha256": "3a100e2af94e99717469be1bbe512baa740baa25a547c2a25965d107d6fed3b0",
-   "taille": 95402
+   "sha256": "6c84dabdfd127e3a1749aec432e809e531ead76ea78710aebbfbdac7d54cd7fe",
+   "taille": 95729
   },
   {
    "source": "styles.css",
@@ -68,8 +68,8 @@
   {
    "source": "charte-iales.css",
    "cible": "application/charte-iales.css",
-   "sha256": "d4131c3fcd578ebb336c46eff098ddf8af5070a6d1a988bd3b2b92c66137c558",
-   "taille": 98532
+   "sha256": "7f9922d72242306b882ccc0193e3145e05d1b5a2ef1025d5e9ef57e4f9e2c78f",
+   "taille": 98721
   },
   {
    "source": "app.js",
@@ -86,8 +86,8 @@
   {
    "source": "CHANGELOG.md",
    "cible": "application/CHANGELOG.md",
-   "sha256": "bd2cf3840dbcb85638a4c489d6d03a887085895c7ea509de2f2e86107d7a020a",
-   "taille": 55989
+   "sha256": "b4c9b8616f98b88e59129e7acedbba98b81551512d6306cfc2a1d853d6fd7686",
+   "taille": 57035
   },
   {
    "source": "assets/ales-gardon.jpg",
@@ -176,8 +176,8 @@
   {
    "source": "js/reunions.js",
    "cible": "application/js/reunions.js",
-   "sha256": "b27077359fc49de06f116091b697f7526ac49631f73d022464f32fe7ab0e97d8",
-   "taille": 66878
+   "sha256": "840f6c10cd9afb5a996374f7d20d9385beebebc6e0f55b4b8da7a0f5a0d91508",
+   "taille": 75893
   },
   {
    "source": "js/territoire.js",
@@ -362,14 +362,14 @@
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.html",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.html",
-   "sha256": "e25894193b989be296922e233e6913547151632079b7bd2f0139330b9f1386c2",
-   "taille": 559141
+   "sha256": "47f0faddef17b7b9a606ec763b34f841a07da9da79548204cbfadee8ab299a8a",
+   "taille": 559935
   },
   {
    "source": "docs/GUIDE_USAGE_ANONYMISATION.md",
    "cible": "application/docs/GUIDE_USAGE_ANONYMISATION.md",
-   "sha256": "652d03a6053ec1fbe67b1ba877553c7eeb78f0f0b69ac5be0674c4266e90df7d",
-   "taille": 52897
+   "sha256": "c987a7fdf88032bde0cdc989d4a001c07f2c2cef5575d7c7d8e7b51e18c0707f",
+   "taille": 53652
   },
   {
    "source": "docs/imprimer.js",

@@ -3048,6 +3048,9 @@ html body .pv-editeur .reu-intervention-tete { margin: 4px 0 6px; }
 @media (max-width: 900px) {
   html body table.reu-table th:nth-child(4), html body table.reu-table td:nth-child(4) { display: table-cell; }
 }
+html body .reu-outils { grid-template-columns: 1fr 1fr 2fr; }
+html body .reu-nom { color: var(--bleu); }
+@media (max-width: 900px) { html body .reu-outils { grid-template-columns: 1fr; } }
 
 </style>
   <script>
@@ -4186,6 +4189,7 @@ html body .pv-editeur .reu-intervention-tete { margin: 4px 0 6px; }
           organisation de la réunion, thèmes abordés, questions du public et réponses apportées. Elle ne nomme que les personnes dont vous avez
           noté le « nom déclaré » ; les autres restent « un participant ».
         </p>
+        <label class="case"><input type="checkbox" id="reu-cr-noms"> <span>Citer les noms déclarés dans le compte rendu <span class="precision">— décoché : « un participant » pour tout le monde, même si un nom est prononcé (à garder décoché pour un compte rendu joint au rapport ou diffusé)</span></span></label>
         <div class="boutons">
           <button type="button" class="principal" id="reu-cr-rediger">Rédiger un projet de compte rendu (IA locale)</button>
           <button type="button" class="doux" id="reu-cr-word" disabled>Télécharger en Word (.docx)</button>
@@ -19479,6 +19483,17 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     for (let i = 0; i < pcm.length; i += 16) s += pcm[i] * pcm[i];
     return Math.sqrt(s / Math.max(1, pcm.length / 16)) < 0.002;
   }
+  /** Nombre d’échantillons de silence en tête de partie (moins 0,3 s de marge) : Whisper saute parfois
+   *  toute la première prise de parole quand le son commence par plusieurs secondes de silence. */
+  function silenceDeTete(pcm) {
+    const fen = Math.round(TAUX * 0.05);
+    for (let i = 0; i + fen <= pcm.length; i += fen) {
+      let s = 0;
+      for (let j = i; j < i + fen; j += 4) s += pcm[j] * pcm[j];
+      if (Math.sqrt(s / (fen / 4)) >= 0.01) return Math.max(0, i - Math.round(TAUX * 0.3));
+    }
+    return 0;
+  }
   async function envoyer(c, wav, signal) {
     const fd = new FormData();
     fd.append("file", wav, "partie.wav");
@@ -19580,8 +19595,10 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         const pcm = await liste[k].charger();
         dureeSon = Math.max(dureeSon, liste[k].debut + pcm.length / TAUX);
         if (!silencieux(pcm)) {
-          const segs = await envoyer(c, enWav(pcm), ctrl.signal);
-          for (const s of segs) r.segments.push(Object.assign({}, s, { debut: s.debut + liste[k].debut, fin: s.fin + liste[k].debut }));
+          const tete = silenceDeTete(pcm);
+          const decalage = liste[k].debut + tete / TAUX;
+          const segs = await envoyer(c, enWav(tete ? pcm.subarray(tete) : pcm), ctrl.signal);
+          for (const s of segs) r.segments.push(Object.assign({}, s, { debut: s.debut + decalage, fin: s.fin + decalage }));
         }
         r.progression.fait = k + 1;
         r.texte = texteDepuisSegments(r.segments);
@@ -19721,7 +19738,9 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     '"mo" (maître d\'ouvrage, porteur du projet, bureau d\'études : « notre projet », « nous avons prévu », réponses techniques), ' +
     '"ce" (commissaire enquêteur : ouverture, règles de la réunion, « je donne la parole », registre, permanences, clôture), ' +
     '"autre" (élu ou service de l\'État qui s\'exprime en tant que tel). En cas de doute entre public et autre, choisis public. ' +
-    'Réponds UNIQUEMENT par un objet JSON : {"roles":[{"n":1,"role":"public","indice":"quelques mots qui justifient"}]}';
+    'Indique aussi "nom" : le nom que la personne qui parle donne D\'ELLE-MÊME dans cette intervention (« je m\'appelle Jean Martin », « Jean Martin, habitant de… », « pour l\'association X, Marie Durand »), ' +
+    'avec l\'association ou l\'organisme qu\'elle représente s\'il est précisé (« Marie Durand, association X ») — rien d\'autre : ni adresse, ni lieu d\'habitation, ni qualité ; chaîne vide si elle ne se présente pas. Ne mets JAMAIS le nom d\'une personne dont on parle ou à qui on s\'adresse. ' +
+    'Réponds UNIQUEMENT par un objet JSON : {"roles":[{"n":1,"role":"public","nom":"","indice":"quelques mots qui justifient"}]}';
   var rolesEnCours = null; // var : lue par majBoutons() avant cette ligne
   $("reu-roles").addEventListener("click", async () => {
     if (rolesEnCours) return rolesEnCours.abort();
@@ -19735,6 +19754,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     $("reu-roles").textContent = "Interrompre";
     const PAQUET = 8;
     let faites = 0;
+    let noms = 0;
     try {
       for (let k = 0; k < cibles.length; k += PAQUET) {
         const lot = cibles.slice(k, k + PAQUET);
@@ -19755,13 +19775,21 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
           c.it.role = x.role;
           c.it.roleIA = String(x.indice || "").slice(0, 120) || "proposé par l’IA locale";
           c.it.verser = x.role === "public" && c.it.texte.trim().length >= 40;
+          const nom = String(x.nom || "").replace(/\s+/g, " ").trim().slice(0, 80);
+          // Nom proposé seulement s’il figure vraiment dans le texte (pas d’invention) et si vous n’en avez pas saisi.
+          const nomSimple = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (nom && (!c.it.auteur || c.it.auteurIA) && nomSimple(c.it.texte).includes(nomSimple(nom.split(",")[0].trim()))) {
+            c.it.auteur = nom;
+            c.it.auteurIA = true;
+            noms++;
+          }
           faites++;
         }
         sauver();
         if ($("reu-liste-interventions")) rendreListeInterventions();
         else rendreInterventions();
       }
-      etatDecoupage("✓ Proposition faite pour " + faites + " intervention(s), marquées « ✦ IA ». Vérifiez-les : l’IA ne reconnaît pas les voix, elle devine d’après le contenu.", "retour-ok");
+      etatDecoupage("✓ Proposition faite pour " + faites + " intervention(s), marquées « ✦ IA »" + (noms ? ", dont " + noms + " nom(s) déclaré(s) repéré(s)" : "") + ". Vérifiez-les : l’IA ne reconnaît pas les voix, elle devine d’après le contenu.", "retour-ok");
     } catch (e) {
       etatDecoupage(e.name === "AbortError" ? "Proposition interrompue (les interventions déjà traitées sont conservées)." : "✗ Proposition impossible : " + e.message, "retour-erreur");
     } finally {
@@ -19771,7 +19799,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     }
   });
   /* ---------- Liste compacte des interventions : tableau de bord, filtres, une seule ouverte ---------- */
-  const reuVue = { filtre: "tous", recherche: "", ouverte: -1 };
+  const reuVue = { filtre: "tous", recherche: "", intervenant: "", ouverte: -1 };
+  const cleNom = (s) => String(s || "").split(",")[0].trim().toLowerCase();
   const aVerifier = (it) => Boolean(it.roleIA) && !it.roleManuel;
   const libelleRole = (id) => (ROLES.find((x) => x.id === id) || { libelle: id }).libelle;
   function el(tag, props, enfants) {
@@ -19789,6 +19818,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     if (f === "a_verifier" && !aVerifier(it)) return false;
     if (f === "cochees" && !it.verser) return false;
     if (["public", "mo", "ce", "autre"].includes(f) && it.role !== f) return false;
+    if (f === "nommees" && !String(it.auteur || "").trim()) return false;
+    if (reuVue.intervenant && cleNom(it.auteur) !== reuVue.intervenant) return false;
     const q = reuVue.recherche.trim().toLowerCase();
     return !q || (it.texte + " " + (it.auteur || "")).toLowerCase().includes(q);
   }
@@ -19820,11 +19851,18 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       return;
     }
     const filtre = el("select", { id: "reu-filtre" });
-    for (const [v, l] of [["tous", "Toutes les interventions"], ["a_verifier", "Rôles à vérifier (✦ IA)"], ["public", "Public"], ["mo", "Maître d’ouvrage"], ["ce", "Commissaire enquêteur"], ["autre", "Autre (élu, service…)"], ["cochees", "Cochées pour versement"]])
+    for (const [v, l] of [["tous", "Toutes les interventions"], ["a_verifier", "Rôles à vérifier (✦ IA)"], ["public", "Public"], ["mo", "Maître d’ouvrage"], ["ce", "Commissaire enquêteur"], ["autre", "Autre (élu, service…)"], ["cochees", "Cochées pour versement"], ["nommees", "Avec un nom déclaré"]])
       filtre.appendChild(el("option", { value: v, texte: l }));
     filtre.value = reuVue.filtre;
     filtre.addEventListener("change", () => {
       reuVue.filtre = filtre.value;
+      reuVue.ouverte = -1;
+      rendreListeInterventions();
+    });
+    const intervenant = el("select", { id: "reu-intervenant" });
+    remplirIntervenants(intervenant);
+    intervenant.addEventListener("change", () => {
+      reuVue.intervenant = intervenant.value;
       reuVue.ouverte = -1;
       rendreListeInterventions();
     });
@@ -19846,6 +19884,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       el("div", { id: "reu-bord", classe: "pv-bord" }),
       el("div", { classe: "pv-outils reu-outils" }, [
         el("div", { classe: "champ" }, [el("label", { for: "reu-filtre", texte: "Afficher" }), filtre]),
+        el("div", { classe: "champ" }, [el("label", { for: "reu-intervenant", texte: "Intervenant (nom déclaré)" }), intervenant]),
         el("div", { classe: "champ" }, [el("label", { for: "reu-recherche", texte: "Rechercher" }), recherche])
       ]),
       el("div", { classe: "boutons" }, [
@@ -19858,10 +19897,29 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
           for (const { it } of cibles) {
             it.roleManuel = true;
             delete it.roleIA;
+            delete it.auteurIA;
           }
           sauver();
           rendreListeInterventions();
         }),
+        bouton("doux", "⤓ Regrouper les prises de parole d’un même orateur", async () => {
+          const r = courante();
+          const n = regrouperConsecutives(r.interventions, true);
+          if (!n) return K().toast("Aucune intervention consécutive du même orateur à regrouper");
+          const ok = await K().confirmer({
+            titre: "Regrouper les prises de parole",
+            texte:
+              n + " intervention(s) seront rattachées à l’intervention qui précède, quand le rôle est le même et que la suivante ne se présente pas sous un autre nom (par exemple trois phrases du commissaire coupées par des pauses). " +
+              "Attention : deux personnes du public qui parlent l’une après l’autre sans se présenter seraient réunies ; vérifiez ensuite, et coupez au besoin avec « ✂ Couper ici » puis « Découper ».",
+            bouton: "Regrouper"
+          });
+          if (!ok) return;
+          regrouperConsecutives(r.interventions, false);
+          sauver();
+          reuVue.ouverte = -1;
+          rendreListeInterventions();
+          etatDecoupage("✓ " + n + " regroupement(s) : " + r.interventions.length + " interventions.", "retour-ok");
+        }, "Réunit les interventions qui se suivent avec le même rôle, sauf si la suivante se présente sous un autre nom"),
         bouton("doux", "☑ Cocher toutes les interventions du public", () => {
           for (const it of courante().interventions) it.verser = it.role === "public" && it.texte.trim().length > 0;
           sauver();
@@ -19878,10 +19936,47 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     );
     rendreListeInterventions();
   }
+  /** Rattache chaque intervention à la précédente si même rôle et pas d’autre nom déclaré.
+   *  simuler : compte seulement. Renvoie le nombre de rattachements. */
+  function regrouperConsecutives(its, simuler) {
+    let n = 0;
+    for (let i = its.length - 1; i > 0; i--) {
+      const a = its[i - 1];
+      const b = its[i];
+      // Même rôle, et la suite ne se présente pas sous un autre nom (une suite sans nom continue la prise de parole).
+      if (a.role !== b.role || (cleNom(b.auteur) && cleNom(b.auteur) !== cleNom(a.auteur))) continue;
+      n++;
+      if (simuler) continue;
+      a.texte = a.texte.replace(/\s+$/, "") + " " + b.texte.replace(/^\s+/, "");
+      a.verser = a.verser || b.verser;
+      if (b.roleIA && !a.roleIA && !a.roleManuel) a.roleIA = b.roleIA;
+      its.splice(i, 1);
+    }
+    return n;
+  }
+  /** Liste des personnes qui se sont présentées, avec leur nombre de prises de parole. */
+  function remplirIntervenants(sel) {
+    const r = courante();
+    if (!sel || !r) return;
+    const compte = new Map();
+    for (const it of r.interventions) {
+      const k = cleNom(it.auteur);
+      if (!k) continue;
+      const e = compte.get(k) || { nom: String(it.auteur).split(",")[0].trim(), n: 0 };
+      e.n++;
+      compte.set(k, e);
+    }
+    const tri = [...compte.entries()].sort((a, b) => b[1].n - a[1].n || a[1].nom.localeCompare(b[1].nom, "fr"));
+    sel.replaceChildren(el("option", { value: "", texte: compte.size ? "Tous (" + compte.size + " personne(s) nommée(s))" : "Aucun nom déclaré" }));
+    for (const [k, e] of tri) sel.appendChild(el("option", { value: k, texte: e.nom + " — " + e.n + " intervention" + (e.n > 1 ? "s" : "") }));
+    if (!compte.has(reuVue.intervenant)) reuVue.intervenant = "";
+    sel.value = reuVue.intervenant;
+  }
   function rendreListeInterventions() {
     const r = courante();
     const zone = $("reu-liste-interventions");
     if (!zone || !r) return;
+    remplirIntervenants($("reu-intervenant"));
     majBordInterventions();
     majBoutons();
     zone.textContent = "";
@@ -19911,7 +20006,10 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const tr = el("tr", { classe: "pv-ligne reu-ligne" + (aVerifier(it) ? "" : " examinee") + (it.role === "public" ? " reu-public" : ""), tabindex: "0", "data-i": String(i), "aria-expanded": "false" }, [
         el("td", { classe: "pv-num", texte: (i + 1) + (it.debut != null ? " · " + horodatage(it.debut) : "") }),
         role,
-        el("td", { classe: "pv-q", texte: (it.auteur ? it.auteur + " — " : "") + (extrait.length > 150 ? extrait.slice(0, 147) + "…" : extrait) }),
+        el("td", { classe: "pv-q" }, [
+          it.auteur ? el("strong", { classe: "reu-nom", texte: it.auteur + (it.auteurIA ? " ✦" : "") + " — ", title: it.auteurIA ? "Nom proposé par l’IA locale, à vérifier" : "Nom déclaré" }) : null,
+          document.createTextNode(extrait.length > 150 ? extrait.slice(0, 147) + "…" : extrait)
+        ]),
         el("td", {}, [cb])
       ]);
       const basculer = () => ouvrirIntervention(reuVue.ouverte === i ? -1 : i);
@@ -19967,6 +20065,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     role.value = it.role;
     const auteur = el("input", { type: "text", placeholder: "Nom déclaré (facultatif)", "aria-label": "Nom déclaré par l’intervenant " + (i + 1) });
     auteur.value = it.auteur || "";
+    if (it.auteurIA) auteur.title = "Nom proposé par l’IA locale : vérifiez-le (ou effacez-le)";
     const cb = el("input", { type: "checkbox" });
     cb.checked = Boolean(it.verser);
     const appliquerRole = () => {
@@ -19977,6 +20076,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       }
       it.roleManuel = true;
       delete it.roleIA;
+      delete it.auteurIA;
     };
     role.addEventListener("change", () => {
       appliquerRole();
@@ -19985,8 +20085,10 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     });
     auteur.addEventListener("input", () => {
       it.auteur = auteur.value;
+      delete it.auteurIA;
       sauver();
     });
+    auteur.addEventListener("change", () => rafraichirLigne());
     cb.addEventListener("change", () => {
       it.verser = cb.checked;
       sauver();
@@ -20004,6 +20106,10 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       if (aVerifier(it)) c.appendChild(el("span", { classe: "reu-role-ia", texte: "✦ IA", title: "Rôle proposé par l’IA locale, à vérifier : " + it.roleIA }));
       const lc = l.querySelector('input[type="checkbox"]');
       if (lc) lc.checked = Boolean(it.verser);
+      const q = l.querySelector(".pv-q");
+      const ex = it.texte.replace(/\s+/g, " ");
+      if (q) q.replaceChildren(...[it.auteur ? el("strong", { classe: "reu-nom", texte: it.auteur + (it.auteurIA ? " ✦" : "") + " — " }) : null, document.createTextNode(ex.length > 150 ? ex.slice(0, 147) + "…" : ex)].filter(Boolean));
+      remplirIntervenants($("reu-intervenant"));
     }
     const bouton = (cls, texte, action) => {
       const b = el("button", { type: "button", classe: cls, texte });
@@ -20011,7 +20117,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       return b;
     };
     const editeur = el("div", { classe: "pv-editeur" }, [
-      aVerifier(it) ? el("p", { classe: "pv-signal", texte: "✦ Rôle proposé par l’IA locale : « " + libelleRole(it.role) + " » — " + it.roleIA + ". Vérifiez-le." }) : null,
+      aVerifier(it) ? el("p", { classe: "pv-signal", texte: "✦ Rôle proposé par l’IA locale : « " + libelleRole(it.role) + " » — " + it.roleIA + "." + (it.auteurIA ? " Nom déclaré repéré : « " + it.auteur + " »." : "") + " Vérifiez." }) : null,
       el("p", { classe: "pv-question-complete reu-texte-complet", texte: it.texte }),
       el("div", { classe: "reu-intervention-tete" }, [el("strong", { texte: "Qui parle :" }), role, auteur, el("label", { classe: "case" }, [cb, document.createTextNode(" Verser au dossier")])]),
       el("div", { classe: "pv-editeur-pied" }, [
@@ -20061,6 +20167,18 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       texte: it.texte.trim(),
       canal: "Réunion publique (oral)"
     }));
+    const nommees = choisies.filter(({ it }) => String(it.auteur || "").trim()).length;
+    const nomsIA = choisies.filter(({ it }) => it.auteurIA).length;
+    if (nommees) {
+      const ok = await K().confirmer({
+        titre: "Noms déclarés",
+        texte:
+          nommees + " intervention(s) sur " + choisies.length + " portent un nom déclaré" + (nomsIA ? " (dont " + nomsIA + " proposé(s) par l’IA, non vérifié(s))" : "") +
+          ". Ces noms seront remplacés par des pseudonymes (ou supprimés) à l’étape « 1 Importer et anonymiser », avant toute analyse. Vérifiez aussi les fonctions qui désignent une seule personne (« le maire de… »).",
+        bouton: "Continuer le versement"
+      });
+      if (!ok) return;
+    }
     const choix = await K().choisirDossierVersement(obs.length, "Réunion publique du " + quand);
     if (!choix) return;
     try {
@@ -20101,11 +20219,32 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     '"echanges":[{"horodatage":"hh:mm:ss","intervenant":"un participant ou nom déclaré","question":"intervention du public résumée",' +
     '"reponse":"réponse du maître d\'ouvrage ou du commissaire enquêteur, résumée, ou chaîne vide"}],"autres":["autre point notable"]}';
   let crEnCours = null;
-  function lignesPourCR(r) {
+  /** Noms déclarés de la réunion (nom complet, et nom de famille seul s’il est assez long). */
+  function nomsDeclares(r) {
+    const noms = new Set();
+    for (const it of r.interventions || []) {
+      const n = String(it.auteur || "").split(",")[0].replace(/\s+/g, " ").trim();
+      if (n.length < 3) continue;
+      noms.add(n);
+      const mots = n.split(" ");
+      if (mots.length > 1 && mots[mots.length - 1].length >= 4) noms.add(mots[mots.length - 1]);
+    }
+    return [...noms].sort((a, b) => b.length - a.length);
+  }
+  function masquerNoms(texte, noms, remplacement) {
+    let s = String(texte || "");
+    for (const n of noms) s = s.replace(new RegExp("(^|[^\\p{L}])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "giu"), "$1" + remplacement);
+    return s;
+  }
+  function lignesPourCR(r, citerNoms) {
     const its = r.interventions.length ? r.interventions : decouper(r.texte || "");
     const libelle = Object.fromEntries(ROLES.map((x) => [x.id, x.libelle]));
-    return its.map((it) => "[" + horodatage(it.debut || 0) + "] " + libelle[it.role] + (it.auteur ? " — nom déclaré : " + it.auteur : "") + " : " + it.texte);
+    const noms = citerNoms ? [] : nomsDeclares(r);
+    return its.map((it) => "[" + horodatage(it.debut || 0) + "] " + libelle[it.role] + (citerNoms && it.auteur ? " — nom déclaré : " + it.auteur : "") + " : " + (citerNoms ? it.texte : masquerNoms(it.texte, noms, "[nom masqué]")));
   }
+  const CONSIGNE_SANS_NOMS =
+    " IMPORTANT : ce compte rendu ne doit contenir AUCUN nom de personne du public : écris toujours « un participant » (ou « une participante »), " +
+    "même si un nom est prononcé dans la transcription. Tu peux nommer une association ou un organisme.";
   function tranches(lignes, max) {
     const res = [];
     let cour = "";
@@ -20182,7 +20321,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
       const ok = await K().confirmer({ titre: "Remplacer le projet", texte: "Un projet de compte rendu existe déjà (avec vos corrections éventuelles). Le remplacer ?", bouton: "Remplacer" });
       if (!ok) return;
     }
-    const blocs = tranches(lignesPourCR(r), 7000);
+    const citerNoms = Boolean($("reu-cr-noms") && $("reu-cr-noms").checked);
+    const blocs = tranches(lignesPourCR(r, citerNoms), 7000);
     crEnCours = new AbortController();
     $("reu-cr-rediger").textContent = "Interrompre";
     const parts = [];
@@ -20192,7 +20332,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         parts.push(
           await IA.appelLocal(
             [
-              { role: "system", content: CONSIGNE_CR },
+              { role: "system", content: CONSIGNE_CR + (citerNoms ? "" : CONSIGNE_SANS_NOMS) },
               { role: "user", content: "Extrait " + (i + 1) + " / " + blocs.length + " de la transcription :\n" + blocs[i] }
             ],
             { maxTokens: 2500, signal: crEnCours.signal }
@@ -20200,6 +20340,8 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
         );
       }
       r.compteRendu = assemblerCR(r, parts);
+      // Sécurité : aucun nom déclaré ne reste dans un compte rendu « sans noms ».
+      if (!citerNoms) r.compteRendu = masquerNoms(r.compteRendu, nomsDeclares(r), "un participant").replace(/\[nom masqué\]/g, "un participant");
       $("reu-cr").value = r.compteRendu;
       sauver();
       etatCR("✓ Projet rédigé. Relisez-le : vérifiez les réponses attribuées au maître d’ouvrage et complétez les mentions [à compléter].", "retour-ok");
@@ -20362,7 +20504,7 @@ ${instances.map((i) => `<w:num w:numId="${i}"><w:abstractNumId w:val="1"/><w:lvl
     majBoutons();
   }
 
-  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches, dureePartie: (s) => (DUREE_PARTIE = s) } };
+  window.Reunions = { afficher, _test: { decouper, texteDepuisSegments, silenceDeTete, regrouperConsecutives, masquerNoms, lireSousTitres, estAdresseLocale, enWav, horodatage, assemblerCR, tranches, dureePartie: (s) => (DUREE_PARTIE = s) } };
 })();
 
 </script>
